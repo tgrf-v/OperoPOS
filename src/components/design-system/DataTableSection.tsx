@@ -2,6 +2,7 @@ import type { ColumnDef } from "@tanstack/react-table"
 import { Table as TableIcon, ArrowUpDown } from "lucide-react"
 import { DataTable } from "@/components/common/DataTable"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 
 export interface MedicineProduct {
@@ -101,8 +102,37 @@ const mockMedicines: MedicineProduct[] = [
 export function DataTableSection() {
   const columns: ColumnDef<MedicineProduct>[] = [
     {
+      id: "select",
+      size: 40,
+      minSize: 40,
+      maxSize: 40,
+      header: ({ table }) => (
+        <div className="flex items-center justify-center">
+          <Checkbox
+            checked={table.getIsAllPageRowsSelected()}
+            indeterminate={table.getIsSomePageRowsSelected()}
+            onCheckedChange={(checked) => table.toggleAllPageRowsSelected(!!checked)}
+            aria-label="Pilih semua baris"
+          />
+        </div>
+      ),
+      cell: ({ row }) => (
+        <div className="flex items-center justify-center">
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(checked) => row.toggleSelected(!!checked)}
+            aria-label="Pilih baris"
+          />
+        </div>
+      ),
+      enableSorting: false,
+      enableResizing: false,
+    },
+    {
       accessorKey: "sku",
       header: "Kode SKU",
+      size: 110,
+      minSize: 90,
       cell: ({ row }) => (
         <span className="font-mono text-xs font-semibold text-foreground">
           {row.getValue("sku")}
@@ -124,8 +154,10 @@ export function DataTableSection() {
           </Button>
         )
       },
+      size: 260,
+      minSize: 180,
       cell: ({ row }) => (
-        <div className="font-medium text-foreground text-xs">
+        <div className="font-medium text-foreground text-xs truncate">
           {row.getValue("name")}
         </div>
       ),
@@ -133,8 +165,10 @@ export function DataTableSection() {
     {
       accessorKey: "category",
       header: "Kategori",
+      size: 140,
+      minSize: 110,
       cell: ({ row }) => (
-        <span className="text-xs text-muted-foreground">
+        <span className="text-xs text-muted-foreground truncate block">
           {row.getValue("category")}
         </span>
       ),
@@ -152,6 +186,8 @@ export function DataTableSection() {
           <ArrowUpDown className="ml-1 size-3" />
         </Button>
       ),
+      size: 110,
+      minSize: 90,
       cell: ({ row }) => {
         const stock = row.original.stock
         const uom = row.original.uom
@@ -164,7 +200,11 @@ export function DataTableSection() {
     },
     {
       accessorKey: "price",
-      header: "Harga Satuan",
+      header: () => (
+        <div className="text-right w-full pr-1 font-medium">Harga Satuan</div>
+      ),
+      size: 130,
+      minSize: 100,
       cell: ({ row }) => {
         const amount = parseFloat(row.getValue("price"))
         const formatted = new Intl.NumberFormat("id-ID", {
@@ -172,12 +212,14 @@ export function DataTableSection() {
           currency: "IDR",
           maximumFractionDigits: 0,
         }).format(amount)
-        return <span className="font-mono text-xs text-foreground">{formatted}</span>
+        return <div className="text-right font-mono text-xs text-foreground pr-1">{formatted}</div>
       },
     },
     {
       accessorKey: "status",
       header: "Status Stok",
+      size: 120,
+      minSize: 100,
       cell: ({ row }) => {
         const status = row.getValue("status") as string
         if (status === "available") {
@@ -195,7 +237,7 @@ export function DataTableSection() {
           )
         }
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-destructive text-destructive-foreground">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-red-600 text-white">
             Habis
           </span>
         )
@@ -211,7 +253,7 @@ export function DataTableSection() {
           <CardTitle>Tabel Data Interaktif (TanStack Table)</CardTitle>
         </div>
         <CardDescription>
-          Integrasi @tanstack/react-table dengan komponen Table shadcn. Mendukung penyortiran kolom, pemfilteran nama produk instan, dan paginasi lokal.
+          Tabel data interaktif bergaya Odoo list view dengan TanStack Table. Mendukung seleksi baris (checkbox), kolom yang dapat diubah ukurannya (drag resize), penyortiran kolom, dan pencarian instan.
         </CardDescription>
       </CardHeader>
       <CardContent>
