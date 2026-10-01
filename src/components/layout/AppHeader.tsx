@@ -1,12 +1,11 @@
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { SearchInput } from "@/components/common"
 import { Button } from "@/components/ui/button"
-import { Database, Bell, Settings, ShoppingCart } from "lucide-react"
+import { Bell, Settings } from "lucide-react"
 import type { PageId } from "./AppSidebar"
 
 interface AppHeaderProps {
   activePage: PageId
-  onOpenPos: () => void
 }
 
 const pageTitles: Record<PageId, { title: string; category: string }> = {
@@ -21,7 +20,7 @@ const pageTitles: Record<PageId, { title: string; category: string }> = {
   "design-system": { title: "Design System Showcase & AST", category: "Dokumentasi" },
 }
 
-export function AppHeader({ activePage, onOpenPos }: AppHeaderProps) {
+export function AppHeader({ activePage }: AppHeaderProps) {
   const current = pageTitles[activePage] || { title: "OperoPOS", category: "App" }
 
   return (
@@ -48,21 +47,6 @@ export function AppHeader({ activePage, onOpenPos }: AppHeaderProps) {
       </div>
 
       <div className="flex items-center gap-2">
-        {activePage !== "pos" && (
-          <Button
-            size="sm"
-            onClick={onOpenPos}
-            className="h-8 px-3 text-xs bg-foreground text-background font-medium hover:bg-foreground/90 hidden sm:inline-flex"
-          >
-            <ShoppingCart className="size-3.5 mr-1.5" />
-            Layar Kasir
-          </Button>
-        )}
-
-        <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border bg-muted/40 text-[11px] font-mono text-muted-foreground">
-          <Database className="size-3 text-foreground" />
-          <span>Supabase Ready</span>
-        </div>
 
         <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground">
           <Bell className="size-4" />
