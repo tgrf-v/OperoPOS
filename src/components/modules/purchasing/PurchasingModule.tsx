@@ -5,7 +5,6 @@ import {
   ArrowUpDown,
   Receipt,
   Boxes,
-  ShieldCheck,
   Send,
   Eye,
 } from "lucide-react"
@@ -17,7 +16,6 @@ import {
   StatusBadge,
   ActionModal,
   SideDrawer,
-  AlertBanner,
   KeyValueRow,
   FormSelect,
 } from "@/components/common"
@@ -243,13 +241,6 @@ export function PurchasingModule() {
         </div>
       </div>
 
-      {/* 3-Way Matching Callout */}
-      <AlertBanner
-        variant="info"
-        icon={ShieldCheck}
-        title="Otomatisasi 3-Way Matching OperoPOS"
-        description="Saat status PO menjadi 'Confirmed', sistem otomatis menerbitkan dokumen penerimaan barang di Gudang. Tagihan vendor hanya dapat diposting sesuai kuantitas yang benar-benar diverifikasi masuk."
-      />
 
       {/* Main Data Table */}
       <div className="bg-card border border-border rounded-lg p-4 shadow-xs">

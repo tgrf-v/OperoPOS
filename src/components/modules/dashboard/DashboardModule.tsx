@@ -4,15 +4,12 @@ import {
   Package,
   AlertTriangle,
   FileText,
-  ShoppingCart,
-  TrendingUp,
-  Plus,
   ArrowRight,
-  ShieldCheck,
+  ShoppingCart,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { StatusBadge, AlertBanner } from "@/components/common"
+import { StatusBadge } from "@/components/common"
 import { initialInvoices } from "@/data/mockData"
 import type { PageId } from "@/components/layout/AppSidebar"
 
@@ -161,24 +158,6 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
         })}
       </div>
 
-      {/* 3-Way Matching & Critical Alerts */}
-      <AlertBanner
-        variant="warning"
-        icon={ShieldCheck}
-        title="Verifikasi Pengadaan & Stok Gudang Aktif"
-        description="Sistem 3-Way Matching secara otomatis memblokir pembuatan tagihan vendor jika kuantitas barang belum diverifikasi masuk oleh tim gudang. 2 penerimaan barang sedang menunggu validasi hari ini."
-        action={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onNavigate("purchasing")}
-            className="h-7 text-xs bg-background shrink-0"
-          >
-            Lihat PO Terkait
-          </Button>
-        }
-      />
-
       {/* Main Content Split: Top Products & Recent Invoices */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column (2 Cols): Top Products */}
@@ -231,47 +210,8 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
           </CardContent>
         </Card>
 
-        {/* Right Column (1 Col): Quick Status & Recent Invoices */}
+        {/* Right Column (1 Col): Recent Invoices */}
         <div className="flex flex-col gap-6">
-          <Card className="border-border">
-            <CardHeader className="p-4 border-b border-border/60">
-              <CardTitle className="text-sm font-semibold">Aksi Cepat Operasional</CardTitle>
-            </CardHeader>
-            <CardContent className="p-3 grid grid-cols-2 gap-2 text-xs">
-              <Button
-                variant="outline"
-                onClick={() => onNavigate("pos")}
-                className="h-16 flex flex-col items-center justify-center gap-1.5 border-border hover:bg-muted/40"
-              >
-                <ShoppingCart className="size-4 text-emerald-600" />
-                <span className="text-[11px] font-medium">Buka Kasir</span>
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => onNavigate("purchasing")}
-                className="h-16 flex flex-col items-center justify-center gap-1.5 border-border hover:bg-muted/40"
-              >
-                <Plus className="size-4 text-foreground" />
-                <span className="text-[11px] font-medium">Draf PO Baru</span>
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => onNavigate("products")}
-                className="h-16 flex flex-col items-center justify-center gap-1.5 border-border hover:bg-muted/40"
-              >
-                <Package className="size-4 text-foreground" />
-                <span className="text-[11px] font-medium">Katalog Obat</span>
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => onNavigate("inventory")}
-                className="h-16 flex flex-col items-center justify-center gap-1.5 border-border hover:bg-muted/40"
-              >
-                <TrendingUp className="size-4 text-foreground" />
-                <span className="text-[11px] font-medium">Stock Opname</span>
-              </Button>
-            </CardContent>
-          </Card>
 
           <Card className="border-border flex-1">
             <CardHeader className="p-4 border-b border-border/60">
@@ -288,7 +228,7 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
               </div>
             </CardHeader>
             <CardContent className="p-3 space-y-2">
-              {initialInvoices.slice(0, 3).map((inv) => (
+              {initialInvoices.slice(0, 5).map((inv) => (
                 <div
                   key={inv.id}
                   className="flex items-center justify-between p-2 rounded-md border border-border/60 text-xs bg-muted/20"
