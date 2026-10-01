@@ -101,14 +101,13 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
               className="hover:bg-muted/40 transition-colors"
             >
               <div className="size-8 shrink-0 flex items-center justify-center">
-                <OperoIcon size={28} />
+                <OperoIcon size={32} />
               </div>
-              <div className="grid flex-1 text-left leading-tight">
-                <div className="font-bold text-base tracking-tight leading-none flex items-center">
-                  <span className="text-slate-700 dark:text-slate-200">Opero</span>
+              <div className="flex items-center min-w-0">
+                <div className="font-bold text-lg tracking-tight leading-none flex items-center">
+                  <span className="text-slate-800 dark:text-slate-100">Opero</span>
                   <span className="text-emerald-600 dark:text-emerald-400">POS</span>
                 </div>
-                <span className="text-[10px] text-muted-foreground truncate mt-0.5">Sistem Manajemen Apotek</span>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>

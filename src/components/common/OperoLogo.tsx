@@ -20,7 +20,7 @@ export function OperoIcon({ size = 32, className }: { size?: number; className?:
     <svg
       width={size}
       height={size}
-      viewBox="0 0 100 100"
+      viewBox="20 8 60 84"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={cn("shrink-0 select-none", className)}
