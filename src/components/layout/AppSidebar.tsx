@@ -91,18 +91,28 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
 
   return (
     <Sidebar collapsible="icon" className="border-r border-border bg-card">
-      <SidebarHeader className="border-b border-border/60 h-14 p-0 flex flex-row items-center overflow-hidden">
-        <div className="flex items-center gap-2.5 overflow-hidden w-full px-3 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:justify-center">
-          <div className="shrink-0 flex items-center justify-center size-8" title="OperoPOS">
-            <OperoIcon size={28} />
-          </div>
-          <div className="flex flex-col min-w-0 transition-all duration-300 ease-in-out group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:hidden overflow-hidden whitespace-nowrap">
-            <div className="font-bold text-lg tracking-tight leading-none flex items-center">
-              <span className="text-slate-700 dark:text-slate-200">Opero</span>
-              <span className="text-emerald-600 dark:text-emerald-400">POS</span>
-            </div>
-          </div>
-        </div>
+      <SidebarHeader className="border-b border-border/60 h-14 p-2 justify-center">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              size="lg"
+              onClick={() => onSelectPage("dashboard")}
+              tooltip="OperoPOS"
+              className="hover:bg-muted/40 transition-colors"
+            >
+              <div className="size-8 shrink-0 flex items-center justify-center">
+                <OperoIcon size={28} />
+              </div>
+              <div className="grid flex-1 text-left leading-tight">
+                <div className="font-bold text-base tracking-tight leading-none flex items-center">
+                  <span className="text-slate-700 dark:text-slate-200">Opero</span>
+                  <span className="text-emerald-600 dark:text-emerald-400">POS</span>
+                </div>
+                <span className="text-[10px] text-muted-foreground truncate mt-0.5">Sistem Manajemen Apotek</span>
+              </div>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarHeader>
 
       <SidebarContent className="p-0 overflow-hidden">
@@ -141,18 +151,26 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-border/60 h-14 p-0 flex flex-row items-center overflow-hidden">
-        <div className="flex items-center gap-2.5 overflow-hidden w-full px-3 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:justify-center" title="apt. Nurul Aini (Apoteker Pengelola)">
-          <div className="size-8 shrink-0 flex items-center justify-center">
-            <div className="size-7 rounded-full bg-muted border border-border flex items-center justify-center text-[10px] font-semibold text-foreground">
-              NA
-            </div>
-          </div>
-          <div className="flex flex-col min-w-0 transition-all duration-300 ease-in-out group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:hidden overflow-hidden whitespace-nowrap">
-            <span className="text-xs font-semibold text-foreground truncate">apt. Nurul Aini</span>
-            <span className="text-[10px] text-muted-foreground truncate">Apoteker Pengelola</span>
-          </div>
-        </div>
+      <SidebarFooter className="border-t border-border/60 h-14 p-2 justify-center">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              size="lg"
+              tooltip="apt. Nurul Aini (Apoteker Pengelola)"
+              className="hover:bg-muted/40 transition-colors cursor-default"
+            >
+              <div className="size-8 shrink-0 flex items-center justify-center">
+                <div className="size-7 rounded-full bg-muted border border-border flex items-center justify-center text-[10px] font-semibold text-foreground">
+                  NA
+                </div>
+              </div>
+              <div className="grid flex-1 text-left leading-tight">
+                <span className="text-xs font-semibold text-foreground truncate">apt. Nurul Aini</span>
+                <span className="text-[10px] text-muted-foreground truncate">Apoteker Pengelola</span>
+              </div>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
   )
