@@ -246,30 +246,16 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
 
       <SidebarFooter className="border-t border-border/60 p-2.5">
         {isCollapsed ? (
-          <div className="flex flex-col items-center gap-2 py-1">
+          <div className="flex flex-col items-center py-1">
             <SidebarTrigger className="h-8 w-8 mx-auto text-muted-foreground hover:text-foreground" />
-            <div className="size-2 rounded-full bg-emerald-500" title="Online & Sinkron" />
           </div>
         ) : (
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between px-2 py-1.5 rounded-md bg-muted/40 border border-border/50 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
-                <span className="font-medium text-foreground text-[11px]">Sistem Online</span>
-              </div>
-              <span className="font-mono text-[10px] text-muted-foreground">v1.0.0</span>
+          <div className="flex items-center justify-between px-2 py-1">
+            <div className="flex flex-col">
+              <span className="text-xs font-semibold text-foreground">apt. Nurul Aini</span>
+              <span className="text-[10px] text-muted-foreground">Apoteker Pengelola</span>
             </div>
-
-            <div className="flex items-center justify-between px-2 py-1">
-              <div className="flex flex-col">
-                <span className="text-xs font-semibold text-foreground">apt. Nurul Aini</span>
-                <span className="text-[10px] text-muted-foreground">Apoteker Pengelola</span>
-              </div>
-              <SidebarTrigger className="h-7 w-7 text-muted-foreground hover:text-foreground" />
-            </div>
+            <SidebarTrigger className="h-7 w-7 text-muted-foreground hover:text-foreground" />
           </div>
         )}
       </SidebarFooter>
