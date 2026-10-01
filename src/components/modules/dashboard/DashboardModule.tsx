@@ -128,26 +128,22 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
               onClick={kpi.action}
               className="cursor-pointer border-border hover:border-foreground/40 transition-all hover:shadow-xs group"
             >
-              <CardContent className="p-4 flex flex-col justify-between h-full">
+              <CardContent className="p-3.5 flex flex-col justify-between h-full">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-muted-foreground">
                     {kpi.title}
                   </span>
-                  <div
-                    className={`flex size-8 items-center justify-center rounded-md border border-border ${
-                      kpi.critical
-                        ? "bg-red-600/10 text-red-600 border-red-600/20"
-                        : "bg-muted/60 text-foreground"
+                  <Icon
+                    className={`size-4 ${
+                      kpi.critical ? "text-red-600" : "text-muted-foreground"
                     }`}
-                  >
-                    <Icon className="size-4" />
-                  </div>
+                  />
                 </div>
-                <div className="mt-3">
-                  <div className="text-xl font-bold font-mono tracking-tight text-foreground">
+                <div className="mt-2">
+                  <div className="text-lg font-bold font-mono tracking-tight text-foreground">
                     {kpi.value}
                   </div>
-                  <div className="flex items-center justify-between mt-1 text-[11px] text-muted-foreground">
+                  <div className="flex items-center justify-between mt-0.5 text-[11px] text-muted-foreground">
                     <span>{kpi.subtext}</span>
                     <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                   </div>
