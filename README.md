@@ -1,32 +1,143 @@
-# React + TypeScript + Vite
+# OperoPOS
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Sistem Point of Sale (POS) dan Manajemen Operasional Apotek Terpadu.
 
-Currently, two official plugins are available:
+OperoPOS adalah aplikasi Single Page Application (SPA) modern yang dibangun khusus untuk operasional apotek independen maupun jaringan apotek ritel. Mengadopsi arsitektur proses bisnis ERP kelas industri (berdasarkan hasil rekayasa balik modul farmasi Odoo), OperoPOS memadukan kecepatan transaksi kasir ritel dengan ketelitian tata kelola rantai pasok kefarmasian: pelacakan lot/batch expired date, pesanan Pedagang Besar Farmasi (PBF), rekonsiliasi faktur 3-way matching, dan audit stock opname fisik.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## Modul dan Fitur Utama
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 1. Point of Sale (POS Kasir Farmasi)
+- Antarmuka kasir layar sentuh cepat dengan katalog produk berbasis kartu visual dan filter kategori sediaan obat.
+- Panel keranjang belanja responsif dengan kalkulasi otomatis subtotal, PPN 11%, dan pembulatan uang tunai (cash rounding).
+- Tombol cepat uang pecahan pas (Rp 20.000, Rp 50.000, Rp 100.000) untuk mempercepat antrean transaksi tunai.
+- Modal pembayaran multi-metode yang mendukung Tunai, QRIS Dinamis/Statis, dan Kartu Debit/Kredit EDC.
+- Pencetakan struk digital kasir lengkap dengan nomor transaksi unik, identitas kasir, dan ringkasan pembayaran.
 
-## Expanding the Oxlint configuration
+### 2. Master Data dan Katalog Obat
+- Katalog obat dan alat kesehatan dengan tabel interaktif berbasis TanStack Table.
+- Kolom tabel dapat digeser dan diubah ukurannya secara bebas (drag-to-resize) layaknya Odoo List View.
+- Panel samping (drawer) untuk penambahan sediaan obat baru mencakup Kode SKU, Barcode EAN-13, Kategori Obat, Satuan (UoM), Harga Beli PBF, Harga Jual Kasir, Stok Awal Fisik, dan Lokasi Rak Gudang.
+- Filter cepat status ketersediaan stok: Tersedia, Stok Menipis, dan Habis.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+### 3. Pengadaan dan Pembelian (Purchasing / PBF)
+- Siklus hidup pesanan pembelian berjenjang: Draft, Menunggu Persetujuan, Terkonfirmasi PO Resmi, dan Diterima di Gudang.
+- Drawer pembuatan Purchase Order (PO) ke pemasok PBF terpilih dengan kalkulasi estimasi subtotal pemesanan otomatis.
+- Panel detail verifikasi PO untuk membandingkan kuantitas pemesanan terhadap surat jalan fisik vendor.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+### 4. Manajemen Persediaan dan Gudang (Inventory)
+- Penerimaan Barang (Good Receipts) langsung dari supplier PBF dengan tombol validasi satu klik yang otomatis memperbarui saldo stok master.
+- Pelacakan ketat nomor lot/batch produksi pabrik beserta tanggal kedaluwarsa (Expired Date).
+- Modul fisik Stock Opname apotek dengan komparasi kuantitas sistem vs kuantitas hitung fisik di rak, kalkulasi selisih (discrepancy), dan penyesuaian nilai buku aset persediaan.
+
+### 5. Keuangan dan Faktur (Invoicing)
+- Pengelolaan Faktur Penjualan Kasir (Customer Invoices) dan Tagihan Pembelian Vendor PBF (Vendor Bills).
+- Validasi kepatuhan 3-way matching (keselarasan antara PO, Surat Penerimaan Gudang, dan Tagihan PBF).
+- Modal pencatatan pelunasan pembayaran dengan alokasi rekening bank apotek (BCA, Mandiri, atau Kas Laci Kasir).
+
+### 6. Direktori Kontak dan Rekanan (Contacts)
+- Buku alamat terpadu untuk Pemasok (PBF) dan Pelanggan/Member apotek.
+- Penyimpanan parameter kepatuhan komersial: Nomor NPWP (Tax ID), nomor rekening bank vendor, alamat lengkap, dan riwayat transaksi.
+
+### 7. Karyawan dan Akses Kasir (Employees)
+- Manajemen staf farmasi (Apoteker Penanggung Jawab, Asisten Apoteker, Kasir, dan Petugas Logistik).
+- Pengaturan 4-digit PIN rahasia untuk otorisasi akses dan pergantian kasir di modul POS.
+- Visualisasi struktur hierarki pelaporan apotek (Organization Chart).
+
+### 8. Dashboard Operasional
+- Ringkasan indikator kinerja utama (KPI): Omzet Penjualan Harian/Mingguan/Bulanan, Total Nilai Aset Obat, Jumlah SKU Menipis, dan Tagihan PBF Jatuh Tempo.
+- Tabel pemantauan faktur mendekati jatuh tempo dan daftar produk dengan stok kritis.
+
+---
+
+## Fondasi Desain dan Arsitektur UI
+
+Aplikasi OperoPOS mematuhi standar desain ketat dan konsisten:
+- **Tema Visual**: Warna dasar monokromatik bersih (hitam, putih, slate gray) dengan aksen warna solid OperoPOS Emerald Green (`#16a34a`). Bebas dari gradasi warna untuk menjaga kontras dan kejelasan data klinis.
+- **Navigasi Collapsible Sidebar**: Menggantikan navigasi 9 titik tradisional dengan sidebar collapsible modern dari shadcn/ui (`SidebarProvider` + `Sidebar collapsible="icon"`).
+- **Arsitektur Reusable Components**: Seluruh elemen UI diekstraksi ke dalam folder `src/components/common/` (`DataTable`, `ActionModal`, `SideDrawer`, `StatusBadge`, `FormSelect`, `SearchInput`, `KeyValueRow`, `OrderItemRow`, dll.).
+- **Bebas Komponen Native**: Seluruh dropdown menggunakan `FormSelect` berbasis Base UI / shadcn/ui untuk memastikan konsistensi visual lintas browser.
+- **Ikonografi**: 100% menggunakan icon library resmi dari Lucide Icons tanpa menggunakan emoji.
+
+---
+
+## Teknologi yang Digunakan
+
+- **Core**: React 19, TypeScript
+- **Bundler & Build Tool**: Vite 8
+- **Styling**: Tailwind CSS v4, `@tailwindcss/vite`
+- **UI Primitives**: shadcn/ui, Base UI (`@base-ui/react`)
+- **Tabel Data**: `@tanstack/react-table` (v8)
+- **Ikon**: Lucide React
+- **Dokumentasi & Markdown**: `@tanstack/react-markdown`
+
+---
+
+## Struktur Direktori Proyek
+
+```text
+PosApotek/
+├── public/                     # Aset statis, favicon SVG, dan logo
+├── src/
+│   ├── components/
+│   │   ├── common/             # Reusable UI components (DataTable, FormSelect, Modals, Drawer, dll)
+│   │   ├── layout/             # AppSidebar (collapsible) dan AppHeader
+│   │   ├── modules/            # Halaman modul bisnis (pos, products, contacts, inventory, dll)
+│   │   └── ui/                 # Komponen dasar shadcn/ui (button, card, dialog, sidebar, table)
+│   ├── data/                   # Mock dataset farmasi realistis (mockData.ts)
+│   ├── hooks/                  # Custom React hooks (use-mobile.ts)
+│   ├── lib/                    # Utilitas styling (utils.ts)
+│   ├── App.tsx                 # Root layout dan routing state SPA
+│   ├── index.css               # Design tokens, palet monokromatik, dan konfigurasi tema
+│   └── main.tsx                # Entry point aplikasi React
+├── COMPONENTS.md               # Katalog resmi dokumentasi komponen reusable
+├── REVERSE_ENGINEERING_REPORT.md # Laporan komprehensif reverse engineering alur ERP
+├── package.json
+└── vite.config.ts
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+---
+
+## Panduan Memulai (Getting Started)
+
+### Prasyarat
+- Node.js versi 18 ke atas
+- Package manager npm atau pnpm
+
+### Instalasi dan Menjalankan Aplikasi
+
+1. Clone repositori dari GitHub:
+```bash
+git clone https://github.com/tgrf-v/OperoPOS.git
+cd OperoPOS
+```
+
+2. Pasang seluruh dependensi:
+```bash
+npm install
+```
+
+3. Jalankan server lokal untuk pengembangan (development mode):
+```bash
+npm run dev
+```
+Buka browser pada alamat `http://localhost:5173`.
+
+4. Membangun bundle produksi (production build):
+```bash
+npm run build
+```
+
+---
+
+## Dokumentasi Pendukung
+
+- [COMPONENTS.md](COMPONENTS.md): Katalog lengkap props dan cara penggunaan komponen reusable.
+- [REVERSE_ENGINEERING_REPORT.md](REVERSE_ENGINEERING_REPORT.md): Analisis mendalam alur proses bisnis Odoo POS Farmasi yang diadopsi ke dalam aplikasi ini.
+
+---
+
+## Lisensi
+
+Proyek ini dikembangkan untuk kebutuhan operasional apotek modern. Hak cipta dilindungi undang-undang.
