@@ -1,6 +1,6 @@
 import type { ColumnDef } from "@tanstack/react-table"
 import { Table as TableIcon, ArrowUpDown } from "lucide-react"
-import { DataTable } from "@/components/common/DataTable"
+import { DataTable, StatusBadge } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -223,24 +223,12 @@ export function DataTableSection() {
       cell: ({ row }) => {
         const status = row.getValue("status") as string
         if (status === "available") {
-          return (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-foreground text-background">
-              Tersedia
-            </span>
-          )
+          return <StatusBadge variant="success">Tersedia</StatusBadge>
         }
         if (status === "low_stock") {
-          return (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border border-border bg-muted text-foreground">
-              Stok Kritis
-            </span>
-          )
+          return <StatusBadge variant="warning">Stok Kritis</StatusBadge>
         }
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-red-600 text-white">
-            Habis
-          </span>
-        )
+        return <StatusBadge variant="danger">Habis</StatusBadge>
       },
     },
   ]

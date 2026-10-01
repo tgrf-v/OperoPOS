@@ -21,14 +21,13 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { SearchInput } from "./SearchInput"
 import { cn } from "@/lib/utils"
 import {
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
-  Search,
 } from "lucide-react"
 
 interface DataTableProps<TData, TValue> {
@@ -77,15 +76,14 @@ export function DataTable<TData, TValue>({
     <div className="flex flex-col gap-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         {searchKey ? (
-          <div className="relative w-full max-w-sm">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-            <Input
+          <div className="w-full max-w-sm">
+            <SearchInput
               placeholder={searchPlaceholder}
               value={(table.getColumn(searchKey)?.getFilterValue() as string) ?? ""}
               onChange={(event) =>
                 table.getColumn(searchKey)?.setFilterValue(event.target.value)
               }
-              className="pl-8 bg-background border-border text-foreground h-9 text-xs"
+              onClear={() => table.getColumn(searchKey)?.setFilterValue("")}
             />
           </div>
         ) : <div />}

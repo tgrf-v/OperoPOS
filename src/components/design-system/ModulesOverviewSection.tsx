@@ -9,6 +9,7 @@ import {
   Layers,
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { FeatureCard } from "@/components/common"
 
 export function ModulesOverviewSection() {
   const modules = [
@@ -76,32 +77,15 @@ export function ModulesOverviewSection() {
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {modules.map((m) => {
-            const Icon = m.icon
-            return (
-              <div
-                key={m.id}
-                className="flex flex-col justify-between rounded-lg border border-border p-3.5 bg-card hover:bg-muted/30 transition-colors"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex size-8 items-center justify-center rounded-md border border-border bg-muted/60 text-foreground">
-                      <Icon className="size-4" />
-                    </div>
-                    <span className="font-mono text-[11px] text-muted-foreground border border-border px-1.5 py-0.5 rounded">
-                      {m.status}
-                    </span>
-                  </div>
-                  <div className="text-xs font-semibold text-foreground">
-                    {m.name}
-                  </div>
-                  <div className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
-                    {m.description}
-                  </div>
-                </div>
-              </div>
-            )
-          })}
+          {modules.map((m) => (
+            <FeatureCard
+              key={m.id}
+              title={m.name}
+              description={m.description}
+              icon={m.icon}
+              tag={m.status}
+            />
+          ))}
         </div>
       </CardContent>
     </Card>

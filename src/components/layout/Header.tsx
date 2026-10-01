@@ -1,5 +1,5 @@
-import { Search, Database, Settings, Bell, Pill } from "lucide-react"
-import { Input } from "@/components/ui/input"
+import { Database, Settings, Bell, Pill } from "lucide-react"
+import { SearchInput } from "@/components/common"
 import { Button } from "@/components/ui/button"
 
 export function Header() {
@@ -21,13 +21,10 @@ export function Header() {
         </div>
 
         <div className="hidden md:flex items-center max-w-sm w-full mx-6">
-          <div className="relative w-full">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-            <Input
-              placeholder="Cari fitur, komponen, atau modul..."
-              className="pl-8 h-9 text-xs bg-muted/40 border-border"
-            />
-          </div>
+          <SearchInput
+            placeholder="Cari fitur, komponen, atau modul..."
+            className="bg-muted/40"
+          />
         </div>
 
         <div className="flex items-center gap-2">
