@@ -1,0 +1,400 @@
+import * as React from "react"
+import type { ColumnDef } from "@tanstack/react-table"
+import { Plus, ArrowUpDown, Building2, User } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Checkbox } from "@/components/ui/checkbox"
+import {
+  DataTable,
+  StatusBadge,
+  ActionModal,
+  FormSelect,
+} from "@/components/common"
+import { initialContacts, type Contact } from "@/data/mockData"
+
+export function ContactsModule() {
+  const [contacts, setContacts] = React.useState<Contact[]>(initialContacts)
+  const [roleFilter, setRoleFilter] = React.useState<"all" | "vendor" | "customer">("all")
+  const [isModalOpen, setIsModalOpen] = React.useState(false)
+
+  // Form states
+  const [name, setName] = React.useState("")
+  const [isCompany, setIsCompany] = React.useState(true)
+  const [role, setRole] = React.useState<"customer" | "vendor" | "both">("vendor")
+  const [email, setEmail] = React.useState("")
+  const [phone, setPhone] = React.useState("")
+  const [city, setCity] = React.useState("Jakarta")
+  const [address, setAddress] = React.useState("")
+  const [taxId, setTaxId] = React.useState("")
+  const [bankName, setBankName] = React.useState("")
+  const [bankAccount, setBankAccount] = React.useState("")
+
+  const filteredContacts = contacts.filter((c) => {
+    if (roleFilter === "all") return true
+    if (roleFilter === "vendor") return c.role === "vendor" || c.role === "both"
+    if (roleFilter === "customer") return c.role === "customer" || c.role === "both"
+    return true
+  })
+
+  const handleAddContact = () => {
+    if (!name.trim()) return
+
+    const newContact: Contact = {
+      id: `cont-${Date.now()}`,
+      name,
+      isCompany,
+      role,
+      email: email || "-",
+      phone: phone || "-",
+      city: city || "-",
+      address: address || "-",
+      taxId: taxId || "-",
+      bankName: bankName || "-",
+      bankAccount: bankAccount || "-",
+      totalTransactions: 0,
+      status: "active",
+    }
+
+    setContacts([newContact, ...contacts])
+    setIsModalOpen(false)
+    setName("")
+    setEmail("")
+    setPhone("")
+    setAddress("")
+  }
+
+  const columns: ColumnDef<Contact>[] = [
+    {
+      id: "select",
+      size: 40,
+      minSize: 40,
+      maxSize: 40,
+      header: ({ table }) => (
+        <div className="flex items-center justify-center">
+          <Checkbox
+            checked={table.getIsAllPageRowsSelected()}
+            indeterminate={table.getIsSomePageRowsSelected()}
+            onCheckedChange={(checked) => table.toggleAllPageRowsSelected(!!checked)}
+            aria-label="Pilih semua baris"
+          />
+        </div>
+      ),
+      cell: ({ row }) => (
+        <div className="flex items-center justify-center">
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(checked) => row.toggleSelected(!!checked)}
+            aria-label="Pilih baris"
+          />
+        </div>
+      ),
+      enableSorting: false,
+      enableResizing: false,
+    },
+    {
+      accessorKey: "name",
+      header: ({ column }) => (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          className="-ml-3 h-8 text-xs font-medium text-foreground hover:bg-muted"
+        >
+          Nama Rekanan / Bisnis
+          <ArrowUpDown className="ml-1 size-3" />
+        </Button>
+      ),
+      size: 240,
+      minSize: 180,
+      cell: ({ row }) => (
+        <div className="flex items-center gap-2 truncate">
+          {row.original.isCompany ? (
+            <Building2 className="size-3.5 text-muted-foreground shrink-0" />
+          ) : (
+            <User className="size-3.5 text-muted-foreground shrink-0" />
+          )}
+          <span className="font-semibold text-foreground text-xs truncate">
+            {row.getValue("name")}
+          </span>
+        </div>
+      ),
+    },
+    {
+      accessorKey: "role",
+      header: "Peran Rekanan",
+      size: 130,
+      minSize: 100,
+      cell: ({ row }) => {
+        const r = row.getValue("role") as string
+        return (
+          <StatusBadge
+            variant={r === "vendor" ? "warning" : r === "customer" ? "success" : "neutral"}
+          >
+            {r === "vendor" ? "Pemasok (PBF)" : r === "customer" ? "Pelanggan" : "Mitra Keduanya"}
+          </StatusBadge>
+        )
+      },
+    },
+    {
+      accessorKey: "phone",
+      header: "Telepon / WA",
+      size: 130,
+      minSize: 100,
+      cell: ({ row }) => (
+        <span className="font-mono text-xs text-foreground">
+          {row.getValue("phone")}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "email",
+      header: "Email",
+      size: 180,
+      minSize: 140,
+      cell: ({ row }) => (
+        <span className="text-xs text-muted-foreground truncate block">
+          {row.getValue("email")}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "city",
+      header: "Kota / Wilayah",
+      size: 130,
+      minSize: 100,
+      cell: ({ row }) => (
+        <span className="text-xs text-muted-foreground truncate block">
+          {row.getValue("city")}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "taxId",
+      header: "NPWP Fiskal",
+      size: 160,
+      minSize: 120,
+      cell: ({ row }) => (
+        <span className="font-mono text-[11px] text-muted-foreground truncate block">
+          {row.getValue("taxId") || "-"}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "totalTransactions",
+      header: () => <div className="text-right w-full pr-1 font-medium">Transaksi</div>,
+      size: 100,
+      minSize: 80,
+      cell: ({ row }) => (
+        <div className="text-right font-mono text-xs text-foreground pr-1">
+          {row.getValue("totalTransactions")} order
+        </div>
+      ),
+    },
+  ]
+
+  return (
+    <div className="flex flex-col gap-5">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
+            Direktori Kontak & Rekanan (Partners)
+          </h2>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Pusat master data tunggal untuk seluruh pemasok (PBF), pelanggan faskes, dokter, dan rekanan apotek.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            onClick={() => setIsModalOpen(true)}
+            className="h-8 text-xs bg-foreground text-background font-medium hover:bg-foreground/90"
+          >
+            <Plus className="size-3.5 mr-1.5" />
+            Tambah Rekanan Baru
+          </Button>
+        </div>
+      </div>
+
+      {/* Role Filter Tabs */}
+      <div className="flex items-center gap-1.5 border-b border-border pb-2">
+        <button
+          onClick={() => setRoleFilter("all")}
+          className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+            roleFilter === "all"
+              ? "bg-foreground text-background font-semibold"
+              : "text-muted-foreground hover:bg-muted"
+          }`}
+        >
+          Semua Rekanan ({contacts.length})
+        </button>
+        <button
+          onClick={() => setRoleFilter("vendor")}
+          className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+            roleFilter === "vendor"
+              ? "bg-foreground text-background font-semibold"
+              : "text-muted-foreground hover:bg-muted"
+          }`}
+        >
+          Pemasok / PBF ({contacts.filter((c) => c.role === "vendor" || c.role === "both").length})
+        </button>
+        <button
+          onClick={() => setRoleFilter("customer")}
+          className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+            roleFilter === "customer"
+              ? "bg-foreground text-background font-semibold"
+              : "text-muted-foreground hover:bg-muted"
+          }`}
+        >
+          Pelanggan & Faskes ({contacts.filter((c) => c.role === "customer" || c.role === "both").length})
+        </button>
+      </div>
+
+      {/* Main Data Table */}
+      <div className="bg-card border border-border rounded-lg p-4 shadow-xs">
+        <DataTable
+          columns={columns}
+          data={filteredContacts}
+          searchKey="name"
+          searchPlaceholder="Cari nama rekanan, PBF, atau instansi..."
+        />
+      </div>
+
+      {/* Add Contact Modal */}
+      <ActionModal
+        open={isModalOpen}
+        onOpenChange={setIsModalOpen}
+        title="Tambah Rekanan Bisnis Baru"
+        description="Daftarkan pemasok farmasi atau pelanggan institusi baru ke dalam direktori master."
+        confirmLabel="Simpan Rekanan"
+        confirmVariant="default"
+        onConfirm={handleAddContact}
+      >
+        <div className="space-y-3.5">
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setIsCompany(true)}
+              className={`p-2 rounded-md border text-xs font-semibold flex items-center justify-center gap-1.5 ${
+                isCompany
+                  ? "bg-foreground text-background border-foreground"
+                  : "border-border text-muted-foreground hover:bg-muted"
+              }`}
+            >
+              <Building2 className="size-3.5" />
+              Badan Usaha / PT / PBF
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsCompany(false)}
+              className={`p-2 rounded-md border text-xs font-semibold flex items-center justify-center gap-1.5 ${
+                !isCompany
+                  ? "bg-foreground text-background border-foreground"
+                  : "border-border text-muted-foreground hover:bg-muted"
+              }`}
+            >
+              <User className="size-3.5" />
+              Perorangan / Dokter
+            </button>
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-foreground">Nama Rekanan / Perusahaan *</label>
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Contoh: PT Anugrah Argon Medica"
+              className="text-xs h-9"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-foreground">Peran Utama</label>
+              <FormSelect
+                value={role}
+                onValueChange={(val) => setRole(val as "customer" | "vendor" | "both")}
+                options={[
+                  { value: "vendor", label: "Pemasok (PBF / Vendor)" },
+                  { value: "customer", label: "Pelanggan / Member" },
+                  { value: "both", label: "Keduanya (Vendor & Pelanggan)" },
+                ]}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-foreground">Kota</label>
+              <Input
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                placeholder="Jakarta Pusat"
+                className="text-xs h-9"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-foreground">Telepon / WhatsApp</label>
+              <Input
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="021-xxxxxxx"
+                className="text-xs h-9 font-mono"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-foreground">Email</label>
+              <Input
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="order@pbf.co.id"
+                className="text-xs h-9"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-foreground">Alamat Lengkap</label>
+            <Input
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="Jl. Gajah Mada No. 10..."
+              className="text-xs h-9"
+            />
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-foreground">NPWP (Tax ID)</label>
+              <Input
+                value={taxId}
+                onChange={(e) => setTaxId(e.target.value)}
+                placeholder="01.xxx.xxx.x-xxx.xxx"
+                className="text-xs h-9 font-mono"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-foreground">Nama Bank</label>
+              <Input
+                value={bankName}
+                onChange={(e) => setBankName(e.target.value)}
+                placeholder="BCA / Mandiri"
+                className="text-xs h-9"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-foreground">Nomor Rekening</label>
+              <Input
+                value={bankAccount}
+                onChange={(e) => setBankAccount(e.target.value)}
+                placeholder="1234567890"
+                className="text-xs h-9 font-mono"
+              />
+            </div>
+          </div>
+        </div>
+      </ActionModal>
+    </div>
+  )
+}
