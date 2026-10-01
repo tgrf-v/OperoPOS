@@ -1,0 +1,359 @@
+import * as React from "react"
+import type { ColumnDef } from "@tanstack/react-table"
+import {
+  Receipt,
+  ArrowUpDown,
+  CreditCard,
+} from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Checkbox } from "@/components/ui/checkbox"
+import {
+  DataTable,
+  StatusBadge,
+  ActionModal,
+  KeyValueRow,
+  FormSelect,
+} from "@/components/common"
+import { initialInvoices, type Invoice } from "@/data/mockData"
+
+export function InvoicingModule() {
+  const [invoices, setInvoices] = React.useState<Invoice[]>(initialInvoices)
+  const [invoiceType, setInvoiceType] = React.useState<"all" | "customer" | "vendor">("all")
+  const [selectedInvoice, setSelectedInvoice] = React.useState<Invoice | null>(null)
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = React.useState(false)
+  const [paymentAmount, setPaymentAmount] = React.useState<number>(0)
+  const [paymentMethod, setPaymentMethod] = React.useState("BCA - 2063001122")
+
+  const filteredInvoices = invoices.filter((inv) => {
+    if (invoiceType === "customer") return inv.type === "customer_invoice"
+    if (invoiceType === "vendor") return inv.type === "vendor_bill"
+    return true
+  })
+
+  // Totals
+  const totalReceivables = invoices
+    .filter((inv) => inv.type === "customer_invoice" && inv.status !== "paid")
+    .reduce((sum, inv) => sum + (inv.totalAmount - inv.paidAmount), 0)
+
+  const totalPayables = invoices
+    .filter((inv) => inv.type === "vendor_bill" && inv.status !== "paid")
+    .reduce((sum, inv) => sum + (inv.totalAmount - inv.paidAmount), 0)
+
+  const handleRegisterPayment = () => {
+    if (!selectedInvoice) return
+
+    setInvoices((prev) =>
+      prev.map((inv) => {
+        if (inv.id === selectedInvoice.id) {
+          const newPaid = inv.paidAmount + paymentAmount
+          const newStatus = newPaid >= inv.totalAmount ? "paid" : "partial"
+          return {
+            ...inv,
+            paidAmount: newPaid,
+            status: newStatus,
+            paymentMethod,
+          }
+        }
+        return inv
+      })
+    )
+
+    setIsPaymentModalOpen(false)
+  }
+
+  const columns: ColumnDef<Invoice>[] = [
+    {
+      id: "select",
+      size: 40,
+      minSize: 40,
+      maxSize: 40,
+      header: ({ table }) => (
+        <div className="flex items-center justify-center">
+          <Checkbox
+            checked={table.getIsAllPageRowsSelected()}
+            indeterminate={table.getIsSomePageRowsSelected()}
+            onCheckedChange={(checked) => table.toggleAllPageRowsSelected(!!checked)}
+            aria-label="Pilih semua baris"
+          />
+        </div>
+      ),
+      cell: ({ row }) => (
+        <div className="flex items-center justify-center">
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(checked) => row.toggleSelected(!!checked)}
+            aria-label="Pilih baris"
+          />
+        </div>
+      ),
+      enableSorting: false,
+      enableResizing: false,
+    },
+    {
+      accessorKey: "invoiceNumber",
+      header: "Nomor Faktur",
+      size: 150,
+      minSize: 120,
+      cell: ({ row }) => (
+        <span className="font-mono text-xs font-semibold text-foreground">
+          {row.getValue("invoiceNumber")}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "type",
+      header: "Tipe",
+      size: 130,
+      minSize: 100,
+      cell: ({ row }) => {
+        const isCustomer = row.getValue("type") === "customer_invoice"
+        return (
+          <span className="text-[11px] font-medium text-foreground">
+            {isCustomer ? "Faktur Pelanggan" : "Tagihan Vendor"}
+          </span>
+        )
+      },
+    },
+    {
+      accessorKey: "partnerName",
+      header: ({ column }) => (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          className="-ml-3 h-8 text-xs font-medium text-foreground hover:bg-muted"
+        >
+          Rekanan / Mitra
+          <ArrowUpDown className="ml-1 size-3" />
+        </Button>
+      ),
+      size: 240,
+      minSize: 180,
+      cell: ({ row }) => (
+        <div className="font-medium text-foreground text-xs truncate">
+          {row.getValue("partnerName")}
+        </div>
+      ),
+    },
+    {
+      accessorKey: "invoiceDate",
+      header: "Tanggal",
+      size: 110,
+      minSize: 90,
+      cell: ({ row }) => (
+        <span className="font-mono text-xs text-muted-foreground">
+          {row.getValue("invoiceDate")}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "dueDate",
+      header: "Jatuh Tempo",
+      size: 110,
+      minSize: 90,
+      cell: ({ row }) => (
+        <span className="font-mono text-xs text-muted-foreground">
+          {row.getValue("dueDate")}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "totalAmount",
+      header: () => <div className="text-right w-full pr-1 font-medium">Nilai Total</div>,
+      size: 130,
+      minSize: 100,
+      cell: ({ row }) => {
+        const amount = parseFloat(row.getValue("totalAmount"))
+        const formatted = new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          maximumFractionDigits: 0,
+        }).format(amount)
+        return <div className="text-right font-mono font-semibold text-xs text-foreground pr-1">{formatted}</div>
+      },
+    },
+    {
+      accessorKey: "status",
+      header: "Status Tagihan",
+      size: 120,
+      minSize: 100,
+      cell: ({ row }) => {
+        const s = row.getValue("status") as string
+        if (s === "paid") return <StatusBadge variant="success">Lunas (Paid)</StatusBadge>
+        if (s === "partial") return <StatusBadge variant="warning">Parsial</StatusBadge>
+        if (s === "posted") return <StatusBadge variant="neutral">Posted</StatusBadge>
+        return <StatusBadge variant="neutral">Draft</StatusBadge>
+      },
+    },
+    {
+      id: "paymentAction",
+      header: "Aksi",
+      size: 110,
+      minSize: 90,
+      cell: ({ row }) => {
+        const isPaid = row.original.status === "paid"
+        return (
+          <Button
+            size="sm"
+            variant={isPaid ? "outline" : "default"}
+            disabled={isPaid}
+            onClick={() => {
+              setSelectedInvoice(row.original)
+              setPaymentAmount(row.original.totalAmount - row.original.paidAmount)
+              setIsPaymentModalOpen(true)
+            }}
+            className="h-7 px-2.5 text-[11px]"
+          >
+            {isPaid ? "Lunas" : "Bayar"}
+          </Button>
+        )
+      },
+    },
+  ]
+
+  return (
+    <div className="flex flex-col gap-5">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
+            Faktur & Penagihan Finansial (Invoicing)
+          </h2>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Pengelolaan faktur pelanggan, tagihan hutang vendor dengan validasi 3-way matching, dan registrasi pembayaran kas/bank.
+          </p>
+        </div>
+      </div>
+
+      {/* KPI Cards: Receivables & Payables */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="p-4 rounded-lg border border-border bg-card flex items-center justify-between">
+          <div>
+            <div className="text-xs text-muted-foreground font-medium">Total Piutang Belum Terbayar (Receivables)</div>
+            <div className="text-xl font-bold font-mono text-foreground mt-1">
+              Rp {totalReceivables.toLocaleString("id-ID")}
+            </div>
+            <div className="text-[11px] text-muted-foreground mt-0.5">Dari tagihan pelanggan dan faskes</div>
+          </div>
+          <div className="size-10 rounded-md border border-border bg-muted/60 flex items-center justify-center text-foreground">
+            <Receipt className="size-5 text-emerald-600" />
+          </div>
+        </div>
+
+        <div className="p-4 rounded-lg border border-border bg-card flex items-center justify-between">
+          <div>
+            <div className="text-xs text-muted-foreground font-medium">Total Hutang Pemasok (Payables)</div>
+            <div className="text-xl font-bold font-mono text-foreground mt-1">
+              Rp {totalPayables.toLocaleString("id-ID")}
+            </div>
+            <div className="text-[11px] text-muted-foreground mt-0.5">Kewajiban pembayaran PBF terverifikasi</div>
+          </div>
+          <div className="size-10 rounded-md border border-border bg-muted/60 flex items-center justify-center text-foreground">
+            <CreditCard className="size-5 text-foreground" />
+          </div>
+        </div>
+      </div>
+
+      {/* Filter Tabs */}
+      <div className="flex items-center gap-1.5 border-b border-border pb-2">
+        <button
+          onClick={() => setInvoiceType("all")}
+          className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+            invoiceType === "all"
+              ? "bg-foreground text-background font-semibold"
+              : "text-muted-foreground hover:bg-muted"
+          }`}
+        >
+          Semua Dokumen ({invoices.length})
+        </button>
+        <button
+          onClick={() => setInvoiceType("customer")}
+          className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+            invoiceType === "customer"
+              ? "bg-foreground text-background font-semibold"
+              : "text-muted-foreground hover:bg-muted"
+          }`}
+        >
+          Faktur Pelanggan ({invoices.filter((i) => i.type === "customer_invoice").length})
+        </button>
+        <button
+          onClick={() => setInvoiceType("vendor")}
+          className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+            invoiceType === "vendor"
+              ? "bg-foreground text-background font-semibold"
+              : "text-muted-foreground hover:bg-muted"
+          }`}
+        >
+          Tagihan Pemasok PBF ({invoices.filter((i) => i.type === "vendor_bill").length})
+        </button>
+      </div>
+
+      {/* Main Data Table */}
+      <div className="bg-card border border-border rounded-lg p-4 shadow-xs">
+        <DataTable
+          columns={columns}
+          data={filteredInvoices}
+          searchKey="partnerName"
+          searchPlaceholder="Cari berdasarkan nama rekanan atau nomor faktur..."
+        />
+      </div>
+
+      {/* Register Payment Modal */}
+      {selectedInvoice && (
+        <ActionModal
+          open={isPaymentModalOpen}
+          onOpenChange={setIsPaymentModalOpen}
+          title="Registrasi Pembayaran Tagihan"
+          description={`Dokumen: ${selectedInvoice.invoiceNumber} | Rekanan: ${selectedInvoice.partnerName}`}
+          confirmLabel="Konfirmasi Pembayaran"
+          onConfirm={handleRegisterPayment}
+        >
+          <div className="space-y-4">
+            <div className="p-3 rounded-md border border-border bg-muted/20 text-xs space-y-1.5">
+              <KeyValueRow
+                label="Total Tagihan"
+                value={`Rp ${selectedInvoice.totalAmount.toLocaleString("id-ID")}`}
+                isMono
+              />
+              <KeyValueRow
+                label="Sudah Dibayar"
+                value={`Rp ${selectedInvoice.paidAmount.toLocaleString("id-ID")}`}
+                isMono
+              />
+              <KeyValueRow
+                label="Sisa Tagihan (Amount Due)"
+                value={`Rp ${(selectedInvoice.totalAmount - selectedInvoice.paidAmount).toLocaleString("id-ID")}`}
+                isTotal
+                isMono
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-foreground">Nominal Pembayaran (Rp) *</label>
+              <Input
+                type="number"
+                value={paymentAmount}
+                onChange={(e) => setPaymentAmount(Number(e.target.value))}
+                className="h-9 font-mono text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-foreground">Akun Kas / Rekening Bank *</label>
+              <FormSelect
+                value={paymentMethod}
+                onValueChange={(val) => setPaymentMethod(val)}
+                options={[
+                  { value: "BCA - 2063001122", label: "BCA Operasional (206-300-1122)" },
+                  { value: "Mandiri - 1230098765431", label: "Mandiri Farmasi (123-00-9876543-1)" },
+                  { value: "Kas Kasir Tunai", label: "Kas Laci Kasir Tunai (Cash IDR)" },
+                ]}
+              />
+            </div>
+          </div>
+        </ActionModal>
+      )}
+    </div>
+  )
+}
