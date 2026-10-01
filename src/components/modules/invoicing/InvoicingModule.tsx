@@ -228,7 +228,7 @@ export function InvoicingModule() {
 
       {/* KPI Cards: Receivables & Payables */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="p-4 rounded-lg border border-border bg-card flex items-center justify-between">
+        <div className="p-3.5 rounded-lg border border-border bg-card flex items-center justify-between">
           <div>
             <div className="text-xs text-muted-foreground font-medium">Total Piutang Belum Terbayar (Receivables)</div>
             <div className="text-xl font-bold font-mono text-foreground mt-1">
@@ -236,12 +236,10 @@ export function InvoicingModule() {
             </div>
             <div className="text-[11px] text-muted-foreground mt-0.5">Dari tagihan pelanggan dan faskes</div>
           </div>
-          <div className="size-10 rounded-md border border-border bg-muted/60 flex items-center justify-center text-foreground">
-            <Receipt className="size-5 text-emerald-600" />
-          </div>
+          <Receipt className="size-5 text-emerald-600 shrink-0" />
         </div>
 
-        <div className="p-4 rounded-lg border border-border bg-card flex items-center justify-between">
+        <div className="p-3.5 rounded-lg border border-border bg-card flex items-center justify-between">
           <div>
             <div className="text-xs text-muted-foreground font-medium">Total Hutang Pemasok (Payables)</div>
             <div className="text-xl font-bold font-mono text-foreground mt-1">
@@ -249,9 +247,7 @@ export function InvoicingModule() {
             </div>
             <div className="text-[11px] text-muted-foreground mt-0.5">Kewajiban pembayaran PBF terverifikasi</div>
           </div>
-          <div className="size-10 rounded-md border border-border bg-muted/60 flex items-center justify-center text-foreground">
-            <CreditCard className="size-5 text-foreground" />
-          </div>
+          <CreditCard className="size-5 text-muted-foreground shrink-0" />
         </div>
       </div>
 

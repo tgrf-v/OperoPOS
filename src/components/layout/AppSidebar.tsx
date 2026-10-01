@@ -20,7 +20,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar"
 import { OperoLogo, OperoIcon } from "@/components/common"
@@ -106,15 +105,14 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
 
   return (
     <Sidebar collapsible="icon" className="border-r border-border bg-card">
-      <SidebarHeader className="border-b border-border/60 p-3 h-14 flex items-center justify-between">
+      <SidebarHeader className="border-b border-border/60 p-3 h-14 flex items-center">
         {isCollapsed ? (
           <div className="mx-auto" title="OperoPOS">
             <OperoIcon size={28} />
           </div>
         ) : (
-          <div className="flex items-center justify-between w-full">
+          <div className="flex items-center px-1">
             <OperoLogo size="md" variant="full" />
-            <SidebarTrigger className="h-7 w-7 text-muted-foreground hover:text-foreground" />
           </div>
         )}
       </SidebarHeader>
@@ -246,16 +244,17 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
 
       <SidebarFooter className="border-t border-border/60 p-2.5">
         {isCollapsed ? (
-          <div className="flex flex-col items-center py-1">
-            <SidebarTrigger className="h-8 w-8 mx-auto text-muted-foreground hover:text-foreground" />
+          <div className="flex items-center justify-center py-1" title="apt. Nurul Aini (Apoteker Pengelola)">
+            <div className="size-7 rounded-full bg-muted border border-border flex items-center justify-center text-[10px] font-semibold text-foreground">
+              NA
+            </div>
           </div>
         ) : (
-          <div className="flex items-center justify-between px-2 py-1">
+          <div className="flex items-center px-2 py-1">
             <div className="flex flex-col">
               <span className="text-xs font-semibold text-foreground">apt. Nurul Aini</span>
               <span className="text-[10px] text-muted-foreground">Apoteker Pengelola</span>
             </div>
-            <SidebarTrigger className="h-7 w-7 text-muted-foreground hover:text-foreground" />
           </div>
         )}
       </SidebarFooter>

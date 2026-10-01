@@ -26,7 +26,8 @@ export function AppHeader({ activePage }: AppHeaderProps) {
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/95 backdrop-blur px-4 sm:px-6">
       <div className="flex items-center gap-3">
-        <SidebarTrigger className="h-8 w-8 text-muted-foreground hover:text-foreground md:hidden" />
+        <SidebarTrigger className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" />
+        <div className="h-4 w-px bg-border hidden sm:block" />
         <div className="flex flex-col">
           <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
             <span>OperoPOS</span>
