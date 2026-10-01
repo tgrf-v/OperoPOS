@@ -267,3 +267,29 @@ Renderer konten teknis berbasis AST TanStack Markdown yang aman dan deterministi
 ```tsx
 <MarkdownRenderer content={markdownText} />
 ```
+
+---
+
+### 12. FormSelect
+Komponen pengganti elemen HTML native `<select>` berbasis Base UI / shadcn/ui Select, mematuhi aturan strict arsitektur UI OperoPOS.
+
+- **File**: `src/components/common/FormSelect.tsx`
+- **Props**:
+  - `value`: `string`
+  - `onValueChange`: `(value: string) => void`
+  - `options`: `{ value: string; label: string }[]`
+  - `placeholder?`: `string` (default: "Pilih opsi...")
+  - `className?`: `string`
+  - `disabled?`: `boolean`
+
+```tsx
+<FormSelect
+  value={selectedOption}
+  onValueChange={setSelectedOption}
+  options={[
+    { value: "vendor", label: "Pemasok (PBF)" },
+    { value: "customer", label: "Pelanggan / Member" },
+  ]}
+  placeholder="Pilih tipe..."
+/>
+```
