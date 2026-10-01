@@ -1,24 +1,17 @@
-import { Database, Settings, Bell, Pill } from "lucide-react"
-import { SearchInput } from "@/components/common"
+import { Database, Settings, Bell } from "lucide-react"
+import { SearchInput, OperoLogo } from "@/components/common"
 import { Button } from "@/components/ui/button"
 
 export function Header() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background">
       <div className="flex h-14 items-center justify-between px-6">
-        <div className="flex items-center gap-3">
-          <div className="flex size-9 items-center justify-center rounded-md border border-border bg-foreground text-background">
-            <Pill className="size-5" />
-          </div>
-          <div>
-            <div className="text-sm font-semibold tracking-tight text-foreground">
-              PosApotek
-            </div>
-            <div className="text-xs text-muted-foreground">
-              Design System & Business Suite
-            </div>
-          </div>
-        </div>
+        <OperoLogo
+          size="md"
+          variant="full"
+          showSubtitle
+          subtitle="Design System & Business Suite"
+        />
 
         <div className="hidden md:flex items-center max-w-sm w-full mx-6">
           <SearchInput

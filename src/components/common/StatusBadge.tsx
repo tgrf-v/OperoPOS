@@ -9,7 +9,7 @@ export interface StatusBadgeProps {
 }
 
 const variantStyles: Record<StatusBadgeVariant, string> = {
-  success: "bg-foreground text-background font-medium",
+  success: "bg-emerald-600 text-white font-medium",
   warning: "border border-border bg-muted text-foreground font-medium",
   danger: "bg-red-600 text-white font-medium",
   neutral: "border border-border bg-muted/60 text-muted-foreground font-normal",
