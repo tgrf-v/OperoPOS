@@ -15,7 +15,6 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -41,7 +40,7 @@ interface AppSidebarProps {
 }
 
 export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
-  const mainNav = [
+  const navItems = [
     {
       id: "dashboard" as PageId,
       title: "Dashboard",
@@ -55,9 +54,6 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
       badge: "Layar Kasir",
       highlight: true,
     },
-  ]
-
-  const operationsNav = [
     {
       id: "products" as PageId,
       title: "Katalog Obat & Produk",
@@ -83,9 +79,6 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
       title: "Faktur & Penagihan",
       icon: Receipt,
     },
-  ]
-
-  const managementNav = [
     {
       id: "employees" as PageId,
       title: "Karyawan & HR",
@@ -101,9 +94,9 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
 
   return (
     <Sidebar collapsible="icon" className="border-r border-border bg-card">
-      <SidebarHeader className="border-b border-border/60 px-2.5 h-14 flex flex-row items-center justify-start overflow-hidden">
-        <div className="flex items-center gap-2.5 overflow-hidden w-full">
-          <div className="shrink-0 flex items-center justify-center size-8" title="OperoPOS">
+      <SidebarHeader className="border-b border-border/60 h-14 p-0 flex flex-row items-center overflow-hidden">
+        <div className="flex items-center gap-2.5 overflow-hidden w-full px-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:justify-center">
+          <div className="shrink-0 flex items-center justify-center size-8 group-data-[collapsible=icon]:mx-auto" title="OperoPOS">
             <OperoIcon size={28} />
           </div>
           <div className="flex flex-col min-w-0 transition-all duration-300 ease-in-out group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0 overflow-hidden whitespace-nowrap">
@@ -115,15 +108,11 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-2 py-3 gap-4">
-        {/* Menu Utama */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] font-semibold text-muted-foreground tracking-wider uppercase px-2 mb-1">
-            Menu Utama
-          </SidebarGroupLabel>
+      <SidebarContent className="p-0 overflow-hidden">
+        <SidebarGroup className="p-2">
           <SidebarGroupContent>
-            <SidebarMenu>
-              {mainNav.map((item) => {
+            <SidebarMenu className="gap-1">
+              {navItems.map((item) => {
                 const Icon = item.icon
                 const isActive = activePage === item.id
                 return (
@@ -146,72 +135,6 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
                           POS
                         </span>
                       )}
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        {/* Operasional Bisnis */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] font-semibold text-muted-foreground tracking-wider uppercase px-2 mb-1">
-            Operasional
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {operationsNav.map((item) => {
-                const Icon = item.icon
-                const isActive = activePage === item.id
-                return (
-                  <SidebarMenuItem key={item.id}>
-                    <SidebarMenuButton
-                      isActive={isActive}
-                      onClick={() => onSelectPage(item.id)}
-                      tooltip={item.title}
-                      className={cn(
-                        "h-9 px-2.5 font-medium transition-colors text-xs",
-                        isActive
-                          ? "bg-sidebar-accent text-foreground font-semibold hover:bg-sidebar-accent hover:text-foreground"
-                          : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
-                      )}
-                    >
-                      <Icon className={cn("size-4 shrink-0", isActive ? "text-foreground" : "text-muted-foreground group-hover/menu-button:text-foreground")} />
-                      <span className="truncate">{item.title}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        {/* Manajemen & Dokumentasi */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] font-semibold text-muted-foreground tracking-wider uppercase px-2 mb-1">
-            Sistem & HR
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {managementNav.map((item) => {
-                const Icon = item.icon
-                const isActive = activePage === item.id
-                return (
-                  <SidebarMenuItem key={item.id}>
-                    <SidebarMenuButton
-                      isActive={isActive}
-                      onClick={() => onSelectPage(item.id)}
-                      tooltip={item.title}
-                      className={cn(
-                        "h-9 px-2.5 font-medium transition-colors text-xs",
-                        isActive
-                          ? "bg-sidebar-accent text-foreground font-semibold hover:bg-sidebar-accent hover:text-foreground"
-                          : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
-                      )}
-                    >
-                      <Icon className={cn("size-4 shrink-0", isActive ? "text-foreground" : "text-muted-foreground group-hover/menu-button:text-foreground")} />
-                      <span className="truncate">{item.title}</span>
                       {item.badge && (
                         <span className="ml-auto font-mono text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground shrink-0 group-data-[collapsible=icon]:hidden">
                           {item.badge}
@@ -226,10 +149,12 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-border/60 p-2 overflow-hidden">
-        <div className="flex items-center gap-2.5 px-1 py-1 overflow-hidden" title="apt. Nurul Aini (Apoteker Pengelola)">
-          <div className="size-7 shrink-0 rounded-full bg-muted border border-border flex items-center justify-center text-[10px] font-semibold text-foreground">
-            NA
+      <SidebarFooter className="border-t border-border/60 h-14 p-0 flex flex-row items-center overflow-hidden">
+        <div className="flex items-center gap-2.5 overflow-hidden w-full px-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:justify-center" title="apt. Nurul Aini (Apoteker Pengelola)">
+          <div className="size-8 shrink-0 flex items-center justify-center group-data-[collapsible=icon]:mx-auto">
+            <div className="size-7 rounded-full bg-muted border border-border flex items-center justify-center text-[10px] font-semibold text-foreground">
+              NA
+            </div>
           </div>
           <div className="flex flex-col min-w-0 transition-all duration-300 ease-in-out group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0 overflow-hidden whitespace-nowrap">
             <span className="text-xs font-semibold text-foreground truncate">apt. Nurul Aini</span>
