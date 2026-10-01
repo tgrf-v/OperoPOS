@@ -105,13 +105,13 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
 
   return (
     <Sidebar collapsible="icon" className="border-r border-border bg-card">
-      <SidebarHeader className="border-b border-border/60 p-3 h-14 flex items-center">
+      <SidebarHeader className="border-b border-border/60 px-3 py-0 h-14 flex flex-row items-center justify-start">
         {isCollapsed ? (
           <div className="mx-auto" title="OperoPOS">
             <OperoIcon size={28} />
           </div>
         ) : (
-          <div className="flex items-center px-1">
+          <div className="flex items-center">
             <OperoLogo size="md" variant="full" />
           </div>
         )}
@@ -139,16 +139,16 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
                       className={cn(
                         "h-9 px-2.5 font-medium transition-colors text-xs",
                         isActive
-                          ? "bg-foreground text-background font-semibold hover:bg-foreground/90 hover:text-background"
-                          : "text-foreground/80 hover:bg-muted/60 hover:text-foreground"
+                          ? "bg-sidebar-accent text-foreground font-semibold hover:bg-sidebar-accent hover:text-foreground"
+                          : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
                       )}
                     >
-                      <Icon className={cn("size-4 shrink-0", isActive ? "text-background" : "text-foreground")} />
+                      <Icon className={cn("size-4 shrink-0", isActive ? "text-foreground" : "text-muted-foreground group-hover/menu-button:text-foreground")} />
                       {!isCollapsed && (
                         <div className="flex items-center justify-between w-full">
                           <span>{item.title}</span>
                           {item.highlight && !isActive && (
-                            <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-emerald-600/10 text-emerald-600 border border-emerald-600/20 font-semibold">
+                            <span className="font-mono text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground font-medium">
                               POS
                             </span>
                           )}
@@ -183,11 +183,11 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
                       className={cn(
                         "h-9 px-2.5 font-medium transition-colors text-xs",
                         isActive
-                          ? "bg-foreground text-background font-semibold hover:bg-foreground/90 hover:text-background"
-                          : "text-foreground/80 hover:bg-muted/60 hover:text-foreground"
+                          ? "bg-sidebar-accent text-foreground font-semibold hover:bg-sidebar-accent hover:text-foreground"
+                          : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
                       )}
                     >
-                      <Icon className={cn("size-4 shrink-0", isActive ? "text-background" : "text-muted-foreground")} />
+                      <Icon className={cn("size-4 shrink-0", isActive ? "text-foreground" : "text-muted-foreground group-hover/menu-button:text-foreground")} />
                       {!isCollapsed && <span>{item.title}</span>}
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -218,11 +218,11 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
                       className={cn(
                         "h-9 px-2.5 font-medium transition-colors text-xs",
                         isActive
-                          ? "bg-foreground text-background font-semibold hover:bg-foreground/90 hover:text-background"
-                          : "text-foreground/80 hover:bg-muted/60 hover:text-foreground"
+                          ? "bg-sidebar-accent text-foreground font-semibold hover:bg-sidebar-accent hover:text-foreground"
+                          : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
                       )}
                     >
-                      <Icon className={cn("size-4 shrink-0", isActive ? "text-background" : "text-muted-foreground")} />
+                      <Icon className={cn("size-4 shrink-0", isActive ? "text-foreground" : "text-muted-foreground group-hover/menu-button:text-foreground")} />
                       {!isCollapsed && (
                         <div className="flex items-center justify-between w-full">
                           <span>{item.title}</span>
