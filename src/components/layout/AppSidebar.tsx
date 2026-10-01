@@ -20,9 +20,8 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  useSidebar,
 } from "@/components/ui/sidebar"
-import { OperoLogo, OperoIcon } from "@/components/common"
+import { OperoIcon } from "@/components/common"
 import { cn } from "@/lib/utils"
 
 export type PageId =
@@ -42,9 +41,6 @@ interface AppSidebarProps {
 }
 
 export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
-  const { state } = useSidebar()
-  const isCollapsed = state === "collapsed"
-
   const mainNav = [
     {
       id: "dashboard" as PageId,
@@ -105,26 +101,26 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
 
   return (
     <Sidebar collapsible="icon" className="border-r border-border bg-card">
-      <SidebarHeader className="border-b border-border/60 px-3 py-0 h-14 flex flex-row items-center justify-start">
-        {isCollapsed ? (
-          <div className="mx-auto" title="OperoPOS">
+      <SidebarHeader className="border-b border-border/60 px-2.5 h-14 flex flex-row items-center justify-start overflow-hidden">
+        <div className="flex items-center gap-2.5 overflow-hidden w-full">
+          <div className="shrink-0 flex items-center justify-center size-8" title="OperoPOS">
             <OperoIcon size={28} />
           </div>
-        ) : (
-          <div className="flex items-center">
-            <OperoLogo size="md" variant="full" />
+          <div className="flex flex-col min-w-0 transition-all duration-300 ease-in-out group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0 overflow-hidden whitespace-nowrap">
+            <div className="font-bold text-lg tracking-tight leading-none flex items-center">
+              <span className="text-slate-700 dark:text-slate-200">Opero</span>
+              <span className="text-emerald-600 dark:text-emerald-400">POS</span>
+            </div>
           </div>
-        )}
+        </div>
       </SidebarHeader>
 
       <SidebarContent className="px-2 py-3 gap-4">
         {/* Menu Utama */}
         <SidebarGroup>
-          {!isCollapsed && (
-            <SidebarGroupLabel className="text-[11px] font-semibold text-muted-foreground tracking-wider uppercase px-2 mb-1">
-              Menu Utama
-            </SidebarGroupLabel>
-          )}
+          <SidebarGroupLabel className="text-[11px] font-semibold text-muted-foreground tracking-wider uppercase px-2 mb-1">
+            Menu Utama
+          </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {mainNav.map((item) => {
@@ -144,15 +140,11 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
                       )}
                     >
                       <Icon className={cn("size-4 shrink-0", isActive ? "text-foreground" : "text-muted-foreground group-hover/menu-button:text-foreground")} />
-                      {!isCollapsed && (
-                        <div className="flex items-center justify-between w-full">
-                          <span>{item.title}</span>
-                          {item.highlight && !isActive && (
-                            <span className="font-mono text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground font-medium">
-                              POS
-                            </span>
-                          )}
-                        </div>
+                      <span className="truncate">{item.title}</span>
+                      {item.highlight && !isActive && (
+                        <span className="ml-auto font-mono text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground font-medium shrink-0 group-data-[collapsible=icon]:hidden">
+                          POS
+                        </span>
                       )}
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -164,11 +156,9 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
 
         {/* Operasional Bisnis */}
         <SidebarGroup>
-          {!isCollapsed && (
-            <SidebarGroupLabel className="text-[11px] font-semibold text-muted-foreground tracking-wider uppercase px-2 mb-1">
-              Operasional
-            </SidebarGroupLabel>
-          )}
+          <SidebarGroupLabel className="text-[11px] font-semibold text-muted-foreground tracking-wider uppercase px-2 mb-1">
+            Operasional
+          </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {operationsNav.map((item) => {
@@ -188,7 +178,7 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
                       )}
                     >
                       <Icon className={cn("size-4 shrink-0", isActive ? "text-foreground" : "text-muted-foreground group-hover/menu-button:text-foreground")} />
-                      {!isCollapsed && <span>{item.title}</span>}
+                      <span className="truncate">{item.title}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 )
@@ -199,11 +189,9 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
 
         {/* Manajemen & Dokumentasi */}
         <SidebarGroup>
-          {!isCollapsed && (
-            <SidebarGroupLabel className="text-[11px] font-semibold text-muted-foreground tracking-wider uppercase px-2 mb-1">
-              Sistem & HR
-            </SidebarGroupLabel>
-          )}
+          <SidebarGroupLabel className="text-[11px] font-semibold text-muted-foreground tracking-wider uppercase px-2 mb-1">
+            Sistem & HR
+          </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {managementNav.map((item) => {
@@ -223,15 +211,11 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
                       )}
                     >
                       <Icon className={cn("size-4 shrink-0", isActive ? "text-foreground" : "text-muted-foreground group-hover/menu-button:text-foreground")} />
-                      {!isCollapsed && (
-                        <div className="flex items-center justify-between w-full">
-                          <span>{item.title}</span>
-                          {item.badge && (
-                            <span className="font-mono text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground">
-                              {item.badge}
-                            </span>
-                          )}
-                        </div>
+                      <span className="truncate">{item.title}</span>
+                      {item.badge && (
+                        <span className="ml-auto font-mono text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground shrink-0 group-data-[collapsible=icon]:hidden">
+                          {item.badge}
+                        </span>
                       )}
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -242,21 +226,16 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-border/60 p-2.5">
-        {isCollapsed ? (
-          <div className="flex items-center justify-center py-1" title="apt. Nurul Aini (Apoteker Pengelola)">
-            <div className="size-7 rounded-full bg-muted border border-border flex items-center justify-center text-[10px] font-semibold text-foreground">
-              NA
-            </div>
+      <SidebarFooter className="border-t border-border/60 p-2 overflow-hidden">
+        <div className="flex items-center gap-2.5 px-1 py-1 overflow-hidden" title="apt. Nurul Aini (Apoteker Pengelola)">
+          <div className="size-7 shrink-0 rounded-full bg-muted border border-border flex items-center justify-center text-[10px] font-semibold text-foreground">
+            NA
           </div>
-        ) : (
-          <div className="flex items-center px-2 py-1">
-            <div className="flex flex-col">
-              <span className="text-xs font-semibold text-foreground">apt. Nurul Aini</span>
-              <span className="text-[10px] text-muted-foreground">Apoteker Pengelola</span>
-            </div>
+          <div className="flex flex-col min-w-0 transition-all duration-300 ease-in-out group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0 overflow-hidden whitespace-nowrap">
+            <span className="text-xs font-semibold text-foreground truncate">apt. Nurul Aini</span>
+            <span className="text-[10px] text-muted-foreground truncate">Apoteker Pengelola</span>
           </div>
-        )}
+        </div>
       </SidebarFooter>
     </Sidebar>
   )
