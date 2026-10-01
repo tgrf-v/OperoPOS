@@ -48,37 +48,37 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
     },
     {
       id: "pos" as PageId,
-      title: "Point of Sale (Kasir)",
+      title: "POS",
       icon: ShoppingCart,
     },
     {
       id: "products" as PageId,
-      title: "Katalog Obat & Produk",
+      title: "Produk",
       icon: Pill,
     },
     {
       id: "contacts" as PageId,
-      title: "Kontak & Rekanan",
+      title: "Kontak",
       icon: Users,
     },
     {
       id: "purchasing" as PageId,
-      title: "Pengadaan (Purchasing)",
+      title: "Pembelian",
       icon: Truck,
     },
     {
       id: "inventory" as PageId,
-      title: "Stok Persediaan",
+      title: "Persediaan",
       icon: Boxes,
     },
     {
       id: "invoicing" as PageId,
-      title: "Faktur & Penagihan",
+      title: "Penagihan",
       icon: Receipt,
     },
     {
       id: "employees" as PageId,
-      title: "Karyawan & HR",
+      title: "Karyawan",
       icon: UserCheck,
     },
     {

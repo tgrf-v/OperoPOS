@@ -8,33 +8,28 @@ interface AppHeaderProps {
   activePage: PageId
 }
 
-const pageTitles: Record<PageId, { title: string; category: string }> = {
-  dashboard: { title: "Dashboard & Analitik", category: "Utama" },
-  pos: { title: "Point of Sale (Kasir)", category: "Utama" },
-  products: { title: "Katalog Obat & Produk", category: "Operasional" },
-  contacts: { title: "Kontak & Rekanan", category: "Operasional" },
-  purchasing: { title: "Pengadaan (Purchasing)", category: "Operasional" },
-  inventory: { title: "Stok Persediaan", category: "Operasional" },
-  invoicing: { title: "Faktur & Penagihan", category: "Operasional" },
-  employees: { title: "Karyawan & HR", category: "Sistem & HR" },
-  "design-system": { title: "Design System Showcase & AST", category: "Dokumentasi" },
+const pageTitles: Record<PageId, { title: string }> = {
+  dashboard: { title: "Dashboard" },
+  pos: { title: "POS" },
+  products: { title: "Produk" },
+  contacts: { title: "Kontak" },
+  purchasing: { title: "Pembelian" },
+  inventory: { title: "Persediaan" },
+  invoicing: { title: "Penagihan" },
+  employees: { title: "Karyawan" },
+  "design-system": { title: "Design System Showcase & AST" },
 }
 
 export function AppHeader({ activePage }: AppHeaderProps) {
-  const current = pageTitles[activePage] || { title: "OperoPOS", category: "App" }
+  const current = pageTitles[activePage] || { title: "OperoPOS" }
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/95 backdrop-blur px-4 sm:px-6">
       <div className="flex items-center gap-3">
         <SidebarTrigger className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" />
         <div className="h-4 w-px bg-border hidden sm:block" />
-        <div className="flex flex-col">
-          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-            <span>OperoPOS</span>
-            <span>/</span>
-            <span>{current.category}</span>
-          </div>
-          <h1 className="text-sm font-semibold text-foreground tracking-tight leading-none mt-0.5">
+        <div className="flex flex-col justify-center">
+          <h1 className="text-sm font-semibold text-foreground tracking-tight leading-none">
             {current.title}
           </h1>
         </div>
