@@ -72,55 +72,73 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
     },
   ]
 
-  // Monthly Orders data for Vertical Bar Chart
+  // Monthly Orders data for Vertical Bar Chart (6 Bulan: Mei 2026 - Oktober 2026)
   const monthlyOrders = [
+    {
+      month: "Mei 2026",
+      orders: 1340,
+      x: 85,
+      barX: 64,
+      barY: 68,
+      barHeight: 112,
+      isCurrentMonth: false,
+    },
+    {
+      month: "Juni 2026",
+      orders: 1520,
+      x: 165,
+      barX: 144,
+      barY: 53,
+      barHeight: 127,
+      isCurrentMonth: false,
+    },
     {
       month: "Juli 2026",
       orders: 1480,
-      x: 75,
-      barX: 47,
-      barY: 52,
+      x: 245,
+      barX: 224,
+      barY: 57,
       barHeight: 123,
       isCurrentMonth: false,
     },
     {
       month: "Agustus 2026",
       orders: 1620,
-      x: 180,
-      barX: 152,
-      barY: 40,
+      x: 325,
+      barX: 304,
+      barY: 45,
       barHeight: 135,
       isCurrentMonth: false,
     },
     {
       month: "September 2026",
       orders: 1610,
-      x: 285,
-      barX: 257,
-      barY: 41,
+      x: 405,
+      barX: 384,
+      barY: 46,
       barHeight: 134,
       isCurrentMonth: false,
     },
     {
       month: "Oktober 2026",
       orders: 241,
-      x: 390,
-      barX: 362,
-      barY: 155,
+      x: 485,
+      barX: 464,
+      barY: 160,
       barHeight: 20,
       isCurrentMonth: true,
       label: "Bulan Berjalan",
     },
   ]
 
-  // Top Payment Methods for Donut Chart
+  // Top Payment Methods for Donut Chart (circumference for r=72 is ~452.4)
   const paymentMethods = [
     {
       name: "Tunai (Cash)",
       share: 46,
       amount: "Rp 45,3 Jt",
       color: "#059669",
-      strokeDasharray: "144.5 314.2",
+      strokeDasharray: "208.1 452.4",
       strokeDashoffset: 0,
     },
     {
@@ -128,16 +146,16 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
       share: 35,
       amount: "Rp 34,5 Jt",
       color: "#334155",
-      strokeDasharray: "110.0 314.2",
-      strokeDashoffset: -144.5,
+      strokeDasharray: "158.3 452.4",
+      strokeDashoffset: -208.1,
     },
     {
       name: "Debit EDC",
       share: 19,
       amount: "Rp 18,7 Jt",
       color: "#94a3b8",
-      strokeDasharray: "59.7 314.2",
-      strokeDashoffset: -254.5,
+      strokeDasharray: "86.0 452.4",
+      strokeDashoffset: -366.4,
     },
   ]
 
@@ -419,33 +437,33 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
         })}
       </div>
 
-      {/* Split Grid Card: Order berdasarkan Bulan (60%) & Top Metode Pembayaran (40%) */}
+      {/* Split Grid Card: Order berdasarkan Bulan (50%) & Top Metode Pembayaran (50%) */}
       <Card className="border-border overflow-hidden">
-        <div className="grid grid-cols-1 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-border/60">
-          {/* Sisi Kiri (60%): Grafik Batang Vertikal Order Bulanan */}
-          <div className="lg:col-span-3 p-4 sm:p-5 flex flex-col justify-between">
+        <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border/60">
+          {/* Sisi Kiri (50%): Grafik Batang Vertikal Order Bulanan (6 Bulan) */}
+          <div className="p-4 sm:p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between pb-3 border-b border-border/60 mb-2">
               <CardTitle className="text-base font-semibold text-foreground">
                 Order berdasarkan Bulan
               </CardTitle>
               <span className="text-[11px] font-mono text-muted-foreground">
-                Total 4.951 Order
+                Total 7.811 Order (6 Bulan)
               </span>
             </div>
 
             <div className="w-full overflow-x-auto pt-2">
-              <div className="min-w-[460px]">
+              <div className="min-w-[480px]">
                 {/* SVG Vertical Bar Chart */}
-                <svg viewBox="0 0 480 220" className="w-full h-52 overflow-visible">
+                <svg viewBox="0 0 540 220" className="w-full h-56 overflow-visible">
                   {/* Y-Axis Grid Lines & Labels */}
                   {[1800, 1200, 600, 0].map((val, i) => {
-                    const y = 25 + i * 50
+                    const y = 30 + i * 50
                     return (
                       <g key={val}>
                         <line
                           x1="35"
                           y1={y}
-                          x2="465"
+                          x2="520"
                           y2={y}
                           stroke="currentColor"
                           className="text-border/60"
@@ -473,7 +491,7 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
                           <rect
                             x={d.barX}
                             y={d.barY}
-                            width="56"
+                            width="42"
                             height={d.barHeight}
                             rx="4"
                             fill="#059669"
@@ -503,9 +521,9 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
                           {/* Month Label */}
                           <text
                             x={d.x}
-                            y="196"
+                            y="198"
                             textAnchor="middle"
-                            className="text-[11px] fill-foreground font-semibold"
+                            className="text-[10.5px] fill-foreground font-semibold"
                           >
                             {d.month}
                           </text>
@@ -519,7 +537,7 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
                         <rect
                           x={d.barX}
                           y={d.barY}
-                          width="56"
+                          width="42"
                           height={d.barHeight}
                           rx="4"
                           fill="#334155"
@@ -537,9 +555,9 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
                         {/* Month Label */}
                         <text
                           x={d.x}
-                          y="196"
+                          y="198"
                           textAnchor="middle"
-                          className="text-[11px] fill-muted-foreground font-medium"
+                          className="text-[10.5px] fill-muted-foreground font-medium"
                         >
                           {d.month}
                         </text>
@@ -551,74 +569,56 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
             </div>
           </div>
 
-          {/* Sisi Kanan (40%): Donut Chart Top Metode Pembayaran */}
-          <div className="lg:col-span-2 p-4 sm:p-5 flex flex-col justify-between bg-card">
+          {/* Sisi Kanan (50%): Donut Chart Metode Pembayaran Besar */}
+          <div className="p-4 sm:p-5 flex flex-col justify-between bg-card">
             <div className="flex items-center justify-between pb-3 border-b border-border/60 mb-2">
               <CardTitle className="text-base font-semibold text-foreground">
                 Metode Pembayaran
               </CardTitle>
               <span className="text-[11px] font-mono text-muted-foreground">
-                3 Saluran
+                Bulan Berjalan
               </span>
             </div>
 
-            <div className="flex flex-col items-center justify-center gap-4 py-2">
-              {/* Donut SVG */}
-              <div className="relative size-36 shrink-0 flex items-center justify-center">
-                <svg viewBox="0 0 140 140" className="size-full -rotate-90">
+            <div className="flex flex-col items-center justify-center flex-1 py-4 my-auto">
+              {/* Large Donut SVG */}
+              <div className="relative size-48 sm:size-52 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 200 200" className="size-full -rotate-90">
                   {/* Background Track */}
                   <circle
-                    cx="70"
-                    cy="70"
-                    r="50"
+                    cx="100"
+                    cy="100"
+                    r="72"
                     fill="none"
                     stroke="currentColor"
                     className="text-muted/30"
-                    strokeWidth="15"
+                    strokeWidth="24"
                   />
                   {/* Segments */}
                   {paymentMethods.map((pm, idx) => (
                     <circle
                       key={idx}
-                      cx="70"
-                      cy="70"
-                      r="50"
+                      cx="100"
+                      cy="100"
+                      r="72"
                       fill="none"
                       stroke={pm.color}
-                      strokeWidth="15"
+                      strokeWidth="24"
                       strokeDasharray={pm.strokeDasharray}
                       strokeDashoffset={pm.strokeDashoffset}
                       className="transition-all duration-300"
-                    />
+                    >
+                      <title>{`${pm.name}: ${pm.amount} (${pm.share}%)`}</title>
+                    </circle>
                   ))}
                 </svg>
                 {/* Center Stats */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-                  <span className="text-xs font-mono font-bold text-foreground">Rp 98,5 Jt</span>
-                  <span className="text-[10px] text-muted-foreground">Total POS</span>
+                  <span className="text-xl sm:text-2xl font-mono font-bold text-foreground tracking-tight">
+                    Rp 98,5 Jt
+                  </span>
+                  <span className="text-xs text-muted-foreground font-medium">Total POS</span>
                 </div>
-              </div>
-
-              {/* Legend List */}
-              <div className="w-full space-y-2 pt-1">
-                {paymentMethods.map((pm, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center justify-between p-2 rounded-md border border-border/60 bg-muted/20 text-xs"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="size-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: pm.color }}
-                      />
-                      <span className="font-medium text-foreground">{pm.name}</span>
-                    </div>
-                    <div className="flex items-center gap-2 font-mono">
-                      <span className="font-semibold text-foreground">{pm.amount}</span>
-                      <span className="text-[11px] text-muted-foreground">({pm.share}%)</span>
-                    </div>
-                  </div>
-                ))}
               </div>
             </div>
           </div>
