@@ -9,11 +9,7 @@ interface AppHeaderProps {
 }
 
 const pageTitles: Record<PageId, { title: string }> = {
-  dashboard: { title: "Dashboard / Ringkasan Utama" },
-  "dashboard-overview": { title: "Dashboard / Ringkasan Utama" },
-  "dashboard-pos": { title: "Dashboard / Laporan POS Kasir" },
-  "dashboard-finance": { title: "Dashboard / Analitik Penjualan & Tagihan" },
-  "dashboard-inventory": { title: "Dashboard / Analisis Pengadaan & Stok" },
+  dashboard: { title: "Dashboard" },
   pos: { title: "POS" },
   products: { title: "Produk" },
   contacts: { title: "Kontak" },

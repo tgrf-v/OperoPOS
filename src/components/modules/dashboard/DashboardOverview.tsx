@@ -1,4 +1,3 @@
-import * as React from "react"
 import {
   DollarSign,
   Package,
@@ -7,43 +6,47 @@ import {
   ArrowRight,
   ShoppingCart,
   Truck,
-  Boxes,
+  ClipboardList,
   Receipt,
 } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
 import { StatusBadge } from "@/components/common"
 import { initialInvoices } from "@/data/mockData"
 import type { PageId } from "@/components/layout/AppSidebar"
 
 interface DashboardOverviewProps {
+  timeRange: "today" | "week" | "month"
   onNavigate: (page: PageId) => void
 }
 
-export function DashboardOverview({ onNavigate }: DashboardOverviewProps) {
-  const [timeRange, setTimeRange] = React.useState<"today" | "week" | "month">("today")
-
+export function DashboardOverview({ timeRange, onNavigate }: DashboardOverviewProps) {
   const kpis = [
     {
       title: "Omzet Penjualan Kasir",
-      value: timeRange === "today" ? "Rp 14.850.000" : timeRange === "week" ? "Rp 98.420.000" : "Rp 342.150.000",
+      value:
+        timeRange === "today"
+          ? "Rp 14.850.000"
+          : timeRange === "week"
+          ? "Rp 98.420.000"
+          : "Rp 342.150.000",
       subtext: timeRange === "today" ? "+14.2% vs kemarin" : "+8.5% vs periode lalu",
       icon: DollarSign,
-      action: () => onNavigate("dashboard-pos"),
+      action: () => onNavigate("pos"),
     },
     {
       title: "Nilai Aset Stok Farmasi",
       value: "Rp 182.400.000",
       subtext: "12 SKU aktif di gudang",
       icon: Package,
-      action: () => onNavigate("dashboard-inventory"),
+      action: () => onNavigate("inventory"),
     },
     {
       title: "Hutang Vendor Jatuh Tempo",
       value: "Rp 4.250.000",
       subtext: "2 tagihan jatuh tempo pekan ini",
       icon: FileText,
-      action: () => onNavigate("dashboard-finance"),
+      action: () => onNavigate("invoicing"),
     },
     {
       title: "Peringatan Stok Kritis",
@@ -63,64 +66,35 @@ export function DashboardOverview({ onNavigate }: DashboardOverviewProps) {
     { name: "Betadine Antiseptik 30ml", sold: 34, revenue: 1088000, category: "Obat Bebas Terbatas", share: 30 },
   ]
 
+  const quickActions = [
+    {
+      title: "Buka Kasir POS",
+      desc: "Transaksi kasir & cetak struk",
+      icon: ShoppingCart,
+      action: () => onNavigate("pos"),
+    },
+    {
+      title: "Buat PO Pembelian",
+      desc: "Pesan obat ke distributor PBF",
+      icon: Truck,
+      action: () => onNavigate("purchasing"),
+    },
+    {
+      title: "Stock Opname",
+      desc: "Audit fisik stok rak apotek",
+      icon: ClipboardList,
+      action: () => onNavigate("inventory"),
+    },
+    {
+      title: "Registrasi Faktur",
+      desc: "Verifikasi pelunasan hutang",
+      icon: Receipt,
+      action: () => onNavigate("invoicing"),
+    },
+  ]
+
   return (
     <div className="flex flex-col gap-6">
-      {/* Top Banner & Filter Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight text-foreground">
-            Ringkasan Operasional Utama
-          </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Konsolidasi terpadu transaksi kasir, valuasi persediaan, dan posisi kewajiban apotek.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <div className="flex items-center rounded-lg border border-border p-1 bg-muted/30">
-            <button
-              onClick={() => setTimeRange("today")}
-              className={`px-3 py-1 text-xs rounded-md transition-colors font-medium ${
-                timeRange === "today"
-                  ? "bg-foreground text-background shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Hari Ini
-            </button>
-            <button
-              onClick={() => setTimeRange("week")}
-              className={`px-3 py-1 text-xs rounded-md transition-colors font-medium ${
-                timeRange === "week"
-                  ? "bg-foreground text-background shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              7 Hari
-            </button>
-            <button
-              onClick={() => setTimeRange("month")}
-              className={`px-3 py-1 text-xs rounded-md transition-colors font-medium ${
-                timeRange === "month"
-                  ? "bg-foreground text-background shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Bulan Ini
-            </button>
-          </div>
-
-          <Button
-            size="sm"
-            onClick={() => onNavigate("pos")}
-            className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
-          >
-            <ShoppingCart className="size-3.5 mr-1.5" />
-            Buka Kasir
-          </Button>
-        </div>
-      </div>
-
       {/* KPI Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {kpis.map((kpi, index) => {
@@ -163,59 +137,28 @@ export function DashboardOverview({ onNavigate }: DashboardOverviewProps) {
         })}
       </div>
 
-      {/* Quick Action Shortcuts Banner */}
+      {/* Operational Shortcuts Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <button
-          onClick={() => onNavigate("pos")}
-          className="p-3 rounded-lg border border-border bg-card hover:border-emerald-600/40 hover:bg-muted/20 transition-all text-left flex items-center gap-2.5 group"
-        >
-          <div className="size-8 rounded-md bg-muted/50 flex items-center justify-center text-muted-foreground group-hover:text-emerald-600 group-hover:bg-emerald-600/10 transition-colors shrink-0">
-            <ShoppingCart className="size-4" />
-          </div>
-          <div className="truncate">
-            <div className="text-xs font-semibold text-foreground">Sesi Kasir</div>
-            <div className="text-[11px] text-muted-foreground truncate">Mulai transaksi POS</div>
-          </div>
-        </button>
-
-        <button
-          onClick={() => onNavigate("purchasing")}
-          className="p-3 rounded-lg border border-border bg-card hover:border-emerald-600/40 hover:bg-muted/20 transition-all text-left flex items-center gap-2.5 group"
-        >
-          <div className="size-8 rounded-md bg-muted/50 flex items-center justify-center text-muted-foreground group-hover:text-emerald-600 group-hover:bg-emerald-600/10 transition-colors shrink-0">
-            <Truck className="size-4" />
-          </div>
-          <div className="truncate">
-            <div className="text-xs font-semibold text-foreground">Pesanan PO</div>
-            <div className="text-[11px] text-muted-foreground truncate">Order stok ke PBF</div>
-          </div>
-        </button>
-
-        <button
-          onClick={() => onNavigate("inventory")}
-          className="p-3 rounded-lg border border-border bg-card hover:border-emerald-600/40 hover:bg-muted/20 transition-all text-left flex items-center gap-2.5 group"
-        >
-          <div className="size-8 rounded-md bg-muted/50 flex items-center justify-center text-muted-foreground group-hover:text-emerald-600 group-hover:bg-emerald-600/10 transition-colors shrink-0">
-            <Boxes className="size-4" />
-          </div>
-          <div className="truncate">
-            <div className="text-xs font-semibold text-foreground">Audit Opname</div>
-            <div className="text-[11px] text-muted-foreground truncate">Cek fisik rak gudang</div>
-          </div>
-        </button>
-
-        <button
-          onClick={() => onNavigate("invoicing")}
-          className="p-3 rounded-lg border border-border bg-card hover:border-emerald-600/40 hover:bg-muted/20 transition-all text-left flex items-center gap-2.5 group"
-        >
-          <div className="size-8 rounded-md bg-muted/50 flex items-center justify-center text-muted-foreground group-hover:text-emerald-600 group-hover:bg-emerald-600/10 transition-colors shrink-0">
-            <Receipt className="size-4" />
-          </div>
-          <div className="truncate">
-            <div className="text-xs font-semibold text-foreground">Bayar Hutang</div>
-            <div className="text-[11px] text-muted-foreground truncate">Pelunasan tagihan PBF</div>
-          </div>
-        </button>
+        {quickActions.map((qa, idx) => {
+          const QIcon = qa.icon
+          return (
+            <div
+              key={idx}
+              onClick={qa.action}
+              className="p-3 rounded-lg border border-border bg-card hover:border-emerald-600/40 hover:bg-muted/20 transition-all cursor-pointer group flex items-center gap-3 select-none"
+            >
+              <div className="size-8 rounded-md bg-muted/50 flex items-center justify-center text-muted-foreground group-hover:text-emerald-600 group-hover:bg-emerald-600/10 shrink-0 transition-colors">
+                <QIcon className="size-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-foreground group-hover:text-foreground">
+                  {qa.title}
+                </div>
+                <div className="text-[10px] text-muted-foreground truncate">{qa.desc}</div>
+              </div>
+            </div>
+          )
+        })}
       </div>
 
       {/* Main Content Split: Top Products & Recent Invoices */}

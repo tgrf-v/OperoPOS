@@ -1,199 +1,171 @@
-import * as React from "react"
 import {
   ShoppingCart,
   Banknote,
   QrCode,
   CreditCard,
   Clock,
-  ArrowRight,
+  CheckCircle2,
   TrendingUp,
+  Receipt,
+  User,
 } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
 import { StatusBadge } from "@/components/common"
 import type { PageId } from "@/components/layout/AppSidebar"
 
 interface DashboardPosReportProps {
+  timeRange: "today" | "week" | "month"
   onNavigate: (page: PageId) => void
 }
 
-export function DashboardPosReport({ onNavigate }: DashboardPosReportProps) {
-  const [period, setPeriod] = React.useState<"today" | "week" | "month">("today")
-
-  const cashierSessions = [
+export function DashboardPosReport({ timeRange, onNavigate }: DashboardPosReportProps) {
+  // Metrics calculated based on timeRange
+  const metrics = [
     {
-      id: "POS/2026/10/001",
-      cashier: "Budi Santoso",
-      role: "Kasir Front Desk",
-      openedAt: "08:00 WIB",
-      openingCash: 500000,
-      cashSales: 3450000,
-      digitalSales: 4120000,
-      closingCash: 3950000,
-      status: "closed",
+      title: "Total Transaksi POS",
+      value: timeRange === "today" ? "142 Struk" : timeRange === "week" ? "986 Struk" : "4.120 Struk",
+      subtext: timeRange === "today" ? "+18 transaksi vs kemarin" : "+11.4% vs periode lalu",
+      icon: ShoppingCart,
     },
     {
-      id: "POS/2026/10/002",
-      cashier: "apt. Nurul Aini",
-      role: "Apoteker Pengelola",
-      openedAt: "13:30 WIB",
-      openingCash: 500000,
-      cashSales: 2800000,
-      digitalSales: 4480000,
-      closingCash: 3300000,
-      status: "active",
+      title: "Rata-rata Nilai Belanja (AOV)",
+      value: "Rp 104.577",
+      subtext: "Rata-rata 2.7 item per transaksi",
+      icon: TrendingUp,
+    },
+    {
+      title: "Unit Obat Terjual",
+      value: timeRange === "today" ? "385 Strip/Pcs" : timeRange === "week" ? "2.640 Strip/Pcs" : "11.120 Strip/Pcs",
+      subtext: "Dari 82 jenis SKU obat",
+      icon: Receipt,
+    },
+    {
+      title: "Setoran Kas Tunai Masuk",
+      value: timeRange === "today" ? "Rp 6.850.000" : timeRange === "week" ? "Rp 45.280.000" : "Rp 157.390.000",
+      subtext: "Sudah diverifikasi di laci kas",
+      icon: Banknote,
     },
   ]
 
   const paymentMethods = [
-    { name: "Uang Tunai (Cash Laci)", amount: 6250000, percent: 42, icon: Banknote },
-    { name: "QRIS Dinamis (GoPay / BCA)", amount: 5643000, percent: 38, icon: QrCode },
-    { name: "Kartu Debit / EDC", amount: 2957000, percent: 20, icon: CreditCard },
+    {
+      name: "Tunai (Cash IDR)",
+      share: 46,
+      amount: timeRange === "today" ? 6850000 : 45280000,
+      transactions: timeRange === "today" ? 65 : 453,
+      icon: Banknote,
+    },
+    {
+      name: "QRIS Dinamis (BCA/Gopay)",
+      share: 35,
+      amount: timeRange === "today" ? 5200000 : 34450000,
+      transactions: timeRange === "today" ? 50 : 345,
+      icon: QrCode,
+    },
+    {
+      name: "Kartu Debit EDC (BCA/Mandiri)",
+      share: 19,
+      amount: timeRange === "today" ? 2800000 : 18690000,
+      transactions: timeRange === "today" ? 27 : 188,
+      icon: CreditCard,
+    },
   ]
 
   const peakHours = [
-    { label: "Pagi (08:00 - 12:00)", transactions: 28, revenue: 2680000, share: 18 },
-    { label: "Siang (12:00 - 16:00)", transactions: 22, revenue: 2150000, share: 15 },
-    { label: "Sore / Malam (16:00 - 21:00)", transactions: 92, revenue: 10020000, share: 67 },
+    {
+      label: "Pagi (08:00 - 12:00)",
+      sublabel: "Obat rutin & resep kronis",
+      count: 45,
+      percentage: 32,
+    },
+    {
+      label: "Siang (12:00 - 16:00)",
+      sublabel: "Konsultasi obat bebas (OTC)",
+      count: 38,
+      percentage: 27,
+    },
+    {
+      label: "Sore & Malam (16:00 - 21:00)",
+      sublabel: "Tebus resep klinik & jam sibuk",
+      count: 59,
+      percentage: 41,
+    },
+  ]
+
+  const cashierSessions = [
+    {
+      id: "SES-20261002-01",
+      cashier: "Siti Rahmawati",
+      terminal: "POS Terminal 01 (Front)",
+      openedAt: "08:00 WIB",
+      openingCash: 500000,
+      totalSales: 8450000,
+      countedCash: 4250000,
+      discrepancy: 0,
+      status: "open",
+    },
+    {
+      id: "SES-20261001-02",
+      cashier: "Budi Santoso",
+      terminal: "POS Terminal 02 (Resep)",
+      openedAt: "Kemarin, 14:00 WIB",
+      openingCash: 500000,
+      totalSales: 6400000,
+      countedCash: 3100000,
+      discrepancy: 0,
+      status: "closed",
+    },
+    {
+      id: "SES-20261001-01",
+      cashier: "Siti Rahmawati",
+      terminal: "POS Terminal 01 (Front)",
+      openedAt: "Kemarin, 08:00 WIB",
+      openingCash: 500000,
+      totalSales: 7920000,
+      countedCash: 3850000,
+      discrepancy: 0,
+      status: "closed",
+    },
   ]
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight text-foreground">
-            Laporan & Analitik POS Kasir
-          </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Analisis detail performa penjualan kasir, perputaran kas register, dan tren jam transaksi farmasi.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <div className="flex items-center rounded-lg border border-border p-1 bg-muted/30">
-            <button
-              onClick={() => setPeriod("today")}
-              className={`px-3 py-1 text-xs rounded-md transition-colors font-medium ${
-                period === "today"
-                  ? "bg-foreground text-background shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Hari Ini
-            </button>
-            <button
-              onClick={() => setPeriod("week")}
-              className={`px-3 py-1 text-xs rounded-md transition-colors font-medium ${
-                period === "week"
-                  ? "bg-foreground text-background shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              7 Hari
-            </button>
-            <button
-              onClick={() => setPeriod("month")}
-              className={`px-3 py-1 text-xs rounded-md transition-colors font-medium ${
-                period === "month"
-                  ? "bg-foreground text-background shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Bulan Ini
-            </button>
-          </div>
-
-          <Button
-            size="sm"
-            onClick={() => onNavigate("pos")}
-            className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
-          >
-            <ShoppingCart className="size-3.5 mr-1.5" />
-            Buka Kasir Sekarang
-          </Button>
-        </div>
-      </div>
-
-      {/* KPI Stats Grid */}
+      {/* KPI Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border-border bg-card">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">Total Omzet Kasir</span>
-              <div className="size-7 rounded-md bg-muted/40 flex items-center justify-center text-muted-foreground">
-                <Banknote className="size-4" />
-              </div>
-            </div>
-            <div className="text-xl font-bold font-mono tracking-tight text-foreground mt-2">
-              Rp 14.850.000
-            </div>
-            <div className="text-[11px] text-muted-foreground mt-1">
-              Dari 2 sesi kasir yang beroperasi
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border bg-card">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">Volume Transaksi</span>
-              <div className="size-7 rounded-md bg-muted/40 flex items-center justify-center text-muted-foreground">
-                <ShoppingCart className="size-4" />
-              </div>
-            </div>
-            <div className="text-xl font-bold font-mono tracking-tight text-foreground mt-2">
-              142 Struk
-            </div>
-            <div className="text-[11px] text-muted-foreground mt-1">
-              Total 443 strip/unit obat terjual
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border bg-card">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">Rata-rata Keranjang (Basket)</span>
-              <div className="size-7 rounded-md bg-muted/40 flex items-center justify-center text-muted-foreground">
-                <TrendingUp className="size-4" />
-              </div>
-            </div>
-            <div className="text-xl font-bold font-mono tracking-tight text-foreground mt-2">
-              Rp 104.577
-            </div>
-            <div className="text-[11px] text-muted-foreground mt-1">
-              Per transaksi pelanggan
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border bg-card">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">Uang Fisik di Laci</span>
-              <div className="size-7 rounded-md bg-emerald-600/10 flex items-center justify-center text-emerald-600">
-                <Banknote className="size-4" />
-              </div>
-            </div>
-            <div className="text-xl font-bold font-mono tracking-tight text-foreground mt-2">
-              Rp 3.800.000
-            </div>
-            <div className="text-[11px] text-muted-foreground mt-1">
-              Saldo kas aktif saat ini
-            </div>
-          </CardContent>
-        </Card>
+        {metrics.map((m, idx) => {
+          const Icon = m.icon
+          return (
+            <Card key={idx} className="border-border bg-card">
+              <CardContent className="p-3.5 flex flex-col justify-between h-full">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-muted-foreground">{m.title}</span>
+                  <div className="size-7 rounded-md bg-muted/40 flex items-center justify-center text-muted-foreground">
+                    <Icon className="size-4" />
+                  </div>
+                </div>
+                <div className="mt-2.5">
+                  <div className="text-lg font-bold font-mono tracking-tight text-foreground">
+                    {m.value}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground mt-1 truncate">
+                    {m.subtext}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )
+        })}
       </div>
 
-      {/* Breakdown: Payment Methods & Peak Hours */}
+      {/* Payment Method Split & Peak Hours Split */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Payment Methods Breakdown */}
+        {/* Payment Methods */}
         <Card className="border-border">
           <CardHeader className="p-4 sm:p-5 border-b border-border/60">
-            <CardTitle className="text-sm font-semibold">Breakdown Metode Pembayaran</CardTitle>
+            <CardTitle className="text-sm font-semibold">Distribusi Metode Pembayaran Kasir</CardTitle>
             <CardDescription className="text-xs mt-0.5">
-              Komposisi transaksi tunai vs pembayaran digital QRIS dan mesin EDC.
+              Proporsi transaksi tunai laci vs non-tunai digital periode ini.
             </CardDescription>
           </CardHeader>
           <CardContent className="p-4 sm:p-5 space-y-4">
@@ -206,119 +178,141 @@ export function DashboardPosReport({ onNavigate }: DashboardPosReportProps) {
                       <Icon className="size-3.5 text-muted-foreground" />
                       <span className="font-medium text-foreground">{pm.name}</span>
                     </div>
-                    <div className="flex items-center gap-2 font-mono">
-                      <span className="text-muted-foreground">{pm.percent}%</span>
+                    <div className="flex items-center gap-3 font-mono">
+                      <span className="text-muted-foreground">{pm.transactions} struk ({pm.share}%)</span>
                       <span className="font-semibold text-foreground">
                         Rp {pm.amount.toLocaleString("id-ID")}
                       </span>
                     </div>
                   </div>
-                  <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-emerald-600 rounded-full"
-                      style={{ width: `${pm.percent}%` }}
+                      className="h-full bg-emerald-600 rounded-full transition-all duration-500"
+                      style={{ width: `${pm.share}%` }}
                     />
                   </div>
                 </div>
               )
             })}
+
+            <div className="pt-2 border-t border-border/60 flex items-center justify-between text-xs font-semibold">
+              <span className="text-muted-foreground">Total Penjualan POS:</span>
+              <span className="font-mono text-emerald-600 text-sm">
+                Rp{" "}
+                {paymentMethods
+                  .reduce((acc, p) => acc + p.amount, 0)
+                  .toLocaleString("id-ID")}
+              </span>
+            </div>
           </CardContent>
         </Card>
 
-        {/* Peak Hours Analysis */}
+        {/* Peak Hours */}
         <Card className="border-border">
           <CardHeader className="p-4 sm:p-5 border-b border-border/60">
-            <div className="flex items-center gap-2">
-              <Clock className="size-4 text-muted-foreground" />
+            <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-sm font-semibold">Distribusi Jam Sibuk Apotek</CardTitle>
+                <CardTitle className="text-sm font-semibold">Jam Transaksi Tersibuk (Peak Hours)</CardTitle>
                 <CardDescription className="text-xs mt-0.5">
-                  Waktu konsentrasi pembelian obat bebas dan penebusan resep dokter.
+                  Pola kedatangan pelanggan apotek untuk penjadwalan shift staf kasir.
                 </CardDescription>
               </div>
+              <Clock className="size-4 text-muted-foreground" />
             </div>
           </CardHeader>
           <CardContent className="p-4 sm:p-5 space-y-4">
             {peakHours.map((ph, idx) => (
               <div key={idx} className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-foreground">{ph.label}</span>
-                  <div className="flex items-center gap-2 font-mono">
-                    <span className="text-muted-foreground">{ph.transactions} struk</span>
-                    <span className="font-semibold text-foreground">
-                      Rp {ph.revenue.toLocaleString("id-ID")}
-                    </span>
+                  <div>
+                    <span className="font-medium text-foreground">{ph.label}</span>
+                    <span className="text-muted-foreground text-[11px] block">{ph.sublabel}</span>
+                  </div>
+                  <div className="text-right font-mono">
+                    <span className="font-semibold text-foreground">{ph.count} struk</span>
+                    <span className="text-muted-foreground text-[11px] block">{ph.percentage}% beban</span>
                   </div>
                 </div>
-                <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-slate-700 dark:bg-slate-300 rounded-full"
-                    style={{ width: `${ph.share}%` }}
+                    className="h-full bg-slate-800 dark:bg-slate-300 rounded-full transition-all duration-500"
+                    style={{ width: `${ph.percentage}%` }}
                   />
                 </div>
               </div>
             ))}
+
+            <div className="p-3 rounded-md border border-border/60 bg-muted/20 text-xs text-muted-foreground flex items-center gap-2">
+              <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
+              <span>Shift sore (16:00 - 21:00) membutuhkan 2 petugas aktif untuk melayani tebus resep.</span>
+            </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Cashier Sessions Table */}
+      {/* Cashier Sessions & Drawer Reconciliation */}
       <Card className="border-border">
-        <CardHeader className="p-4 sm:p-5 border-b border-border/60 flex flex-row items-center justify-between">
-          <div>
-            <CardTitle className="text-sm font-semibold">Daftar Sesi Kas Register Apotek</CardTitle>
-            <CardDescription className="text-xs mt-0.5">
-              Riwayat buka-tutup shift laci kasir dan rekonsiliasi penerimaan harian.
-            </CardDescription>
+        <CardHeader className="p-4 sm:p-5 border-b border-border/60">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <CardTitle className="text-sm font-semibold">Rekap Sesi Kasir & Rekonsiliasi Kas Laci</CardTitle>
+              <CardDescription className="text-xs mt-0.5">
+                Pencatatan kas modal awal, total omzet sesi, dan audit selisih kas fisik.
+              </CardDescription>
+            </div>
+            <Button
+              size="sm"
+              onClick={() => onNavigate("pos")}
+              className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
+            >
+              <ShoppingCart className="size-3.5 mr-1.5" />
+              Buka Terminal Kasir
+            </Button>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onNavigate("pos")}
-            className="text-xs h-7"
-          >
-            Lihat Kasir POS
-            <ArrowRight className="size-3 ml-1" />
-          </Button>
         </CardHeader>
         <CardContent className="p-0 overflow-x-auto">
           <table className="w-full text-xs">
-            <thead className="bg-muted/40 border-b border-border/60 text-muted-foreground font-medium text-left">
+            <thead className="bg-muted/40 border-b border-border text-muted-foreground font-medium">
               <tr>
-                <th className="p-3">Nomor Sesi</th>
-                <th className="p-3">Kasir Bertugas</th>
-                <th className="p-3">Waktu Buka</th>
+                <th className="p-3 text-left">Kode Sesi</th>
+                <th className="p-3 text-left">Kasir Petugas</th>
+                <th className="p-3 text-left">Terminal</th>
+                <th className="p-3 text-left">Waktu Buka</th>
                 <th className="p-3 text-right">Modal Awal</th>
-                <th className="p-3 text-right">Penjualan Tunai</th>
-                <th className="p-3 text-right">Non-Tunai</th>
-                <th className="p-3 text-right">Saldo Akhir</th>
+                <th className="p-3 text-right">Total Transaksi</th>
+                <th className="p-3 text-right">Fisik Kas Laci</th>
                 <th className="p-3 text-center">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
               {cashierSessions.map((session) => (
-                <tr key={session.id} className="hover:bg-muted/20">
-                  <td className="p-3 font-mono font-medium text-foreground">{session.id}</td>
+                <tr key={session.id} className="hover:bg-muted/20 transition-colors">
+                  <td className="p-3 font-mono font-semibold text-foreground">{session.id}</td>
                   <td className="p-3">
-                    <div className="font-medium text-foreground">{session.cashier}</div>
-                    <div className="text-[10px] text-muted-foreground">{session.role}</div>
+                    <div className="flex items-center gap-2">
+                      <div className="size-5 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
+                        <User className="size-3" />
+                      </div>
+                      <span className="font-medium text-foreground">{session.cashier}</span>
+                    </div>
                   </td>
+                  <td className="p-3 text-muted-foreground">{session.terminal}</td>
                   <td className="p-3 text-muted-foreground font-mono">{session.openedAt}</td>
                   <td className="p-3 text-right font-mono text-muted-foreground">
                     Rp {session.openingCash.toLocaleString("id-ID")}
                   </td>
-                  <td className="p-3 text-right font-mono font-medium text-foreground">
-                    Rp {session.cashSales.toLocaleString("id-ID")}
+                  <td className="p-3 text-right font-mono font-semibold text-foreground">
+                    Rp {session.totalSales.toLocaleString("id-ID")}
                   </td>
-                  <td className="p-3 text-right font-mono font-medium text-foreground">
-                    Rp {session.digitalSales.toLocaleString("id-ID")}
-                  </td>
-                  <td className="p-3 text-right font-mono font-bold text-foreground">
-                    Rp {session.closingCash.toLocaleString("id-ID")}
+                  <td className="p-3 text-right font-mono font-semibold text-emerald-600">
+                    Rp {session.countedCash.toLocaleString("id-ID")}
                   </td>
                   <td className="p-3 text-center">
-                    <StatusBadge variant={session.status === "active" ? "success" : "neutral"} className="text-[10px]">
-                      {session.status === "active" ? "Shift Berjalan" : "Tutup Shift"}
+                    <StatusBadge
+                      variant={session.status === "open" ? "success" : "neutral"}
+                      className="text-[10px]"
+                    >
+                      {session.status === "open" ? "Sesi Aktif" : "Selesai (Balance)"}
                     </StatusBadge>
                   </td>
                 </tr>
