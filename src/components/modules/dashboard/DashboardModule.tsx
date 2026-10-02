@@ -126,26 +126,32 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
             <Card
               key={index}
               onClick={kpi.action}
-              className="cursor-pointer border-border hover:border-foreground/40 transition-all hover:shadow-xs group"
+              className="cursor-pointer border-border hover:border-foreground/50 bg-card hover:bg-muted/20 transition-all hover:shadow-xs active:scale-[0.98] group flex flex-col justify-between"
             >
               <CardContent className="p-3.5 flex flex-col justify-between h-full">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-muted-foreground">
+                  <span className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">
                     {kpi.title}
                   </span>
-                  <Icon
-                    className={`size-4 ${
-                      kpi.critical ? "text-red-600" : "text-muted-foreground"
+                  <div
+                    className={`size-7 rounded-md flex items-center justify-center transition-colors ${
+                      kpi.critical
+                        ? "text-red-600 bg-red-600/10"
+                        : "text-muted-foreground group-hover:text-foreground group-hover:bg-muted/60"
                     }`}
-                  />
+                  >
+                    <Icon className="size-4 transition-transform group-hover:scale-105" />
+                  </div>
                 </div>
-                <div className="mt-2">
+                <div className="mt-2.5">
                   <div className="text-lg font-bold font-mono tracking-tight text-foreground">
                     {kpi.value}
                   </div>
-                  <div className="flex items-center justify-between mt-0.5 text-[11px] text-muted-foreground">
-                    <span>{kpi.subtext}</span>
-                    <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <div className="flex items-center justify-between mt-1 text-[11px] text-muted-foreground">
+                    <span className="truncate mr-2">{kpi.subtext}</span>
+                    <div className="size-6 shrink-0 rounded-full bg-muted border border-border/60 flex items-center justify-center text-muted-foreground group-hover:bg-foreground group-hover:text-background group-hover:border-foreground transition-all duration-200 shadow-xs">
+                      <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
+                    </div>
                   </div>
                 </div>
               </CardContent>
