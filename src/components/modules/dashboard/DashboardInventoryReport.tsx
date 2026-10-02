@@ -1,6 +1,5 @@
 import {
   Boxes,
-  Truck,
   AlertTriangle,
   RotateCcw,
   ArrowRight,
@@ -20,10 +19,15 @@ interface DashboardInventoryReportProps {
 export function DashboardInventoryReport({ timeRange, onNavigate }: DashboardInventoryReportProps) {
   const metrics = [
     {
-      title: "Total Belanja Pengadaan (PO)",
-      value: timeRange === "today" ? "Rp 12.400.000" : timeRange === "week" ? "Rp 48.600.000" : "Rp 142.800.000",
-      subtext: "Ke 4 distributor PBF resmi",
-      icon: Truck,
+      title: "Total Stok di Tangan (On Hand)",
+      value:
+        timeRange === "today"
+          ? "1.480 Unit"
+          : timeRange === "week"
+          ? "1.520 Unit"
+          : "1.650 Unit",
+      subtext: "Tersebar di rak apotek & gudang",
+      icon: Boxes,
     },
     {
       title: "Rasio Perputaran Stok (ITR)",

@@ -34,5 +34,19 @@ Dokumen ini mencatat seluruh komponen, file, atau modul sementara yang sudah din
 
 ---
 
+## 2. Komponen Ringkasan Utama Dashboard (DashboardOverview)
+
+- **Kategori**: Sub-Komponen Dashboard Lama
+- **Status Saat Ini**: **Nonaktif** (Dilepas dari tab navigasi dashboard di `src/components/modules/dashboard/DashboardModule.tsx`)
+- **Tujuan Awal**: Menampilkan 4 kartu ringkasan umum, daftar 5 obat terlaris, dan faktur terbaru sebelum sistem dashboard diselaraskan dengan arsitektur multi-dashboard Odoo 20.0 (Point of Sale, Penagihan, Pembelian, Pemasok, Persediaan di Tangan).
+- **Alasan Dihapus**: Digantikan sepenuhnya oleh tab spesifik modul per domain Odoo, dimulai langsung dari tab Point of Sale (POS) sesuai instruksi pengguna.
+
+### Daftar File Terkait yang Akan Dihapus:
+
+1. **File Komponen:**
+   - `src/components/modules/dashboard/DashboardOverview.tsx`
+
+---
+
 ## Catatan Pengingat untuk AI Assistant:
 Ketika pengguna memberikan instruksi seperti *"bersihkan komponen yang sudah tidak dipakai"* atau *"eksekusi file di cleanup list"*, periksa daftar file di dokumen ini, lakukan penghapusan file beserta referensinya, dan perbarui status di dokumen ini menjadi selesai (*removed*).

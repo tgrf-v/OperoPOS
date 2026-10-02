@@ -1,47 +1,54 @@
 import * as React from "react"
 import {
-  LayoutDashboard,
   ShoppingCart,
-  TrendingUp,
-  PackageCheck,
+  Receipt,
+  Truck,
+  Building2,
+  Boxes,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import type { PageId } from "@/components/layout/AppSidebar"
-import { DashboardOverview } from "./DashboardOverview"
 import { DashboardPosReport } from "./DashboardPosReport"
 import { DashboardFinanceReport } from "./DashboardFinanceReport"
+import { DashboardPurchaseReport } from "./DashboardPurchaseReport"
+import { DashboardVendorsReport } from "./DashboardVendorsReport"
 import { DashboardInventoryReport } from "./DashboardInventoryReport"
 
 interface DashboardModuleProps {
   onNavigate: (page: PageId) => void
 }
 
-type DashboardTab = "overview" | "pos" | "finance" | "inventory"
+type DashboardTab = "pos" | "invoicing" | "purchase" | "vendors" | "inventory"
 
 export function DashboardModule({ onNavigate }: DashboardModuleProps) {
-  const [activeTab, setActiveTab] = React.useState<DashboardTab>("overview")
+  const [activeTab, setActiveTab] = React.useState<DashboardTab>("pos")
   const [timeRange, setTimeRange] = React.useState<"today" | "week" | "month">("today")
 
   const tabs = [
     {
-      id: "overview" as DashboardTab,
-      label: "Ringkasan Utama",
-      icon: LayoutDashboard,
-    },
-    {
       id: "pos" as DashboardTab,
-      label: "Laporan POS",
+      label: "Point of Sale",
       icon: ShoppingCart,
     },
     {
-      id: "finance" as DashboardTab,
-      label: "Analitik Penjualan & Tagihan",
-      icon: TrendingUp,
+      id: "invoicing" as DashboardTab,
+      label: "Penagihan",
+      icon: Receipt,
+    },
+    {
+      id: "purchase" as DashboardTab,
+      label: "Pembelian",
+      icon: Truck,
+    },
+    {
+      id: "vendors" as DashboardTab,
+      label: "Pemasok",
+      icon: Building2,
     },
     {
       id: "inventory" as DashboardTab,
-      label: "Analisis Pengadaan & Stok",
-      icon: PackageCheck,
+      label: "Persediaan di Tangan",
+      icon: Boxes,
     },
   ]
 
@@ -54,7 +61,7 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
             Papan Dashboard & Analitik Terpadu
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Monitoring menyeluruh transaksi kasir, kinerja omzet, tagihan rekanan, dan perputaran stok apotek.
+            Monitoring menyeluruh operasional kasir, penagihan, pengadaan pembelian, mitra pemasok, dan persediaan stok.
           </p>
         </div>
 
@@ -127,16 +134,20 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
       </div>
 
       {/* Render Active Dashboard Sub-View */}
-      {activeTab === "overview" && (
-        <DashboardOverview timeRange={timeRange} onNavigate={onNavigate} />
-      )}
-
       {activeTab === "pos" && (
         <DashboardPosReport timeRange={timeRange} onNavigate={onNavigate} />
       )}
 
-      {activeTab === "finance" && (
+      {activeTab === "invoicing" && (
         <DashboardFinanceReport timeRange={timeRange} onNavigate={onNavigate} />
+      )}
+
+      {activeTab === "purchase" && (
+        <DashboardPurchaseReport timeRange={timeRange} onNavigate={onNavigate} />
+      )}
+
+      {activeTab === "vendors" && (
+        <DashboardVendorsReport timeRange={timeRange} onNavigate={onNavigate} />
       )}
 
       {activeTab === "inventory" && (
