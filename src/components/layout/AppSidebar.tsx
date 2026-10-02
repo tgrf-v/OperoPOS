@@ -7,7 +7,6 @@ import {
   Boxes,
   Receipt,
   UserCheck,
-  Layers,
 } from "lucide-react"
 import {
   Sidebar,
@@ -34,13 +33,20 @@ export type PageId =
   | "employees"
   | "design-system"
 
+interface NavItem {
+  id: PageId
+  title: string
+  icon: React.ComponentType<{ className?: string }>
+  badge?: string
+}
+
 interface AppSidebarProps {
   activePage: PageId
   onSelectPage: (page: PageId) => void
 }
 
 export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
-  const navItems = [
+  const navItems: NavItem[] = [
     {
       id: "dashboard" as PageId,
       title: "Dashboard",
@@ -80,12 +86,6 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
       id: "employees" as PageId,
       title: "Karyawan",
       icon: UserCheck,
-    },
-    {
-      id: "design-system" as PageId,
-      title: "Design System & AST",
-      icon: Layers,
-      badge: "Docs",
     },
   ]
 
