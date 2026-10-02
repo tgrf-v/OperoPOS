@@ -1,12 +1,9 @@
 import {
+  ArrowUpRight,
+  ArrowDownRight,
   Receipt,
-  CreditCard,
-  Building2,
-  Calendar,
-  AlertCircle,
   ArrowRight,
-  ShieldCheck,
-  Percent,
+  Plus,
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -19,122 +16,141 @@ interface DashboardFinanceReportProps {
 }
 
 export function DashboardFinanceReport({ timeRange, onNavigate }: DashboardFinanceReportProps) {
-  const metrics = [
+  // Scorecards matching Odoo Invoicing dashboard
+  const scorecards = [
     {
-      title: "Estimasi Margin Laba Kotor",
-      value: "28.4%",
-      subtext: timeRange === "today" ? "Laba Rp 4.217.400" : "Laba Rp 97.190.000",
-      icon: Percent,
+      title: "Difakturkan (Invoiced)",
+      value:
+        timeRange === "today"
+          ? "Rp 6.850.000"
+          : timeRange === "week"
+          ? "Rp 38.400.000"
+          : "Rp 148.600.000",
+      trend: "+8,24%",
+      trendDirection: "up" as const,
+      subtext: "semenjak periode terakhir",
     },
     {
-      title: "Total Piutang Belum Tertagih",
-      value: "Rp 28.500.000",
-      subtext: "Dari 8 mitra faskes & klinik",
-      icon: Receipt,
+      title: "Rata-rata Faktur (Average Invoice)",
+      value: "Rp 4.245.000",
+      trend: "+3,12%",
+      trendDirection: "up" as const,
+      subtext: "semenjak periode terakhir",
     },
     {
-      title: "Hutang Tagihan Pemasok PBF",
-      value: "Rp 42.100.000",
-      subtext: "5 faktur jatuh tempo bulan ini",
-      icon: CreditCard,
-    },
-    {
-      title: "Rasio Kolektibilitas Tagihan",
-      value: "92.6%",
-      subtext: "+3.2% efisiensi penagihan",
-      icon: ShieldCheck,
+      title: "DSO (Days Sales Outstanding)",
+      value: "18,4 Hari",
+      trend: "-2,10%",
+      trendDirection: "up" as const, // Faster DSO is good
+      subtext: "rata-rata tempo pelunasan piutang",
     },
   ]
 
-  const categoryMargins = [
+  // Monthly Invoiced Trend matching Odoo
+  const monthlyInvoiced = [
+    { month: "Juli 2026", amount: 132400000, invoices: 32, x: 50, y: 70 },
+    { month: "Agustus 2026", amount: 145800000, invoices: 35, x: 250, y: 45 },
+    { month: "September 2026", amount: 148600000, invoices: 36, x: 450, y: 40 },
+    { month: "Oktober 2026", amount: 38400000, invoices: 9, x: 650, y: 160 },
+  ]
+
+  // Top Invoices matching Odoo
+  const topInvoices = [
+    {
+      invoiceNo: "INV/2026/10/0014",
+      customer: "Klinik Pratama Sehat Mandiri",
+      date: "01/10/2026",
+      dueDate: "15/10/2026",
+      amount: 14250000,
+      status: "posted",
+    },
+    {
+      invoiceNo: "INV/2026/09/0088",
+      customer: "Puskesmas Kelurahan Kemayoran",
+      date: "28/09/2026",
+      dueDate: "12/10/2026",
+      amount: 11800000,
+      status: "posted",
+    },
+    {
+      invoiceNo: "INV/2026/09/0074",
+      customer: "dr. Hendra Kusuma, Sp.A",
+      date: "22/09/2026",
+      dueDate: "06/10/2026",
+      amount: 9450000,
+      status: "paid",
+    },
+    {
+      invoiceNo: "INV/2026/09/0065",
+      customer: "Laboratorium Prodia Mitra",
+      date: "18/09/2026",
+      dueDate: "02/10/2026",
+      amount: 8200000,
+      status: "paid",
+    },
+    {
+      invoiceNo: "INV/2026/09/0052",
+      customer: "Klinik Bersalin Bunda",
+      date: "14/09/2026",
+      dueDate: "28/09/2026",
+      amount: 6750000,
+      status: "paid",
+    },
+  ]
+
+  // Top Categories matching Odoo
+  const topCategories = [
     {
       category: "Obat Keras & Resep Dokter (Ethical)",
-      revenue: timeRange === "today" ? 6534000 : 150546000,
-      margin: "34.5%",
+      amount: 65400000,
       share: 44,
-      desc: "Antibiotik, kardiovaskular, antidiabetes",
+      invoiceCount: 42,
     },
     {
       category: "Obat Bebas & OTC (Over The Counter)",
-      revenue: timeRange === "today" ? 5643000 : 130017000,
-      margin: "24.2%",
-      share: 38,
-      desc: "Analgesik, flu/batuk, maag, vitamin",
+      amount: 51200000,
+      share: 34,
+      invoiceCount: 38,
     },
     {
       category: "Sirup & Suplemen Anak",
-      revenue: timeRange === "today" ? 1782000 : 41058000,
-      margin: "26.0%",
-      share: 12,
-      desc: "Multivitamin, sirup demam & batuk",
+      amount: 19800000,
+      share: 13,
+      invoiceCount: 19,
     },
     {
-      category: "Alat Kesehatan & Medis Dasar",
-      revenue: timeRange === "today" ? 891000 : 20529000,
-      margin: "21.5%",
-      share: 6,
-      desc: "Perban, kassa steril, termometer",
-    },
-  ]
-
-  const agingReceivables = [
-    { bucket: "Lancar (0 - 30 Hari)", amount: 21200000, percentage: 74, color: "bg-emerald-600" },
-    { bucket: "Tempo Ringan (31 - 60 Hari)", amount: 5800000, percentage: 20, color: "bg-amber-600" },
-    { bucket: "Menunggak (> 60 Hari)", amount: 1500000, percentage: 6, color: "bg-red-600" },
-  ]
-
-  const topDebtors = [
-    {
-      partner: "Klinik Pratama Sehat Bersama",
-      invoiceNo: "INV/2026/09/0012",
-      dueDate: "05 Okt 2026",
-      amount: 12450000,
-      status: "posted",
-    },
-    {
-      partner: "Puskesmas Kelurahan Kemayoran",
-      invoiceNo: "INV/2026/09/0018",
-      dueDate: "10 Okt 2026",
-      amount: 8650000,
-      status: "posted",
-    },
-    {
-      partner: "Klinik Gigi & Umum Dr. Handoko",
-      invoiceNo: "INV/2026/08/0091",
-      dueDate: "25 Sep 2026",
-      amount: 4200000,
-      status: "partial",
-    },
-    {
-      partner: "Laboratorium Kimia Medika",
-      invoiceNo: "INV/2026/08/0084",
-      dueDate: "15 Sep 2026",
-      amount: 3200000,
-      status: "partial",
+      category: "Alat Kesehatan & Medis",
+      amount: 12200000,
+      share: 9,
+      invoiceCount: 14,
     },
   ]
 
   return (
     <div className="flex flex-col gap-6">
-      {/* KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {metrics.map((m, idx) => {
-          const Icon = m.icon
+      {/* 3 Odoo Invoicing Scorecards Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {scorecards.map((sc, idx) => {
+          const isUp = sc.trendDirection === "up"
+          const TrendIcon = isUp ? ArrowUpRight : ArrowDownRight
           return (
             <Card key={idx} className="border-border bg-card">
-              <CardContent className="p-3.5 flex flex-col justify-between h-full">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-muted-foreground">{m.title}</span>
-                  <div className="size-7 rounded-md bg-muted/40 flex items-center justify-center text-muted-foreground">
-                    <Icon className="size-4" />
+              <CardContent className="p-4 flex flex-col justify-between h-full">
+                <span className="text-xs font-medium text-muted-foreground">{sc.title}</span>
+                <div className="mt-2">
+                  <div className="text-2xl font-bold font-mono tracking-tight text-foreground">
+                    {sc.value}
                   </div>
-                </div>
-                <div className="mt-2.5">
-                  <div className="text-lg font-bold font-mono tracking-tight text-foreground">
-                    {m.value}
-                  </div>
-                  <div className="text-[11px] text-muted-foreground mt-1 truncate">
-                    {m.subtext}
+                  <div className="flex items-center gap-1 mt-1.5 text-xs">
+                    <span
+                      className={`inline-flex items-center font-medium ${
+                        isUp ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
+                      }`}
+                    >
+                      <TrendIcon className="size-3.5 mr-0.5" />
+                      {sc.trend}
+                    </span>
+                    <span className="text-muted-foreground">{sc.subtext}</span>
                   </div>
                 </div>
               </CardContent>
@@ -143,159 +159,222 @@ export function DashboardFinanceReport({ timeRange, onNavigate }: DashboardFinan
         })}
       </div>
 
-      {/* Margin Breakdown & Aging Receivables */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Margin by Category */}
-        <Card className="border-border">
-          <CardHeader className="p-4 sm:p-5 border-b border-border/60">
-            <CardTitle className="text-sm font-semibold">Kontribusi Omzet & Margin per Kategori Obat</CardTitle>
-            <CardDescription className="text-xs mt-0.5">
-              Analisis margin kotor dari masing-masing golongan produk farmasi.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-4 sm:p-5 space-y-4">
-            {categoryMargins.map((item, idx) => (
-              <div key={idx} className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <div>
-                    <span className="font-medium text-foreground">{item.category}</span>
-                    <span className="text-[11px] text-muted-foreground block">{item.desc}</span>
-                  </div>
-                  <div className="text-right font-mono">
-                    <span className="font-semibold text-foreground">
-                      Rp {item.revenue.toLocaleString("id-ID")}
-                    </span>
-                    <span className="text-[11px] text-emerald-600 block font-medium">
-                      Margin {item.margin}
-                    </span>
-                  </div>
-                </div>
-                <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-emerald-600 rounded-full transition-all duration-500"
-                    style={{ width: `${item.share}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+      {/* Faktur berdasarkan Bulan (Chart) */}
+      <Card className="border-border">
+        <CardHeader className="p-4 sm:p-5 border-b border-border/60">
+          <CardTitle className="text-base font-semibold text-foreground">
+            Faktur berdasarkan Bulan
+          </CardTitle>
+          <CardDescription className="text-xs mt-0.5">
+            Tren total nominal faktur penjualan dan tagihan pelanggan yang diterbitkan per bulan.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-4 sm:p-6">
+          <div className="w-full overflow-x-auto">
+            <div className="min-w-[680px]">
+              <svg viewBox="0 0 720 220" className="w-full h-52 overflow-visible">
+                {/* Y-Axis Grid Lines & Labels */}
+                {[160, 120, 80, 40, 0].map((val, i) => {
+                  const y = 25 + i * 38
+                  return (
+                    <g key={val}>
+                      <line
+                        x1="55"
+                        y1={y}
+                        x2="685"
+                        y2={y}
+                        stroke="currentColor"
+                        className="text-border/60"
+                        strokeDasharray={val === 0 ? "0" : "2,2"}
+                        strokeWidth="1"
+                      />
+                      <text
+                        x="48"
+                        y={y + 3.5}
+                        textAnchor="end"
+                        className="text-[10px] fill-muted-foreground font-mono"
+                      >
+                        {val} Jt
+                      </text>
+                    </g>
+                  )
+                })}
 
-        {/* Aging Receivables */}
+                {/* Connecting Line */}
+                <polyline
+                  fill="none"
+                  stroke="#059669"
+                  strokeWidth="2.5"
+                  points={monthlyInvoiced.map((d) => `${d.x},${d.y}`).join(" ")}
+                />
+
+                {/* Data Points */}
+                {monthlyInvoiced.map((d, i) => (
+                  <g key={i}>
+                    <circle
+                      cx={d.x}
+                      cy={d.y}
+                      r="4.5"
+                      fill="#059669"
+                      className="stroke-background stroke-2"
+                    />
+                    <text
+                      x={d.x}
+                      y={d.y - 10}
+                      textAnchor="middle"
+                      className="text-[11px] font-mono font-semibold fill-foreground"
+                    >
+                      Rp {(d.amount / 1000000).toFixed(1)} Jt
+                    </text>
+                  </g>
+                ))}
+
+                {/* X-Axis Month Labels */}
+                {monthlyInvoiced.map((d, i) => (
+                  <text
+                    key={i}
+                    x={d.x}
+                    y="205"
+                    textAnchor="middle"
+                    className="text-[11px] fill-muted-foreground font-medium"
+                  >
+                    {d.month}
+                  </text>
+                ))}
+              </svg>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Grid: Top Invoices & Top Categories */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Top Invoices Table */}
         <Card className="border-border">
           <CardHeader className="p-4 sm:p-5 border-b border-border/60">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-sm font-semibold">Analisis Umur Piutang (Aging Report)</CardTitle>
+                <CardTitle className="text-sm font-semibold">Top Faktur</CardTitle>
                 <CardDescription className="text-xs mt-0.5">
-                  Klasifikasi tanggal jatuh tempo tagihan invoice ke faskes dan rekanan.
+                  Faktur penjualan terbesar yang diterbitkan kepada pelanggan atau faskes.
                 </CardDescription>
               </div>
-              <Calendar className="size-4 text-muted-foreground" />
+              <Button
+                size="sm"
+                onClick={() => onNavigate("invoicing")}
+                className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
+              >
+                <Plus className="size-3.5 mr-1.5" />
+                Buat Faktur
+              </Button>
             </div>
           </CardHeader>
-          <CardContent className="p-4 sm:p-5 space-y-4">
-            {agingReceivables.map((ar, idx) => (
-              <div key={idx} className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-foreground">{ar.bucket}</span>
-                  <div className="text-right font-mono">
-                    <span className="font-semibold text-foreground">
-                      Rp {ar.amount.toLocaleString("id-ID")}
+          <CardContent className="p-0 overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead className="bg-muted/40 border-b border-border text-muted-foreground font-medium">
+                <tr>
+                  <th className="p-3 text-left">Faktur</th>
+                  <th className="p-3 text-left">Pelanggan</th>
+                  <th className="p-3 text-left">Jatuh Tempo</th>
+                  <th className="p-3 text-right">Total</th>
+                  <th className="p-3 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/60">
+                {topInvoices.map((inv) => (
+                  <tr key={inv.invoiceNo} className="hover:bg-muted/20 transition-colors">
+                    <td className="p-3 font-mono font-medium text-emerald-600 dark:text-emerald-400">
+                      {inv.invoiceNo}
+                    </td>
+                    <td className="p-3 text-foreground font-medium truncate max-w-[140px]">
+                      {inv.customer}
+                    </td>
+                    <td className="p-3 font-mono text-muted-foreground">{inv.dueDate}</td>
+                    <td className="p-3 text-right font-mono font-bold text-foreground">
+                      Rp {inv.amount.toLocaleString("id-ID")}
+                    </td>
+                    <td className="p-3 text-center">
+                      <StatusBadge
+                        variant={inv.status === "paid" ? "success" : "warning"}
+                        className="text-[10px]"
+                      >
+                        {inv.status === "paid" ? "Lunas" : "Belum Lunas"}
+                      </StatusBadge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+
+        {/* Top Categories */}
+        <Card className="border-border flex flex-col justify-between">
+          <div>
+            <CardHeader className="p-4 sm:p-5 border-b border-border/60">
+              <CardTitle className="text-sm font-semibold">Top Kategori</CardTitle>
+              <CardDescription className="text-xs mt-0.5">
+                Kontribusi kategori produk terhadap total pendapatan yang difakturkan.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="p-4 sm:p-5 space-y-4">
+              {topCategories.map((cat, idx) => (
+                <div key={idx} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <div>
+                      <span className="font-semibold text-foreground">{cat.category}</span>
+                      <span className="text-[11px] text-muted-foreground ml-2">
+                        ({cat.invoiceCount} transaksi)
+                      </span>
+                    </div>
+                    <span className="font-mono font-bold text-foreground">
+                      Rp {cat.amount.toLocaleString("id-ID")}
                     </span>
-                    <span className="text-muted-foreground text-[11px] block">{ar.percentage}% dari piutang</span>
+                  </div>
+                  <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-emerald-600 rounded-full"
+                      style={{ width: `${cat.share}%` }}
+                    />
                   </div>
                 </div>
-                <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className={`h-full ${ar.color} rounded-full transition-all duration-500`}
-                    style={{ width: `${ar.percentage}%` }}
-                  />
-                </div>
-              </div>
-            ))}
+              ))}
+            </CardContent>
+          </div>
 
-            <div className="p-3 rounded-md border border-border/60 bg-muted/20 text-xs text-muted-foreground flex items-center gap-2">
-              <AlertCircle className="size-4 text-amber-600 shrink-0" />
-              <span>Terdapat Rp 1.500.000 piutang menunggak &gt; 60 hari yang memerlukan rekonsiliasi faktur.</span>
-            </div>
-          </CardContent>
+          <div className="p-4 border-t border-border/60">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onNavigate("invoicing")}
+              className="w-full text-xs h-8"
+            >
+              Lihat Seluruh Buku Piutang & Faktur Pelanggan
+              <ArrowRight className="size-3 ml-1.5" />
+            </Button>
+          </div>
         </Card>
       </div>
 
-      {/* Top Outstanding Invoices */}
-      <Card className="border-border">
-        <CardHeader className="p-4 sm:p-5 border-b border-border/60">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <CardTitle className="text-sm font-semibold">Tagihan & Piutang Terbesar Butuh Follow-Up</CardTitle>
-              <CardDescription className="text-xs mt-0.5">
-                Daftar rekanan dengan nilai invoice tertinggi untuk jadwal penagihan.
-              </CardDescription>
-            </div>
-            <Button
-              size="sm"
-              onClick={() => onNavigate("invoicing")}
-              className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
-            >
-              <Receipt className="size-3.5 mr-1.5" />
-              Buka Modul Penagihan
-            </Button>
+      {/* Quick Action Footer */}
+      <div className="flex items-center justify-between p-3.5 rounded-lg border border-border bg-card">
+        <div>
+          <div className="text-xs font-semibold text-foreground">
+            Manajemen Buku Piutang & Penagihan
           </div>
-        </CardHeader>
-        <CardContent className="p-0 overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead className="bg-muted/40 border-b border-border text-muted-foreground font-medium">
-              <tr>
-                <th className="p-3 text-left">Nama Rekanan / Faskes</th>
-                <th className="p-3 text-left">Nomor Dokumen</th>
-                <th className="p-3 text-left">Jatuh Tempo</th>
-                <th className="p-3 text-right">Nilai Tagihan</th>
-                <th className="p-3 text-center">Status</th>
-                <th className="p-3 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/60">
-              {topDebtors.map((debtor, idx) => (
-                <tr key={idx} className="hover:bg-muted/20 transition-colors">
-                  <td className="p-3">
-                    <div className="flex items-center gap-2">
-                      <div className="size-5 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
-                        <Building2 className="size-3" />
-                      </div>
-                      <span className="font-medium text-foreground">{debtor.partner}</span>
-                    </div>
-                  </td>
-                  <td className="p-3 font-mono text-muted-foreground">{debtor.invoiceNo}</td>
-                  <td className="p-3 font-mono text-muted-foreground">{debtor.dueDate}</td>
-                  <td className="p-3 text-right font-mono font-semibold text-foreground">
-                    Rp {debtor.amount.toLocaleString("id-ID")}
-                  </td>
-                  <td className="p-3 text-center">
-                    <StatusBadge
-                      variant={debtor.status === "partial" ? "warning" : "neutral"}
-                      className="text-[10px]"
-                    >
-                      {debtor.status === "partial" ? "Jatuh Tempo" : "Posted"}
-                    </StatusBadge>
-                  </td>
-                  <td className="p-3 text-right">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onNavigate("invoicing")}
-                      className="h-6 text-[11px] text-muted-foreground hover:text-foreground"
-                    >
-                      Detail
-                      <ArrowRight className="size-3 ml-1" />
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </CardContent>
-      </Card>
+          <div className="text-[11px] text-muted-foreground">
+            Kelola pembayaran bertahap (*partial payment*), faktur pajak elektronik, dan surat peringatan jatuh tempo.
+          </div>
+        </div>
+        <Button
+          size="sm"
+          onClick={() => onNavigate("invoicing")}
+          className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
+        >
+          <Receipt className="size-3.5 mr-1.5" />
+          Buka Modul Penagihan
+        </Button>
+      </div>
     </div>
   )
 }

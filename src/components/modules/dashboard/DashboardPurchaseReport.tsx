@@ -44,9 +44,9 @@ export function DashboardPurchaseReport({ timeRange, onNavigate }: DashboardPurc
       icon: Clock,
     },
     {
-      title: "Tingkat Ketepatan PBF (OTD)",
-      value: "96.4%",
-      subtext: "Pengiriman sesuai jadwal estimasi",
+      title: "Hari Pemesanan (Days to Order)",
+      value: "2,4 Hari",
+      subtext: "Standar approval hingga terbit PO",
       icon: CheckCircle2,
     },
   ]
@@ -99,7 +99,7 @@ export function DashboardPurchaseReport({ timeRange, onNavigate }: DashboardPurc
         {/* Monthly Spend */}
         <Card className="border-border">
           <CardHeader className="p-4 sm:p-5 border-b border-border/60">
-            <CardTitle className="text-sm font-semibold">Tren Belanja Pengadaan Bulanan</CardTitle>
+            <CardTitle className="text-sm font-semibold">Pembelian berdasarkan Bulan</CardTitle>
             <CardDescription className="text-xs mt-0.5">
               Realisasi pengeluaran pembelian obat dan alkes ke seluruh distributor PBF.
             </CardDescription>
@@ -133,7 +133,7 @@ export function DashboardPurchaseReport({ timeRange, onNavigate }: DashboardPurc
             <CardHeader className="p-4 sm:p-5 border-b border-border/60">
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-sm font-semibold">Daftar Draf & Pesanan Pembelian Terbaru</CardTitle>
+                  <CardTitle className="text-sm font-semibold">Top Pesanan Pembelian</CardTitle>
                   <CardDescription className="text-xs mt-0.5">
                     Monitoring siklus persetujuan PO dan status pengiriman PBF.
                   </CardDescription>

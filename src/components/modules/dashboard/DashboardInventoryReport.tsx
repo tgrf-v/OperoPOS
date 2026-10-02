@@ -30,9 +30,9 @@ export function DashboardInventoryReport({ timeRange, onNavigate }: DashboardInv
       icon: Boxes,
     },
     {
-      title: "Rasio Perputaran Stok (ITR)",
-      value: "4.8x / Thn",
-      subtext: "Kategori sehat (>4x standar apotek)",
+      title: "Stok Direservasi (Reserved)",
+      value: "120 Unit",
+      subtext: "Dialokasikan untuk resep & pesanan",
       icon: RotateCcw,
     },
     {

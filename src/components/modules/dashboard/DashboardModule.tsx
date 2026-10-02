@@ -1,11 +1,5 @@
 import * as React from "react"
-import {
-  ShoppingCart,
-  Receipt,
-  Truck,
-  Building2,
-  Boxes,
-} from "lucide-react"
+import { ShoppingCart } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import type { PageId } from "@/components/layout/AppSidebar"
 import { DashboardPosReport } from "./DashboardPosReport"
@@ -24,31 +18,26 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
   const [activeTab, setActiveTab] = React.useState<DashboardTab>("pos")
   const [timeRange, setTimeRange] = React.useState<"today" | "week" | "month">("today")
 
-  const tabs = [
+  const tabs: { id: DashboardTab; label: string }[] = [
     {
-      id: "pos" as DashboardTab,
+      id: "pos",
       label: "Point of Sale",
-      icon: ShoppingCart,
     },
     {
-      id: "invoicing" as DashboardTab,
+      id: "invoicing",
       label: "Penagihan",
-      icon: Receipt,
     },
     {
-      id: "purchase" as DashboardTab,
+      id: "purchase",
       label: "Pembelian",
-      icon: Truck,
     },
     {
-      id: "vendors" as DashboardTab,
+      id: "vendors",
       label: "Pemasok",
-      icon: Building2,
     },
     {
-      id: "inventory" as DashboardTab,
+      id: "inventory",
       label: "Persediaan di Tangan",
-      icon: Boxes,
     },
   ]
 
@@ -111,23 +100,21 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
         </div>
       </div>
 
-      {/* Internal Dashboard Navigation Tabs Bar */}
+      {/* Internal Dashboard Navigation Tabs Bar (Clean text buttons without icons) */}
       <div className="flex items-center gap-1.5 border-b border-border pb-2 overflow-x-auto no-scrollbar">
         {tabs.map((tab) => {
-          const Icon = tab.icon
           const isActive = activeTab === tab.id
           return (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-3.5 py-1.5 text-xs rounded-md font-medium transition-colors flex items-center gap-2 shrink-0 select-none ${
+              className={`px-3.5 py-1.5 text-xs rounded-md font-medium transition-colors shrink-0 select-none ${
                 isActive
                   ? "bg-foreground text-background font-semibold shadow-xs"
                   : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
               }`}
             >
-              <Icon className="size-3.5" />
-              <span>{tab.label}</span>
+              {tab.label}
             </button>
           )
         })}
