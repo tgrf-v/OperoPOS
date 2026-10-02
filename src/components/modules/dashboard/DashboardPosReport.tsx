@@ -72,12 +72,73 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
     },
   ]
 
-  // Monthly Orders data for SVG line chart matching Odoo
+  // Monthly Orders data for Vertical Bar Chart
   const monthlyOrders = [
-    { month: "Juli 2026", orders: 1480, x: 50, y: 55 },
-    { month: "Agustus 2026", orders: 1620, x: 250, y: 35 },
-    { month: "September 2026", orders: 1610, x: 450, y: 36 },
-    { month: "Oktober 2026", orders: 241, x: 650, y: 170 },
+    {
+      month: "Juli 2026",
+      orders: 1480,
+      x: 75,
+      barX: 47,
+      barY: 52,
+      barHeight: 123,
+      isCurrentMonth: false,
+    },
+    {
+      month: "Agustus 2026",
+      orders: 1620,
+      x: 180,
+      barX: 152,
+      barY: 40,
+      barHeight: 135,
+      isCurrentMonth: false,
+    },
+    {
+      month: "September 2026",
+      orders: 1610,
+      x: 285,
+      barX: 257,
+      barY: 41,
+      barHeight: 134,
+      isCurrentMonth: false,
+    },
+    {
+      month: "Oktober 2026",
+      orders: 241,
+      x: 390,
+      barX: 362,
+      barY: 155,
+      barHeight: 20,
+      isCurrentMonth: true,
+      label: "Bulan Berjalan",
+    },
+  ]
+
+  // Top Payment Methods for Donut Chart
+  const paymentMethods = [
+    {
+      name: "Tunai (Cash)",
+      share: 46,
+      amount: "Rp 45,3 Jt",
+      color: "#059669",
+      strokeDasharray: "144.5 314.2",
+      strokeDashoffset: 0,
+    },
+    {
+      name: "QRIS Dinamis",
+      share: 35,
+      amount: "Rp 34,5 Jt",
+      color: "#334155",
+      strokeDasharray: "110.0 314.2",
+      strokeDashoffset: -144.5,
+    },
+    {
+      name: "Debit EDC",
+      share: 19,
+      amount: "Rp 18,7 Jt",
+      color: "#94a3b8",
+      strokeDasharray: "59.7 314.2",
+      strokeDashoffset: -254.5,
+    },
   ]
 
   // Top Orders data matching Odoo table
@@ -358,90 +419,210 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
         })}
       </div>
 
-      {/* Order berdasarkan Bulan (Line Chart Odoo) */}
-      <Card className="border-border">
-        <CardHeader className="p-4 sm:p-5 border-b border-border/60">
-          <CardTitle className="text-base font-semibold text-foreground">
-            Order berdasarkan Bulan
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-4 sm:p-6">
-          <div className="w-full overflow-x-auto">
-            <div className="min-w-[680px]">
-              {/* SVG Line Chart */}
-              <svg viewBox="0 0 720 220" className="w-full h-52 overflow-visible">
-                {/* Y-Axis Grid Lines & Labels */}
-                {[1800, 1600, 1400, 1200, 1000, 800, 600, 400, 200, 0].map((val, i) => {
-                  const y = 20 + i * 19
-                  return (
-                    <g key={val}>
-                      <line
-                        x1="45"
-                        y1={y}
-                        x2="685"
-                        y2={y}
-                        stroke="currentColor"
-                        className="text-border/60"
-                        strokeDasharray={val === 0 ? "0" : "2,2"}
-                        strokeWidth="1"
-                      />
-                      <text
-                        x="38"
-                        y={y + 3.5}
-                        textAnchor="end"
-                        className="text-[10px] fill-muted-foreground font-mono"
-                      >
-                        {val}
-                      </text>
-                    </g>
-                  )
-                })}
+      {/* Split Grid Card: Order berdasarkan Bulan (60%) & Top Metode Pembayaran (40%) */}
+      <Card className="border-border overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-border/60">
+          {/* Sisi Kiri (60%): Grafik Batang Vertikal Order Bulanan */}
+          <div className="lg:col-span-3 p-4 sm:p-5 flex flex-col justify-between">
+            <div className="flex items-center justify-between pb-3 border-b border-border/60 mb-2">
+              <CardTitle className="text-base font-semibold text-foreground">
+                Order berdasarkan Bulan
+              </CardTitle>
+              <span className="text-[11px] font-mono text-muted-foreground">
+                Total 4.951 Order
+              </span>
+            </div>
 
-                {/* Connecting Line */}
-                <polyline
-                  fill="none"
-                  stroke="#0284c7"
-                  strokeWidth="2.5"
-                  points={monthlyOrders.map((d) => `${d.x},${d.y}`).join(" ")}
-                />
+            <div className="w-full overflow-x-auto pt-2">
+              <div className="min-w-[460px]">
+                {/* SVG Vertical Bar Chart */}
+                <svg viewBox="0 0 480 220" className="w-full h-52 overflow-visible">
+                  {/* Y-Axis Grid Lines & Labels */}
+                  {[1800, 1200, 600, 0].map((val, i) => {
+                    const y = 25 + i * 50
+                    return (
+                      <g key={val}>
+                        <line
+                          x1="35"
+                          y1={y}
+                          x2="465"
+                          y2={y}
+                          stroke="currentColor"
+                          className="text-border/60"
+                          strokeDasharray={val === 0 ? "0" : "2,2"}
+                          strokeWidth="1"
+                        />
+                        <text
+                          x="28"
+                          y={y + 3.5}
+                          textAnchor="end"
+                          className="text-[10px] fill-muted-foreground font-mono"
+                        >
+                          {val}
+                        </text>
+                      </g>
+                    )
+                  })}
 
-                {/* Data Points on Line */}
-                {monthlyOrders.map((d, i) => (
-                  <g key={i}>
-                    <circle
-                      cx={d.x}
-                      cy={d.y}
-                      r="4.5"
-                      fill="#0284c7"
-                      className="stroke-background stroke-2"
-                    />
-                    <text
-                      x={d.x}
-                      y={d.y - 10}
-                      textAnchor="middle"
-                      className="text-[11px] font-mono font-semibold fill-foreground"
-                    >
-                      {d.orders.toLocaleString("id-ID")}
-                    </text>
-                  </g>
-                ))}
+                  {/* Vertical Bars */}
+                  {monthlyOrders.map((d, i) => {
+                    if (d.isCurrentMonth) {
+                      return (
+                        <g key={i}>
+                          {/* Current Month: Dashed border with distinct tone */}
+                          <rect
+                            x={d.barX}
+                            y={d.barY}
+                            width="56"
+                            height={d.barHeight}
+                            rx="4"
+                            fill="#059669"
+                            fillOpacity="0.18"
+                            stroke="#059669"
+                            strokeWidth="2"
+                            strokeDasharray="4,3"
+                          />
+                          {/* Label (Bulan Berjalan) */}
+                          <text
+                            x={d.x}
+                            y={d.barY - 20}
+                            textAnchor="middle"
+                            className="text-[9px] fill-emerald-600 dark:fill-emerald-400 font-semibold"
+                          >
+                            (Bulan Berjalan)
+                          </text>
+                          {/* Order Value */}
+                          <text
+                            x={d.x}
+                            y={d.barY - 8}
+                            textAnchor="middle"
+                            className="text-[11px] font-mono font-bold fill-emerald-600 dark:fill-emerald-400"
+                          >
+                            {d.orders.toLocaleString("id-ID")}
+                          </text>
+                          {/* Month Label */}
+                          <text
+                            x={d.x}
+                            y="196"
+                            textAnchor="middle"
+                            className="text-[11px] fill-foreground font-semibold"
+                          >
+                            {d.month}
+                          </text>
+                        </g>
+                      )
+                    }
 
-                {/* X-Axis Month Labels */}
-                {monthlyOrders.map((d, i) => (
-                  <text
-                    key={i}
-                    x={d.x}
-                    y="210"
-                    textAnchor="middle"
-                    className="text-[11px] fill-muted-foreground font-medium"
-                  >
-                    {d.month}
-                  </text>
-                ))}
-              </svg>
+                    return (
+                      <g key={i}>
+                        {/* Completed Month: Solid Sleek Charcoal Bar */}
+                        <rect
+                          x={d.barX}
+                          y={d.barY}
+                          width="56"
+                          height={d.barHeight}
+                          rx="4"
+                          fill="#334155"
+                          className="dark:fill-slate-600 transition-colors"
+                        />
+                        {/* Order Value */}
+                        <text
+                          x={d.x}
+                          y={d.barY - 8}
+                          textAnchor="middle"
+                          className="text-[11px] font-mono font-bold fill-foreground"
+                        >
+                          {d.orders.toLocaleString("id-ID")}
+                        </text>
+                        {/* Month Label */}
+                        <text
+                          x={d.x}
+                          y="196"
+                          textAnchor="middle"
+                          className="text-[11px] fill-muted-foreground font-medium"
+                        >
+                          {d.month}
+                        </text>
+                      </g>
+                    )
+                  })}
+                </svg>
+              </div>
             </div>
           </div>
-        </CardContent>
+
+          {/* Sisi Kanan (40%): Donut Chart Top Metode Pembayaran */}
+          <div className="lg:col-span-2 p-4 sm:p-5 flex flex-col justify-between bg-card">
+            <div className="flex items-center justify-between pb-3 border-b border-border/60 mb-2">
+              <CardTitle className="text-base font-semibold text-foreground">
+                Metode Pembayaran
+              </CardTitle>
+              <span className="text-[11px] font-mono text-muted-foreground">
+                3 Saluran
+              </span>
+            </div>
+
+            <div className="flex flex-col items-center justify-center gap-4 py-2">
+              {/* Donut SVG */}
+              <div className="relative size-36 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 140 140" className="size-full -rotate-90">
+                  {/* Background Track */}
+                  <circle
+                    cx="70"
+                    cy="70"
+                    r="50"
+                    fill="none"
+                    stroke="currentColor"
+                    className="text-muted/30"
+                    strokeWidth="15"
+                  />
+                  {/* Segments */}
+                  {paymentMethods.map((pm, idx) => (
+                    <circle
+                      key={idx}
+                      cx="70"
+                      cy="70"
+                      r="50"
+                      fill="none"
+                      stroke={pm.color}
+                      strokeWidth="15"
+                      strokeDasharray={pm.strokeDasharray}
+                      strokeDashoffset={pm.strokeDashoffset}
+                      className="transition-all duration-300"
+                    />
+                  ))}
+                </svg>
+                {/* Center Stats */}
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+                  <span className="text-xs font-mono font-bold text-foreground">Rp 98,5 Jt</span>
+                  <span className="text-[10px] text-muted-foreground">Total POS</span>
+                </div>
+              </div>
+
+              {/* Legend List */}
+              <div className="w-full space-y-2 pt-1">
+                {paymentMethods.map((pm, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between p-2 rounded-md border border-border/60 bg-muted/20 text-xs"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="size-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: pm.color }}
+                      />
+                      <span className="font-medium text-foreground">{pm.name}</span>
+                    </div>
+                    <div className="flex items-center gap-2 font-mono">
+                      <span className="font-semibold text-foreground">{pm.amount}</span>
+                      <span className="text-[11px] text-muted-foreground">({pm.share}%)</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       </Card>
 
       {/* Main Odoo Sections (Top Order, Top Sesi, Top Penanggung Jawab, Top Produk) */}

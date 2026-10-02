@@ -1,5 +1,4 @@
 import { SidebarTrigger } from "@/components/ui/sidebar"
-import { SearchInput } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Bell, Settings } from "lucide-react"
 import type { PageId } from "./AppSidebar"
@@ -33,13 +32,6 @@ export function AppHeader({ activePage }: AppHeaderProps) {
             {current.title}
           </h1>
         </div>
-      </div>
-
-      <div className="hidden md:flex items-center max-w-xs lg:max-w-sm w-full mx-4">
-        <SearchInput
-          placeholder="Cari obat, transaksi, atau rekanan..."
-          className="h-8 text-xs bg-muted/40"
-        />
       </div>
 
       <div className="flex items-center gap-2">
