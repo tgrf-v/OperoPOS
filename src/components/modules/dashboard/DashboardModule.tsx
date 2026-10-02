@@ -1,12 +1,11 @@
 import * as React from "react"
-import { ShoppingCart } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import type { PageId } from "@/components/layout/AppSidebar"
 import { DashboardPosReport } from "./DashboardPosReport"
 import { DashboardFinanceReport } from "./DashboardFinanceReport"
 import { DashboardPurchaseReport } from "./DashboardPurchaseReport"
 import { DashboardVendorsReport } from "./DashboardVendorsReport"
 import { DashboardInventoryReport } from "./DashboardInventoryReport"
+import { DashboardPosFilterBar } from "./DashboardPosFilterBar"
 
 interface DashboardModuleProps {
   onNavigate: (page: PageId) => void
@@ -16,7 +15,20 @@ type DashboardTab = "pos" | "invoicing" | "purchase" | "vendors" | "inventory"
 
 export function DashboardModule({ onNavigate }: DashboardModuleProps) {
   const [activeTab, setActiveTab] = React.useState<DashboardTab>("pos")
-  const [timeRange, setTimeRange] = React.useState<"today" | "week" | "month">("today")
+  const [timeRange] = React.useState<"today" | "week" | "month">("today")
+
+  // POS Filter States
+  const [sessionFilter, setSessionFilter] = React.useState<string>("all")
+  const [posTerminalFilter, setPosTerminalFilter] = React.useState<string>("all")
+  const [responsibleFilter, setResponsibleFilter] = React.useState<string>("all")
+  const [productFilter, setProductFilter] = React.useState<string>("all")
+
+  const handleResetFilters = () => {
+    setSessionFilter("all")
+    setPosTerminalFilter("all")
+    setResponsibleFilter("all")
+    setProductFilter("all")
+  }
 
   const tabs: { id: DashboardTab; label: string }[] = [
     {
@@ -43,8 +55,9 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Dashboard Navigation Tabs Bar with Global Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-2">
+      {/* Dashboard Navigation Tabs Bar with Integrated Filter Bar */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b border-border pb-3">
+        {/* Navigation Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id
@@ -64,55 +77,31 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
           })}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Period Filter Buttons */}
-          <div className="flex items-center rounded-lg border border-border p-1 bg-muted/30">
-            <button
-              onClick={() => setTimeRange("today")}
-              className={`px-3 py-1 text-xs rounded-md transition-colors font-medium ${
-                timeRange === "today"
-                  ? "bg-foreground text-background shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Hari Ini
-            </button>
-            <button
-              onClick={() => setTimeRange("week")}
-              className={`px-3 py-1 text-xs rounded-md transition-colors font-medium ${
-                timeRange === "week"
-                  ? "bg-foreground text-background shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              7 Hari
-            </button>
-            <button
-              onClick={() => setTimeRange("month")}
-              className={`px-3 py-1 text-xs rounded-md transition-colors font-medium ${
-                timeRange === "month"
-                  ? "bg-foreground text-background shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Bulan Ini
-            </button>
-          </div>
-
-          <Button
-            size="sm"
-            onClick={() => onNavigate("pos")}
-            className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
-          >
-            <ShoppingCart className="size-3.5 mr-1.5" />
-            Buka Kasir
-          </Button>
-        </div>
+        {/* Right Section: Filter Controls when POS tab is active */}
+        {activeTab === "pos" && (
+          <DashboardPosFilterBar
+            sessionFilter={sessionFilter}
+            setSessionFilter={setSessionFilter}
+            posTerminalFilter={posTerminalFilter}
+            setPosTerminalFilter={setPosTerminalFilter}
+            responsibleFilter={responsibleFilter}
+            setResponsibleFilter={setResponsibleFilter}
+            productFilter={productFilter}
+            setProductFilter={setProductFilter}
+            onResetFilters={handleResetFilters}
+          />
+        )}
       </div>
 
       {/* Render Active Dashboard Sub-View */}
       {activeTab === "pos" && (
-        <DashboardPosReport timeRange={timeRange} onNavigate={onNavigate} />
+        <DashboardPosReport
+          sessionFilter={sessionFilter}
+          posTerminalFilter={posTerminalFilter}
+          responsibleFilter={responsibleFilter}
+          productFilter={productFilter}
+          onNavigate={onNavigate}
+        />
       )}
 
       {activeTab === "invoicing" && (

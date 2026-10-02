@@ -2,32 +2,30 @@ import * as React from "react"
 import {
   ArrowUpRight,
   ArrowDownRight,
-  RotateCcw,
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { StatusBadge } from "@/components/common"
 import type { PageId } from "@/components/layout/AppSidebar"
 
 interface DashboardPosReportProps {
-  timeRange: "today" | "week" | "month"
-  onNavigate: (page: PageId) => void
+  timeRange?: "today" | "week" | "month"
+  sessionFilter?: string
+  posTerminalFilter?: string
+  responsibleFilter?: string
+  productFilter?: string
+  onNavigate?: (page: PageId) => void
 }
 
 type PosSubView = "orders" | "sessions" | "responsibles" | "products"
 
-export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: DashboardPosReportProps) {
-  // Top filter states matching Odoo
-  const [sessionFilter, setSessionFilter] = React.useState<string>("all")
-  const [posTerminalFilter, setPosTerminalFilter] = React.useState<string>("all")
-  const [responsibleFilter, setResponsibleFilter] = React.useState<string>("all")
-  const [productFilter, setProductFilter] = React.useState<string>("all")
+export function DashboardPosReport({
+  timeRange = "month",
+  sessionFilter = "all",
+  posTerminalFilter = "all",
+  responsibleFilter = "all",
+  productFilter = "all",
+  onNavigate: _onNavigate,
+}: DashboardPosReportProps) {
   const [activeSubView, setActiveSubView] = React.useState<PosSubView>("orders")
 
   // Scorecards / KPI metrics matching Odoo 17
@@ -45,8 +43,8 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
         timeRange === "today"
           ? "Rp 14.850.000"
           : timeRange === "week"
-          ? "34.280k"
-          : "98.498k",
+          ? "Rp 34.280.000"
+          : "Rp 98.498.000",
       trend: "+4,06%",
       trendDirection: "up" as const,
       subtext: "semenjak periode terakhir",
@@ -321,90 +319,64 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
     },
   ]
 
-  const handleResetFilters = () => {
-    setSessionFilter("all")
-    setPosTerminalFilter("all")
-    setResponsibleFilter("all")
-    setProductFilter("all")
-  }
+  // Filtered datasets based on active filters
+  const filteredOrders = React.useMemo(() => {
+    return topOrders.filter((order) => {
+      if (sessionFilter !== "all" && order.session !== sessionFilter) return false
+      if (posTerminalFilter !== "all") {
+        if (posTerminalFilter === "shop_main" && !order.terminal.includes("Utama")) return false
+        if (posTerminalFilter === "shop_resep" && !order.terminal.includes("Resep")) return false
+      }
+      if (responsibleFilter !== "all") {
+        if (responsibleFilter === "budi" && !order.responsible.includes("Budi")) return false
+        if (responsibleFilter === "siti" && !order.responsible.includes("Siti")) return false
+        if (responsibleFilter === "ahmad" && !order.responsible.includes("Ahmad")) return false
+      }
+      return true
+    })
+  }, [sessionFilter, posTerminalFilter, responsibleFilter])
+
+  const filteredSessions = React.useMemo(() => {
+    return topSessions.filter((session) => {
+      if (sessionFilter !== "all" && session.id !== sessionFilter) return false
+      if (posTerminalFilter !== "all") {
+        if (posTerminalFilter === "shop_main" && !session.terminal.includes("Utama")) return false
+        if (posTerminalFilter === "shop_resep" && !session.terminal.includes("Resep")) return false
+      }
+      if (responsibleFilter !== "all") {
+        if (responsibleFilter === "budi" && !session.responsible.includes("Budi")) return false
+        if (responsibleFilter === "siti" && !session.responsible.includes("Siti")) return false
+        if (responsibleFilter === "ahmad" && !session.responsible.includes("Ahmad")) return false
+      }
+      return true
+    })
+  }, [sessionFilter, posTerminalFilter, responsibleFilter])
+
+  const filteredResponsibles = React.useMemo(() => {
+    return topResponsibles.filter((resp) => {
+      if (responsibleFilter !== "all") {
+        if (responsibleFilter === "budi" && !resp.name.includes("Budi")) return false
+        if (responsibleFilter === "siti" && !resp.name.includes("Siti")) return false
+        if (responsibleFilter === "ahmad" && !resp.name.includes("Ahmad")) return false
+      }
+      return true
+    })
+  }, [responsibleFilter])
+
+  const filteredProducts = React.useMemo(() => {
+    return topProducts.filter((prod) => {
+      if (productFilter !== "all") {
+        if (productFilter === "paracetamol" && !prod.name.toLowerCase().includes("paracetamol")) return false
+        if (productFilter === "amoxicillin" && !prod.name.toLowerCase().includes("amoxicillin")) return false
+        if (productFilter === "antasida" && !prod.name.toLowerCase().includes("antasida")) return false
+        if (productFilter === "cetirizine" && !prod.name.toLowerCase().includes("cetirizine")) return false
+      }
+      return true
+    })
+  }, [productFilter])
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Odoo Filter Bar on Top */}
-      <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-lg border border-border bg-card">
-        {/* Date Filter Indicator */}
-        <div className="flex items-center gap-1.5 px-3 py-1 rounded-md border border-border bg-muted/30 text-xs font-medium text-foreground">
-          <span>90 Hari Terakhir</span>
-          <button
-            onClick={handleResetFilters}
-            className="text-muted-foreground hover:text-foreground ml-1"
-            title="Reset Filter"
-          >
-            <RotateCcw className="size-3" />
-          </button>
-        </div>
-
-        {/* Filter Sesi */}
-        <div className="w-36">
-          <Select value={sessionFilter} onValueChange={(val) => setSessionFilter(val ?? "all")}>
-            <SelectTrigger className="h-8 text-xs bg-background">
-              <SelectValue placeholder="Sesi" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all" className="text-xs">Semua Sesi</SelectItem>
-              <SelectItem value="POS/00375" className="text-xs">POS/00375</SelectItem>
-              <SelectItem value="POS/00341" className="text-xs">POS/00341</SelectItem>
-              <SelectItem value="POS/00444" className="text-xs">POS/00444</SelectItem>
-              <SelectItem value="POS/00474" className="text-xs">POS/00474</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Filter POS */}
-        <div className="w-36">
-          <Select value={posTerminalFilter} onValueChange={(val) => setPosTerminalFilter(val ?? "all")}>
-            <SelectTrigger className="h-8 text-xs bg-background">
-              <SelectValue placeholder="POS" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all" className="text-xs">Semua POS</SelectItem>
-              <SelectItem value="shop_main" className="text-xs">Shop (Kasir Utama)</SelectItem>
-              <SelectItem value="shop_resep" className="text-xs">Shop (Kasir Resep)</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Filter Penanggung Jawab */}
-        <div className="w-44">
-          <Select value={responsibleFilter} onValueChange={(val) => setResponsibleFilter(val ?? "all")}>
-            <SelectTrigger className="h-8 text-xs bg-background">
-              <SelectValue placeholder="Penanggung jawab" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all" className="text-xs">Semua Penanggung Jawab</SelectItem>
-              <SelectItem value="budi" className="text-xs">Budi Santoso</SelectItem>
-              <SelectItem value="siti" className="text-xs">Siti Rahayu</SelectItem>
-              <SelectItem value="ahmad" className="text-xs">Ahmad Fauzi</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Filter Produk */}
-        <div className="w-40">
-          <Select value={productFilter} onValueChange={(val) => setProductFilter(val ?? "all")}>
-            <SelectTrigger className="h-8 text-xs bg-background">
-              <SelectValue placeholder="Produk" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all" className="text-xs">Semua Produk</SelectItem>
-              <SelectItem value="paracetamol" className="text-xs">Paracetamol 500mg</SelectItem>
-              <SelectItem value="amoxicillin" className="text-xs">Amoxicillin 500mg</SelectItem>
-              <SelectItem value="antasida" className="text-xs">Antasida Doen</SelectItem>
-              <SelectItem value="cetirizine" className="text-xs">Cetirizine 10mg</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
 
       {/* 4 Odoo KPI Scorecards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -700,21 +672,29 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
-                {topOrders.map((order) => (
-                  <tr key={order.id} className="hover:bg-muted/20 transition-colors">
-                    <td className="p-3 font-mono font-medium text-emerald-600 dark:text-emerald-400">
-                      {order.id}
-                    </td>
-                    <td className="p-3 font-mono text-muted-foreground">{order.session}</td>
-                    <td className="p-3 text-foreground">{order.terminal}</td>
-                    <td className="p-3 font-mono text-muted-foreground">{order.date}</td>
-                    <td className="p-3 text-foreground font-medium">{order.customer}</td>
-                    <td className="p-3 text-muted-foreground">{order.responsible}</td>
-                    <td className="p-3 text-right font-mono font-bold text-foreground">
-                      Rp {order.total.toLocaleString("id-ID")}
+                {filteredOrders.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="p-6 text-center text-muted-foreground">
+                      Tidak ada order yang sesuai dengan filter yang dipilih.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  filteredOrders.map((order) => (
+                    <tr key={order.id} className="hover:bg-muted/20 transition-colors">
+                      <td className="p-3 font-mono font-medium text-emerald-600 dark:text-emerald-400">
+                        {order.id}
+                      </td>
+                      <td className="p-3 font-mono text-muted-foreground">{order.session}</td>
+                      <td className="p-3 text-foreground">{order.terminal}</td>
+                      <td className="p-3 font-mono text-muted-foreground">{order.date}</td>
+                      <td className="p-3 text-foreground font-medium">{order.customer}</td>
+                      <td className="p-3 text-muted-foreground">{order.responsible}</td>
+                      <td className="p-3 text-right font-mono font-bold text-foreground">
+                        Rp {order.total.toLocaleString("id-ID")}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           )}
@@ -734,30 +714,38 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
-                {topSessions.map((session) => (
-                  <tr key={session.id} className="hover:bg-muted/20 transition-colors">
-                    <td className="p-3 font-mono font-medium text-emerald-600 dark:text-emerald-400">
-                      {session.id}
-                    </td>
-                    <td className="p-3 text-foreground">{session.terminal}</td>
-                    <td className="p-3 font-medium text-foreground">{session.responsible}</td>
-                    <td className="p-3 font-mono text-muted-foreground">{session.openingDate}</td>
-                    <td className="p-3 text-right font-mono font-medium text-foreground">
-                      {session.ordersCount} Struk
-                    </td>
-                    <td className="p-3 text-right font-mono font-bold text-foreground">
-                      Rp {session.totalSales.toLocaleString("id-ID")}
-                    </td>
-                    <td className="p-3 text-center">
-                      <StatusBadge
-                        variant={session.status === "open" ? "success" : "neutral"}
-                        className="text-[10px]"
-                      >
-                        {session.status === "open" ? "Sesi Aktif" : "Ditutup"}
-                      </StatusBadge>
+                {filteredSessions.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="p-6 text-center text-muted-foreground">
+                      Tidak ada sesi yang sesuai dengan filter yang dipilih.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  filteredSessions.map((session) => (
+                    <tr key={session.id} className="hover:bg-muted/20 transition-colors">
+                      <td className="p-3 font-mono font-medium text-emerald-600 dark:text-emerald-400">
+                        {session.id}
+                      </td>
+                      <td className="p-3 text-foreground">{session.terminal}</td>
+                      <td className="p-3 font-medium text-foreground">{session.responsible}</td>
+                      <td className="p-3 font-mono text-muted-foreground">{session.openingDate}</td>
+                      <td className="p-3 text-right font-mono font-medium text-foreground">
+                        {session.ordersCount} Struk
+                      </td>
+                      <td className="p-3 text-right font-mono font-bold text-foreground">
+                        Rp {session.totalSales.toLocaleString("id-ID")}
+                      </td>
+                      <td className="p-3 text-center">
+                        <StatusBadge
+                          variant={session.status === "open" ? "success" : "neutral"}
+                          className="text-[10px]"
+                        >
+                          {session.status === "open" ? "Sesi Aktif" : "Ditutup"}
+                        </StatusBadge>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           )}
@@ -775,21 +763,29 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
-                {topResponsibles.map((resp, idx) => (
-                  <tr key={idx} className="hover:bg-muted/20 transition-colors">
-                    <td className="p-3 font-semibold text-foreground">{resp.name}</td>
-                    <td className="p-3 text-muted-foreground">{resp.role}</td>
-                    <td className="p-3 text-right font-mono font-medium text-foreground">
-                      {resp.ordersCount.toLocaleString("id-ID")} Order
-                    </td>
-                    <td className="p-3 text-right font-mono font-bold text-foreground">
-                      Rp {resp.totalSales.toLocaleString("id-ID")}
-                    </td>
-                    <td className="p-3 text-right font-mono text-muted-foreground">
-                      Rp {resp.avgOrder.toLocaleString("id-ID")}
+                {filteredResponsibles.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="p-6 text-center text-muted-foreground">
+                      Tidak ada data penanggung jawab yang sesuai dengan filter.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  filteredResponsibles.map((resp, idx) => (
+                    <tr key={idx} className="hover:bg-muted/20 transition-colors">
+                      <td className="p-3 font-semibold text-foreground">{resp.name}</td>
+                      <td className="p-3 text-muted-foreground">{resp.role}</td>
+                      <td className="p-3 text-right font-mono font-medium text-foreground">
+                        {resp.ordersCount.toLocaleString("id-ID")} Order
+                      </td>
+                      <td className="p-3 text-right font-mono font-bold text-foreground">
+                        Rp {resp.totalSales.toLocaleString("id-ID")}
+                      </td>
+                      <td className="p-3 text-right font-mono text-muted-foreground">
+                        Rp {resp.avgOrder.toLocaleString("id-ID")}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           )}
@@ -807,19 +803,27 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
-                {topProducts.map((prod) => (
-                  <tr key={prod.sku} className="hover:bg-muted/20 transition-colors">
-                    <td className="p-3 font-mono text-muted-foreground">{prod.sku}</td>
-                    <td className="p-3 font-semibold text-foreground">{prod.name}</td>
-                    <td className="p-3 text-muted-foreground">{prod.category}</td>
-                    <td className="p-3 text-right font-mono font-bold text-foreground">
-                      {prod.qtySold.toLocaleString("id-ID")} Unit
-                    </td>
-                    <td className="p-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                      Rp {prod.totalRevenue.toLocaleString("id-ID")}
+                {filteredProducts.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="p-6 text-center text-muted-foreground">
+                      Tidak ada produk yang sesuai dengan filter.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  filteredProducts.map((prod) => (
+                    <tr key={prod.sku} className="hover:bg-muted/20 transition-colors">
+                      <td className="p-3 font-mono text-muted-foreground">{prod.sku}</td>
+                      <td className="p-3 font-semibold text-foreground">{prod.name}</td>
+                      <td className="p-3 text-muted-foreground">{prod.category}</td>
+                      <td className="p-3 text-right font-mono font-bold text-foreground">
+                        {prod.qtySold.toLocaleString("id-ID")} Unit
+                      </td>
+                      <td className="p-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                        Rp {prod.totalRevenue.toLocaleString("id-ID")}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           )}
