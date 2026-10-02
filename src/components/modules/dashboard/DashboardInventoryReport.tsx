@@ -5,7 +5,7 @@ import {
   ArrowRight,
   Plus,
 } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { StatusBadge } from "@/components/common"
 import { initialProducts } from "@/data/mockData"
@@ -136,9 +136,6 @@ export function DashboardInventoryReport({ timeRange, onNavigate }: DashboardInv
         <Card className="border-border">
           <CardHeader className="p-4 sm:p-5 border-b border-border/60">
             <CardTitle className="text-sm font-semibold">Klasifikasi Kecepatan Perputaran Obat (ABC Analysis)</CardTitle>
-            <CardDescription className="text-xs mt-0.5">
-              Evaluasi pergerakan inventaris untuk mencegah overstock atau kehabisan obat penting.
-            </CardDescription>
           </CardHeader>
           <CardContent className="p-4 sm:p-5 space-y-4">
             {movementAnalysis.map((item, idx) => (
@@ -173,9 +170,6 @@ export function DashboardInventoryReport({ timeRange, onNavigate }: DashboardInv
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle className="text-sm font-semibold">Pengiriman Masuk PBF Terjadwal</CardTitle>
-                <CardDescription className="text-xs mt-0.5">
-                  Surat jalan pengadaan barang yang dijadwalkan tiba di apotek.
-                </CardDescription>
               </div>
               <Button
                 variant="ghost"
@@ -224,9 +218,6 @@ export function DashboardInventoryReport({ timeRange, onNavigate }: DashboardInv
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <CardTitle className="text-sm font-semibold">Rekomendasi Pemesanan Ulang (Reorder Point)</CardTitle>
-              <CardDescription className="text-xs mt-0.5">
-                Produk obat yang telah menyentuh batas aman minimum stok dan disarankan dibuatkan PO baru.
-              </CardDescription>
             </div>
             <Button
               size="sm"

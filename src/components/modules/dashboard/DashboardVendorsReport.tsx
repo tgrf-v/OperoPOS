@@ -8,7 +8,7 @@ import {
   ArrowRight,
   ShieldCheck,
 } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { StatusBadge } from "@/components/common"
 import { initialContacts } from "@/data/mockData"
@@ -157,9 +157,6 @@ export function DashboardVendorsReport({ timeRange, onNavigate }: DashboardVendo
         <Card className="border-border">
           <CardHeader className="p-4 sm:p-5 border-b border-border/60">
             <CardTitle className="text-sm font-semibold">Pemasok Terbesar Berdasarkan Belanja</CardTitle>
-            <CardDescription className="text-xs mt-0.5">
-              Distribusi porsi volume pembelian dan persentase ketepatan waktu pengiriman PBF.
-            </CardDescription>
           </CardHeader>
           <CardContent className="p-4 sm:p-5 space-y-4">
             {topVendors.map((vendor, idx) => (
@@ -196,9 +193,6 @@ export function DashboardVendorsReport({ timeRange, onNavigate }: DashboardVendo
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle className="text-sm font-semibold">Tagihan Pemasok Mendekati Jatuh Tempo</CardTitle>
-                  <CardDescription className="text-xs mt-0.5">
-                    Monitoring kewajiban hutang dagang apotek kepada distributor PBF.
-                  </CardDescription>
                 </div>
                 <Button
                   size="sm"
@@ -258,9 +252,6 @@ export function DashboardVendorsReport({ timeRange, onNavigate }: DashboardVendo
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <CardTitle className="text-sm font-semibold">Direktori Kontak & Rekening Bank Pemasok</CardTitle>
-              <CardDescription className="text-xs mt-0.5">
-                Data kontak representatif, legalitas pajak (NPWP), dan nomor rekening distributor farmasi.
-              </CardDescription>
             </div>
             <Button
               size="sm"

@@ -2,11 +2,9 @@ import * as React from "react"
 import {
   ArrowUpRight,
   ArrowDownRight,
-  ShoppingCart,
   RotateCcw,
 } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Select,
   SelectContent,
@@ -24,7 +22,7 @@ interface DashboardPosReportProps {
 
 type PosSubView = "orders" | "sessions" | "responsibles" | "products"
 
-export function DashboardPosReport({ timeRange, onNavigate }: DashboardPosReportProps) {
+export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: DashboardPosReportProps) {
   // Top filter states matching Odoo
   const [sessionFilter, setSessionFilter] = React.useState<string>("all")
   const [posTerminalFilter, setPosTerminalFilter] = React.useState<string>("all")
@@ -366,9 +364,6 @@ export function DashboardPosReport({ timeRange, onNavigate }: DashboardPosReport
           <CardTitle className="text-base font-semibold text-foreground">
             Order berdasarkan Bulan
           </CardTitle>
-          <CardDescription className="text-xs mt-0.5">
-            Tren volume transaksi penjualan kasir Point of Sale per bulan.
-          </CardDescription>
         </CardHeader>
         <CardContent className="p-4 sm:p-6">
           <div className="w-full overflow-x-auto">
@@ -460,9 +455,6 @@ export function DashboardPosReport({ timeRange, onNavigate }: DashboardPosReport
                 {activeSubView === "responsibles" && "Top Penanggung Jawab"}
                 {activeSubView === "products" && "Top Produk"}
               </CardTitle>
-              <CardDescription className="text-xs mt-0.5">
-                Rincian transaksi, sesi kerja kasir, dan performa staf penjualan.
-              </CardDescription>
             </div>
 
             {/* Sub-view switcher matching Odoo's carousel views */}
@@ -653,25 +645,7 @@ export function DashboardPosReport({ timeRange, onNavigate }: DashboardPosReport
         </CardContent>
       </Card>
 
-      {/* Quick Action Footer */}
-      <div className="flex items-center justify-between p-3.5 rounded-lg border border-border bg-card">
-        <div>
-          <div className="text-xs font-semibold text-foreground">
-            Buka Antrean & Terminal Kasir
-          </div>
-          <div className="text-[11px] text-muted-foreground">
-            Mulai shift baru kasir, kontrol uang tunai awal (*opening cash*), dan cetak struk transaksi.
-          </div>
-        </div>
-        <Button
-          size="sm"
-          onClick={() => onNavigate("pos")}
-          className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
-        >
-          <ShoppingCart className="size-3.5 mr-1.5" />
-          Masuk ke Operasional POS
-        </Button>
-      </div>
+
     </div>
   )
 }

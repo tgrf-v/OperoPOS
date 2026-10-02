@@ -27,3 +27,7 @@ Saat merancang, mengedit, atau menambahkan antarmuka pengguna (UI) baru di proye
    - Pertahankan tema monokromatik bersih (hitam, putih, slate gray) dengan warna aksen identitas OperoPOS Emerald Green (`#16a34a`).
    - Hindari gradasi warna; gunakan warna solid yang bersih.
    - Dilarang keras menggunakan emoji di bagian UI atau konten teks; selalu gunakan ikon dari library Lucide React.
+
+4. **Format Judul & Tipografi**:
+   - Dilarang keras menambahkan teks keterangan, subtitle, atau komponen `<CardDescription>` di bawah judul kartu/section/tabel. Biarkan judul tampil bersih dan to-the-point.
+   - Dilarang menambahkan badge atau pill badge di atas judul section maupun heading apa pun.

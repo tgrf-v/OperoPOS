@@ -7,7 +7,7 @@ import {
   ArrowRight,
   Plus,
 } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { StatusBadge } from "@/components/common"
 import { initialProducts, initialPurchaseOrders } from "@/data/mockData"
@@ -100,9 +100,6 @@ export function DashboardPurchaseReport({ timeRange, onNavigate }: DashboardPurc
         <Card className="border-border">
           <CardHeader className="p-4 sm:p-5 border-b border-border/60">
             <CardTitle className="text-sm font-semibold">Pembelian berdasarkan Bulan</CardTitle>
-            <CardDescription className="text-xs mt-0.5">
-              Realisasi pengeluaran pembelian obat dan alkes ke seluruh distributor PBF.
-            </CardDescription>
           </CardHeader>
           <CardContent className="p-4 sm:p-5 space-y-3.5">
             {purchaseSpendTrends.map((pst, idx) => (
@@ -134,9 +131,6 @@ export function DashboardPurchaseReport({ timeRange, onNavigate }: DashboardPurc
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle className="text-sm font-semibold">Top Pesanan Pembelian</CardTitle>
-                  <CardDescription className="text-xs mt-0.5">
-                    Monitoring siklus persetujuan PO dan status pengiriman PBF.
-                  </CardDescription>
                 </div>
                 <Button
                   size="sm"
@@ -202,9 +196,6 @@ export function DashboardPurchaseReport({ timeRange, onNavigate }: DashboardPurc
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <CardTitle className="text-sm font-semibold">Rekomendasi Pemesanan Ulang (Reorder Point)</CardTitle>
-              <CardDescription className="text-xs mt-0.5">
-                Produk obat yang stoknya di bawah batas minimum dan perlu dibuatkan PO baru ke distributor.
-              </CardDescription>
             </div>
             <Button
               size="sm"

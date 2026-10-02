@@ -1,11 +1,10 @@
 import {
   ArrowUpRight,
   ArrowDownRight,
-  Receipt,
   ArrowRight,
   Plus,
 } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { StatusBadge } from "@/components/common"
 import type { PageId } from "@/components/layout/AppSidebar"
@@ -165,9 +164,6 @@ export function DashboardFinanceReport({ timeRange, onNavigate }: DashboardFinan
           <CardTitle className="text-base font-semibold text-foreground">
             Faktur berdasarkan Bulan
           </CardTitle>
-          <CardDescription className="text-xs mt-0.5">
-            Tren total nominal faktur penjualan dan tagihan pelanggan yang diterbitkan per bulan.
-          </CardDescription>
         </CardHeader>
         <CardContent className="p-4 sm:p-6">
           <div className="w-full overflow-x-auto">
@@ -255,9 +251,6 @@ export function DashboardFinanceReport({ timeRange, onNavigate }: DashboardFinan
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle className="text-sm font-semibold">Top Faktur</CardTitle>
-                <CardDescription className="text-xs mt-0.5">
-                  Faktur penjualan terbesar yang diterbitkan kepada pelanggan atau faskes.
-                </CardDescription>
               </div>
               <Button
                 size="sm"
@@ -313,9 +306,6 @@ export function DashboardFinanceReport({ timeRange, onNavigate }: DashboardFinan
           <div>
             <CardHeader className="p-4 sm:p-5 border-b border-border/60">
               <CardTitle className="text-sm font-semibold">Top Kategori</CardTitle>
-              <CardDescription className="text-xs mt-0.5">
-                Kontribusi kategori produk terhadap total pendapatan yang difakturkan.
-              </CardDescription>
             </CardHeader>
             <CardContent className="p-4 sm:p-5 space-y-4">
               {topCategories.map((cat, idx) => (
@@ -356,25 +346,7 @@ export function DashboardFinanceReport({ timeRange, onNavigate }: DashboardFinan
         </Card>
       </div>
 
-      {/* Quick Action Footer */}
-      <div className="flex items-center justify-between p-3.5 rounded-lg border border-border bg-card">
-        <div>
-          <div className="text-xs font-semibold text-foreground">
-            Manajemen Buku Piutang & Penagihan
-          </div>
-          <div className="text-[11px] text-muted-foreground">
-            Kelola pembayaran bertahap (*partial payment*), faktur pajak elektronik, dan surat peringatan jatuh tempo.
-          </div>
-        </div>
-        <Button
-          size="sm"
-          onClick={() => onNavigate("invoicing")}
-          className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
-        >
-          <Receipt className="size-3.5 mr-1.5" />
-          Buka Modul Penagihan
-        </Button>
-      </div>
+
     </div>
   )
 }
