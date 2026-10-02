@@ -77,8 +77,8 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
     {
       month: "Mei 2026",
       orders: 1340,
-      x: 85,
-      barX: 64,
+      x: 75,
+      barX: 54,
       barY: 68,
       barHeight: 112,
       isCurrentMonth: false,
@@ -95,8 +95,8 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
     {
       month: "Juli 2026",
       orders: 1480,
-      x: 245,
-      barX: 224,
+      x: 255,
+      barX: 234,
       barY: 57,
       barHeight: 123,
       isCurrentMonth: false,
@@ -104,8 +104,8 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
     {
       month: "Agustus 2026",
       orders: 1620,
-      x: 325,
-      barX: 304,
+      x: 345,
+      barX: 324,
       barY: 45,
       barHeight: 135,
       isCurrentMonth: false,
@@ -113,8 +113,8 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
     {
       month: "September 2026",
       orders: 1610,
-      x: 405,
-      barX: 384,
+      x: 435,
+      barX: 414,
       barY: 46,
       barHeight: 134,
       isCurrentMonth: false,
@@ -122,8 +122,8 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
     {
       month: "Oktober 2026",
       orders: 241,
-      x: 485,
-      barX: 464,
+      x: 525,
+      barX: 504,
       barY: 160,
       barHeight: 20,
       isCurrentMonth: true,
@@ -131,14 +131,14 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
     },
   ]
 
-  // Top Payment Methods for Donut Chart (circumference for r=72 is ~452.4)
+  // Top Payment Methods for Donut Chart (circumference for r=78 is ~490.1)
   const paymentMethods = [
     {
       name: "Tunai (Cash)",
       share: 46,
       amount: "Rp 45,3 Jt",
       color: "#059669",
-      strokeDasharray: "208.1 452.4",
+      strokeDasharray: "225.4 490.1",
       strokeDashoffset: 0,
     },
     {
@@ -146,16 +146,16 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
       share: 35,
       amount: "Rp 34,5 Jt",
       color: "#334155",
-      strokeDasharray: "158.3 452.4",
-      strokeDashoffset: -208.1,
+      strokeDasharray: "171.5 490.1",
+      strokeDashoffset: -225.4,
     },
     {
       name: "Debit EDC",
       share: 19,
       amount: "Rp 18,7 Jt",
       color: "#94a3b8",
-      strokeDasharray: "86.0 452.4",
-      strokeDashoffset: -366.4,
+      strokeDasharray: "93.1 490.1",
+      strokeDashoffset: -396.9,
     },
   ]
 
@@ -452,18 +452,18 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
             </div>
 
             <div className="w-full overflow-x-auto pt-2">
-              <div className="min-w-[480px]">
+              <div className="min-w-[500px]">
                 {/* SVG Vertical Bar Chart */}
-                <svg viewBox="0 0 540 220" className="w-full h-56 overflow-visible">
+                <svg viewBox="0 0 600 220" className="w-full h-56 overflow-visible">
                   {/* Y-Axis Grid Lines & Labels */}
                   {[1800, 1200, 600, 0].map((val, i) => {
                     const y = 30 + i * 50
                     return (
                       <g key={val}>
                         <line
-                          x1="35"
+                          x1="30"
                           y1={y}
-                          x2="520"
+                          x2="575"
                           y2={y}
                           stroke="currentColor"
                           className="text-border/60"
@@ -471,7 +471,7 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
                           strokeWidth="1"
                         />
                         <text
-                          x="28"
+                          x="24"
                           y={y + 3.5}
                           textAnchor="end"
                           className="text-[10px] fill-muted-foreground font-mono"
@@ -523,7 +523,7 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
                             x={d.x}
                             y="198"
                             textAnchor="middle"
-                            className="text-[10.5px] fill-foreground font-semibold"
+                            className="text-[10px] fill-foreground font-semibold"
                           >
                             {d.month}
                           </text>
@@ -557,7 +557,7 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
                           x={d.x}
                           y="198"
                           textAnchor="middle"
-                          className="text-[10.5px] fill-muted-foreground font-medium"
+                          className="text-[10px] fill-muted-foreground font-medium"
                         >
                           {d.month}
                         </text>
@@ -582,28 +582,28 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
 
             <div className="flex flex-col items-center justify-center flex-1 py-4 my-auto">
               {/* Large Donut SVG */}
-              <div className="relative size-48 sm:size-52 shrink-0 flex items-center justify-center">
-                <svg viewBox="0 0 200 200" className="size-full -rotate-90">
+              <div className="relative size-48 sm:size-56 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 220 220" className="size-full -rotate-90">
                   {/* Background Track */}
                   <circle
-                    cx="100"
-                    cy="100"
-                    r="72"
+                    cx="110"
+                    cy="110"
+                    r="78"
                     fill="none"
                     stroke="currentColor"
                     className="text-muted/30"
-                    strokeWidth="24"
+                    strokeWidth="20"
                   />
                   {/* Segments */}
                   {paymentMethods.map((pm, idx) => (
                     <circle
                       key={idx}
-                      cx="100"
-                      cy="100"
-                      r="72"
+                      cx="110"
+                      cy="110"
+                      r="78"
                       fill="none"
                       stroke={pm.color}
-                      strokeWidth="24"
+                      strokeWidth="20"
                       strokeDasharray={pm.strokeDasharray}
                       strokeDashoffset={pm.strokeDashoffset}
                       className="transition-all duration-300"
@@ -614,10 +614,10 @@ export function DashboardPosReport({ timeRange, onNavigate: _onNavigate }: Dashb
                 </svg>
                 {/* Center Stats */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-                  <span className="text-xl sm:text-2xl font-mono font-bold text-foreground tracking-tight">
+                  <span className="text-lg sm:text-xl font-mono font-bold text-foreground tracking-tight">
                     Rp 98,5 Jt
                   </span>
-                  <span className="text-xs text-muted-foreground font-medium">Total POS</span>
+                  <span className="text-[11px] text-muted-foreground font-medium">Total POS</span>
                 </div>
               </div>
             </div>
