@@ -90,23 +90,23 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
   ]
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-border bg-card">
-      <SidebarHeader className="border-b border-border/60 h-14 p-2 justify-center">
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
+      <SidebarHeader className="border-b border-sidebar-border/80 h-14 p-2 justify-center bg-sidebar">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
               onClick={() => onSelectPage("dashboard")}
               tooltip="OperoPOS"
-              className="hover:bg-muted/40 transition-colors"
+              className="hover:bg-sidebar-accent/50 transition-colors"
             >
               <div className="size-8 shrink-0 flex items-center justify-center">
-                <OperoIcon size={32} />
+                <OperoIcon size={32} topColor="#cbd5e1" />
               </div>
               <div className="flex items-center min-w-0">
                 <div className="font-bold text-lg tracking-tight leading-none flex items-center">
-                  <span className="text-slate-800 dark:text-slate-100">Opero</span>
-                  <span className="text-emerald-600 dark:text-emerald-400">POS</span>
+                  <span className="text-white">Opero</span>
+                  <span className="text-emerald-400">POS</span>
                 </div>
               </div>
             </SidebarMenuButton>
@@ -114,7 +114,7 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent className="p-0 overflow-hidden">
+      <SidebarContent className="p-0 overflow-hidden bg-sidebar">
         <SidebarGroup className="p-2">
           <SidebarGroupContent>
             <SidebarMenu className="gap-1">
@@ -128,16 +128,16 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
                       onClick={() => onSelectPage(item.id)}
                       tooltip={item.title}
                       className={cn(
-                        "h-9 px-2.5 font-medium transition-colors text-xs",
+                        "h-9 px-2.5 font-medium transition-colors text-xs rounded-md",
                         isActive
-                          ? "bg-sidebar-accent text-foreground font-semibold hover:bg-sidebar-accent hover:text-foreground"
-                          : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
+                          ? "bg-sidebar-accent text-white font-semibold shadow-xs"
+                          : "text-slate-400 hover:bg-sidebar-accent/60 hover:text-slate-100"
                       )}
                     >
-                      <Icon className={cn("size-4 shrink-0", isActive ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground group-hover/menu-button:text-foreground")} />
+                      <Icon className={cn("size-4 shrink-0", isActive ? "text-emerald-400" : "text-slate-400 group-hover/menu-button:text-slate-200")} />
                       <span className="truncate">{item.title}</span>
                       {item.badge && (
-                        <span className="ml-auto font-mono text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground shrink-0 group-data-[collapsible=icon]:hidden">
+                        <span className="ml-auto font-mono text-[10px] px-1.5 py-0.5 rounded border border-slate-700/80 bg-slate-800 text-slate-300 shrink-0 group-data-[collapsible=icon]:hidden">
                           {item.badge}
                         </span>
                       )}
@@ -150,22 +150,22 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-border/60 h-14 p-2 justify-center">
+      <SidebarFooter className="border-t border-sidebar-border/80 h-14 p-2 justify-center bg-sidebar">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
               tooltip="apt. Nurul Aini (Apoteker Pengelola)"
-              className="hover:bg-muted/40 transition-colors cursor-default"
+              className="hover:bg-sidebar-accent/60 transition-colors cursor-default"
             >
               <div className="size-8 shrink-0 flex items-center justify-center">
-                <div className="size-7 rounded-full bg-muted border border-border flex items-center justify-center text-[10px] font-semibold text-foreground">
+                <div className="size-7 rounded-full bg-sidebar-accent border border-slate-700 flex items-center justify-center text-[10px] font-semibold text-emerald-400">
                   NA
                 </div>
               </div>
               <div className="grid flex-1 text-left leading-tight">
-                <span className="text-xs font-semibold text-foreground truncate">apt. Nurul Aini</span>
-                <span className="text-[10px] text-muted-foreground truncate">Apoteker Pengelola</span>
+                <span className="text-xs font-semibold text-slate-200 truncate">apt. Nurul Aini</span>
+                <span className="text-[10px] text-slate-400 truncate">Apoteker Pengelola</span>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>

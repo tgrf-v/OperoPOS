@@ -34,7 +34,7 @@ export function App() {
               activePage={activePage}
             />
 
-            <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-muted/10">
+            <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-slate-100/70 dark:bg-muted/10">
               <div className="max-w-7xl mx-auto w-full">
                 {activePage === "dashboard" && (
                   <DashboardModule onNavigate={setActivePage} />

@@ -15,7 +15,15 @@ const sizeMap = {
   xl: { icon: 48, text: "text-2xl", sub: "text-sm" },
 }
 
-export function OperoIcon({ size = 32, className }: { size?: number; className?: string }) {
+export function OperoIcon({
+  size = 32,
+  className,
+  topColor = "#94a3b8",
+}: {
+  size?: number
+  className?: string
+  topColor?: string
+}) {
   return (
     <svg
       width={size}
@@ -26,10 +34,10 @@ export function OperoIcon({ size = 32, className }: { size?: number; className?:
       className={cn("shrink-0 select-none", className)}
       aria-hidden="true"
     >
-      {/* Top Half (Slate Charcoal) */}
+      {/* Top Half (Slate Charcoal / Light Slate on Dark) */}
       <path
         d="M 50 50 L 32 50 L 32 34 A 18 18 0 0 1 68 34 L 68 45"
-        stroke="#475569"
+        stroke={topColor}
         strokeWidth="7"
         strokeLinecap="butt"
         strokeLinejoin="miter"
