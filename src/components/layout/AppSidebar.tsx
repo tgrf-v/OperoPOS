@@ -15,6 +15,7 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -39,53 +40,94 @@ interface AppSidebarProps {
   onSelectPage: (page: PageId) => void
 }
 
+interface NavItem {
+  id: PageId
+  title: string
+  icon: React.ComponentType<{ className?: string }>
+  badge?: string
+}
+
+interface NavSection {
+  group?: string
+  items: NavItem[]
+}
+
 export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
-  const navItems = [
+  const navSections: NavSection[] = [
     {
-      id: "dashboard" as PageId,
-      title: "Dashboard",
-      icon: LayoutDashboard,
+      items: [
+        {
+          id: "dashboard",
+          title: "Dashboard",
+          icon: LayoutDashboard,
+        },
+      ],
     },
     {
-      id: "pos" as PageId,
-      title: "POS",
-      icon: ShoppingCart,
+      group: "SALES",
+      items: [
+        {
+          id: "pos",
+          title: "POS",
+          icon: ShoppingCart,
+        },
+        {
+          id: "products",
+          title: "Produk",
+          icon: Pill,
+        },
+      ],
     },
     {
-      id: "products" as PageId,
-      title: "Produk",
-      icon: Pill,
+      group: "FINANCE",
+      items: [
+        {
+          id: "invoicing",
+          title: "Penagihan",
+          icon: Receipt,
+        },
+      ],
     },
     {
-      id: "contacts" as PageId,
-      title: "Kontak",
-      icon: Users,
+      group: "LOGISTICS",
+      items: [
+        {
+          id: "purchasing",
+          title: "Pembelian",
+          icon: Truck,
+        },
+        {
+          id: "inventory",
+          title: "Persediaan",
+          icon: Boxes,
+        },
+        {
+          id: "contacts",
+          title: "Kontak",
+          icon: Users,
+        },
+      ],
     },
     {
-      id: "purchasing" as PageId,
-      title: "Pembelian",
-      icon: Truck,
+      group: "HUMAN RESOURCES",
+      items: [
+        {
+          id: "employees",
+          title: "Karyawan",
+          icon: UserCheck,
+        },
+      ],
     },
     {
-      id: "inventory" as PageId,
-      title: "Persediaan",
-      icon: Boxes,
-    },
-    {
-      id: "invoicing" as PageId,
-      title: "Penagihan",
-      icon: Receipt,
-    },
-    {
-      id: "employees" as PageId,
-      title: "Karyawan",
-      icon: UserCheck,
-    },
-    {
-      id: "design-system" as PageId,
-      title: "Design System & AST",
-      icon: Layers,
-      badge: "Docs",
+      group: "SISTEM",
+      items: [
+        {
+          id: "design-system",
+          title: "Design System & AST",
+          icon: Layers,
+          badge: "Docs",
+        },
+      ],
     },
   ]
 
@@ -114,40 +156,54 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent className="p-0 overflow-hidden">
-        <SidebarGroup className="p-2">
-          <SidebarGroupContent>
-            <SidebarMenu className="gap-1">
-              {navItems.map((item) => {
-                const Icon = item.icon
-                const isActive = activePage === item.id
-                return (
-                  <SidebarMenuItem key={item.id}>
-                    <SidebarMenuButton
-                      isActive={isActive}
-                      onClick={() => onSelectPage(item.id)}
-                      tooltip={item.title}
-                      className={cn(
-                        "h-9 px-2.5 font-medium transition-colors text-xs",
-                        isActive
-                          ? "bg-sidebar-accent text-foreground font-semibold hover:bg-sidebar-accent hover:text-foreground"
-                          : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
-                      )}
-                    >
-                      <Icon className={cn("size-4 shrink-0", isActive ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground group-hover/menu-button:text-foreground")} />
-                      <span className="truncate">{item.title}</span>
-                      {item.badge && (
-                        <span className="ml-auto font-mono text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground shrink-0 group-data-[collapsible=icon]:hidden">
-                          {item.badge}
-                        </span>
-                      )}
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+      <SidebarContent className="px-2 py-2 overflow-y-auto no-scrollbar gap-2">
+        {navSections.map((section, idx) => (
+          <SidebarGroup key={section.group || `section-${idx}`} className="p-0">
+            {section.group && (
+              <SidebarGroupLabel className="text-[10px] font-bold tracking-wider text-muted-foreground/70 uppercase px-2.5 h-6 select-none">
+                {section.group}
+              </SidebarGroupLabel>
+            )}
+            <SidebarGroupContent>
+              <SidebarMenu className="gap-0.5">
+                {section.items.map((item) => {
+                  const Icon = item.icon
+                  const isActive = activePage === item.id
+                  return (
+                    <SidebarMenuItem key={item.id}>
+                      <SidebarMenuButton
+                        isActive={isActive}
+                        onClick={() => onSelectPage(item.id)}
+                        tooltip={item.title}
+                        className={cn(
+                          "h-8 px-2.5 font-medium transition-colors text-xs rounded-md",
+                          isActive
+                            ? "bg-sidebar-accent text-foreground font-semibold hover:bg-sidebar-accent hover:text-foreground"
+                            : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
+                        )}
+                      >
+                        <Icon
+                          className={cn(
+                            "size-4 shrink-0",
+                            isActive
+                              ? "text-emerald-600 dark:text-emerald-400"
+                              : "text-muted-foreground group-hover/menu-button:text-foreground"
+                          )}
+                        />
+                        <span className="truncate">{item.title}</span>
+                        {item.badge && (
+                          <span className="ml-auto font-mono text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground shrink-0 group-data-[collapsible=icon]:hidden">
+                            {item.badge}
+                          </span>
+                        )}
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
 
       <SidebarFooter className="border-t border-border/60 h-14 p-2 justify-center">
