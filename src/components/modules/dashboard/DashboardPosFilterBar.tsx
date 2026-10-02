@@ -1,4 +1,5 @@
-import { RotateCcw } from "lucide-react"
+import { RotateCcw, CalendarDays } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import {
   Select,
   SelectContent,
@@ -7,6 +8,8 @@ import {
 } from "@/components/ui/select"
 
 export interface DashboardPosFilterBarProps {
+  periodFilter: string
+  setPeriodFilter: (val: string) => void
   sessionFilter: string
   setSessionFilter: (val: string) => void
   posTerminalFilter: string
@@ -16,6 +19,16 @@ export interface DashboardPosFilterBarProps {
   productFilter: string
   setProductFilter: (val: string) => void
   onResetFilters: () => void
+}
+
+const periodLabelMap: Record<string, string> = {
+  today: "Hari Ini",
+  "7d": "7 Hari",
+  "14d": "14 Hari",
+  "30d": "30 Hari",
+  "90d": "90 Hari",
+  "180d": "6 Bulan",
+  year: "Tahun Ini",
 }
 
 const posLabelMap: Record<string, string> = {
@@ -40,6 +53,8 @@ const productLabelMap: Record<string, string> = {
 }
 
 export function DashboardPosFilterBar({
+  periodFilter,
+  setPeriodFilter,
   sessionFilter,
   setSessionFilter,
   posTerminalFilter,
@@ -52,17 +67,36 @@ export function DashboardPosFilterBar({
 }: DashboardPosFilterBarProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {/* Date Filter Indicator with Reset Button */}
-      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border bg-muted/30 text-xs font-medium text-foreground shrink-0 h-8">
-        <span>90 Hari Terakhir</span>
-        <button
-          onClick={onResetFilters}
-          className="text-muted-foreground hover:text-foreground ml-1 p-0.5 hover:bg-muted/60 rounded transition-colors"
-          title="Reset Semua Filter"
-        >
-          <RotateCcw className="size-3" />
-        </button>
-      </div>
+      {/* Interactive Time Period Filter Dropdown */}
+      <Select value={periodFilter} onValueChange={(val) => setPeriodFilter(val ?? "90d")}>
+        <SelectTrigger className="h-8 text-xs bg-background w-auto min-w-[130px]">
+          <CalendarDays className="size-3.5 text-muted-foreground mr-1" />
+          <span className="text-muted-foreground mr-1">Periode:</span>
+          <span className="font-medium text-foreground">
+            {periodLabelMap[periodFilter] || "90 Hari"}
+          </span>
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="today" className="text-xs">Hari Ini</SelectItem>
+          <SelectItem value="7d" className="text-xs">7 Hari (1 Minggu)</SelectItem>
+          <SelectItem value="14d" className="text-xs">14 Hari (2 Minggu)</SelectItem>
+          <SelectItem value="30d" className="text-xs">30 Hari (1 Bulan)</SelectItem>
+          <SelectItem value="90d" className="text-xs">90 Hari (3 Bulan)</SelectItem>
+          <SelectItem value="180d" className="text-xs">6 Bulan Terakhir</SelectItem>
+          <SelectItem value="year" className="text-xs">Tahun Ini (2026)</SelectItem>
+        </SelectContent>
+      </Select>
+
+      {/* Reset Filter Button */}
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={onResetFilters}
+        className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground shrink-0 bg-background"
+        title="Reset Semua Filter"
+      >
+        <RotateCcw className="size-3.5" />
+      </Button>
 
       {/* Filter Sesi */}
       <Select value={sessionFilter} onValueChange={(val) => setSessionFilter(val ?? "all")}>

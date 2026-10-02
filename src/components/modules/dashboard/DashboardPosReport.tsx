@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/common"
 import type { PageId } from "@/components/layout/AppSidebar"
 
 interface DashboardPosReportProps {
+  periodFilter?: string
   timeRange?: "today" | "week" | "month"
   sessionFilter?: string
   posTerminalFilter?: string
@@ -19,7 +20,7 @@ interface DashboardPosReportProps {
 type PosSubView = "orders" | "sessions" | "responsibles" | "products"
 
 export function DashboardPosReport({
-  timeRange = "month",
+  periodFilter = "90d",
   sessionFilter = "all",
   posTerminalFilter = "all",
   responsibleFilter = "all",
@@ -28,47 +29,229 @@ export function DashboardPosReport({
 }: DashboardPosReportProps) {
   const [activeSubView, setActiveSubView] = React.useState<PosSubView>("orders")
 
-  // Scorecards / KPI metrics matching Odoo 17
-  const scorecards = [
-    {
-      title: "Order",
-      value: timeRange === "today" ? "142" : timeRange === "week" ? "986" : "2.851",
-      trend: "+14,36%",
-      trendDirection: "up" as const,
-      subtext: "semenjak periode terakhir",
-    },
-    {
-      title: "Pendapatan",
-      value:
-        timeRange === "today"
-          ? "Rp 14.850.000"
-          : timeRange === "week"
-          ? "Rp 34.280.000"
-          : "Rp 98.498.000",
-      trend: "+4,06%",
-      trendDirection: "up" as const,
-      subtext: "semenjak periode terakhir",
-    },
-    {
-      title: "Order rata-rata",
-      value: "Rp 34.549",
-      trend: "-9,01%",
-      trendDirection: "down" as const,
-      subtext: "semenjak periode terakhir",
-    },
-    {
-      title: "Produk Terjual",
-      value:
-        timeRange === "today"
-          ? "385 Unit"
-          : timeRange === "week"
-          ? "2.640 Unit"
-          : "7.640 Unit",
-      trend: "+12,18%",
-      trendDirection: "up" as const,
-      subtext: "semenjak periode terakhir",
-    },
-  ]
+  // Scorecards / KPI metrics matching Odoo 17, reacting to periodFilter
+  const scorecards = React.useMemo(() => {
+    switch (periodFilter) {
+      case "today":
+        return [
+          {
+            title: "Order",
+            value: "142",
+            trend: "+14,36%",
+            trendDirection: "up" as const,
+            subtext: "dibanding kemarin",
+          },
+          {
+            title: "Pendapatan",
+            value: "Rp 14.850.000",
+            trend: "+4,06%",
+            trendDirection: "up" as const,
+            subtext: "dibanding kemarin",
+          },
+          {
+            title: "Order rata-rata",
+            value: "Rp 34.549",
+            trend: "-9,01%",
+            trendDirection: "down" as const,
+            subtext: "dibanding kemarin",
+          },
+          {
+            title: "Produk Terjual",
+            value: "385 Unit",
+            trend: "+12,18%",
+            trendDirection: "up" as const,
+            subtext: "dibanding kemarin",
+          },
+        ]
+      case "7d":
+        return [
+          {
+            title: "Order",
+            value: "986",
+            trend: "+8,25%",
+            trendDirection: "up" as const,
+            subtext: "dibanding minggu lalu",
+          },
+          {
+            title: "Pendapatan",
+            value: "Rp 34.280.000",
+            trend: "+6,12%",
+            trendDirection: "up" as const,
+            subtext: "dibanding minggu lalu",
+          },
+          {
+            title: "Order rata-rata",
+            value: "Rp 34.766",
+            trend: "+1,20%",
+            trendDirection: "up" as const,
+            subtext: "dibanding minggu lalu",
+          },
+          {
+            title: "Produk Terjual",
+            value: "2.640 Unit",
+            trend: "+9,45%",
+            trendDirection: "up" as const,
+            subtext: "dibanding minggu lalu",
+          },
+        ]
+      case "14d":
+        return [
+          {
+            title: "Order",
+            value: "1.840",
+            trend: "+10,15%",
+            trendDirection: "up" as const,
+            subtext: "2 minggu terakhir",
+          },
+          {
+            title: "Pendapatan",
+            value: "Rp 63.850.000",
+            trend: "+7,80%",
+            trendDirection: "up" as const,
+            subtext: "2 minggu terakhir",
+          },
+          {
+            title: "Order rata-rata",
+            value: "Rp 34.701",
+            trend: "+2,10%",
+            trendDirection: "up" as const,
+            subtext: "2 minggu terakhir",
+          },
+          {
+            title: "Produk Terjual",
+            value: "4.920 Unit",
+            trend: "+11,20%",
+            trendDirection: "up" as const,
+            subtext: "2 minggu terakhir",
+          },
+        ]
+      case "30d":
+        return [
+          {
+            title: "Order",
+            value: "1.610",
+            trend: "+5,40%",
+            trendDirection: "up" as const,
+            subtext: "30 hari terakhir",
+          },
+          {
+            title: "Pendapatan",
+            value: "Rp 55.400.000",
+            trend: "+3,85%",
+            trendDirection: "up" as const,
+            subtext: "30 hari terakhir",
+          },
+          {
+            title: "Order rata-rata",
+            value: "Rp 34.409",
+            trend: "-0,85%",
+            trendDirection: "down" as const,
+            subtext: "30 hari terakhir",
+          },
+          {
+            title: "Produk Terjual",
+            value: "4.310 Unit",
+            trend: "+6,50%",
+            trendDirection: "up" as const,
+            subtext: "30 hari terakhir",
+          },
+        ]
+      case "180d":
+        return [
+          {
+            title: "Order",
+            value: "7.811",
+            trend: "+18,40%",
+            trendDirection: "up" as const,
+            subtext: "6 bulan terakhir",
+          },
+          {
+            title: "Pendapatan",
+            value: "Rp 268.500.000",
+            trend: "+15,60%",
+            trendDirection: "up" as const,
+            subtext: "6 bulan terakhir",
+          },
+          {
+            title: "Order rata-rata",
+            value: "Rp 34.374",
+            trend: "+1,45%",
+            trendDirection: "up" as const,
+            subtext: "6 bulan terakhir",
+          },
+          {
+            title: "Produk Terjual",
+            value: "20.850 Unit",
+            trend: "+16,30%",
+            trendDirection: "up" as const,
+            subtext: "6 bulan terakhir",
+          },
+        ]
+      case "year":
+        return [
+          {
+            title: "Order",
+            value: "12.450",
+            trend: "+24,50%",
+            trendDirection: "up" as const,
+            subtext: "tahun kalender 2026",
+          },
+          {
+            title: "Pendapatan",
+            value: "Rp 428.100.000",
+            trend: "+21,80%",
+            trendDirection: "up" as const,
+            subtext: "tahun kalender 2026",
+          },
+          {
+            title: "Order rata-rata",
+            value: "Rp 34.385",
+            trend: "+2,15%",
+            trendDirection: "up" as const,
+            subtext: "tahun kalender 2026",
+          },
+          {
+            title: "Produk Terjual",
+            value: "33.200 Unit",
+            trend: "+22,90%",
+            trendDirection: "up" as const,
+            subtext: "tahun kalender 2026",
+          },
+        ]
+      case "90d":
+      default:
+        return [
+          {
+            title: "Order",
+            value: "2.851",
+            trend: "+14,36%",
+            trendDirection: "up" as const,
+            subtext: "semenjak periode terakhir",
+          },
+          {
+            title: "Pendapatan",
+            value: "Rp 98.498.000",
+            trend: "+4,06%",
+            trendDirection: "up" as const,
+            subtext: "semenjak periode terakhir",
+          },
+          {
+            title: "Order rata-rata",
+            value: "Rp 34.549",
+            trend: "-9,01%",
+            trendDirection: "down" as const,
+            subtext: "semenjak periode terakhir",
+          },
+          {
+            title: "Produk Terjual",
+            value: "7.640 Unit",
+            trend: "+12,18%",
+            trendDirection: "up" as const,
+            subtext: "semenjak periode terakhir",
+          },
+        ]
+    }
+  }, [periodFilter])
 
   // Monthly Orders data for Vertical Bar Chart (6 Bulan: Mei 2026 - Oktober 2026)
   const monthlyOrders = [

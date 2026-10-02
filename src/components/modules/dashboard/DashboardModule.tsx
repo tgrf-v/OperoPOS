@@ -18,12 +18,14 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
   const [timeRange] = React.useState<"today" | "week" | "month">("today")
 
   // POS Filter States
+  const [periodFilter, setPeriodFilter] = React.useState<string>("90d")
   const [sessionFilter, setSessionFilter] = React.useState<string>("all")
   const [posTerminalFilter, setPosTerminalFilter] = React.useState<string>("all")
   const [responsibleFilter, setResponsibleFilter] = React.useState<string>("all")
   const [productFilter, setProductFilter] = React.useState<string>("all")
 
   const handleResetFilters = () => {
+    setPeriodFilter("90d")
     setSessionFilter("all")
     setPosTerminalFilter("all")
     setResponsibleFilter("all")
@@ -80,6 +82,8 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
         {/* Right Section: Filter Controls when POS tab is active */}
         {activeTab === "pos" && (
           <DashboardPosFilterBar
+            periodFilter={periodFilter}
+            setPeriodFilter={setPeriodFilter}
             sessionFilter={sessionFilter}
             setSessionFilter={setSessionFilter}
             posTerminalFilter={posTerminalFilter}
@@ -96,6 +100,7 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
       {/* Render Active Dashboard Sub-View */}
       {activeTab === "pos" && (
         <DashboardPosReport
+          periodFilter={periodFilter}
           sessionFilter={sessionFilter}
           posTerminalFilter={posTerminalFilter}
           responsibleFilter={responsibleFilter}
