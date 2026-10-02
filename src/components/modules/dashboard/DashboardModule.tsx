@@ -43,18 +43,28 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Top Banner & Global Time Filter Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight text-foreground">
-            Papan Dashboard & Analitik Terpadu
-          </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Monitoring menyeluruh operasional kasir, penagihan, pengadaan pembelian, mitra pemasok, dan persediaan stok.
-          </p>
+      {/* Dashboard Navigation Tabs Bar with Global Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-2">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-3.5 py-1.5 text-xs rounded-md font-medium transition-colors shrink-0 select-none ${
+                  isActive
+                    ? "bg-foreground text-background font-semibold shadow-xs"
+                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                }`}
+              >
+                {tab.label}
+              </button>
+            )
+          })}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {/* Period Filter Buttons */}
           <div className="flex items-center rounded-lg border border-border p-1 bg-muted/30">
             <button
@@ -98,26 +108,6 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
             Buka Kasir
           </Button>
         </div>
-      </div>
-
-      {/* Internal Dashboard Navigation Tabs Bar (Clean text buttons without icons) */}
-      <div className="flex items-center gap-1.5 border-b border-border pb-2 overflow-x-auto no-scrollbar">
-        {tabs.map((tab) => {
-          const isActive = activeTab === tab.id
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-3.5 py-1.5 text-xs rounded-md font-medium transition-colors shrink-0 select-none ${
-                isActive
-                  ? "bg-foreground text-background font-semibold shadow-xs"
-                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-              }`}
-            >
-              {tab.label}
-            </button>
-          )
-        })}
       </div>
 
       {/* Render Active Dashboard Sub-View */}
