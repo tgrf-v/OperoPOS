@@ -15,6 +15,7 @@ import {
   KeyValueRow,
   FormSelect,
 } from "@/components/common"
+import { cn } from "@/lib/utils"
 import { initialInvoices, type Invoice } from "@/data/mockData"
 
 export function InvoicingModule() {
@@ -203,7 +204,7 @@ export function InvoicingModule() {
               setPaymentAmount(row.original.totalAmount - row.original.paidAmount)
               setIsPaymentModalOpen(true)
             }}
-            className="h-7 px-2.5 text-[11px]"
+            className={cn("h-7 px-2.5 text-[11px]", !isPaid && "bg-emerald-600 hover:bg-emerald-700 text-white")}
           >
             {isPaid ? "Lunas" : "Bayar"}
           </Button>
@@ -257,7 +258,7 @@ export function InvoicingModule() {
           onClick={() => setInvoiceType("all")}
           className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
             invoiceType === "all"
-              ? "bg-primary text-primary-foreground font-semibold"
+              ? "bg-foreground text-background font-semibold"
               : "text-muted-foreground hover:bg-muted"
           }`}
         >
@@ -267,7 +268,7 @@ export function InvoicingModule() {
           onClick={() => setInvoiceType("customer")}
           className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
             invoiceType === "customer"
-              ? "bg-primary text-primary-foreground font-semibold"
+              ? "bg-foreground text-background font-semibold"
               : "text-muted-foreground hover:bg-muted"
           }`}
         >
@@ -277,7 +278,7 @@ export function InvoicingModule() {
           onClick={() => setInvoiceType("vendor")}
           className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
             invoiceType === "vendor"
-              ? "bg-primary text-primary-foreground font-semibold"
+              ? "bg-foreground text-background font-semibold"
               : "text-muted-foreground hover:bg-muted"
           }`}
         >

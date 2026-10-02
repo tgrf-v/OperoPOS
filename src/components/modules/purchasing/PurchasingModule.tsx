@@ -233,7 +233,7 @@ export function PurchasingModule() {
           <Button
             size="sm"
             onClick={() => setIsNewPoOpen(true)}
-            className="h-8 text-xs bg-primary text-primary-foreground font-medium hover:bg-primary/90"
+            className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
           >
             <Plus className="size-3.5 mr-1.5" />
             Buat Draf Pesanan (PO)

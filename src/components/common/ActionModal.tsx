@@ -74,7 +74,10 @@ export function ActionModal({
                 variant={confirmVariant}
                 size="sm"
                 onClick={onConfirm}
-                className="w-full sm:w-auto"
+                className={cn(
+                  "w-full sm:w-auto",
+                  confirmVariant === "default" && "bg-emerald-600 hover:bg-emerald-700 text-white"
+                )}
               >
                 {confirmIcon}
                 {confirmLabel}

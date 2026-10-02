@@ -15,6 +15,7 @@ import {
   ActionModal,
   AlertBanner,
 } from "@/components/common"
+import { cn } from "@/lib/utils"
 import {
   initialProducts,
   initialStockReceipts,
@@ -259,7 +260,7 @@ export function InventoryModule() {
               setInputQty(row.original.items[0]?.demandQty || 0)
               setIsValidateOpen(true)
             }}
-            className="h-7 px-2.5 text-[11px]"
+            className={cn("h-7 px-2.5 text-[11px]", !isDone && "bg-emerald-600 hover:bg-emerald-700 text-white")}
           >
             {isDone ? "Terverifikasi" : "Validasi Fisik"}
           </Button>
@@ -288,7 +289,7 @@ export function InventoryModule() {
           onClick={() => setActiveTab("stock")}
           className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors flex items-center gap-1.5 ${
             activeTab === "stock"
-              ? "bg-primary text-primary-foreground font-semibold"
+              ? "bg-foreground text-background font-semibold"
               : "text-muted-foreground hover:bg-muted"
           }`}
         >
@@ -299,7 +300,7 @@ export function InventoryModule() {
           onClick={() => setActiveTab("receipts")}
           className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors flex items-center gap-1.5 ${
             activeTab === "receipts"
-              ? "bg-primary text-primary-foreground font-semibold"
+              ? "bg-foreground text-background font-semibold"
               : "text-muted-foreground hover:bg-muted"
           }`}
         >
@@ -310,7 +311,7 @@ export function InventoryModule() {
           onClick={() => setActiveTab("opname")}
           className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors flex items-center gap-1.5 ${
             activeTab === "opname"
-              ? "bg-primary text-primary-foreground font-semibold"
+              ? "bg-foreground text-background font-semibold"
               : "text-muted-foreground hover:bg-muted"
           }`}
         >
