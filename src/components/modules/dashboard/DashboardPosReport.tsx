@@ -60,6 +60,18 @@ export function DashboardPosReport({ timeRange, onNavigate }: DashboardPosReport
       trendDirection: "down" as const,
       subtext: "semenjak periode terakhir",
     },
+    {
+      title: "Produk Terjual",
+      value:
+        timeRange === "today"
+          ? "385 Unit"
+          : timeRange === "week"
+          ? "2.640 Unit"
+          : "7.640 Unit",
+      trend: "+12,18%",
+      trendDirection: "up" as const,
+      subtext: "semenjak periode terakhir",
+    },
   ]
 
   // Monthly Orders data for SVG line chart matching Odoo
@@ -317,8 +329,8 @@ export function DashboardPosReport({ timeRange, onNavigate }: DashboardPosReport
         </div>
       </div>
 
-      {/* 3 Odoo KPI Scorecards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* 4 Odoo KPI Scorecards Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {scorecards.map((sc, idx) => {
           const isUp = sc.trendDirection === "up"
           const TrendIcon = isUp ? ArrowUpRight : ArrowDownRight
