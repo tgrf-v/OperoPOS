@@ -135,13 +135,13 @@ export function PosModule() {
               onClick={() => setActiveTab("order-1")}
               className={`px-3 py-1.5 text-xs rounded-md border font-medium transition-colors flex items-center gap-1.5 ${
                 activeTab === "order-1"
-                  ? "bg-foreground text-background border-foreground font-semibold"
+                  ? "bg-primary text-primary-foreground border-primary font-semibold"
                   : "bg-card border-border text-foreground hover:bg-muted"
               }`}
             >
               <span>Antrean #1</span>
               {cart1.length > 0 && (
-                <span className="font-mono text-[10px] px-1 rounded bg-muted text-foreground border border-border">
+                <span className="font-mono text-[10px] px-1 rounded bg-primary-foreground/20 text-primary-foreground border border-primary-foreground/30">
                   {cart1.reduce((sum, i) => sum + i.qty, 0)}
                 </span>
               )}
@@ -150,13 +150,13 @@ export function PosModule() {
               onClick={() => setActiveTab("order-2")}
               className={`px-3 py-1.5 text-xs rounded-md border font-medium transition-colors flex items-center gap-1.5 ${
                 activeTab === "order-2"
-                  ? "bg-foreground text-background border-foreground font-semibold"
+                  ? "bg-primary text-primary-foreground border-primary font-semibold"
                   : "bg-card border-border text-foreground hover:bg-muted"
               }`}
             >
               <span>Antrean #2</span>
               {cart2.length > 0 && (
-                <span className="font-mono text-[10px] px-1 rounded bg-muted text-foreground border border-border">
+                <span className="font-mono text-[10px] px-1 rounded bg-primary-foreground/20 text-primary-foreground border border-primary-foreground/30">
                   {cart2.reduce((sum, i) => sum + i.qty, 0)}
                 </span>
               )}
@@ -172,7 +172,7 @@ export function PosModule() {
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1 text-xs rounded-full whitespace-nowrap border transition-colors ${
                 selectedCategory === cat
-                  ? "bg-foreground text-background border-foreground font-semibold"
+                  ? "bg-primary text-primary-foreground border-primary font-semibold"
                   : "bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted/40"
               }`}
             >
@@ -353,7 +353,7 @@ export function PosModule() {
               setCashTendered(total)
               setIsPaymentOpen(true)
             }}
-            className="w-full h-10 text-xs font-semibold bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
+            className="w-full h-10 text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
             <Banknote className="size-4 mr-1.5" />
             Lanjut Pembayaran (Rp {total.toLocaleString("id-ID")})
@@ -381,7 +381,7 @@ export function PosModule() {
               size="sm"
               disabled={paymentMethod === "cash" && cashTendered < total}
               onClick={handleCompleteTransaction}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               <CheckCircle2 className="size-4 mr-1.5" />
               Selesaikan & Cetak Struk
@@ -396,7 +396,7 @@ export function PosModule() {
               onClick={() => setPaymentMethod("cash")}
               className={`p-2.5 rounded-lg border text-xs font-semibold flex flex-col items-center gap-1.5 transition-colors ${
                 paymentMethod === "cash"
-                  ? "bg-foreground text-background border-foreground shadow-xs"
+                  ? "bg-primary text-primary-foreground border-primary shadow-xs"
                   : "border-border text-muted-foreground hover:bg-muted"
               }`}
             >
@@ -407,7 +407,7 @@ export function PosModule() {
               onClick={() => setPaymentMethod("qris")}
               className={`p-2.5 rounded-lg border text-xs font-semibold flex flex-col items-center gap-1.5 transition-colors ${
                 paymentMethod === "qris"
-                  ? "bg-foreground text-background border-foreground shadow-xs"
+                  ? "bg-primary text-primary-foreground border-primary shadow-xs"
                   : "border-border text-muted-foreground hover:bg-muted"
               }`}
             >
@@ -418,7 +418,7 @@ export function PosModule() {
               onClick={() => setPaymentMethod("debit")}
               className={`p-2.5 rounded-lg border text-xs font-semibold flex flex-col items-center gap-1.5 transition-colors ${
                 paymentMethod === "debit"
-                  ? "bg-foreground text-background border-foreground shadow-xs"
+                  ? "bg-primary text-primary-foreground border-primary shadow-xs"
                   : "border-border text-muted-foreground hover:bg-muted"
               }`}
             >

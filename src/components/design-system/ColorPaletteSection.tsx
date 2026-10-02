@@ -25,11 +25,11 @@ export function ColorPaletteSection() {
       description: "Permukaan kartu kontainer dan popover",
     },
     {
-      name: "Primary",
+      name: "Primary (Brand Emerald)",
       token: "--primary",
       className: "bg-primary text-primary-foreground",
-      hex: "#18181b",
-      description: "Aksi utama, tombol CTA, dan sorotan utama",
+      hex: "#16a34a",
+      description: "Aksi utama, tombol CTA, dan identitas brand logo OperoPOS",
     },
     {
       name: "Secondary",
@@ -65,11 +65,11 @@ export function ColorPaletteSection() {
     <Card className="border-border">
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Palette className="size-4 text-foreground" />
-          <CardTitle>Palet Warna Monochromatic</CardTitle>
+          <Palette className="size-4 text-primary" />
+          <CardTitle>Palet Warna OperoPOS</CardTitle>
         </div>
         <CardDescription>
-          Sistem token warna berbasis solid oklch hitam, putih, dan spektrum abu-abu tanpa gradasi.
+          Sistem token warna berbasis solid oklch dengan aksen hijau emerald brand logo dan kontras netral slate.
         </CardDescription>
       </CardHeader>
       <CardContent>

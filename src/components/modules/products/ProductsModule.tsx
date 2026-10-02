@@ -252,7 +252,7 @@ export function ProductsModule() {
           <Button
             size="sm"
             onClick={() => setIsDrawerOpen(true)}
-            className="h-8 text-xs bg-foreground text-background font-medium hover:bg-foreground/90"
+            className="h-8 text-xs bg-primary text-primary-foreground font-medium hover:bg-primary/90"
           >
             <Plus className="size-3.5 mr-1.5" />
             Tambah Produk Baru
@@ -268,7 +268,7 @@ export function ProductsModule() {
             onClick={() => setSelectedCategory(cat)}
             className={`px-3 py-1 text-xs rounded-full border transition-colors whitespace-nowrap ${
               selectedCategory === cat
-                ? "bg-foreground text-background border-foreground font-semibold"
+                ? "bg-primary text-primary-foreground border-primary font-semibold"
                 : "bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted/40"
             }`}
           >

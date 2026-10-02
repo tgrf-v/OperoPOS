@@ -209,7 +209,7 @@ export function ContactsModule() {
           <Button
             size="sm"
             onClick={() => setIsModalOpen(true)}
-            className="h-8 text-xs bg-foreground text-background font-medium hover:bg-foreground/90"
+            className="h-8 text-xs bg-primary text-primary-foreground font-medium hover:bg-primary/90"
           >
             <Plus className="size-3.5 mr-1.5" />
             Tambah Rekanan Baru
@@ -223,7 +223,7 @@ export function ContactsModule() {
           onClick={() => setRoleFilter("all")}
           className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
             roleFilter === "all"
-              ? "bg-foreground text-background font-semibold"
+              ? "bg-primary text-primary-foreground font-semibold"
               : "text-muted-foreground hover:bg-muted"
           }`}
         >
@@ -233,7 +233,7 @@ export function ContactsModule() {
           onClick={() => setRoleFilter("vendor")}
           className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
             roleFilter === "vendor"
-              ? "bg-foreground text-background font-semibold"
+              ? "bg-primary text-primary-foreground font-semibold"
               : "text-muted-foreground hover:bg-muted"
           }`}
         >
@@ -243,7 +243,7 @@ export function ContactsModule() {
           onClick={() => setRoleFilter("customer")}
           className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
             roleFilter === "customer"
-              ? "bg-foreground text-background font-semibold"
+              ? "bg-primary text-primary-foreground font-semibold"
               : "text-muted-foreground hover:bg-muted"
           }`}
         >
@@ -278,7 +278,7 @@ export function ContactsModule() {
               onClick={() => setIsCompany(true)}
               className={`p-2 rounded-md border text-xs font-semibold flex items-center justify-center gap-1.5 ${
                 isCompany
-                  ? "bg-foreground text-background border-foreground"
+                  ? "bg-primary text-primary-foreground border-primary"
                   : "border-border text-muted-foreground hover:bg-muted"
               }`}
             >
@@ -290,7 +290,7 @@ export function ContactsModule() {
               onClick={() => setIsCompany(false)}
               className={`p-2 rounded-md border text-xs font-semibold flex items-center justify-center gap-1.5 ${
                 !isCompany
-                  ? "bg-foreground text-background border-foreground"
+                  ? "bg-primary text-primary-foreground border-primary"
                   : "border-border text-muted-foreground hover:bg-muted"
               }`}
             >

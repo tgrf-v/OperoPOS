@@ -130,14 +130,19 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
                       className={cn(
                         "h-9 px-2.5 font-medium transition-colors text-xs",
                         isActive
-                          ? "bg-sidebar-accent text-foreground font-semibold hover:bg-sidebar-accent hover:text-foreground"
+                          ? "bg-primary/10 text-primary font-semibold hover:bg-primary/15 hover:text-primary"
                           : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
                       )}
                     >
-                      <Icon className={cn("size-4 shrink-0", isActive ? "text-foreground" : "text-muted-foreground group-hover/menu-button:text-foreground")} />
+                      <Icon className={cn("size-4 shrink-0", isActive ? "text-primary" : "text-muted-foreground group-hover/menu-button:text-foreground")} />
                       <span className="truncate">{item.title}</span>
                       {item.badge && (
-                        <span className="ml-auto font-mono text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground shrink-0 group-data-[collapsible=icon]:hidden">
+                        <span className={cn(
+                          "ml-auto font-mono text-[10px] px-1.5 py-0.5 rounded border shrink-0 group-data-[collapsible=icon]:hidden",
+                          isActive
+                            ? "border-primary/30 text-primary bg-primary/5 font-semibold"
+                            : "border-border text-muted-foreground"
+                        )}>
                           {item.badge}
                         </span>
                       )}

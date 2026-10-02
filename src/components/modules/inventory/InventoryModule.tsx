@@ -288,7 +288,7 @@ export function InventoryModule() {
           onClick={() => setActiveTab("stock")}
           className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors flex items-center gap-1.5 ${
             activeTab === "stock"
-              ? "bg-foreground text-background font-semibold"
+              ? "bg-primary text-primary-foreground font-semibold"
               : "text-muted-foreground hover:bg-muted"
           }`}
         >
@@ -299,7 +299,7 @@ export function InventoryModule() {
           onClick={() => setActiveTab("receipts")}
           className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors flex items-center gap-1.5 ${
             activeTab === "receipts"
-              ? "bg-foreground text-background font-semibold"
+              ? "bg-primary text-primary-foreground font-semibold"
               : "text-muted-foreground hover:bg-muted"
           }`}
         >
@@ -310,7 +310,7 @@ export function InventoryModule() {
           onClick={() => setActiveTab("opname")}
           className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors flex items-center gap-1.5 ${
             activeTab === "opname"
-              ? "bg-foreground text-background font-semibold"
+              ? "bg-primary text-primary-foreground font-semibold"
               : "text-muted-foreground hover:bg-muted"
           }`}
         >

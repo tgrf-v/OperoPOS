@@ -219,7 +219,7 @@ export function EmployeesModule() {
           <Button
             size="sm"
             onClick={() => setIsAddDrawerOpen(true)}
-            className="h-8 text-xs bg-foreground text-background font-medium hover:bg-foreground/90"
+            className="h-8 text-xs bg-primary text-primary-foreground font-medium hover:bg-primary/90"
           >
             <Plus className="size-3.5 mr-1.5" />
             Tambah Karyawan
@@ -233,7 +233,7 @@ export function EmployeesModule() {
           onClick={() => setViewMode("list")}
           className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors flex items-center gap-1.5 ${
             viewMode === "list"
-              ? "bg-foreground text-background font-semibold"
+              ? "bg-primary text-primary-foreground font-semibold"
               : "text-muted-foreground hover:bg-muted"
           }`}
         >
@@ -244,7 +244,7 @@ export function EmployeesModule() {
           onClick={() => setViewMode("org-chart")}
           className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors flex items-center gap-1.5 ${
             viewMode === "org-chart"
-              ? "bg-foreground text-background font-semibold"
+              ? "bg-primary text-primary-foreground font-semibold"
               : "text-muted-foreground hover:bg-muted"
           }`}
         >

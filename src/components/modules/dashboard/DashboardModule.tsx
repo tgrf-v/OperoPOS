@@ -79,7 +79,7 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
               onClick={() => setTimeRange("today")}
               className={`px-3 py-1 text-xs rounded-md transition-colors font-medium ${
                 timeRange === "today"
-                  ? "bg-foreground text-background shadow-xs"
+                  ? "bg-primary text-primary-foreground shadow-xs font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -89,7 +89,7 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
               onClick={() => setTimeRange("week")}
               className={`px-3 py-1 text-xs rounded-md transition-colors font-medium ${
                 timeRange === "week"
-                  ? "bg-foreground text-background shadow-xs"
+                  ? "bg-primary text-primary-foreground shadow-xs font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -99,7 +99,7 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
               onClick={() => setTimeRange("month")}
               className={`px-3 py-1 text-xs rounded-md transition-colors font-medium ${
                 timeRange === "month"
-                  ? "bg-foreground text-background shadow-xs"
+                  ? "bg-primary text-primary-foreground shadow-xs font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -110,7 +110,7 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
           <Button
             size="sm"
             onClick={() => onNavigate("pos")}
-            className="h-8 text-xs bg-foreground text-background font-medium hover:bg-foreground/90"
+            className="h-8 text-xs bg-primary text-primary-foreground font-medium hover:bg-primary/90"
           >
             <ShoppingCart className="size-3.5 mr-1.5" />
             Buka Kasir
@@ -126,7 +126,7 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
             <Card
               key={index}
               onClick={kpi.action}
-              className="cursor-pointer border-border hover:border-foreground/50 bg-card hover:bg-muted/20 transition-all hover:shadow-xs active:scale-[0.98] group flex flex-col justify-between"
+              className="cursor-pointer border-border hover:border-primary/50 bg-card hover:bg-muted/20 transition-all hover:shadow-xs active:scale-[0.98] group flex flex-col justify-between"
             >
               <CardContent className="p-3.5 flex flex-col justify-between h-full">
                 <div className="flex items-center justify-between">
@@ -137,7 +137,7 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
                     className={`size-7 rounded-md flex items-center justify-center transition-colors ${
                       kpi.critical
                         ? "text-red-600 bg-red-600/10"
-                        : "text-muted-foreground group-hover:text-foreground group-hover:bg-muted/60"
+                        : "text-muted-foreground group-hover:text-primary group-hover:bg-primary/10"
                     }`}
                   >
                     <Icon className="size-4 transition-transform group-hover:scale-105" />
@@ -149,7 +149,7 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
                   </div>
                   <div className="flex items-center justify-between mt-1 text-[11px] text-muted-foreground">
                     <span className="truncate mr-2">{kpi.subtext}</span>
-                    <div className="size-6 shrink-0 rounded-full bg-muted border border-border/60 flex items-center justify-center text-muted-foreground group-hover:bg-foreground group-hover:text-background group-hover:border-foreground transition-all duration-200 shadow-xs">
+                    <div className="size-6 shrink-0 rounded-full bg-muted border border-border/60 flex items-center justify-center text-muted-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all duration-200 shadow-xs">
                       <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
                     </div>
                   </div>

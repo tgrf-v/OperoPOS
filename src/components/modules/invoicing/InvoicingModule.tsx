@@ -257,7 +257,7 @@ export function InvoicingModule() {
           onClick={() => setInvoiceType("all")}
           className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
             invoiceType === "all"
-              ? "bg-foreground text-background font-semibold"
+              ? "bg-primary text-primary-foreground font-semibold"
               : "text-muted-foreground hover:bg-muted"
           }`}
         >
@@ -267,7 +267,7 @@ export function InvoicingModule() {
           onClick={() => setInvoiceType("customer")}
           className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
             invoiceType === "customer"
-              ? "bg-foreground text-background font-semibold"
+              ? "bg-primary text-primary-foreground font-semibold"
               : "text-muted-foreground hover:bg-muted"
           }`}
         >
@@ -277,7 +277,7 @@ export function InvoicingModule() {
           onClick={() => setInvoiceType("vendor")}
           className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
             invoiceType === "vendor"
-              ? "bg-foreground text-background font-semibold"
+              ? "bg-primary text-primary-foreground font-semibold"
               : "text-muted-foreground hover:bg-muted"
           }`}
         >
