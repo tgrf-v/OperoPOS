@@ -1,5 +1,10 @@
+import * as React from "react"
 import {
   LayoutDashboard,
+  Store,
+  TrendingUp,
+  PackageCheck,
+  ChevronDown,
   ShoppingCart,
   Pill,
   Users,
@@ -15,17 +20,23 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
 } from "@/components/ui/sidebar"
 import { OperoIcon } from "@/components/common"
 import { cn } from "@/lib/utils"
 
 export type PageId =
   | "dashboard"
+  | "dashboard-overview"
+  | "dashboard-pos"
+  | "dashboard-finance"
+  | "dashboard-inventory"
   | "pos"
   | "products"
   | "contacts"
@@ -40,96 +51,77 @@ interface AppSidebarProps {
   onSelectPage: (page: PageId) => void
 }
 
-interface NavItem {
-  id: PageId
-  title: string
-  icon: React.ComponentType<{ className?: string }>
-  badge?: string
-}
-
-interface NavSection {
-  group?: string
-  items: NavItem[]
-}
-
 export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
-  const navSections: NavSection[] = [
+  const [isDashboardExpanded, setIsDashboardExpanded] = React.useState(true)
+
+  const dashboardSubItems = [
     {
-      items: [
-        {
-          id: "dashboard",
-          title: "Dashboard",
-          icon: LayoutDashboard,
-        },
-      ],
+      id: "dashboard-overview" as PageId,
+      title: "Ringkasan Utama",
+      icon: LayoutDashboard,
     },
     {
-      group: "SALES",
-      items: [
-        {
-          id: "pos",
-          title: "POS",
-          icon: ShoppingCart,
-        },
-        {
-          id: "products",
-          title: "Produk",
-          icon: Pill,
-        },
-      ],
+      id: "dashboard-pos" as PageId,
+      title: "Laporan POS",
+      icon: Store,
     },
     {
-      group: "FINANCE",
-      items: [
-        {
-          id: "invoicing",
-          title: "Penagihan",
-          icon: Receipt,
-        },
-      ],
+      id: "dashboard-finance" as PageId,
+      title: "Analitik Penjualan & Tagihan",
+      icon: TrendingUp,
     },
     {
-      group: "LOGISTICS",
-      items: [
-        {
-          id: "purchasing",
-          title: "Pembelian",
-          icon: Truck,
-        },
-        {
-          id: "inventory",
-          title: "Persediaan",
-          icon: Boxes,
-        },
-        {
-          id: "contacts",
-          title: "Kontak",
-          icon: Users,
-        },
-      ],
-    },
-    {
-      group: "HUMAN RESOURCES",
-      items: [
-        {
-          id: "employees",
-          title: "Karyawan",
-          icon: UserCheck,
-        },
-      ],
-    },
-    {
-      group: "SISTEM",
-      items: [
-        {
-          id: "design-system",
-          title: "Design System & AST",
-          icon: Layers,
-          badge: "Docs",
-        },
-      ],
+      id: "dashboard-inventory" as PageId,
+      title: "Analisis Pengadaan & Stok",
+      icon: PackageCheck,
     },
   ]
+
+  const navItems = [
+    {
+      id: "pos" as PageId,
+      title: "POS",
+      icon: ShoppingCart,
+    },
+    {
+      id: "products" as PageId,
+      title: "Produk",
+      icon: Pill,
+    },
+    {
+      id: "purchasing" as PageId,
+      title: "Pembelian",
+      icon: Truck,
+    },
+    {
+      id: "inventory" as PageId,
+      title: "Persediaan",
+      icon: Boxes,
+    },
+    {
+      id: "invoicing" as PageId,
+      title: "Penagihan",
+      icon: Receipt,
+    },
+    {
+      id: "contacts" as PageId,
+      title: "Kontak",
+      icon: Users,
+    },
+    {
+      id: "employees" as PageId,
+      title: "Karyawan",
+      icon: UserCheck,
+    },
+    {
+      id: "design-system" as PageId,
+      title: "Design System & AST",
+      icon: Layers,
+      badge: "Docs",
+    },
+  ]
+
+  const isDashboardActive = activePage.startsWith("dashboard")
 
   return (
     <Sidebar collapsible="icon" className="border-r border-border bg-card">
@@ -138,7 +130,7 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
-              onClick={() => onSelectPage("dashboard")}
+              onClick={() => onSelectPage("dashboard-overview")}
               tooltip="OperoPOS"
               className="hover:bg-muted/40 transition-colors"
             >
@@ -156,54 +148,123 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent className="px-2 py-2 overflow-y-auto no-scrollbar gap-2">
-        {navSections.map((section, idx) => (
-          <SidebarGroup key={section.group || `section-${idx}`} className="p-0">
-            {section.group && (
-              <SidebarGroupLabel className="text-[10px] font-bold tracking-wider text-muted-foreground/70 uppercase px-2.5 h-6 select-none">
-                {section.group}
-              </SidebarGroupLabel>
-            )}
-            <SidebarGroupContent>
-              <SidebarMenu className="gap-0.5">
-                {section.items.map((item) => {
-                  const Icon = item.icon
-                  const isActive = activePage === item.id
-                  return (
-                    <SidebarMenuItem key={item.id}>
-                      <SidebarMenuButton
-                        isActive={isActive}
-                        onClick={() => onSelectPage(item.id)}
-                        tooltip={item.title}
+      <SidebarContent className="p-0 overflow-y-auto no-scrollbar">
+        <SidebarGroup className="p-2">
+          <SidebarGroupContent>
+            <SidebarMenu className="gap-1">
+              {/* Expandable Dashboard Item */}
+              <SidebarMenuItem key="dashboard">
+                <SidebarMenuButton
+                  isActive={isDashboardActive}
+                  onClick={() => {
+                    if (!isDashboardActive) {
+                      onSelectPage("dashboard-overview")
+                      setIsDashboardExpanded(true)
+                    } else {
+                      setIsDashboardExpanded(!isDashboardExpanded)
+                    }
+                  }}
+                  tooltip="Dashboard"
+                  className={cn(
+                    "h-9 px-2.5 font-medium transition-colors text-xs justify-between group/dash",
+                    isDashboardActive
+                      ? "bg-sidebar-accent text-foreground font-semibold hover:bg-sidebar-accent hover:text-foreground"
+                      : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
+                  )}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <LayoutDashboard
+                      className={cn(
+                        "size-4 shrink-0",
+                        isDashboardActive
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-muted-foreground group-hover/dash:text-foreground"
+                      )}
+                    />
+                    <span className="truncate">Dashboard</span>
+                  </div>
+                  <ChevronDown
+                    className={cn(
+                      "size-3.5 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[collapsible=icon]:hidden",
+                      isDashboardExpanded ? "rotate-0" : "-rotate-90"
+                    )}
+                  />
+                </SidebarMenuButton>
+
+                {isDashboardExpanded && (
+                  <SidebarMenuSub className="my-1 ml-4 pl-2 border-l border-border/70 space-y-0.5">
+                    {dashboardSubItems.map((sub) => {
+                      const isSubActive =
+                        activePage === sub.id ||
+                        (activePage === "dashboard" && sub.id === "dashboard-overview")
+                      const SubIcon = sub.icon
+                      return (
+                        <SidebarMenuSubItem key={sub.id}>
+                          <SidebarMenuSubButton
+                            isActive={isSubActive}
+                            onClick={() => onSelectPage(sub.id)}
+                            className={cn(
+                              "h-7 text-xs font-normal transition-colors cursor-pointer rounded-md flex items-center justify-between px-2",
+                              isSubActive
+                                ? "bg-sidebar-accent font-medium text-emerald-600 dark:text-emerald-400"
+                                : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/60"
+                            )}
+                          >
+                            <div className="flex items-center gap-1.5 truncate">
+                              <SubIcon
+                                className={cn(
+                                  "size-3.5 shrink-0",
+                                  isSubActive ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"
+                                )}
+                              />
+                              <span className="truncate">{sub.title}</span>
+                            </div>
+                          </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                      )
+                    })}
+                  </SidebarMenuSub>
+                )}
+              </SidebarMenuItem>
+
+              {/* Other Navigation Items */}
+              {navItems.map((item) => {
+                const Icon = item.icon
+                const isActive = activePage === item.id
+                return (
+                  <SidebarMenuItem key={item.id}>
+                    <SidebarMenuButton
+                      isActive={isActive}
+                      onClick={() => onSelectPage(item.id)}
+                      tooltip={item.title}
+                      className={cn(
+                        "h-9 px-2.5 font-medium transition-colors text-xs",
+                        isActive
+                          ? "bg-sidebar-accent text-foreground font-semibold hover:bg-sidebar-accent hover:text-foreground"
+                          : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
+                      )}
+                    >
+                      <Icon
                         className={cn(
-                          "h-8 px-2.5 font-medium transition-colors text-xs rounded-md",
+                          "size-4 shrink-0",
                           isActive
-                            ? "bg-sidebar-accent text-foreground font-semibold hover:bg-sidebar-accent hover:text-foreground"
-                            : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-muted-foreground group-hover/menu-button:text-foreground"
                         )}
-                      >
-                        <Icon
-                          className={cn(
-                            "size-4 shrink-0",
-                            isActive
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-muted-foreground group-hover/menu-button:text-foreground"
-                          )}
-                        />
-                        <span className="truncate">{item.title}</span>
-                        {item.badge && (
-                          <span className="ml-auto font-mono text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground shrink-0 group-data-[collapsible=icon]:hidden">
-                            {item.badge}
-                          </span>
-                        )}
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  )
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
+                      />
+                      <span className="truncate">{item.title}</span>
+                      {item.badge && (
+                        <span className="ml-auto font-mono text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground shrink-0 group-data-[collapsible=icon]:hidden">
+                          {item.badge}
+                        </span>
+                      )}
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter className="border-t border-border/60 h-14 p-2 justify-center">
