@@ -44,6 +44,17 @@ export function NewRegisterModal({
       responsibleName,
       lastClosingDate: "Belum pernah dibuka",
       lastClosingBalance: defaultCash,
+      todaySales: 0,
+      todayOrdersCount: 0,
+      salesHistory: [
+        { date: "27 Sep", amount: 0 },
+        { date: "28 Sep", amount: 0 },
+        { date: "29 Sep", amount: 0 },
+        { date: "30 Sep", amount: 0 },
+        { date: "01 Okt", amount: 0 },
+        { date: "02 Okt", amount: 0 },
+        { date: "03 Okt", amount: 0 },
+      ],
     }
 
     onAddRegister(newRegister)

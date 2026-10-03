@@ -15,6 +15,17 @@ const initialRegisters: PosRegister[] = [
     currentSessionId: "pos-sess-001",
     currentOpeningBalance: 298000,
     currentSessionStartedAt: "Hari Ini, 08:00 WIB",
+    todaySales: 1845000,
+    todayOrdersCount: 14,
+    salesHistory: [
+      { date: "27 Sep", amount: 980000 },
+      { date: "28 Sep", amount: 1150000 },
+      { date: "29 Sep", amount: 890000 },
+      { date: "30 Sep", amount: 1420000 },
+      { date: "01 Okt", amount: 1250000 },
+      { date: "02 Okt", amount: 1560000 },
+      { date: "03 Okt", amount: 1845000 },
+    ],
   },
   {
     id: "pos-shop-resep",
@@ -24,6 +35,17 @@ const initialRegisters: PosRegister[] = [
     responsibleName: "apt. Budi Santoso, S.Farm",
     lastClosingDate: "01/10/2026",
     lastClosingBalance: 250000,
+    todaySales: 0,
+    todayOrdersCount: 0,
+    salesHistory: [
+      { date: "27 Sep", amount: 620000 },
+      { date: "28 Sep", amount: 850000 },
+      { date: "29 Sep", amount: 940000 },
+      { date: "30 Sep", amount: 780000 },
+      { date: "01 Okt", amount: 1050000 },
+      { date: "02 Okt", amount: 0 },
+      { date: "03 Okt", amount: 0 },
+    ],
   },
 ]
 

@@ -1,5 +1,11 @@
 import type { Product } from "@/data/mockData"
 
+export interface SalesDataPoint {
+  date: string
+  amount: number
+  ordersCount?: number
+}
+
 export interface PosRegister {
   id: string
   name: string
@@ -11,7 +17,11 @@ export interface PosRegister {
   currentSessionId?: string
   currentOpeningBalance?: number
   currentSessionStartedAt?: string
+  todaySales?: number
+  todayOrdersCount?: number
+  salesHistory?: SalesDataPoint[]
 }
+
 
 export interface PosSession {
   id: string
