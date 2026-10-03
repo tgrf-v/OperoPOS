@@ -62,14 +62,14 @@ export function PosTopBar({
     .filter(Boolean)[0] || "A"
 
   return (
-    <header className="h-12 border-b border-border bg-card px-3 flex items-center justify-between gap-3 shrink-0 select-none relative z-50">
+    <header className="h-14 border-b border-border bg-card px-3.5 flex items-center justify-between gap-3 shrink-0 select-none relative z-50">
       {/* Left Navigation: Daftar (Katalog), Order (Daftar Pesanan), + Add Order, Order Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto scrollbar-none">
         {/* Tombol Tab: Daftar (Tampilan Katalog & Transaksi) */}
         <button
           type="button"
           onClick={() => onSelectViewMode("daftar")}
-          className={`h-8 px-3 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 shrink-0 border cursor-pointer ${
+          className={`h-10 px-3.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 shrink-0 border cursor-pointer ${
             activeViewMode === "daftar"
               ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 dark:border-slate-100 shadow-xs"
               : "bg-card border-border hover:bg-muted text-foreground"
@@ -82,7 +82,7 @@ export function PosTopBar({
         <button
           type="button"
           onClick={() => onSelectViewMode("orders")}
-          className={`h-8 px-3 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 shrink-0 border cursor-pointer ${
+          className={`h-10 px-3.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 shrink-0 border cursor-pointer ${
             activeViewMode === "orders"
               ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 dark:border-slate-100 shadow-xs"
               : "bg-card border-border hover:bg-muted text-foreground"
@@ -90,7 +90,7 @@ export function PosTopBar({
         >
           <span>Order</span>
           <span
-            className={`text-[10px] px-1 rounded font-mono ${
+            className={`text-xs px-1.5 py-0.5 rounded font-mono font-bold ${
               activeViewMode === "orders"
                 ? "bg-white/20 text-white dark:bg-black/20 dark:text-slate-900"
                 : "bg-muted text-muted-foreground"
@@ -104,7 +104,7 @@ export function PosTopBar({
         <button
           type="button"
           onClick={onNewOrder}
-          className="size-8 rounded-md border border-border hover:bg-muted text-foreground flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+          className="size-10 rounded-lg border border-border hover:bg-muted text-foreground flex items-center justify-center shrink-0 transition-colors cursor-pointer"
           title="Tambah Antrean Order Baru"
           aria-label="Tambah Antrean Order Baru"
         >
@@ -123,16 +123,16 @@ export function PosTopBar({
                   onSelectOrder(order.id)
                   onSelectViewMode("daftar")
                 }}
-                className={`h-8 px-3 rounded-md text-xs font-mono font-semibold transition-all shrink-0 flex items-center gap-1.5 border cursor-pointer ${
+                className={`h-10 px-3.5 rounded-lg text-sm font-mono font-semibold transition-all shrink-0 flex items-center gap-2 border cursor-pointer ${
                   isActive
-                    ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-slate-900 dark:border-slate-100 shadow-xs"
+                    ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-slate-900 dark:border-slate-100 shadow-xs font-bold"
                     : "bg-muted/40 hover:bg-muted text-muted-foreground border-border"
                 }`}
               >
                 <span>{order.orderNumber}</span>
                 {order.items.length > 0 && (
                   <span
-                    className={`text-[10px] px-1 rounded ${
+                    className={`text-xs px-1.5 py-0.5 rounded font-bold ${
                       isActive
                         ? "bg-white/20 text-white dark:bg-black/20 dark:text-slate-900"
                         : "bg-muted text-muted-foreground"
@@ -150,30 +150,30 @@ export function PosTopBar({
       {/* Right Controls: Search bar, Barcode scanner icon, Cashier avatar, Hamburger Menu */}
       <div className="flex items-center gap-2 shrink-0">
         {/* Search Bar matching Odoo */}
-        <div className="relative w-44 sm:w-60 md:w-72">
-          <Search className="size-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+        <div className="relative w-48 sm:w-64 md:w-80">
+          <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Cari produk..."
-            className="w-full h-8 pl-8 pr-3 text-xs rounded-md border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring transition-colors"
+            className="w-full h-10 pl-9 pr-3.5 text-sm rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring transition-colors"
           />
         </div>
 
         {/* Barcode scanner icon button */}
         <button
           type="button"
-          className="size-8 rounded-md border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
+          className="size-10 rounded-lg border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
           title="Pemindai Barcode Aktif"
           aria-label="Pemindai Barcode"
         >
-          <Barcode className="size-4" />
+          <Barcode className="size-5" />
         </button>
 
         {/* Cashier avatar */}
         <div
-          className="size-8 rounded-md bg-slate-700 text-white flex items-center justify-center text-xs font-bold shrink-0"
+          className="size-10 rounded-lg bg-slate-700 text-white flex items-center justify-center text-sm font-bold shrink-0"
           title={`Kasir: ${register.responsibleName}`}
         >
           {cashierInitial}
@@ -184,7 +184,7 @@ export function PosTopBar({
           <button
             type="button"
             onClick={() => setIsMenuOpen((prev) => !prev)}
-            className={`size-8 rounded-md border transition-colors flex items-center justify-center cursor-pointer ${
+            className={`size-10 rounded-lg border transition-colors flex items-center justify-center cursor-pointer ${
               isMenuOpen
                 ? "bg-muted border-foreground/40 text-foreground"
                 : "border-border hover:bg-muted text-foreground"
@@ -192,21 +192,21 @@ export function PosTopBar({
             aria-label="Menu Opsi POS"
             title="Menu Opsi POS"
           >
-            <Menu className="size-4" />
+            <Menu className="size-5" />
           </button>
 
           {/* Dropdown Popup Menu */}
           {isMenuOpen && (
-            <div className="absolute right-0 top-full mt-1.5 w-60 rounded-lg bg-popover p-1.5 text-popover-foreground shadow-lg border border-border z-[100] animate-in fade-in-0 zoom-in-95">
-              <div className="px-2.5 py-2 border-b border-border/60 mb-1">
+            <div className="absolute right-0 top-full mt-2 w-64 rounded-xl bg-popover p-2 text-popover-foreground shadow-lg border border-border z-[100] animate-in fade-in-0 zoom-in-95">
+              <div className="px-3 py-2.5 border-b border-border/60 mb-1">
                 <div className="flex items-center gap-2">
-                  <Store className="size-3.5 text-emerald-600" />
-                  <span className="font-semibold text-xs text-foreground truncate">
+                  <Store className="size-4 text-emerald-600" />
+                  <span className="font-semibold text-sm text-foreground truncate">
                     {register.name}
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-0.5">
-                  <User className="size-3" />
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
+                  <User className="size-3.5" />
                   <span className="truncate">{register.responsibleName}</span>
                 </div>
               </div>
@@ -217,7 +217,7 @@ export function PosTopBar({
                   setIsMenuOpen(false)
                   onBackToDashboard()
                 }}
-                className="w-full flex items-center gap-2 px-2.5 py-2 text-xs rounded-md text-foreground hover:bg-muted cursor-pointer transition-colors text-left"
+                className="w-full flex items-center gap-2 px-3 py-2.5 text-xs rounded-lg text-foreground hover:bg-muted cursor-pointer transition-colors text-left"
               >
                 <ArrowLeft className="size-4 text-muted-foreground" />
                 <span className="font-medium">Kembali ke Dashboard Kasir</span>
@@ -229,7 +229,7 @@ export function PosTopBar({
                   setIsMenuOpen(false)
                   onCloseSession()
                 }}
-                className="w-full flex items-center gap-2 px-2.5 py-2 text-xs rounded-md text-destructive hover:bg-destructive/10 cursor-pointer transition-colors text-left"
+                className="w-full flex items-center gap-2 px-3 py-2.5 text-xs rounded-lg text-destructive hover:bg-destructive/10 cursor-pointer transition-colors text-left"
               >
                 <LogOut className="size-4 text-destructive" />
                 <span className="font-medium">Tutup Sesi POS</span>

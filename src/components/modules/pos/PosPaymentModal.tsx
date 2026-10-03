@@ -193,12 +193,12 @@ export function PosPaymentModal({
             {paymentMethod === "cash" && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                 {/* Input Uang Diterima Kasir Berukuran Besar */}
-                <div className="p-4 rounded-xl border border-border bg-card space-y-2">
+                <div className="p-4 sm:p-5 rounded-xl border border-border bg-card space-y-2">
                   <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
                     Uang Diterima
                   </label>
                   <div className="relative flex items-center">
-                    <span className="absolute left-3 text-lg font-mono font-bold text-muted-foreground">
+                    <span className="absolute left-4 text-2xl font-mono font-bold text-muted-foreground select-none">
                       Rp
                     </span>
                     <Input
@@ -207,7 +207,7 @@ export function PosPaymentModal({
                       value={cashTendered === 0 ? "" : cashTendered}
                       onChange={(e) => onCashTenderedChange(Number(e.target.value) || 0)}
                       placeholder="0"
-                      className="h-14 pl-12 pr-4 text-2xl font-mono font-bold text-right border-border"
+                      className="h-18 pl-16 pr-5 text-3xl sm:text-4xl font-mono font-bold text-right border-border [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       autoFocus
                     />
                   </div>
@@ -215,7 +215,7 @@ export function PosPaymentModal({
 
                 {/* Angka Kembalian / Kurang Bayar Berukuran Besar */}
                 <div
-                  className={`p-4 rounded-xl border flex flex-col justify-center space-y-1 ${
+                  className={`p-4 sm:p-5 rounded-xl border flex flex-col justify-center space-y-2 ${
                     isUnderpaid
                       ? "border-destructive/40 bg-destructive/10 text-destructive"
                       : "border-border bg-muted/20 text-foreground"
@@ -224,7 +224,7 @@ export function PosPaymentModal({
                   <span className="text-xs font-semibold uppercase tracking-wider">
                     {isUnderpaid ? "Uang Diterima Kurang" : "Kembalian"}
                   </span>
-                  <div className="text-2xl sm:text-3xl font-mono font-bold">
+                  <div className="text-3xl sm:text-4xl font-mono font-bold">
                     Rp{" "}
                     {isUnderpaid
                       ? underpaidAmount.toLocaleString("id-ID")

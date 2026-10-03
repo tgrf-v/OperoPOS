@@ -50,7 +50,7 @@ export function PosProductCatalog({
   })
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-slate-50 dark:bg-muted/10 p-3 gap-2.5">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-slate-50 dark:bg-muted/10 p-3.5 gap-3">
       {/* Top Categories Bar tanpa icon, clean and responsive */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 shrink-0 scrollbar-none">
         {categories.map((cat) => {
@@ -60,7 +60,7 @@ export function PosProductCatalog({
               type="button"
               key={cat}
               onClick={() => onSelectCategory(cat)}
-              className={`h-9 px-4 rounded-lg border text-xs font-semibold transition-all shrink-0 select-none ${
+              className={`h-10 px-4 rounded-lg border text-sm font-semibold transition-all shrink-0 select-none cursor-pointer ${
                 isActive
                   ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
                   : "bg-card border-border hover:bg-muted text-foreground"
@@ -72,20 +72,20 @@ export function PosProductCatalog({
         })}
       </div>
 
-      {/* Product Cards Grid: Gambar di kiri, Data produk di kanan, Kuantitas dinamis */}
+      {/* Product Cards Grid: Nama produk besar, harga besar, kuantitas dinamis */}
       <div className="flex-1 overflow-y-auto pr-1">
         {filteredProducts.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-64 text-center text-muted-foreground">
-            <Pill className="size-10 stroke-[1.2] opacity-40 mb-2" />
-            <p className="text-xs font-semibold text-foreground">
+            <Pill className="size-12 stroke-[1.2] opacity-40 mb-2.5" />
+            <p className="text-sm font-semibold text-foreground">
               Produk Tidak Ditemukan
             </p>
-            <p className="text-[11px] mt-0.5">
+            <p className="text-xs mt-1">
               Coba ganti kategori atau kata kunci pencarian.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3">
             {filteredProducts.map((p) => {
               const isOutOfStock = p.stock <= 0
               const qtyInCart = qtyMap.get(p.id) || 0
@@ -100,7 +100,7 @@ export function PosProductCatalog({
                   key={p.id}
                   disabled={isOutOfStock}
                   onClick={() => !isOutOfStock && onAddToCart(p)}
-                  className={`group relative rounded-lg border bg-card text-left flex flex-col justify-between p-3 overflow-hidden transition-all shadow-2xs hover:shadow-xs active:scale-[0.98] select-none ${
+                  className={`group relative rounded-xl border bg-card text-left flex flex-col justify-between p-3.5 sm:p-4 overflow-hidden transition-all shadow-2xs hover:shadow-xs active:scale-[0.98] select-none ${
                     isOutOfStock
                       ? "opacity-60 cursor-not-allowed border-border bg-muted/20"
                       : qtyInCart > 0
@@ -110,12 +110,12 @@ export function PosProductCatalog({
                 >
                   {/* Bagian Atas: Nama Produk & Badge Stok Fisik */}
                   <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <h4 className="text-xs font-semibold text-foreground line-clamp-2 leading-tight flex-1">
+                    <div className="flex items-start justify-between gap-2.5">
+                      <h4 className="text-sm sm:text-base font-bold text-foreground line-clamp-2 leading-snug flex-1">
                         {p.name}
                       </h4>
                       <span
-                        className={`shrink-0 text-[9px] font-mono px-1.5 py-0.5 rounded font-semibold ${
+                        className={`shrink-0 text-xs font-mono px-2 py-0.5 rounded-md font-semibold ${
                           p.stock > 10
                             ? "bg-muted text-foreground border border-border"
                             : p.stock > 0
@@ -127,19 +127,19 @@ export function PosProductCatalog({
                       </span>
                     </div>
 
-                    <p className="text-[10px] text-muted-foreground mt-1 truncate">
+                    <p className="text-xs text-muted-foreground mt-1.5 truncate">
                       {p.category} &bull; {p.sku}
                     </p>
                   </div>
 
-                  {/* Bagian Bawah: Harga & Aksi Kuantitas */}
-                  <div className="flex items-center justify-between mt-3 pt-2 border-t border-border/40">
+                  {/* Bagian Bawah: Harga & Aksi Kuantitas Berukuran Besar */}
+                  <div className="flex items-center justify-between mt-3.5 pt-2.5 border-t border-border/40">
                     <div className="flex items-baseline gap-1.5 min-w-0">
-                      <span className="text-xs font-mono font-bold text-foreground truncate">
+                      <span className="text-sm sm:text-base font-mono font-bold text-foreground truncate">
                         Rp {displayPrice.toLocaleString("id-ID")}
                       </span>
                       {pricingMode === "resep" && (
-                        <span className="text-[9px] font-semibold text-emerald-600 shrink-0">
+                        <span className="text-[10px] font-bold text-emerald-600 shrink-0">
                           Resep
                         </span>
                       )}
@@ -148,21 +148,21 @@ export function PosProductCatalog({
                     {/* Tombol aksi / Angka Kuantitas dinamis saat produk sudah dipilih */}
                     {qtyInCart > 0 ? (
                       <div
-                        className="min-w-6 h-6 px-1.5 rounded-md bg-emerald-600 text-white font-mono font-bold text-xs flex items-center justify-center shadow-xs shrink-0"
+                        className="min-w-8 h-8 px-2 rounded-lg bg-emerald-600 text-white font-mono font-bold text-sm flex items-center justify-center shadow-xs shrink-0"
                         title={`${qtyInCart} item dalam keranjang (klik untuk tambah)`}
                       >
                         {qtyInCart}
                       </div>
                     ) : (
-                      <div className="size-6 rounded-md bg-muted text-muted-foreground flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors shrink-0">
-                        <Plus className="size-3.5" />
+                      <div className="size-8 rounded-lg bg-muted text-muted-foreground flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors shrink-0">
+                        <Plus className="size-4" />
                       </div>
                     )}
                   </div>
 
                   {/* Garis aksen bawah saat dipilih */}
                   {qtyInCart > 0 && (
-                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-600" />
+                    <div className="absolute bottom-0 left-0 right-0 h-1 bg-emerald-600" />
                   )}
                 </button>
               )

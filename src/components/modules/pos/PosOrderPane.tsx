@@ -112,15 +112,15 @@ export function PosOrderPane({
   }
 
   return (
-    <div className="w-full lg:w-[420px] xl:w-[460px] flex flex-col h-full border-r border-border bg-card shrink-0 select-none overflow-hidden">
+    <div className="w-full lg:w-[480px] xl:w-[520px] 2xl:w-[560px] flex flex-col h-full border-r border-border bg-card shrink-0 select-none overflow-hidden">
       {/* 0. Selector Jenis Pembelian Apotek: Non-Resep vs Resep */}
-      <div className="p-2 border-b border-border bg-muted/20 flex items-center gap-1.5 shrink-0">
+      <div className="p-2.5 border-b border-border bg-muted/20 flex items-center gap-2 shrink-0">
         <button
           type="button"
           onClick={() => onTogglePricingMode?.("non_resep")}
-          className={`flex-1 h-8 px-2 rounded-md text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 h-11 px-3 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
             currentPricingMode === "non_resep"
-              ? "bg-background text-foreground shadow-xs border border-border"
+              ? "bg-background text-foreground shadow-xs border border-border font-bold"
               : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
           }`}
         >
@@ -129,26 +129,26 @@ export function PosOrderPane({
         <button
           type="button"
           onClick={() => onTogglePricingMode?.("resep")}
-          className={`flex-1 h-8 px-2 rounded-md text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 h-11 px-3 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
             currentPricingMode === "resep"
               ? "bg-emerald-600 text-white shadow-xs font-bold"
               : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
           }`}
         >
-          <FileSignature className="size-3.5" />
+          <FileSignature className="size-4" />
           <span>Dengan Resep</span>
         </button>
       </div>
 
       {/* 1. Order Lines Cart Area */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-1">
+      <div className="flex-1 overflow-y-auto p-3.5 space-y-1.5">
         {order.items.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-8">
-            <Coins className="size-8 stroke-[1.2] opacity-40 mb-2" />
-            <p className="text-xs font-semibold text-foreground">
+            <Coins className="size-10 stroke-[1.2] opacity-40 mb-2.5" />
+            <p className="text-sm font-semibold text-foreground">
               Keranjang Masih Kosong
             </p>
-            <p className="text-[11px] mt-0.5">
+            <p className="text-xs mt-1">
               Pilih produk dari katalog di sisi kanan untuk memulai transaksi.
             </p>
           </div>
@@ -162,28 +162,28 @@ export function PosOrderPane({
               <div
                 key={item.product.id}
                 onClick={() => onSelectItem(idx)}
-                className={`p-2.5 rounded-lg border cursor-pointer transition-colors text-xs flex items-start justify-between gap-3 ${
+                className={`p-3.5 rounded-xl border cursor-pointer transition-colors flex items-start justify-between gap-3 ${
                   isSelected
                     ? "border-emerald-600 bg-emerald-50/50 dark:bg-emerald-950/20"
                     : "border-border/60 hover:bg-muted/40"
                 }`}
               >
                 <div className="min-w-0 flex-1">
-                  <div className="font-semibold text-foreground line-clamp-1">
+                  <div className="font-bold text-sm text-foreground line-clamp-1">
                     {item.product.name}
                   </div>
-                  <div className="flex items-center gap-2 mt-1 text-[11px] text-muted-foreground font-mono">
+                  <div className="flex items-center gap-2 mt-1.5 text-xs text-muted-foreground font-mono">
                     <span>
                       {item.qty} {item.product.uom} &times; Rp{" "}
                       {item.unitPrice.toLocaleString("id-ID")}
                     </span>
                     {currentPricingMode === "resep" && (
-                      <span className="text-[9px] px-1 py-0.2 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold font-sans">
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-bold font-sans">
                         Resep
                       </span>
                     )}
                     {item.discountPercent > 0 && (
-                      <span className="text-destructive font-semibold">
+                      <span className="text-destructive font-bold">
                         Diskon {item.discountPercent}%
                       </span>
                     )}
@@ -191,7 +191,7 @@ export function PosOrderPane({
                 </div>
 
                 <div className="text-right shrink-0">
-                  <div className="font-mono font-bold text-xs text-foreground">
+                  <div className="font-mono font-bold text-sm sm:text-base text-foreground">
                     Rp {lineTotal.toLocaleString("id-ID")}
                   </div>
                   <button
@@ -200,9 +200,10 @@ export function PosOrderPane({
                       e.stopPropagation()
                       onRemoveItem(idx)
                     }}
-                    className="text-muted-foreground hover:text-destructive p-0.5 mt-1 transition-colors"
+                    className="text-muted-foreground hover:text-destructive p-1 mt-1 transition-colors cursor-pointer"
+                    title="Hapus Produk"
                   >
-                    <Trash2 className="size-3.5" />
+                    <Trash2 className="size-4" />
                   </button>
                 </div>
               </div>
@@ -212,38 +213,38 @@ export function PosOrderPane({
       </div>
 
       {/* 2. Order Summary & Active Note */}
-      <div className="px-3 py-2 border-t border-border/80 bg-muted/20 text-xs space-y-1">
+      <div className="px-4 py-3 border-t border-border/80 bg-muted/20 text-xs space-y-1.5">
         {order.note && (
-          <div className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 p-1.5 rounded border border-amber-200 dark:border-amber-900 truncate">
+          <div className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 p-2 rounded-lg border border-amber-200 dark:border-amber-900 truncate">
             <strong>Catatan:</strong> {order.note}
           </div>
         )}
-        <div className="flex justify-between items-center text-muted-foreground text-[11px]">
+        <div className="flex justify-between items-center text-muted-foreground text-xs">
           <span className="flex items-center gap-1">
             Tarif:{" "}
-            <strong className={currentPricingMode === "resep" ? "text-emerald-600 font-medium" : "text-foreground font-medium"}>
+            <strong className={currentPricingMode === "resep" ? "text-emerald-600 font-semibold" : "text-foreground font-semibold"}>
               {currentPricingMode === "resep" ? "Dengan Resep (25%)" : "Tanpa Resep (Reguler)"}
             </strong>
           </span>
           <span>PPN (11%): Rp {ppn.toLocaleString("id-ID")}</span>
         </div>
-        <div className="flex justify-between text-sm font-bold text-foreground">
-          <span>Total Tagihan:</span>
-          <span className="font-mono text-emerald-600">
+        <div className="flex justify-between items-center pt-1 border-t border-border/40">
+          <span className="text-sm font-bold text-foreground">Total Tagihan:</span>
+          <span className="text-2xl font-mono font-bold text-emerald-600 dark:text-emerald-400">
             Rp {total.toLocaleString("id-ID")}
           </span>
         </div>
       </div>
 
       {/* 3. Action Buttons Bar matching Odoo 17/18 */}
-      <div className="p-2 border-t border-border flex items-center gap-1.5 bg-card">
+      <div className="p-2.5 border-t border-border flex items-center gap-2 bg-card">
         {/* Tombol Pelanggan */}
         <button
           type="button"
           onClick={onOpenCustomerModal}
-          className="flex-1 h-9 px-2 rounded-md border border-border bg-background hover:bg-muted text-xs font-semibold text-foreground flex items-center justify-center gap-1.5 transition-colors truncate"
+          className="flex-1 h-11 px-3 rounded-lg border border-border bg-background hover:bg-muted text-sm font-semibold text-foreground flex items-center justify-center gap-2 transition-colors truncate cursor-pointer"
         >
-          <Users className="size-3.5 text-muted-foreground shrink-0" />
+          <Users className="size-4 text-muted-foreground shrink-0" />
           <span className="truncate">{order.customerName}</span>
         </button>
 
@@ -251,10 +252,10 @@ export function PosOrderPane({
         <button
           type="button"
           onClick={onOpenNoteModal}
-          className="h-9 px-3 rounded-md border border-border bg-background hover:bg-muted text-xs font-medium text-foreground flex items-center justify-center gap-1.5 transition-colors"
+          className="h-11 px-3.5 rounded-lg border border-border bg-background hover:bg-muted text-sm font-semibold text-foreground flex items-center justify-center gap-2 transition-colors cursor-pointer"
           title="Tambah Catatan Pesanan"
         >
-          <FileText className="size-3.5 text-muted-foreground" />
+          <FileText className="size-4 text-muted-foreground" />
           <span className="hidden sm:inline">Catatan</span>
         </button>
 
@@ -264,20 +265,20 @@ export function PosOrderPane({
             render={
               <button
                 type="button"
-                className="size-9 rounded-md border border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors"
+                className="size-11 rounded-lg border border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
                 aria-label="Aksi Keranjang"
               />
             }
           >
             <MoreVertical className="size-4" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-44">
+          <DropdownMenuContent align="end" className="w-48">
             <DropdownMenuItem
               disabled={order.items.length === 0}
               onClick={onClearOrder}
-              className="text-destructive focus:text-destructive cursor-pointer"
+              className="text-destructive focus:text-destructive cursor-pointer py-2 text-xs"
             >
-              <Trash2 className="size-3.5 mr-2" />
+              <Trash2 className="size-4 mr-2" />
               <span>Kosongkan Order</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -285,37 +286,37 @@ export function PosOrderPane({
       </div>
 
       {/* 4. Odoo Keypad Grid 4x4 & Tombol Besar Pembayaran di Bawah */}
-      <div className="p-2 border-t border-border bg-muted/20 space-y-1.5">
+      <div className="p-2.5 border-t border-border bg-muted/20 space-y-2">
         {/* Grid 4 Kolom: 1 2 3 Jml / 4 5 6 % / 7 8 9 Harga / +/- 0 , ⌫ */}
-        <div className="grid grid-cols-4 gap-1">
+        <div className="grid grid-cols-4 gap-1.5">
           {/* Row 1: 1, 2, 3, Jml */}
           <button
             type="button"
             onClick={() => handleKeyClick("1")}
-            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+            className="h-14 rounded-lg border border-border bg-card hover:bg-muted text-xl font-mono font-bold text-foreground transition-colors cursor-pointer"
           >
             1
           </button>
           <button
             type="button"
             onClick={() => handleKeyClick("2")}
-            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+            className="h-14 rounded-lg border border-border bg-card hover:bg-muted text-xl font-mono font-bold text-foreground transition-colors cursor-pointer"
           >
             2
           </button>
           <button
             type="button"
             onClick={() => handleKeyClick("3")}
-            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+            className="h-14 rounded-lg border border-border bg-card hover:bg-muted text-xl font-mono font-bold text-foreground transition-colors cursor-pointer"
           >
             3
           </button>
           <button
             type="button"
             onClick={() => setNumpadMode("qty")}
-            className={`h-10 rounded-md border text-xs font-semibold transition-colors cursor-pointer ${
+            className={`h-14 rounded-lg border text-sm font-bold transition-colors cursor-pointer ${
               numpadMode === "qty"
-                ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 font-bold shadow-2xs"
+                ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 shadow-2xs"
                 : "border-border bg-card hover:bg-muted text-foreground"
             }`}
           >
@@ -326,30 +327,30 @@ export function PosOrderPane({
           <button
             type="button"
             onClick={() => handleKeyClick("4")}
-            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+            className="h-14 rounded-lg border border-border bg-card hover:bg-muted text-xl font-mono font-bold text-foreground transition-colors cursor-pointer"
           >
             4
           </button>
           <button
             type="button"
             onClick={() => handleKeyClick("5")}
-            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+            className="h-14 rounded-lg border border-border bg-card hover:bg-muted text-xl font-mono font-bold text-foreground transition-colors cursor-pointer"
           >
             5
           </button>
           <button
             type="button"
             onClick={() => handleKeyClick("6")}
-            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+            className="h-14 rounded-lg border border-border bg-card hover:bg-muted text-xl font-mono font-bold text-foreground transition-colors cursor-pointer"
           >
             6
           </button>
           <button
             type="button"
             onClick={() => setNumpadMode("disc")}
-            className={`h-10 rounded-md border text-xs font-semibold transition-colors cursor-pointer ${
+            className={`h-14 rounded-lg border text-sm font-bold transition-colors cursor-pointer ${
               numpadMode === "disc"
-                ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 font-bold shadow-2xs"
+                ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 shadow-2xs"
                 : "border-border bg-card hover:bg-muted text-foreground"
             }`}
           >
@@ -360,30 +361,30 @@ export function PosOrderPane({
           <button
             type="button"
             onClick={() => handleKeyClick("7")}
-            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+            className="h-14 rounded-lg border border-border bg-card hover:bg-muted text-xl font-mono font-bold text-foreground transition-colors cursor-pointer"
           >
             7
           </button>
           <button
             type="button"
             onClick={() => handleKeyClick("8")}
-            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+            className="h-14 rounded-lg border border-border bg-card hover:bg-muted text-xl font-mono font-bold text-foreground transition-colors cursor-pointer"
           >
             8
           </button>
           <button
             type="button"
             onClick={() => handleKeyClick("9")}
-            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+            className="h-14 rounded-lg border border-border bg-card hover:bg-muted text-xl font-mono font-bold text-foreground transition-colors cursor-pointer"
           >
             9
           </button>
           <button
             type="button"
             onClick={() => setNumpadMode("price")}
-            className={`h-10 rounded-md border text-xs font-semibold transition-colors cursor-pointer ${
+            className={`h-14 rounded-lg border text-sm font-bold transition-colors cursor-pointer ${
               numpadMode === "price"
-                ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 font-bold shadow-2xs"
+                ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 shadow-2xs"
                 : "border-border bg-card hover:bg-muted text-foreground"
             }`}
           >
@@ -394,31 +395,31 @@ export function PosOrderPane({
           <button
             type="button"
             onClick={() => handleKeyClick("+/-")}
-            className="h-10 rounded-md border border-amber-200/90 dark:border-amber-900/60 bg-amber-100/70 dark:bg-amber-950/40 hover:bg-amber-200/70 dark:hover:bg-amber-900/60 text-xs font-mono font-bold text-amber-900 dark:text-amber-200 transition-colors cursor-pointer"
+            className="h-14 rounded-lg border border-amber-200/90 dark:border-amber-900/60 bg-amber-100/70 dark:bg-amber-950/40 hover:bg-amber-200/70 dark:hover:bg-amber-900/60 text-sm font-mono font-bold text-amber-900 dark:text-amber-200 transition-colors cursor-pointer"
           >
             +/-
           </button>
           <button
             type="button"
             onClick={() => handleKeyClick("0")}
-            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+            className="h-14 rounded-lg border border-border bg-card hover:bg-muted text-xl font-mono font-bold text-foreground transition-colors cursor-pointer"
           >
             0
           </button>
           <button
             type="button"
             onClick={() => handleKeyClick(".")}
-            className="h-10 rounded-md border border-orange-200/70 dark:border-orange-950/50 bg-orange-50/70 dark:bg-orange-950/20 hover:bg-orange-100/70 dark:hover:bg-orange-900/30 text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+            className="h-14 rounded-lg border border-orange-200/70 dark:border-orange-950/50 bg-orange-50/70 dark:bg-orange-950/20 hover:bg-orange-100/70 dark:hover:bg-orange-900/30 text-xl font-mono font-bold text-foreground transition-colors cursor-pointer"
           >
             ,
           </button>
           <button
             type="button"
             onClick={() => handleKeyClick("backspace")}
-            className="h-10 rounded-md border border-rose-200/90 dark:border-rose-900/60 bg-rose-100/80 dark:bg-rose-950/50 hover:bg-rose-200/80 dark:hover:bg-rose-900/60 text-rose-800 dark:text-rose-200 flex items-center justify-center transition-colors cursor-pointer"
+            className="h-14 rounded-lg border border-rose-200/90 dark:border-rose-900/60 bg-rose-100/80 dark:bg-rose-950/50 hover:bg-rose-200/80 dark:hover:bg-rose-900/60 text-rose-800 dark:text-rose-200 flex items-center justify-center transition-colors cursor-pointer"
             title="Hapus / Backspace"
           >
-            <Delete className="size-4" />
+            <Delete className="size-5" />
           </button>
         </div>
 
@@ -427,11 +428,11 @@ export function PosOrderPane({
           type="button"
           disabled={order.items.length === 0}
           onClick={onProceedPayment}
-          className="w-full h-11 rounded-md bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-sm shadow-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          className="w-full h-14 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-base shadow-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
           title="Lanjut ke Pembayaran"
         >
           <span>Pembayaran</span>
-          <ArrowRight className="size-4" />
+          <ArrowRight className="size-5" />
         </button>
       </div>
     </div>
