@@ -22,44 +22,31 @@ const employeeOptions = [
   { value: "apt. Nurul Aini, S.Farm", label: "apt. Nurul Aini, S.Farm (Apoteker Pengelola)" },
 ]
 
-export function OpenSessionModal({
-  open,
-  onOpenChange,
-  register,
-  onConfirmOpen,
-}: OpenSessionModalProps) {
+interface FormContentProps {
+  register: PosRegister
+  onConfirmOpen: (
+    registerId: string,
+    openingBalance: number,
+    responsibleName: string
+  ) => void
+  onClose: () => void
+}
+
+function OpenSessionForm({ register, onConfirmOpen, onClose }: FormContentProps) {
   const [openingBalance, setOpeningBalance] = React.useState<number>(
-    register?.lastClosingBalance || 200000
+    register.lastClosingBalance || 200000
   )
   const [cashierName, setCashierName] = React.useState<string>(
-    register?.responsibleName || employeeOptions[0].value
+    register.responsibleName || employeeOptions[0].value
   )
-
-  React.useEffect(() => {
-    if (register) {
-      setOpeningBalance(register.lastClosingBalance || 200000)
-      setCashierName(register.responsibleName || employeeOptions[0].value)
-    }
-  }, [register])
-
-  if (!register) return null
 
   const handleOpen = () => {
     onConfirmOpen(register.id, openingBalance, cashierName)
-    onOpenChange(false)
+    onClose()
   }
 
   return (
-    <ActionModal
-      open={open}
-      onOpenChange={onOpenChange}
-      title={`Buka Sesi - ${register.name}`}
-      description="Verifikasi saldo kas fisik di laci kasir sebelum memulai sesi penjualan."
-      confirmLabel="Buka Sesi & Mulai Menjual"
-      confirmIcon={<Play className="size-4 mr-1.5" />}
-      onConfirm={handleOpen}
-      onCancel={() => onOpenChange(false)}
-    >
+    <>
       <div className="space-y-4 pt-1">
         <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-1">
           <div className="text-[11px] text-muted-foreground">Register Toko</div>
@@ -103,6 +90,50 @@ export function OpenSessionModal({
           </p>
         </div>
       </div>
+
+      <div className="flex justify-end gap-2 pt-4 border-t border-border mt-4">
+        <button
+          type="button"
+          onClick={onClose}
+          className="px-3 py-1.5 text-xs font-medium rounded-md border border-border bg-background hover:bg-muted text-foreground transition-colors"
+        >
+          Batal
+        </button>
+        <button
+          type="button"
+          onClick={handleOpen}
+          className="px-3 py-1.5 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center gap-1.5 transition-colors"
+        >
+          <Play className="size-3.5" />
+          <span>Buka Sesi & Mulai Menjual</span>
+        </button>
+      </div>
+    </>
+  )
+}
+
+export function OpenSessionModal({
+  open,
+  onOpenChange,
+  register,
+  onConfirmOpen,
+}: OpenSessionModalProps) {
+  if (!register) return null
+
+  return (
+    <ActionModal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={`Buka Sesi - ${register.name}`}
+      description="Verifikasi saldo kas fisik di laci kasir sebelum memulai sesi penjualan."
+      footer={null}
+    >
+      <OpenSessionForm
+        key={register.id}
+        register={register}
+        onConfirmOpen={onConfirmOpen}
+        onClose={() => onOpenChange(false)}
+      />
     </ActionModal>
   )
 }

@@ -11,41 +11,28 @@ interface CloseSessionModalProps {
   onConfirmClose: (registerId: string, closingBalance: number) => void
 }
 
-export function CloseSessionModal({
-  open,
-  onOpenChange,
+interface CloseSessionFormProps {
+  register: PosRegister
+  onConfirmClose: (registerId: string, closingBalance: number) => void
+  onClose: () => void
+}
+
+function CloseSessionForm({
   register,
   onConfirmClose,
-}: CloseSessionModalProps) {
+  onClose,
+}: CloseSessionFormProps) {
   const [closingBalance, setClosingBalance] = React.useState<number>(
-    (register?.currentOpeningBalance || 200000) + 98000
+    (register.currentOpeningBalance || 200000) + 98000
   )
-
-  React.useEffect(() => {
-    if (register) {
-      setClosingBalance((register.currentOpeningBalance || 200000) + 98000)
-    }
-  }, [register])
-
-  if (!register) return null
 
   const handleClose = () => {
     onConfirmClose(register.id, closingBalance)
-    onOpenChange(false)
+    onClose()
   }
 
   return (
-    <ActionModal
-      open={open}
-      onOpenChange={onOpenChange}
-      title={`Tutup Sesi - ${register.name}`}
-      description="Hitung fisik uang tunai di laci kasir dan simpan saldo penutupan sesi."
-      confirmLabel="Tutup Sesi & Rekonsiliasi"
-      confirmVariant="destructive"
-      confirmIcon={<LogOut className="size-4 mr-1.5" />}
-      onConfirm={handleClose}
-      onCancel={() => onOpenChange(false)}
-    >
+    <>
       <div className="space-y-4 pt-1">
         <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-1.5 text-xs">
           <div className="flex justify-between">
@@ -85,6 +72,50 @@ export function CloseSessionModal({
           </p>
         </div>
       </div>
+
+      <div className="flex justify-end gap-2 pt-4 border-t border-border mt-4">
+        <button
+          type="button"
+          onClick={onClose}
+          className="px-3 py-1.5 text-xs font-medium rounded-md border border-border bg-background hover:bg-muted text-foreground transition-colors"
+        >
+          Batal
+        </button>
+        <button
+          type="button"
+          onClick={handleClose}
+          className="px-3 py-1.5 text-xs font-medium rounded-md bg-destructive hover:bg-destructive/90 text-white shadow-xs flex items-center gap-1.5 transition-colors"
+        >
+          <LogOut className="size-3.5" />
+          <span>Tutup Sesi & Rekonsiliasi</span>
+        </button>
+      </div>
+    </>
+  )
+}
+
+export function CloseSessionModal({
+  open,
+  onOpenChange,
+  register,
+  onConfirmClose,
+}: CloseSessionModalProps) {
+  if (!register) return null
+
+  return (
+    <ActionModal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={`Tutup Sesi - ${register.name}`}
+      description="Hitung fisik uang tunai di laci kasir dan simpan saldo penutupan sesi."
+      footer={null}
+    >
+      <CloseSessionForm
+        key={register.id}
+        register={register}
+        onConfirmClose={onConfirmClose}
+        onClose={() => onOpenChange(false)}
+      />
     </ActionModal>
   )
 }
