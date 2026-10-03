@@ -1,5 +1,4 @@
 import * as React from "react"
-import { ActionModal, KeyValueRow } from "@/components/common"
 import { PosTopBar } from "./PosTopBar"
 import { PosOrderPane } from "./PosOrderPane"
 import { PosProductCatalog } from "./PosProductCatalog"
@@ -101,12 +100,10 @@ export function PosTerminal({
   const [isCustomerModalOpen, setIsCustomerModalOpen] = React.useState(false)
   const [isNoteModalOpen, setIsNoteModalOpen] = React.useState(false)
   const [isPaymentOpen, setIsPaymentOpen] = React.useState(false)
-  const [isReceiptOpen, setIsReceiptOpen] = React.useState(false)
 
   // Payment states
   const [paymentMethod, setPaymentMethod] = React.useState<PaymentMethod>("cash")
   const [cashTendered, setCashTendered] = React.useState<number>(50000)
-  const [lastReceiptNumber, setLastReceiptNumber] = React.useState("")
 
   // Calculations for active order
   const subtotal = activeOrder.items.reduce((sum, item) => {
@@ -115,7 +112,6 @@ export function PosTerminal({
   }, 0)
   const ppn = Math.round(subtotal * 0.11)
   const total = subtotal + ppn
-  const changeDue = Math.max(0, cashTendered - total)
 
   // Actions: Add New Order Tab
   const handleNewOrder = () => {
@@ -315,12 +311,9 @@ export function PosTerminal({
     )
   }
 
-  // Complete Payment
-  const handleCompleteTransaction = () => {
-    const transNo = `POS/${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${activeOrder.orderNumber}`
-    setLastReceiptNumber(transNo)
+  // Finish Transaction (setelah kasir klik "Lanjutkan" di layar Jumlah Lunas)
+  const handleFinishTransaction = () => {
     setIsPaymentOpen(false)
-    setIsReceiptOpen(true)
     handleClearOrder()
   }
 
@@ -409,7 +402,7 @@ export function PosTerminal({
         onSaveNote={handleSaveNote}
       />
 
-      {/* Modal Pembayaran Transaksi Berukuran Besar */}
+      {/* Modal Pembayaran Transaksi & Layar Jumlah Lunas Ala Odoo */}
       <PosPaymentModal
         open={isPaymentOpen}
         onOpenChange={setIsPaymentOpen}
@@ -421,41 +414,8 @@ export function PosTerminal({
         onPaymentMethodChange={setPaymentMethod}
         cashTendered={cashTendered}
         onCashTenderedChange={setCashTendered}
-        onComplete={handleCompleteTransaction}
+        onFinishTransaction={handleFinishTransaction}
       />
-
-      {/* Modal Struk Selesai Transaksi */}
-      <ActionModal
-        open={isReceiptOpen}
-        onOpenChange={setIsReceiptOpen}
-        title="Transaksi Berhasil Disimpan"
-        description="Struk transaksi penjualan kasir telah diterbitkan dan tercatat pada jurnal."
-        confirmLabel="Tutup & Transaksi Baru"
-        onConfirm={() => setIsReceiptOpen(false)}
-      >
-        <div className="p-4 rounded-lg border border-border bg-muted/30 font-mono text-xs space-y-2">
-          <div className="text-center font-bold pb-2 border-b border-border/60">
-            <div>OperoPOS APOTEK</div>
-            <div className="text-[11px] font-normal text-muted-foreground">
-              Jl. Budi Utomo No. 1, Jakarta
-            </div>
-          </div>
-          <KeyValueRow label="No. Struk" value={lastReceiptNumber} isMono />
-          <KeyValueRow label="Pelanggan" value={activeOrder.customerName} />
-          <KeyValueRow
-            label="Jenis Transaksi"
-            value={activeOrder.pricingMode === "resep" ? "Dengan Resep Dokter" : "Non-Resep (Reguler)"}
-          />
-          <KeyValueRow
-            label="Metode"
-            value={paymentMethod === "cash" ? "TUNAI" : paymentMethod === "qris" ? "QRIS" : "KARTU"}
-          />
-          <KeyValueRow label="Total" value={`Rp ${total.toLocaleString("id-ID")}`} isMono isTotal />
-          {paymentMethod === "cash" && (
-            <KeyValueRow label="Kembalian" value={`Rp ${changeDue.toLocaleString("id-ID")}`} isMono />
-          )}
-        </div>
-      </ActionModal>
     </div>
   )
 }

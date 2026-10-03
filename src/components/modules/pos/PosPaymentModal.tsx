@@ -1,9 +1,13 @@
 import * as React from "react"
 import {
   Banknote,
-  QrCode,
   CreditCard,
   CheckCircle2,
+  Check,
+  ChevronLeft,
+  Printer,
+  Send,
+  ArrowRight,
 } from "lucide-react"
 import {
   Dialog,
@@ -14,7 +18,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
-export type PaymentMethod = "cash" | "qris" | "debit"
+export type PaymentMethod = "cash" | "card"
 
 interface PosPaymentModalProps {
   open: boolean
@@ -27,7 +31,7 @@ interface PosPaymentModalProps {
   onPaymentMethodChange: (method: PaymentMethod) => void
   cashTendered: number
   onCashTenderedChange: (val: number) => void
-  onComplete: () => void
+  onFinishTransaction: (receiptNumber?: string) => void
 }
 
 export function PosPaymentModal({
@@ -41,202 +45,370 @@ export function PosPaymentModal({
   onPaymentMethodChange,
   cashTendered,
   onCashTenderedChange,
-  onComplete,
+  onFinishTransaction,
 }: PosPaymentModalProps) {
+  // Step: "payment" (input bayar) atau "success" (jumlah lunas ala Odoo)
+  const [step, setStep] = React.useState<"payment" | "success">("payment")
+  const [receiptNumber, setReceiptNumber] = React.useState("")
+  const [customerEmail, setCustomerEmail] = React.useState("")
+  const [isEmailFormOpen, setIsEmailFormOpen] = React.useState(false)
+  const [emailSent, setEmailSent] = React.useState(false)
+  const [printFeedback, setPrintFeedback] = React.useState(false)
+
+  // Reset state saat modal dibuka
+  React.useEffect(() => {
+    if (open) {
+      setStep("payment")
+      setIsEmailFormOpen(false)
+      setEmailSent(false)
+      setCustomerEmail("")
+      setPrintFeedback(false)
+    }
+  }, [open])
+
+  // Perhitungan tunai
   const isUnderpaid = paymentMethod === "cash" && cashTendered < total
   const changeDue = Math.max(0, cashTendered - total)
   const underpaidAmount = Math.max(0, total - cashTendered)
 
+  // Aksi: Kasir menyelesaikan pembayaran -> transisi ke layar Jumlah Lunas
+  const handleProceedPaymentSuccess = () => {
+    const generatedNo = `POS/${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${orderNumber}`
+    setReceiptNumber(generatedNo)
+    setStep("success")
+  }
+
+  // Aksi: Cetak struk kasir
+  const handlePrintReceipt = () => {
+    setPrintFeedback(true)
+    setTimeout(() => {
+      window.print()
+      setTimeout(() => setPrintFeedback(false), 2000)
+    }, 150)
+  }
+
+  // Aksi: Kirim struk via email
+  const handleSendEmail = () => {
+    if (!customerEmail.trim()) return
+    setEmailSent(true)
+  }
+
+  // Aksi: Lanjutkan ke transaksi berikutnya
+  const handleFinish = () => {
+    onFinishTransaction(receiptNumber || `POS-${orderNumber}`)
+  }
+
+  // Handle open change modal
+  const handleOpenChange = (isOpen: boolean) => {
+    if (!isOpen) {
+      if (step === "success") {
+        handleFinish()
+      } else {
+        onOpenChange(false)
+      }
+    } else {
+      onOpenChange(true)
+    }
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-3xl p-6 sm:p-7 gap-5 border-border bg-card">
-        {/* Header Modal Tanpa Subtitle / Deskripsi */}
-        <DialogHeader className="flex flex-row items-center justify-between pb-3 border-b border-border">
-          <DialogTitle className="text-xl font-bold text-foreground">
-            Pembayaran Transaksi
-          </DialogTitle>
-          <div className="text-xs text-muted-foreground font-mono">
-            Pesanan #{orderNumber} • {customerName}
-          </div>
-        </DialogHeader>
+        {step === "payment" ? (
+          /* =======================================================
+             STEP 1: MODAL PEMBAYARAN (TUNAI / KARTU)
+             ======================================================= */
+          <>
+            {/* Header Modal Tanpa Subtitle / Deskripsi */}
+            <DialogHeader className="flex flex-row items-center justify-between pb-3 border-b border-border">
+              <DialogTitle className="text-xl font-bold text-foreground">
+                Pembayaran Transaksi
+              </DialogTitle>
+              <div className="text-xs text-muted-foreground font-mono">
+                Pesanan #{orderNumber} • {customerName}
+              </div>
+            </DialogHeader>
 
-        {/* Ringkasan Total Tagihan Berukuran Besar */}
-        <div className="p-5 rounded-xl border border-border bg-muted/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              Total Tagihan
-            </span>
-            <div className="text-3xl sm:text-4xl font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-1">
-              Rp {total.toLocaleString("id-ID")}
-            </div>
-          </div>
-          <div className="text-xs text-muted-foreground space-y-1 sm:text-right border-t sm:border-t-0 pt-2 sm:pt-0 border-border/60">
-            <div>
-              Jenis:{" "}
-              <span className="font-semibold text-foreground">
-                {pricingMode === "resep" ? "Dengan Resep Dokter" : "Non-Resep (Reguler)"}
-              </span>
-            </div>
-            <div>
-              Pelanggan:{" "}
-              <span className="font-semibold text-foreground">{customerName}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Pilihan Metode Pembayaran Berukuran Besar: Tunai, QRIS, Kartu */}
-        <div className="space-y-2">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-            Metode Pembayaran
-          </span>
-          <div className="grid grid-cols-3 gap-3">
-            {/* 1. Tunai */}
-            <button
-              type="button"
-              onClick={() => onPaymentMethodChange("cash")}
-              className={`h-20 rounded-xl border-2 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                paymentMethod === "cash"
-                  ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900 font-bold shadow-sm"
-                  : "border-border bg-card hover:bg-muted text-foreground font-medium"
-              }`}
-            >
-              <Banknote className="size-6" />
-              <span className="text-base font-bold">Tunai</span>
-            </button>
-
-            {/* 2. QRIS */}
-            <button
-              type="button"
-              onClick={() => onPaymentMethodChange("qris")}
-              className={`h-20 rounded-xl border-2 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                paymentMethod === "qris"
-                  ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:text-slate-900 font-bold shadow-sm"
-                  : "border-border bg-card hover:bg-muted text-foreground font-medium"
-              }`}
-            >
-              <QrCode className="size-6" />
-              <span className="text-base font-bold">QRIS</span>
-            </button>
-
-            {/* 3. Kartu */}
-            <button
-              type="button"
-              onClick={() => onPaymentMethodChange("debit")}
-              className={`h-20 rounded-xl border-2 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                paymentMethod === "debit"
-                  ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:text-slate-900 font-bold shadow-sm"
-                  : "border-border bg-card hover:bg-muted text-foreground font-medium"
-              }`}
-            >
-              <CreditCard className="size-6" />
-              <span className="text-base font-bold">Kartu</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Panel Konten Berdasarkan Metode Pembayaran */}
-        {paymentMethod === "cash" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-            {/* Input Uang Diterima Kasir Berukuran Besar */}
-            <div className="p-4 rounded-xl border border-border bg-card space-y-2">
-              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-                Uang Diterima
-              </label>
-              <div className="relative flex items-center">
-                <span className="absolute left-3 text-lg font-mono font-bold text-muted-foreground">
-                  Rp
+            {/* Ringkasan Total Tagihan Berukuran Besar */}
+            <div className="p-5 rounded-xl border border-border bg-muted/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+                  Total Tagihan
                 </span>
-                <Input
-                  type="number"
-                  min={0}
-                  value={cashTendered === 0 ? "" : cashTendered}
-                  onChange={(e) => onCashTenderedChange(Number(e.target.value) || 0)}
-                  placeholder="0"
-                  className="h-14 pl-12 pr-4 text-2xl font-mono font-bold text-right border-border"
-                  autoFocus
-                />
+                <div className="text-3xl sm:text-4xl font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+                  Rp {total.toLocaleString("id-ID")}
+                </div>
+              </div>
+              <div className="text-xs text-muted-foreground space-y-1 sm:text-right border-t sm:border-t-0 pt-2 sm:pt-0 border-border/60">
+                <div>
+                  Jenis:{" "}
+                  <span className="font-semibold text-foreground">
+                    {pricingMode === "resep" ? "Dengan Resep Dokter" : "Non-Resep (Reguler)"}
+                  </span>
+                </div>
+                <div>
+                  Pelanggan:{" "}
+                  <span className="font-semibold text-foreground">{customerName}</span>
+                </div>
               </div>
             </div>
 
-            {/* Angka Kembalian / Kurang Bayar Berukuran Besar */}
-            <div
-              className={`p-4 rounded-xl border flex flex-col justify-center space-y-1 ${
-                isUnderpaid
-                  ? "border-destructive/40 bg-destructive/10 text-destructive"
-                  : "border-border bg-muted/20 text-foreground"
-              }`}
-            >
-              <span className="text-xs font-semibold uppercase tracking-wider">
-                {isUnderpaid ? "Uang Diterima Kurang" : "Kembalian"}
+            {/* Pilihan Metode Pembayaran: Tunai atau Kartu Saja */}
+            <div className="space-y-2">
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+                Metode Pembayaran
               </span>
-              <div className="text-2xl sm:text-3xl font-mono font-bold">
-                Rp{" "}
-                {isUnderpaid
-                  ? underpaidAmount.toLocaleString("id-ID")
-                  : changeDue.toLocaleString("id-ID")}
-              </div>
-            </div>
-          </div>
-        )}
+              <div className="grid grid-cols-2 gap-3">
+                {/* 1. Tunai */}
+                <button
+                  type="button"
+                  onClick={() => onPaymentMethodChange("cash")}
+                  className={`h-20 rounded-xl border-2 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    paymentMethod === "cash"
+                      ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900 font-bold shadow-sm"
+                      : "border-border bg-card hover:bg-muted text-foreground font-medium"
+                  }`}
+                >
+                  <Banknote className="size-6" />
+                  <span className="text-base font-bold">Tunai</span>
+                </button>
 
-        {paymentMethod === "qris" && (
-          <div className="p-5 rounded-xl border border-border bg-muted/10 flex flex-col items-center justify-center text-center space-y-3">
-            <div className="p-3 rounded-xl bg-card border border-border shadow-2xs">
-              <QrCode className="size-36 sm:size-44 text-foreground stroke-[1.5]" />
-            </div>
-            <div className="space-y-1">
-              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Total Tagihan QRIS
+                {/* 2. Kartu */}
+                <button
+                  type="button"
+                  onClick={() => onPaymentMethodChange("card")}
+                  className={`h-20 rounded-xl border-2 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    paymentMethod === "card"
+                      ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900 font-bold shadow-sm"
+                      : "border-border bg-card hover:bg-muted text-foreground font-medium"
+                  }`}
+                >
+                  <CreditCard className="size-6" />
+                  <span className="text-base font-bold">Kartu</span>
+                </button>
               </div>
-              <div className="text-2xl sm:text-3xl font-mono font-bold text-foreground">
+            </div>
+
+            {/* Panel Konten Berdasarkan Metode Pembayaran */}
+            {paymentMethod === "cash" && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                {/* Input Uang Diterima Kasir Berukuran Besar */}
+                <div className="p-4 rounded-xl border border-border bg-card space-y-2">
+                  <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+                    Uang Diterima
+                  </label>
+                  <div className="relative flex items-center">
+                    <span className="absolute left-3 text-lg font-mono font-bold text-muted-foreground">
+                      Rp
+                    </span>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={cashTendered === 0 ? "" : cashTendered}
+                      onChange={(e) => onCashTenderedChange(Number(e.target.value) || 0)}
+                      placeholder="0"
+                      className="h-14 pl-12 pr-4 text-2xl font-mono font-bold text-right border-border"
+                      autoFocus
+                    />
+                  </div>
+                </div>
+
+                {/* Angka Kembalian / Kurang Bayar Berukuran Besar */}
+                <div
+                  className={`p-4 rounded-xl border flex flex-col justify-center space-y-1 ${
+                    isUnderpaid
+                      ? "border-destructive/40 bg-destructive/10 text-destructive"
+                      : "border-border bg-muted/20 text-foreground"
+                  }`}
+                >
+                  <span className="text-xs font-semibold uppercase tracking-wider">
+                    {isUnderpaid ? "Uang Diterima Kurang" : "Kembalian"}
+                  </span>
+                  <div className="text-2xl sm:text-3xl font-mono font-bold">
+                    Rp{" "}
+                    {isUnderpaid
+                      ? underpaidAmount.toLocaleString("id-ID")
+                      : changeDue.toLocaleString("id-ID")}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {paymentMethod === "card" && (
+              <div className="p-6 rounded-xl border border-border bg-muted/10 flex flex-col items-center justify-center text-center space-y-3">
+                <div className="size-16 rounded-full border border-border bg-card flex items-center justify-center shadow-2xs">
+                  <CreditCard className="size-8 text-foreground stroke-[1.5]" />
+                </div>
+                <div className="space-y-1">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Nominal Input Mesin EDC Bank
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-mono font-bold text-foreground">
+                    Rp {total.toLocaleString("id-ID")}
+                  </div>
+                  <p className="text-xs text-muted-foreground max-w-sm pt-0.5">
+                    Gesek atau masukkan kartu debit/kredit pelanggan pada terminal EDC, lalu selesaikan transaksi.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Footer Tombol Aksi Berukuran Besar */}
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                className="h-12 px-6 text-sm font-semibold rounded-xl border-border hover:bg-muted cursor-pointer"
+              >
+                Batal
+              </Button>
+              <Button
+                type="button"
+                disabled={isUnderpaid}
+                onClick={handleProceedPaymentSuccess}
+                className="h-12 px-8 text-base font-bold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl shadow-xs flex items-center gap-2 cursor-pointer transition-colors"
+              >
+                <CheckCircle2 className="size-5" />
+                <span>Selesaikan Transaksi</span>
+              </Button>
+            </div>
+          </>
+        ) : (
+          /* =======================================================
+             STEP 2: MODAL SUKSES "JUMLAH LUNAS" (PERSIS GAMBAR REFERENSI)
+             ======================================================= */
+          <div className="py-2 space-y-4">
+            {/* 1. Icon Bulat Hijau Centang di Tengah Atas */}
+            <div className="flex flex-col items-center justify-center pt-2 text-center">
+              <div className="size-16 sm:size-20 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                <Check className="size-9 sm:size-11 stroke-[3.5]" />
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-bold text-foreground mt-4 tracking-tight">
+                Jumlah Lunas
+              </h2>
+            </div>
+
+            {/* 2. Harga Terpampang Raksasa di Tengah */}
+            <div className="text-center my-3 py-1">
+              <div className="text-5xl sm:text-7xl font-mono font-bold text-foreground tracking-tight select-all">
                 Rp {total.toLocaleString("id-ID")}
               </div>
-              <p className="text-xs text-muted-foreground pt-0.5">
-                Scan kode QRIS di atas menggunakan aplikasi e-wallet atau mobile banking pelanggan.
-              </p>
+              <div className="text-xs text-muted-foreground font-mono mt-3 flex flex-wrap items-center justify-center gap-2">
+                <span className="font-semibold text-foreground">{receiptNumber}</span>
+                <span>•</span>
+                <span>Metode: {paymentMethod === "cash" ? "Tunai" : "Kartu"}</span>
+                {paymentMethod === "cash" && changeDue > 0 && (
+                  <>
+                    <span>•</span>
+                    <span>
+                      Kembalian:{" "}
+                      <strong className="text-foreground font-bold">
+                        Rp {changeDue.toLocaleString("id-ID")}
+                      </strong>
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* 3. Input Email Pelanggan (Jika Tombol Kirim Struk Ditekan) */}
+            {isEmailFormOpen && (
+              <div className="max-w-md mx-auto w-full p-4 rounded-xl border border-border bg-muted/20 space-y-2 animate-in fade-in-0 duration-150">
+                <div className="flex items-center justify-between text-xs">
+                  <label htmlFor="customer-email" className="font-semibold text-foreground">
+                    Email Pelanggan
+                  </label>
+                  {emailSent && (
+                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                      <CheckCircle2 className="size-3.5" />
+                      Struk Berhasil Dikirim
+                    </span>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  <Input
+                    id="customer-email"
+                    type="email"
+                    placeholder="email.pelanggan@example.com"
+                    value={customerEmail}
+                    onChange={(e) => {
+                      setCustomerEmail(e.target.value)
+                      setEmailSent(false)
+                    }}
+                    className="h-10 text-xs font-mono bg-background border-border"
+                    autoFocus
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleSendEmail}
+                    disabled={!customerEmail.trim() || emailSent}
+                    className="h-10 px-4 text-xs font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:bg-slate-800 shrink-0 cursor-pointer"
+                  >
+                    Kirim
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* Notifikasi feedback saat Cetak */}
+            {printFeedback && (
+              <div className="text-center text-xs text-muted-foreground font-medium flex items-center justify-center gap-1.5 animate-in fade-in-0">
+                <Printer className="size-3.5 text-emerald-600" />
+                <span>Perintah cetak dikirim ke printer kasir...</span>
+              </div>
+            )}
+
+            {/* 4. Baris Tombol Aksi Bawah: < Kembali, Cetak, Kirim Struk, Lanjutkan */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4 border-t border-border mt-3">
+              {/* Tombol < Kembali */}
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setStep("payment")}
+                className="h-12 text-sm font-semibold border-border hover:bg-muted cursor-pointer flex items-center justify-center gap-1.5 rounded-xl"
+              >
+                <ChevronLeft className="size-4" />
+                <span>Kembali</span>
+              </Button>
+
+              {/* Tombol Cetak */}
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handlePrintReceipt}
+                className="h-12 text-sm font-semibold border-border hover:bg-muted cursor-pointer flex items-center justify-center gap-1.5 rounded-xl"
+              >
+                <Printer className="size-4" />
+                <span>Cetak</span>
+              </Button>
+
+              {/* Tombol Kirim Struk */}
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsEmailFormOpen((prev) => !prev)}
+                className={`h-12 text-sm font-semibold border-border hover:bg-muted cursor-pointer flex items-center justify-center gap-1.5 rounded-xl ${
+                  isEmailFormOpen ? "bg-muted font-bold border-foreground/30" : ""
+                }`}
+              >
+                <Send className="size-4" />
+                <span>Kirim Struk</span>
+              </Button>
+
+              {/* Tombol Utama: Lanjutkan */}
+              <Button
+                type="button"
+                onClick={handleFinish}
+                className="h-12 text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs rounded-xl cursor-pointer flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <span>Lanjutkan</span>
+                <ArrowRight className="size-4" />
+              </Button>
             </div>
           </div>
         )}
-
-        {paymentMethod === "debit" && (
-          <div className="p-6 rounded-xl border border-border bg-muted/10 flex flex-col items-center justify-center text-center space-y-3">
-            <div className="size-16 rounded-full border border-border bg-card flex items-center justify-center shadow-2xs">
-              <CreditCard className="size-8 text-foreground stroke-[1.5]" />
-            </div>
-            <div className="space-y-1">
-              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Nominal Input Mesin EDC Bank
-              </div>
-              <div className="text-2xl sm:text-3xl font-mono font-bold text-foreground">
-                Rp {total.toLocaleString("id-ID")}
-              </div>
-              <p className="text-xs text-muted-foreground max-w-sm pt-0.5">
-                Gesek atau masukkan kartu debit/kredit pelanggan pada terminal EDC, lalu verifikasi pembayaran.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Footer Tombol Aksi Berukuran Besar */}
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            className="h-12 px-6 text-sm font-semibold rounded-xl border-border hover:bg-muted cursor-pointer"
-          >
-            Batal
-          </Button>
-          <Button
-            type="button"
-            disabled={isUnderpaid}
-            onClick={onComplete}
-            className="h-12 px-8 text-base font-bold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl shadow-xs flex items-center gap-2 cursor-pointer transition-colors"
-          >
-            <CheckCircle2 className="size-5" />
-            <span>Selesaikan Transaksi</span>
-          </Button>
-        </div>
       </DialogContent>
     </Dialog>
   )
