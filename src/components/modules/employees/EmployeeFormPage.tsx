@@ -256,7 +256,7 @@ export function EmployeeFormPage({
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           <div className="flex flex-col sm:flex-row items-start gap-5 flex-1 w-full">
             {/* Foto Karyawan & Upload Action */}
-            <div className="flex flex-col items-center gap-2 shrink-0">
+            <div className="relative shrink-0">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -266,8 +266,8 @@ export function EmployeeFormPage({
               />
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="size-24 rounded-lg bg-muted border border-border flex items-center justify-center relative overflow-hidden group cursor-pointer hover:border-foreground/40 transition-colors select-none"
-                title="Pilih foto profil staf"
+                className="size-32 rounded-lg bg-muted border border-border flex items-center justify-center relative overflow-hidden group cursor-pointer hover:border-foreground/40 transition-colors select-none"
+                title="Klik untuk memilih atau mengubah foto profil staf"
               >
                 {photo ? (
                   <img
@@ -276,43 +276,30 @@ export function EmployeeFormPage({
                     className="size-full object-cover rounded-lg"
                   />
                 ) : (
-                  <div className="flex flex-col items-center justify-center gap-1 text-muted-foreground">
-                    <User className="size-8" />
-                    <span className="text-[10px] font-semibold font-mono">
+                  <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground">
+                    <User className="size-10" />
+                    <span className="text-xs font-semibold font-mono">
                       {getInitials(name)}
                     </span>
                   </div>
                 )}
 
                 {/* Hover overlay */}
-                <div className="absolute inset-0 bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 text-[10px] font-medium p-1 text-center">
-                  <Camera className="size-4" />
+                <div className="absolute inset-0 bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1.5 text-xs font-medium p-2 text-center">
+                  <Camera className="size-5" />
                   <span>{photo ? "Ganti Foto" : "Unggah Foto"}</span>
                 </div>
-              </div>
 
-              <div className="flex items-center gap-1.5">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="h-6 px-2 text-[10px] gap-1 border-border"
-                >
-                  <Camera className="size-3" />
-                  <span>{photo ? "Ganti" : "Pilih Foto"}</span>
-                </Button>
+                {/* Tombol hapus foto jika foto sudah terpasang */}
                 {photo && (
-                  <Button
+                  <button
                     type="button"
-                    variant="ghost"
-                    size="sm"
                     onClick={handleRemovePhoto}
-                    className="h-6 px-1.5 text-[10px] text-destructive hover:bg-destructive/10"
+                    className="absolute top-1.5 right-1.5 z-10 p-1 rounded bg-black/70 text-white hover:bg-destructive opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                     title="Hapus foto profil"
                   >
-                    <Trash2 className="size-3" />
-                  </Button>
+                    <Trash2 className="size-3.5" />
+                  </button>
                 )}
               </div>
             </div>
