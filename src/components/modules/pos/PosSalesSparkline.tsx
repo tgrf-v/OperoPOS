@@ -66,18 +66,40 @@ export function PosSalesSparkline({
   const fillColor = isOpened ? "rgba(5, 150, 105, 0.12)" : "rgba(100, 116, 139, 0.08)"
   const dotColor = isOpened ? "#059669" : "#94a3b8"
 
+  const getTooltipStyle = (index: number): React.CSSProperties => {
+    const percent = (coords[index].x / width) * 100
+    // Posisikan tooltip di atas area grafik (-36px) sehingga tidak terpotong dan tidak menimpa garis
+    if (index === 0) {
+      return {
+        top: "-36px",
+        left: "8px",
+      }
+    }
+    if (index === points.length - 1) {
+      return {
+        top: "-36px",
+        right: "8px",
+      }
+    }
+    return {
+      top: "-36px",
+      left: `${percent}%`,
+      transform: "translateX(-50%)",
+    }
+  }
+
   return (
-    <div className={`relative w-full overflow-hidden select-none ${className}`}>
+    <div className={`relative w-full overflow-visible select-none ${className}`}>
       {/* Tooltip interaktif saat kasir menyorot grafik */}
       {hoveredIndex !== null && coords[hoveredIndex] && (
         <div
-          className="absolute z-10 -top-2 pointer-events-none transform -translate-x-1/2 bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-[10px] font-mono px-2 py-0.5 rounded shadow-sm whitespace-nowrap border border-slate-700/40"
-          style={{
-            left: `${(coords[hoveredIndex].x / width) * 100}%`,
-          }}
+          className="absolute z-20 pointer-events-none bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-[10px] font-mono px-2.5 py-1 rounded-md shadow-md whitespace-nowrap border border-slate-700/50"
+          style={getTooltipStyle(hoveredIndex)}
         >
-          <div>{coords[hoveredIndex].data.date}</div>
-          <div className="font-bold text-emerald-400 dark:text-emerald-700">
+          <div className="text-[10px] text-slate-300 dark:text-slate-600 font-sans leading-none">
+            {coords[hoveredIndex].data.date}
+          </div>
+          <div className="font-bold text-emerald-400 dark:text-emerald-700 mt-0.5 leading-tight">
             Rp {coords[hoveredIndex].data.amount.toLocaleString("id-ID")}
           </div>
         </div>
@@ -151,7 +173,7 @@ export function PosSalesSparkline({
                 />
                 <line
                   x1={c.x}
-                  y1={c.y}
+                  y1={0}
                   x2={c.x}
                   y2={baselineY}
                   stroke={strokeColor}
