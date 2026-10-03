@@ -15,8 +15,10 @@ interface PosTopBarProps {
   register: PosRegister
   orders: PosOrder[]
   activeOrderId: string
+  activeViewMode: "daftar" | "orders"
   searchQuery: string
   onSearchChange: (query: string) => void
+  onSelectViewMode: (mode: "daftar" | "orders") => void
   onSelectOrder: (orderId: string) => void
   onNewOrder: () => void
   onBackToDashboard: () => void
@@ -27,8 +29,10 @@ export function PosTopBar({
   register,
   orders,
   activeOrderId,
+  activeViewMode,
   searchQuery,
   onSearchChange,
+  onSelectViewMode,
   onSelectOrder,
   onNewOrder,
   onBackToDashboard,
@@ -59,21 +63,42 @@ export function PosTopBar({
 
   return (
     <header className="h-12 border-b border-border bg-card px-3 flex items-center justify-between gap-3 shrink-0 select-none relative z-50">
-      {/* Left Navigation: Daftar, Orders Tabs, + Add Order */}
+      {/* Left Navigation: Daftar (Katalog), Order (Daftar Pesanan), + Add Order, Order Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto scrollbar-none">
-        {/* Tombol Daftar */}
+        {/* Tombol Tab: Daftar (Tampilan Katalog & Transaksi) */}
         <button
           type="button"
-          onClick={onBackToDashboard}
-          className="h-8 px-3 rounded-md border border-border bg-muted/60 hover:bg-muted text-xs font-semibold text-foreground transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
+          onClick={() => onSelectViewMode("daftar")}
+          className={`h-8 px-3 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 shrink-0 border cursor-pointer ${
+            activeViewMode === "daftar"
+              ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 dark:border-slate-100 shadow-xs"
+              : "bg-card border-border hover:bg-muted text-foreground"
+          }`}
         >
           <span>Daftar</span>
         </button>
 
-        {/* Tab Order Label */}
-        <div className="text-xs font-semibold text-muted-foreground px-1 shrink-0">
-          Order
-        </div>
+        {/* Tombol Tab: Order (Tampilan Semua Pesanan Berlangsung ala Odoo) */}
+        <button
+          type="button"
+          onClick={() => onSelectViewMode("orders")}
+          className={`h-8 px-3 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 shrink-0 border cursor-pointer ${
+            activeViewMode === "orders"
+              ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 dark:border-slate-100 shadow-xs"
+              : "bg-card border-border hover:bg-muted text-foreground"
+          }`}
+        >
+          <span>Order</span>
+          <span
+            className={`text-[10px] px-1 rounded font-mono ${
+              activeViewMode === "orders"
+                ? "bg-white/20 text-white dark:bg-black/20 dark:text-slate-900"
+                : "bg-muted text-muted-foreground"
+            }`}
+          >
+            {orders.length}
+          </span>
+        </button>
 
         {/* Tombol + Tambah Order Antrean Baru */}
         <button
@@ -86,15 +111,18 @@ export function PosTopBar({
           <Plus className="size-4" />
         </button>
 
-        {/* Order Number Tabs (e.g. 2001, 2002) */}
+        {/* Order Number Tabs (e.g. 2001, 2002, 2003...) */}
         <div className="flex items-center gap-1.5">
           {orders.map((order) => {
-            const isActive = order.id === activeOrderId
+            const isActive = order.id === activeOrderId && activeViewMode === "daftar"
             return (
               <button
                 type="button"
                 key={order.id}
-                onClick={() => onSelectOrder(order.id)}
+                onClick={() => {
+                  onSelectOrder(order.id)
+                  onSelectViewMode("daftar")
+                }}
                 className={`h-8 px-3 rounded-md text-xs font-mono font-semibold transition-all shrink-0 flex items-center gap-1.5 border cursor-pointer ${
                   isActive
                     ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-slate-900 dark:border-slate-100 shadow-xs"

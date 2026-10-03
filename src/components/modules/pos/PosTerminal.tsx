@@ -11,6 +11,7 @@ import { ActionModal, KeyValueRow } from "@/components/common"
 import { PosTopBar } from "./PosTopBar"
 import { PosOrderPane } from "./PosOrderPane"
 import { PosProductCatalog } from "./PosProductCatalog"
+import { PosOrdersScreen } from "./PosOrdersScreen"
 import { CustomerSelectModal } from "./CustomerSelectModal"
 import { OrderNoteModal } from "./OrderNoteModal"
 import type { PosRegister, PosOrder, OrderItem } from "./types"
@@ -27,16 +28,19 @@ export function PosTerminal({
   onBackToDashboard,
   onCloseSession,
 }: PosTerminalProps) {
+  // Navigation View: "daftar" (katalog & penjualan) atau "orders" (daftar pesanan aktif)
+  const [activeViewMode, setActiveViewMode] = React.useState<"daftar" | "orders">("daftar")
+
   // Search & Category states
   const [searchQuery, setSearchQuery] = React.useState("")
   const [selectedCategory, setSelectedCategory] = React.useState("Semua")
 
-  // Multi-order states
+  // Multi-order states dengan pesanan awal bergaya Odoo
   const [orders, setOrders] = React.useState<PosOrder[]>(() => [
     {
       id: "ord-1",
       orderNumber: "2001",
-      createdAt: "08:00 WIB",
+      createdAt: "14:35",
       customerName: "Pelanggan Umum",
       items: [
         {
@@ -49,6 +53,42 @@ export function PosTerminal({
           product: initialProducts[1],
           qty: 1,
           unitPrice: initialProducts[1].sellPrice,
+          discountPercent: 0,
+        },
+      ],
+      selectedItemIndex: 0,
+    },
+    {
+      id: "ord-2",
+      orderNumber: "2002",
+      createdAt: "14:37",
+      customerName: "Ibu Siti Aminah",
+      items: [
+        {
+          product: initialProducts[2] || initialProducts[0],
+          qty: 3,
+          unitPrice: initialProducts[2]?.sellPrice || 5000,
+          discountPercent: 5,
+        },
+        {
+          product: initialProducts[4] || initialProducts[1],
+          qty: 1,
+          unitPrice: initialProducts[4]?.sellPrice || 22000,
+          discountPercent: 0,
+        },
+      ],
+      selectedItemIndex: 0,
+    },
+    {
+      id: "ord-3",
+      orderNumber: "2003",
+      createdAt: "15:01",
+      customerName: "Bpk. Bambang Sutrisno",
+      items: [
+        {
+          product: initialProducts[3] || initialProducts[0],
+          qty: 2,
+          unitPrice: initialProducts[3]?.sellPrice || 8500,
           discountPercent: 0,
         },
       ],
@@ -87,13 +127,37 @@ export function PosTerminal({
     const newOrd: PosOrder = {
       id: `ord-${Date.now()}`,
       orderNumber: nextNumber,
-      createdAt: new Date().toLocaleTimeString("id-ID"),
+      createdAt: "Hari Ini",
       customerName: "Pelanggan Umum",
       items: [],
       selectedItemIndex: 0,
     }
     setOrders((prev) => [...prev, newOrd])
     setActiveOrderId(newOrd.id)
+    setActiveViewMode("daftar")
+  }
+
+  // Delete Order
+  const handleDeleteOrder = (orderId: string) => {
+    setOrders((prev) => {
+      if (prev.length <= 1) {
+        const resetOrd: PosOrder = {
+          id: `ord-${Date.now()}`,
+          orderNumber: "2001",
+          createdAt: "Hari Ini",
+          customerName: "Pelanggan Umum",
+          items: [],
+          selectedItemIndex: 0,
+        }
+        setActiveOrderId(resetOrd.id)
+        return [resetOrd]
+      }
+      const filtered = prev.filter((o) => o.id !== orderId)
+      if (activeOrderId === orderId) {
+        setActiveOrderId(filtered[0].id)
+      }
+      return filtered
+    })
   }
 
   // Actions: Add Product to Cart
@@ -222,53 +286,69 @@ export function PosTerminal({
 
   return (
     <div className="fixed inset-0 z-50 bg-background flex flex-col select-none overflow-hidden">
-      {/* 1. Odoo-Style Top Bar with Menu Hamburger */}
+      {/* 1. Odoo-Style Top Bar with Daftar/Order Tab Switcher */}
       <PosTopBar
         register={register}
         orders={orders}
         activeOrderId={activeOrderId}
+        activeViewMode={activeViewMode}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        onSelectViewMode={setActiveViewMode}
         onSelectOrder={setActiveOrderId}
         onNewOrder={handleNewOrder}
         onBackToDashboard={onBackToDashboard}
         onCloseSession={() => onCloseSession(register)}
       />
 
-      {/* 2. Main Workspace: Left Order Pane & Right Product Catalog */}
-      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-0">
-        {/* Left Side: Order cart, Customer/Note buttons, Numpad & Payment */}
-        <PosOrderPane
-          order={activeOrder}
-          selectedItemIndex={activeItemIndex}
-          onSelectItem={(idx) =>
-            setOrders((prev) =>
-              prev.map((o) =>
-                o.id === activeOrderId ? { ...o, selectedItemIndex: idx } : o
+      {/* 2. Main Workspace: Berdasarkan Tab Aktif (Daftar Produk vs Daftar Order) */}
+      {activeViewMode === "daftar" ? (
+        <div className="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-0">
+          {/* Sisi Kiri: Panel Keranjang & Numpad */}
+          <PosOrderPane
+            order={activeOrder}
+            selectedItemIndex={activeItemIndex}
+            onSelectItem={(idx) =>
+              setOrders((prev) =>
+                prev.map((o) =>
+                  o.id === activeOrderId ? { ...o, selectedItemIndex: idx } : o
+                )
               )
-            )
-          }
-          onUpdateQty={handleUpdateQty}
-          onUpdateDiscount={handleUpdateDiscount}
-          onRemoveItem={handleRemoveItem}
-          onClearOrder={handleClearOrder}
-          onOpenCustomerModal={() => setIsCustomerModalOpen(true)}
-          onOpenNoteModal={() => setIsNoteModalOpen(true)}
-          onProceedPayment={() => {
-            setCashTendered(total)
-            setIsPaymentOpen(true)
-          }}
-        />
+            }
+            onUpdateQty={handleUpdateQty}
+            onUpdateDiscount={handleUpdateDiscount}
+            onRemoveItem={handleRemoveItem}
+            onClearOrder={handleClearOrder}
+            onOpenCustomerModal={() => setIsCustomerModalOpen(true)}
+            onOpenNoteModal={() => setIsNoteModalOpen(true)}
+            onProceedPayment={() => {
+              setCashTendered(total)
+              setIsPaymentOpen(true)
+            }}
+          />
 
-        {/* Right Side: Category Tiles & Product Grid */}
-        <PosProductCatalog
-          searchQuery={searchQuery}
-          selectedCategory={selectedCategory}
-          cartItems={activeOrder.items}
-          onSelectCategory={setSelectedCategory}
-          onAddToCart={handleAddToCart}
+          {/* Sisi Kanan: Katalog Produk */}
+          <PosProductCatalog
+            searchQuery={searchQuery}
+            selectedCategory={selectedCategory}
+            cartItems={activeOrder.items}
+            onSelectCategory={setSelectedCategory}
+            onAddToCart={handleAddToCart}
+          />
+        </div>
+      ) : (
+        /* Tampilan Layar Order (Semua Pesanan yang Sedang Diproses ala Odoo) */
+        <PosOrdersScreen
+          orders={orders}
+          selectedOrderId={activeOrderId}
+          onSelectOrder={setActiveOrderId}
+          onLoadOrder={(orderId) => {
+            setActiveOrderId(orderId)
+            setActiveViewMode("daftar")
+          }}
+          onDeleteOrder={handleDeleteOrder}
         />
-      </div>
+      )}
 
       {/* Modal Pilih Pelanggan */}
       <CustomerSelectModal
