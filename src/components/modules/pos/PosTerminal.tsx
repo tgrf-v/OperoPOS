@@ -264,6 +264,7 @@ export function PosTerminal({
         <PosProductCatalog
           searchQuery={searchQuery}
           selectedCategory={selectedCategory}
+          cartItems={activeOrder.items}
           onSelectCategory={setSelectedCategory}
           onAddToCart={handleAddToCart}
         />
