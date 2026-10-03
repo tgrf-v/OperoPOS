@@ -129,13 +129,13 @@ export function PosPaymentModal({
               </div>
             </DialogHeader>
 
-            {/* Ringkasan Total Tagihan Berukuran Besar */}
-            <div className="p-5 rounded-xl border border-border bg-muted/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            {/* Ringkasan Total Tagihan */}
+            <div className="p-4 sm:p-4.5 rounded-xl border border-border bg-muted/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
                 <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
                   Total Tagihan
                 </span>
-                <div className="text-3xl sm:text-4xl font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+                <div className="text-2xl sm:text-3xl font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
                   Rp {total.toLocaleString("id-ID")}
                 </div>
               </div>
@@ -154,7 +154,7 @@ export function PosPaymentModal({
             </div>
 
             {/* Pilihan Metode Pembayaran: Tunai atau Kartu Saja */}
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
                 Metode Pembayaran
               </span>
@@ -163,42 +163,42 @@ export function PosPaymentModal({
                 <button
                   type="button"
                   onClick={() => onPaymentMethodChange("cash")}
-                  className={`h-20 rounded-xl border-2 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`h-16 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
                     paymentMethod === "cash"
                       ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900 font-bold shadow-sm"
                       : "border-border bg-card hover:bg-muted text-foreground font-medium"
                   }`}
                 >
-                  <Banknote className="size-6" />
-                  <span className="text-base font-bold">Tunai</span>
+                  <Banknote className="size-5" />
+                  <span className="text-sm sm:text-base font-bold">Tunai</span>
                 </button>
 
                 {/* 2. Kartu */}
                 <button
                   type="button"
                   onClick={() => onPaymentMethodChange("card")}
-                  className={`h-20 rounded-xl border-2 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`h-16 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
                     paymentMethod === "card"
                       ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900 font-bold shadow-sm"
                       : "border-border bg-card hover:bg-muted text-foreground font-medium"
                   }`}
                 >
-                  <CreditCard className="size-6" />
-                  <span className="text-base font-bold">Kartu</span>
+                  <CreditCard className="size-5" />
+                  <span className="text-sm sm:text-base font-bold">Kartu</span>
                 </button>
               </div>
             </div>
 
             {/* Panel Konten Berdasarkan Metode Pembayaran */}
             {paymentMethod === "cash" && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                {/* Input Uang Diterima Kasir Berukuran Besar */}
-                <div className="p-4 sm:p-5 rounded-xl border border-border bg-card space-y-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+                {/* Input Uang Diterima Kasir */}
+                <div className="p-4 rounded-xl border border-border bg-card space-y-1.5">
                   <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
                     Uang Diterima
                   </label>
                   <div className="relative flex items-center">
-                    <span className="absolute left-4 text-2xl font-mono font-bold text-muted-foreground select-none">
+                    <span className="absolute left-3.5 text-xl font-mono font-bold text-muted-foreground select-none">
                       Rp
                     </span>
                     <Input
@@ -207,15 +207,15 @@ export function PosPaymentModal({
                       value={cashTendered === 0 ? "" : cashTendered}
                       onChange={(e) => onCashTenderedChange(Number(e.target.value) || 0)}
                       placeholder="0"
-                      className="h-18 pl-16 pr-5 text-3xl sm:text-4xl font-mono font-bold text-right border-border [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="h-16 pl-14 pr-4 text-2xl sm:text-3xl font-mono font-bold text-right border-border [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       autoFocus
                     />
                   </div>
                 </div>
 
-                {/* Angka Kembalian / Kurang Bayar Berukuran Besar */}
+                {/* Angka Kembalian / Kurang Bayar */}
                 <div
-                  className={`p-4 sm:p-5 rounded-xl border flex flex-col justify-center space-y-2 ${
+                  className={`p-4 rounded-xl border flex flex-col justify-center space-y-1.5 ${
                     isUnderpaid
                       ? "border-destructive/40 bg-destructive/10 text-destructive"
                       : "border-border bg-muted/20 text-foreground"
@@ -224,7 +224,7 @@ export function PosPaymentModal({
                   <span className="text-xs font-semibold uppercase tracking-wider">
                     {isUnderpaid ? "Uang Diterima Kurang" : "Kembalian"}
                   </span>
-                  <div className="text-3xl sm:text-4xl font-mono font-bold">
+                  <div className="text-2xl sm:text-3xl font-mono font-bold">
                     Rp{" "}
                     {isUnderpaid
                       ? underpaidAmount.toLocaleString("id-ID")
@@ -235,9 +235,9 @@ export function PosPaymentModal({
             )}
 
             {paymentMethod === "card" && (
-              <div className="p-6 rounded-xl border border-border bg-muted/10 flex flex-col items-center justify-center text-center space-y-3">
-                <div className="size-16 rounded-full border border-border bg-card flex items-center justify-center shadow-2xs">
-                  <CreditCard className="size-8 text-foreground stroke-[1.5]" />
+              <div className="p-5 rounded-xl border border-border bg-muted/10 flex flex-col items-center justify-center text-center space-y-2.5">
+                <div className="size-14 rounded-full border border-border bg-card flex items-center justify-center shadow-2xs">
+                  <CreditCard className="size-7 text-foreground stroke-[1.5]" />
                 </div>
                 <div className="space-y-1">
                   <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -253,13 +253,13 @@ export function PosPaymentModal({
               </div>
             )}
 
-            {/* Footer Tombol Aksi Berukuran Besar */}
+            {/* Footer Tombol Aksi */}
             <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => onOpenChange(false)}
-                className="h-12 px-6 text-sm font-semibold rounded-xl border-border hover:bg-muted cursor-pointer"
+                className="h-11 px-5 text-sm font-semibold rounded-xl border-border hover:bg-muted cursor-pointer"
               >
                 Batal
               </Button>
@@ -267,9 +267,9 @@ export function PosPaymentModal({
                 type="button"
                 disabled={isUnderpaid}
                 onClick={handleProceedPaymentSuccess}
-                className="h-12 px-8 text-base font-bold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl shadow-xs flex items-center gap-2 cursor-pointer transition-colors"
+                className="h-11 px-7 text-sm sm:text-base font-bold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl shadow-xs flex items-center gap-2 cursor-pointer transition-colors"
               >
-                <CheckCircle2 className="size-5" />
+                <CheckCircle2 className="size-4.5" />
                 <span>Selesaikan Transaksi</span>
               </Button>
             </div>
@@ -281,20 +281,20 @@ export function PosPaymentModal({
           <div className="py-2 space-y-4">
             {/* 1. Icon Bulat Hijau Centang di Tengah Atas */}
             <div className="flex flex-col items-center justify-center pt-2 text-center">
-              <div className="size-16 sm:size-20 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-xs">
-                <Check className="size-9 sm:size-11 stroke-[3.5]" />
+              <div className="size-16 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                <Check className="size-9 stroke-[3.5]" />
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-foreground mt-4 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold text-foreground mt-3.5 tracking-tight">
                 Jumlah Lunas
               </h2>
             </div>
 
-            {/* 2. Harga Terpampang Raksasa di Tengah */}
+            {/* 2. Harga Terpampang di Tengah */}
             <div className="text-center my-3 py-1">
-              <div className="text-5xl sm:text-7xl font-mono font-bold text-foreground tracking-tight select-all">
+              <div className="text-4xl sm:text-6xl font-mono font-bold text-foreground tracking-tight select-all">
                 Rp {total.toLocaleString("id-ID")}
               </div>
-              <div className="text-xs text-muted-foreground font-mono mt-3 flex flex-wrap items-center justify-center gap-2">
+              <div className="text-xs text-muted-foreground font-mono mt-2.5 flex flex-wrap items-center justify-center gap-2">
                 <span className="font-semibold text-foreground">{receiptNumber}</span>
                 <span>•</span>
                 <span>Metode: {paymentMethod === "cash" ? "Tunai" : "Kartu"}</span>
@@ -314,7 +314,7 @@ export function PosPaymentModal({
 
             {/* 3. Input Email Pelanggan (Jika Tombol Kirim Struk Ditekan) */}
             {isEmailFormOpen && (
-              <div className="max-w-md mx-auto w-full p-4 rounded-xl border border-border bg-muted/20 space-y-2 animate-in fade-in-0 duration-150">
+              <div className="max-w-md mx-auto w-full p-3.5 rounded-xl border border-border bg-muted/20 space-y-2 animate-in fade-in-0 duration-150">
                 <div className="flex items-center justify-between text-xs">
                   <label htmlFor="customer-email" className="font-semibold text-foreground">
                     Email Pelanggan
@@ -336,7 +336,7 @@ export function PosPaymentModal({
                       setCustomerEmail(e.target.value)
                       setEmailSent(false)
                     }}
-                    className="h-10 text-xs font-mono bg-background border-border"
+                    className="h-9.5 text-xs font-mono bg-background border-border"
                     autoFocus
                   />
                   <Button
@@ -344,7 +344,7 @@ export function PosPaymentModal({
                     size="sm"
                     onClick={handleSendEmail}
                     disabled={!customerEmail.trim() || emailSent}
-                    className="h-10 px-4 text-xs font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:bg-slate-800 shrink-0 cursor-pointer"
+                    className="h-9.5 px-3.5 text-xs font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:bg-slate-800 shrink-0 cursor-pointer"
                   >
                     Kirim
                   </Button>
@@ -361,13 +361,13 @@ export function PosPaymentModal({
             )}
 
             {/* 4. Baris Tombol Aksi Bawah: < Kembali, Cetak, Kirim Struk, Lanjutkan */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4 border-t border-border mt-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3.5 border-t border-border mt-3">
               {/* Tombol < Kembali */}
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setStep("payment")}
-                className="h-12 text-sm font-semibold border-border hover:bg-muted cursor-pointer flex items-center justify-center gap-1.5 rounded-xl"
+                className="h-11 text-xs sm:text-sm font-semibold border-border hover:bg-muted cursor-pointer flex items-center justify-center gap-1.5 rounded-xl"
               >
                 <ChevronLeft className="size-4" />
                 <span>Kembali</span>
@@ -378,7 +378,7 @@ export function PosPaymentModal({
                 type="button"
                 variant="outline"
                 onClick={handlePrintReceipt}
-                className="h-12 text-sm font-semibold border-border hover:bg-muted cursor-pointer flex items-center justify-center gap-1.5 rounded-xl"
+                className="h-11 text-xs sm:text-sm font-semibold border-border hover:bg-muted cursor-pointer flex items-center justify-center gap-1.5 rounded-xl"
               >
                 <Printer className="size-4" />
                 <span>Cetak</span>
@@ -389,7 +389,7 @@ export function PosPaymentModal({
                 type="button"
                 variant="outline"
                 onClick={() => setIsEmailFormOpen((prev) => !prev)}
-                className={`h-12 text-sm font-semibold border-border hover:bg-muted cursor-pointer flex items-center justify-center gap-1.5 rounded-xl ${
+                className={`h-11 text-xs sm:text-sm font-semibold border-border hover:bg-muted cursor-pointer flex items-center justify-center gap-1.5 rounded-xl ${
                   isEmailFormOpen ? "bg-muted font-bold border-foreground/30" : ""
                 }`}
               >
@@ -401,7 +401,7 @@ export function PosPaymentModal({
               <Button
                 type="button"
                 onClick={handleFinish}
-                className="h-12 text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs rounded-xl cursor-pointer flex items-center justify-center gap-1.5 transition-colors"
+                className="h-11 text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs rounded-xl cursor-pointer flex items-center justify-center gap-1.5 transition-colors"
               >
                 <span>Lanjutkan</span>
                 <ArrowRight className="size-4" />
