@@ -1,0 +1,350 @@
+import * as React from "react"
+import {
+  Users,
+  FileText,
+  MoreVertical,
+  Trash2,
+  Delete,
+  Percent,
+  Hash,
+  Coins,
+  ArrowRight,
+} from "lucide-react"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import type { PosOrder } from "./types"
+
+interface PosOrderPaneProps {
+  order: PosOrder
+  selectedItemIndex: number
+  onSelectItem: (index: number) => void
+  onUpdateQty: (itemIndex: number, newQty: number) => void
+  onUpdateDiscount: (itemIndex: number, discountPercent: number) => void
+  onRemoveItem: (itemIndex: number) => void
+  onClearOrder: () => void
+  onOpenCustomerModal: () => void
+  onOpenNoteModal: () => void
+  onProceedPayment: () => void
+}
+
+type NumpadMode = "qty" | "disc" | "price"
+
+export function PosOrderPane({
+  order,
+  selectedItemIndex,
+  onSelectItem,
+  onUpdateQty,
+  onUpdateDiscount,
+  onRemoveItem,
+  onClearOrder,
+  onOpenCustomerModal,
+  onOpenNoteModal,
+  onProceedPayment,
+}: PosOrderPaneProps) {
+  const [numpadMode, setNumpadMode] = React.useState<NumpadMode>("qty")
+
+  // Calculations
+  const subtotal = order.items.reduce((sum, item) => {
+    const discountedPrice = item.unitPrice * (1 - item.discountPercent / 100)
+    return sum + discountedPrice * item.qty
+  }, 0)
+
+  const ppn = Math.round(subtotal * 0.11)
+  const total = subtotal + ppn
+
+  const activeItem = order.items[selectedItemIndex]
+
+  // Handle Numpad Key Press
+  const handleKeyClick = (key: string) => {
+    if (!activeItem || order.items.length === 0) return
+
+    if (key === "backspace") {
+      if (numpadMode === "qty") {
+        const str = String(activeItem.qty)
+        const next = str.length > 1 ? Number(str.slice(0, -1)) : 0
+        if (next === 0) {
+          onRemoveItem(selectedItemIndex)
+        } else {
+          onUpdateQty(selectedItemIndex, next)
+        }
+      } else if (numpadMode === "disc") {
+        const str = String(activeItem.discountPercent)
+        const next = str.length > 1 ? Number(str.slice(0, -1)) : 0
+        onUpdateDiscount(selectedItemIndex, next)
+      }
+      return
+    }
+
+    if (key === "+/-") {
+      return
+    }
+
+    if (numpadMode === "qty") {
+      const currentStr = activeItem.qty === 1 ? "" : String(activeItem.qty)
+      const nextVal = Number(`${currentStr}${key}`)
+      if (nextVal <= activeItem.product.stock) {
+        onUpdateQty(selectedItemIndex, nextVal)
+      }
+    } else if (numpadMode === "disc") {
+      const currentStr = activeItem.discountPercent === 0 ? "" : String(activeItem.discountPercent)
+      const nextVal = Math.min(100, Number(`${currentStr}${key}`))
+      onUpdateDiscount(selectedItemIndex, nextVal)
+    }
+  }
+
+  return (
+    <div className="w-full lg:w-[420px] xl:w-[460px] flex flex-col h-full border-r border-border bg-card shrink-0 select-none overflow-hidden">
+      {/* 1. Order Lines Cart Area */}
+      <div className="flex-1 overflow-y-auto p-3 space-y-1">
+        {order.items.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-8">
+            <Coins className="size-8 stroke-[1.2] opacity-40 mb-2" />
+            <p className="text-xs font-semibold text-foreground">
+              Keranjang Masih Kosong
+            </p>
+            <p className="text-[11px] mt-0.5">
+              Pilih produk dari katalog di sisi kanan untuk memulai transaksi.
+            </p>
+          </div>
+        ) : (
+          order.items.map((item, idx) => {
+            const isSelected = idx === selectedItemIndex
+            const lineTotal =
+              item.unitPrice * (1 - item.discountPercent / 100) * item.qty
+
+            return (
+              <div
+                key={item.product.id}
+                onClick={() => onSelectItem(idx)}
+                className={`p-2.5 rounded-lg border cursor-pointer transition-colors text-xs flex items-start justify-between gap-3 ${
+                  isSelected
+                    ? "border-emerald-600 bg-emerald-50/50 dark:bg-emerald-950/20"
+                    : "border-border/60 hover:bg-muted/40"
+                }`}
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold text-foreground line-clamp-1">
+                    {item.product.name}
+                  </div>
+                  <div className="flex items-center gap-2 mt-1 text-[11px] text-muted-foreground font-mono">
+                    <span>
+                      {item.qty} {item.product.uom} &times; Rp{" "}
+                      {item.unitPrice.toLocaleString("id-ID")}
+                    </span>
+                    {item.discountPercent > 0 && (
+                      <span className="text-destructive font-semibold">
+                        Diskon {item.discountPercent}%
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="text-right shrink-0">
+                  <div className="font-mono font-bold text-xs text-foreground">
+                    Rp {lineTotal.toLocaleString("id-ID")}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onRemoveItem(idx)
+                    }}
+                    className="text-muted-foreground hover:text-destructive p-0.5 mt-1 transition-colors"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </div>
+              </div>
+            )
+          })
+        )}
+      </div>
+
+      {/* 2. Order Summary & Active Note */}
+      <div className="px-3 py-2 border-t border-border/80 bg-muted/20 text-xs space-y-1">
+        {order.note && (
+          <div className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 p-1.5 rounded border border-amber-200 dark:border-amber-900 truncate">
+            <strong>Catatan:</strong> {order.note}
+          </div>
+        )}
+        <div className="flex justify-between text-muted-foreground text-[11px]">
+          <span>Subtotal: Rp {subtotal.toLocaleString("id-ID")}</span>
+          <span>PPN (11%): Rp {ppn.toLocaleString("id-ID")}</span>
+        </div>
+        <div className="flex justify-between text-sm font-bold text-foreground">
+          <span>Total Tagihan:</span>
+          <span className="font-mono text-emerald-600">
+            Rp {total.toLocaleString("id-ID")}
+          </span>
+        </div>
+      </div>
+
+      {/* 3. Action Buttons Bar matching Odoo 17/18 */}
+      <div className="p-2 border-t border-border flex items-center gap-1.5 bg-card">
+        {/* Tombol Pelanggan */}
+        <button
+          type="button"
+          onClick={onOpenCustomerModal}
+          className="flex-1 h-9 px-2 rounded-md border border-border bg-background hover:bg-muted text-xs font-semibold text-foreground flex items-center justify-center gap-1.5 transition-colors truncate"
+        >
+          <Users className="size-3.5 text-muted-foreground shrink-0" />
+          <span className="truncate">{order.customerName}</span>
+        </button>
+
+        {/* Tombol Catatan */}
+        <button
+          type="button"
+          onClick={onOpenNoteModal}
+          className="h-9 px-3 rounded-md border border-border bg-background hover:bg-muted text-xs font-medium text-foreground flex items-center justify-center gap-1.5 transition-colors"
+          title="Tambah Catatan Pesanan"
+        >
+          <FileText className="size-3.5 text-muted-foreground" />
+          <span className="hidden sm:inline">Catatan</span>
+        </button>
+
+        {/* More Actions Dropdown Menu */}
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <button
+                type="button"
+                className="size-9 rounded-md border border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors"
+                aria-label="Aksi Keranjang"
+              />
+            }
+          >
+            <MoreVertical className="size-4" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-44">
+            <DropdownMenuItem
+              disabled={order.items.length === 0}
+              onClick={onClearOrder}
+              className="text-destructive focus:text-destructive cursor-pointer"
+            >
+              <Trash2 className="size-3.5 mr-2" />
+              <span>Kosongkan Order</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+
+      {/* 4. Odoo Numpad & Big Payment CTA Button */}
+      <div className="p-2 border-t border-border bg-muted/30 grid grid-cols-4 gap-1.5">
+        {/* Left 3 columns: Digits & Numpad Mode Buttons */}
+        <div className="col-span-3 grid grid-cols-3 gap-1">
+          {/* Row 1 */}
+          {["1", "2", "3"].map((digit) => (
+            <button
+              type="button"
+              key={digit}
+              onClick={() => handleKeyClick(digit)}
+              className="h-9 rounded-md border border-border bg-background hover:bg-muted text-xs font-mono font-bold text-foreground transition-colors"
+            >
+              {digit}
+            </button>
+          ))}
+
+          {/* Row 2 */}
+          {["4", "5", "6"].map((digit) => (
+            <button
+              type="button"
+              key={digit}
+              onClick={() => handleKeyClick(digit)}
+              className="h-9 rounded-md border border-border bg-background hover:bg-muted text-xs font-mono font-bold text-foreground transition-colors"
+            >
+              {digit}
+            </button>
+          ))}
+
+          {/* Row 3 */}
+          {["7", "8", "9"].map((digit) => (
+            <button
+              type="button"
+              key={digit}
+              onClick={() => handleKeyClick(digit)}
+              className="h-9 rounded-md border border-border bg-background hover:bg-muted text-xs font-mono font-bold text-foreground transition-colors"
+            >
+              {digit}
+            </button>
+          ))}
+
+          {/* Row 4 */}
+          <button
+            type="button"
+            onClick={() => handleKeyClick("+/-")}
+            className="h-9 rounded-md border border-border bg-background hover:bg-muted text-xs font-mono font-semibold text-muted-foreground transition-colors"
+          >
+            +/-
+          </button>
+          <button
+            type="button"
+            onClick={() => handleKeyClick("0")}
+            className="h-9 rounded-md border border-border bg-background hover:bg-muted text-xs font-mono font-bold text-foreground transition-colors"
+          >
+            0
+          </button>
+          <button
+            type="button"
+            onClick={() => handleKeyClick(".")}
+            className="h-9 rounded-md border border-border bg-background hover:bg-muted text-xs font-mono font-bold text-foreground transition-colors"
+          >
+            .
+          </button>
+        </div>
+
+        {/* Right 1 column: Mode selectors (Qty, Disc, Price) & Backspace */}
+        <div className="flex flex-col gap-1">
+          <button
+            type="button"
+            onClick={() => setNumpadMode("qty")}
+            className={`h-9 rounded-md border text-xs font-semibold transition-colors flex items-center justify-center gap-1 ${
+              numpadMode === "qty"
+                ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900"
+                : "border-border bg-background hover:bg-muted text-muted-foreground"
+            }`}
+          >
+            <Hash className="size-3" />
+            <span>Qty</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setNumpadMode("disc")}
+            className={`h-9 rounded-md border text-xs font-semibold transition-colors flex items-center justify-center gap-1 ${
+              numpadMode === "disc"
+                ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900"
+                : "border-border bg-background hover:bg-muted text-muted-foreground"
+            }`}
+          >
+            <Percent className="size-3" />
+            <span>Disc</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleKeyClick("backspace")}
+            className="h-9 rounded-md border border-border bg-background hover:bg-destructive/10 hover:text-destructive text-muted-foreground flex items-center justify-center transition-colors"
+            title="Hapus / Backspace"
+          >
+            <Delete className="size-4" />
+          </button>
+
+          <button
+            type="button"
+            disabled={order.items.length === 0}
+            onClick={onProceedPayment}
+            className="h-9 rounded-md bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs shadow-xs flex items-center justify-center gap-1 transition-colors"
+            title="Lanjut ke Pembayaran"
+          >
+            <span>Bayar</span>
+            <ArrowRight className="size-3" />
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -1,3 +1,5 @@
+import type { Product } from "@/data/mockData"
+
 export interface PosRegister {
   id: string
   name: string
@@ -22,4 +24,21 @@ export interface PosSession {
   closingBalance?: number
   totalSales: number
   status: "opened" | "closed"
+}
+
+export interface OrderItem {
+  product: Product
+  qty: number
+  discountPercent: number
+  unitPrice: number
+}
+
+export interface PosOrder {
+  id: string
+  orderNumber: string
+  createdAt: string
+  customerName: string
+  note?: string
+  items: OrderItem[]
+  selectedItemIndex?: number
 }
