@@ -114,3 +114,25 @@ Visi utama produk adalah menghadirkan sistem operasional yang memiliki ketahanan
 3. **Akurasi Stok Gudang**: Tingkat akurasi antara kuantitas tercatat di sistem vs hitungan fisik gudang di atas 99%.
 4. **Pencegahan Over-Billing**: 0% tagihan vendor dibayar melampaui kuantitas barang yang diterima secara fisik berkat aturan 3-way matching.
 5. **Adopsi Pengguna**: Staf baru dapat mengoperasikan alur dasar (penjualan kasir atau pembuatan PO) dengan pelatihan mandiri kurang dari 30 menit.
+
+---
+
+## 8. Standar Desain Antarmuka & Pedoman UI/UX (OperoPOS Guidelines)
+
+1. **Palet Warna & Identitas Visual**:
+   - **Basis Monokromatik**: Latar belakang, kartu, border, dan teks dasar menggunakan warna solid bersih (Putih, Slate 50-950, Hitam).
+   - **Aksen Resmi Brand**: Menggunakan warna solid **OperoPOS Emerald Green** (`#059669` / `emerald-600` / `#16a34a`) untuk elemen interaktif utama, indikator transaksi aktif, dan status sukses.
+   - **Warna Solid Bersih**: Dilarang keras menggunakan gradasi (*no gradients*) pada background, teks, maupun border.
+2. **Format Judul & Hirarki Visual**:
+   - Dilarang menambahkan teks deskripsi, subtitle, atau `<CardDescription>` di bawah judul section/kartu/tabel.
+   - Dilarang menaruh badge atau pill badge di atas judul section maupun heading.
+3. **Ikonografi**:
+   - Dilarang keras menggunakan emoji di UI, teks, maupun konten. Selalu gunakan icon dari library Lucide React.
+4. **Komponen Interaktif**:
+   - Dilarang memakai elemen HTML native (seperti `<select>` default). Wajib memakai komponen pengganti dari library Base UI / shadcn.
+   - Dropdown filter di header bar wajib menyertakan label penjelas kategori (contoh: `Periode: 90 Hari`, `Sesi: Semua`, `POS: Semua`, `Kasir: Semua`, `Produk: Semua`).
+5. **Pola Layout Dashboard**:
+   - Navigasi tab modul langsung mengarah ke operasional Odoo (Point of Sale, Penagihan, Pembelian, Pemasok, Persediaan di Tangan).
+   - Baris filter terintegrasi di header atas sejajar tab modul.
+   - Laporan metrik visual menggunakan tata letak split 50/50 antara Grafik Batang Vertikal 6 bulan (dengan penanda putus-putus untuk bulan berjalan) dan Donut Chart metode pembayaran yang berdimensi besar dan bersih.
+

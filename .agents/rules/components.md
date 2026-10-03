@@ -23,11 +23,15 @@ Saat merancang, mengedit, atau menambahkan antarmuka pengguna (UI) baru di proye
    - `AlertBanner`: Banner notifikasi audit & validasi sistem.
    - `MarkdownRenderer`: Renderer konten teknis AST TanStack Markdown.
 
-3. **Style Visual**:
-   - Pertahankan tema monokromatik bersih (hitam, putih, slate gray) dengan warna aksen identitas OperoPOS Emerald Green (`#16a34a`).
-   - Hindari gradasi warna; gunakan warna solid yang bersih.
-   - Dilarang keras menggunakan emoji di bagian UI atau konten teks; selalu gunakan ikon dari library Lucide React.
+3. **Style Visual & Warna**:
+   - Gunakan gaya monokromatik bersih (hitam, putih, slate gray) dengan warna aksen resmi brand OperoPOS **Emerald Green** (`#059669` / `#16a34a` / `emerald-600`) untuk tombol aksi utama, indikator aktif, dan status sukses.
+   - Hindari segala bentuk gradasi warna; wajib gunakan warna solid yang bersih dan tegas.
+   - Dilarang keras menggunakan emoji di bagian UI atau konten teks mana pun; selalu gunakan ikon dari library Lucide React.
 
 4. **Format Judul & Tipografi**:
-   - Dilarang keras menambahkan teks keterangan, subtitle, atau komponen `<CardDescription>` di bawah judul kartu/section/tabel. Biarkan judul tampil bersih dan to-the-point.
+   - Dilarang keras menambahkan teks keterangan, sub-heading, subtitle, atau komponen `<CardDescription>` di bawah judul kartu/section/tabel. Biarkan judul tampil bersih dan to-the-point.
    - Dilarang menambahkan badge atau pill badge di atas judul section maupun heading apa pun.
+
+5. **Komponen Interaktif & Filter**:
+   - Dilarang menggunakan elemen HTML native untuk komponen interaktif (seperti native `<select>`, date picker browser bawaan); wajib gunakan komponen library Base UI / shadcn.
+   - Setiap tombol dropdown filter wajib memiliki label penjelas yang jelas di tombol triggernya (contoh: `Periode: 90 Hari`, `Sesi: Semua`, `POS: Semua`, `Kasir: Semua`, `Produk: Semua`), bukan sekadar menampilkan nilai raw seperti "all".

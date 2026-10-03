@@ -1,0 +1,82 @@
+# Panduan Agen AI & Pedoman Proyek - OperoPOS
+
+Dokumen ini adalah sumber kebenaran (*single source of truth*) untuk setiap AI coding assistant (Antigravity, Cursor, Claude, Copilot, dll.) yang bekerja di repository **OperoPOS**.
+
+---
+
+## 1. Identitas & Visi Proyek
+
+- **Nama Aplikasi:** OperoPOS (Sistem POS & Manajemen Operasional Apotek Terpadu)
+- **Tech Stack:** React 19, TypeScript, Vite, Tailwind CSS v4, Base UI (`@base-ui/react`), Lucide React.
+- **Konsep Desain:** Terinspirasi dari efisiensi alur kerja Odoo 17 ERP & POS dengan estetika minimalis modern (*clean, uncluttered, enterprise-grade*).
+
+---
+
+## 2. Aturan Mutlak & Batasan Desain UI (Strict Rules)
+
+Setiap AI yang bekerja pada codebase ini **WAJIB** mematuhi aturan berikut tanpa pengecualian:
+
+### A. Palet Warna & Tema (Bukan Murni Hitam-Putih)
+1. **Basis Warna:** Gunakan gaya *Clean Monochromatic* (Putih, Slate 50-950, Hitam) sebagai warna latar belakang, kartu, border, dan teks dasar.
+2. **Aksen Resmi Brand:** Gunakan warna **OperoPOS Emerald Green** (`#059669` / `emerald-600` / `#16a34a`) untuk:
+   - Tombol aksi utama (contoh: tombol transaksi, checkout, CTA penting).
+   - Indikator status sukses/aktif (contoh: badge tersedia, sesi aktif, ID transaksi terpilih).
+   - Aksen chart batang berjalan dan segmen dominan pada donut chart.
+3. **Warna Solid:** **Hindari segala bentuk warna gradasi** (*no gradients*) pada background, teks, maupun border. Seluruh komponen wajib menggunakan warna solid yang bersih dan tegas.
+
+### B. Larangan Emoji
+- **Dilarang keras menggunakan emoji** di bagian mana pun dari antarmuka (UI), teks label, placeholder, maupun konten halaman.
+- **Selalu gunakan icon resmi dari library Lucide React** (contoh: `<RotateCcw />`, `<CalendarDays />`, `<ShoppingCart />`, dll.).
+
+### C. Format Judul & Heading
+1. **Dilarang Keras Subtitle / Deskripsi di Bawah Judul:**
+   - Jangan pernah menambahkan teks keterangan, sub-heading, subtitle, atau komponen `<CardDescription>` di bawah judul kartu (`<CardTitle>`), section, tabel, maupun halaman.
+   - Biarkan judul tampil bersih, ringkas, tegas, dan *to-the-point*.
+2. **Dilarang Badge di Atas Judul:**
+   - Jangan pernah menambahkan badge atau pill badge di atas judul section maupun heading apa pun.
+
+### D. Komponen Interaktif & Library
+1. **Dilarang Menggunakan Elemen HTML Native:**
+   - Dilarang memakai elemen native browser seperti `<select>` atau input date picker default.
+   - Wajib gunakan komponen pengganti dari library Base UI / shadcn (seperti `<Select>`, `<SelectTrigger>`, `<SelectContent>`, `<SelectItem>`).
+2. **Arsitektur Reusable Component:**
+   - Komponen baru yang memiliki logika tersendiri atau dipakai berulang wajib dipisahkan ke file tersendiri di dalam direktori komponen yang sesuai (misalnya `@/components/common` atau sub-modul terkait).
+   - Jangan menduplikasi komponen yang sudah terdaftar di `COMPONENTS.md`.
+
+---
+
+## 3. Standar Pola Antarmuka & Dashboard
+
+### A. Navigasi Tab Modul
+- Tab navigasi atas langsung mengarah ke sub-modul operasional Odoo tanpa tab perantara:
+  - `Point of Sale` (aktif default)
+  - `Penagihan`
+  - `Pembelian`
+  - `Pemasok`
+  - `Persediaan di Tangan`
+
+### B. Baris Filter Header Terintegrasi
+- Kontrol filter berada di sisi kanan baris navigasi tab header atas (sejajar dengan tab), bukan sebagai card terpisah yang memakan ruang vertikal.
+- **Label Dropdown Wajib Jelas:** Tombol trigger dropdown filter **wajib menampilkan label kategori**, bukan sekadar teks mentah "all" atau nilai kosong. Contoh yang benar:
+  - `Periode: 90 Hari` (interaktif: Hari Ini, 7 Hari, 14 Hari, 30 Hari, 90 Hari, 6 Bulan, Tahun Ini) disertai tombol reset icon `<RotateCcw />`.
+  - `Sesi: Semua` (atau `Sesi: POS/00375`)
+  - `POS: Semua` (atau `POS: Shop Utama`)
+  - `Kasir: Semua` (atau `Kasir: Budi S.`)
+  - `Produk: Semua` (atau `Produk: Paracetamol`)
+
+### C. Standar Grafik Laporan (Split 50/50 Grid)
+- Card laporan performa menggunakan tata letak seimbang split 50/50:
+  - **Sisi Kiri (50%):** Grafik Batang Vertikal (*Vertical Bar Chart*) menampilkan data 6 bulan. Bulan berjalan (bulan aktif) wajib diberi penanda visual garis putus-putus (*dashed border*), warna pembeda emerald solid, dan label `(Bulan Berjalan)` tepat di atas nilainya.
+  - **Sisi Kanan (50%):** Donut Chart metode pembayaran yang berukuran besar, proporsional, dan terpusat di tengah dengan metrik total omzet di bagian lubang tengah. Dilarang menaruh kotak-kotak list rincian yang tebal di bawahnya agar donut chart tetap lega dan elegan.
+
+---
+
+## 4. Kebijakan Interaksi & Git
+
+1. **Kebijakan Menjawab Pertanyaan:**
+   - Jika instruksi atau pesan pengguna mengandung pertanyaan atau terkesan bertanya, **dilarang langsung mengedit kode**. Jelaskan terlebih dahulu solusinya sampai tuntas, lalu edit kode hanya setelah pengguna memberi persetujuan atau perintah eksplisit.
+2. **Kebijakan Git:**
+   - **Diperbolehkan** membuat git commit lokal dengan pesan commit konvensional (*conventional commits*, contoh: `feat:`, `fix:`, `refactor:`).
+   - **Dilarang keras melakukan `git push`** ke remote repository dalam kondisi apa pun.
+3. **Penyampaian Respon:**
+   - Setelah selesai mengedit kode, berikan penjelasan singkat dan jelas dengan bahasa Indonesia yang santai, lugas, dan mudah dipahami.
