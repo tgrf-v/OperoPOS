@@ -14,13 +14,15 @@ import {
   FileText,
   Camera,
   Trash2,
+  Eye,
+  EyeOff,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
-import { FormSelect, ActionModal } from "@/components/common"
+import { FormSelect } from "@/components/common"
 import type { Employee } from "@/data/mockData"
 import type { ExtendedEmployee } from "./types"
 
@@ -45,9 +47,6 @@ export function EmployeeFormPage({
   const [name, setName] = React.useState(employee?.name || "")
   const [email, setEmail] = React.useState(employee?.email || "")
   const [phone, setPhone] = React.useState(employee?.phone || "")
-  const [status, setStatus] = React.useState<"active" | "on_leave">(
-    employee?.status || "active"
-  )
 
   // Tab 1: Work & Legality States
   const [employeeCode, setEmployeeCode] = React.useState(
@@ -73,6 +72,10 @@ export function EmployeeFormPage({
     employee?.role || "pharmacist"
   )
   const [pin, setPin] = React.useState(employee?.pin || "1234")
+  const [showPin, setShowPin] = React.useState(false)
+  const [status, setStatus] = React.useState<"active" | "on_leave">(
+    employee?.status || "active"
+  )
   const [canVoid, setCanVoid] = React.useState(
     employee?.permissions?.canVoidTransaction ?? (role === "admin" || role === "pharmacist")
   )
@@ -88,10 +91,6 @@ export function EmployeeFormPage({
   const [emergencyContact, setEmergencyContact] = React.useState(
     employee?.emergencyContact || ""
   )
-
-  // PIN modal state
-  const [isPinModalOpen, setIsPinModalOpen] = React.useState(false)
-  const [tempPin, setTempPin] = React.useState("")
 
   const departmentOptions = [
     { value: "Kefarmasian & Medis", label: "Kefarmasian & Medis" },
@@ -190,16 +189,6 @@ export function EmployeeFormPage({
     onSave(updatedEmployee)
   }
 
-  const handleUpdatePin = () => {
-    if (tempPin.length !== 4) {
-      alert("PIN harus berupa 4 digit angka!")
-      return
-    }
-    setPin(tempPin)
-    setIsPinModalOpen(false)
-    setTempPin("")
-  }
-
   return (
     <div className="flex flex-col gap-6">
       {/* Top Navigation & Action Header */}
@@ -253,135 +242,99 @@ export function EmployeeFormPage({
 
       {/* Unified Odoo-Style Form Sheet Card */}
       <div className="bg-card border border-border rounded-lg p-6 sm:p-8 shadow-xs space-y-6">
-        {/* Top Header Section: Foto, Nama, Email, Phone, Status, PIN */}
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 pb-2">
-          <div className="flex flex-col sm:flex-row items-start gap-6 flex-1 w-full">
-            {/* Foto Karyawan Box */}
-            <div className="relative shrink-0">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handlePhotoChange}
-                className="hidden"
-              />
-              <div
-                onClick={() => fileInputRef.current?.click()}
-                className="size-28 sm:size-32 rounded-lg bg-muted border border-border flex items-center justify-center relative overflow-hidden group cursor-pointer hover:border-foreground/40 transition-colors select-none"
-                title="Klik untuk memilih atau mengubah foto profil staf"
-              >
-                {photo ? (
-                  <img
-                    src={photo}
-                    alt={name || "Staf"}
-                    className="size-full object-cover rounded-lg"
-                  />
-                ) : (
-                  <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground">
-                    <User className="size-10" />
-                    <span className="text-xs font-semibold font-mono">
-                      {getInitials(name)}
-                    </span>
-                  </div>
-                )}
-
-                {/* Hover overlay */}
-                <div className="absolute inset-0 bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1.5 text-xs font-medium p-2 text-center">
-                  <Camera className="size-5" />
-                  <span>{photo ? "Ganti Foto" : "Unggah Foto"}</span>
-                </div>
-
-                {/* Tombol hapus foto jika foto sudah terpasang */}
-                {photo && (
-                  <button
-                    type="button"
-                    onClick={handleRemovePhoto}
-                    className="absolute top-1.5 right-1.5 z-10 p-1 rounded bg-black/70 text-white hover:bg-destructive opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                    title="Hapus foto profil"
-                  >
-                    <Trash2 className="size-3.5" />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Nama & Kontak Cepat (Email & Phone) */}
-            <div className="flex-1 w-full space-y-3">
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-foreground">
-                  Nama Lengkap & Gelar Staf *
-                </label>
-                <Input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Contoh: apt. Nurul Aini, S.Farm"
-                  className="h-10 text-sm font-semibold"
+        {/* Top Header Section: Foto, Nama, Email, Phone */}
+        <div className="flex flex-col sm:flex-row items-start gap-6 w-full pb-2">
+          {/* Foto Karyawan Box */}
+          <div className="relative shrink-0">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handlePhotoChange}
+              className="hidden"
+            />
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              className="size-28 sm:size-32 rounded-lg bg-muted border border-border flex items-center justify-center relative overflow-hidden group cursor-pointer hover:border-foreground/40 transition-colors select-none"
+              title="Klik untuk memilih atau mengubah foto profil staf"
+            >
+              {photo ? (
+                <img
+                  src={photo}
+                  alt={name || "Staf"}
+                  className="size-full object-cover rounded-lg"
                 />
+              ) : (
+                <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground">
+                  <User className="size-10" />
+                  <span className="text-xs font-semibold font-mono">
+                    {getInitials(name)}
+                  </span>
+                </div>
+              )}
+
+              {/* Hover overlay */}
+              <div className="absolute inset-0 bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1.5 text-xs font-medium p-2 text-center">
+                <Camera className="size-5" />
+                <span>{photo ? "Ganti Foto" : "Unggah Foto"}</span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-0.5">
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                    <Mail className="size-3.5 text-muted-foreground" />
-                    Email Karyawan *
-                  </label>
-                  <Input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="nama@operopos.id"
-                    className="h-9 text-xs"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                    <Phone className="size-3.5 text-muted-foreground" />
-                    Nomor Telepon / WhatsApp *
-                  </label>
-                  <Input
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="0812-3456-7890"
-                    className="h-9 text-xs font-mono"
-                  />
-                </div>
-              </div>
+              {/* Tombol hapus foto jika foto sudah terpasang */}
+              {photo && (
+                <button
+                  type="button"
+                  onClick={handleRemovePhoto}
+                  className="absolute top-1.5 right-1.5 z-10 p-1 rounded bg-black/70 text-white hover:bg-destructive opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                  title="Hapus foto profil"
+                >
+                  <Trash2 className="size-3.5" />
+                </button>
+              )}
             </div>
           </div>
 
-          {/* Sisi Kanan: Status Staf & Shortcut PIN */}
-          <div className="flex lg:flex-col items-center lg:items-end justify-between lg:justify-start gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-border shrink-0">
-            <div className="flex items-center gap-2.5 bg-muted/40 border border-border rounded-lg p-2.5">
-              <div className="text-right">
-                <div className="text-xs font-semibold text-foreground">
-                  Status Staf
-                </div>
-                <div className="text-[11px] text-muted-foreground">
-                  {status === "active" ? "Aktif Bertugas" : "Sedang Cuti"}
-                </div>
-              </div>
-              <Switch
-                checked={status === "active"}
-                onCheckedChange={(checked) =>
-                  setStatus(checked ? "active" : "on_leave")
-                }
+          {/* Nama & Kontak Cepat (Email & Phone) */}
+          <div className="flex-1 w-full space-y-3">
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-foreground">
+                Nama Lengkap & Gelar Staf *
+              </label>
+              <Input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Contoh: apt. Nurul Aini, S.Farm"
+                className="h-10 text-sm font-semibold"
               />
             </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setTempPin(pin)
-                setIsPinModalOpen(true)
-              }}
-              className="h-8 text-xs font-mono border-dashed flex items-center gap-1.5"
-            >
-              <KeyRound className="size-3.5 text-muted-foreground" />
-              <span>PIN: {pin ? "****" : "Belum Diatur"}</span>
-            </Button>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-0.5">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <Mail className="size-3.5 text-muted-foreground" />
+                  Email Karyawan *
+                </label>
+                <Input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="nama@operopos.id"
+                  className="h-9 text-xs"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <Phone className="size-3.5 text-muted-foreground" />
+                  Nomor Telepon / WhatsApp *
+                </label>
+                <Input
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="0812-3456-7890"
+                  className="h-9 text-xs font-mono"
+                />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -513,7 +466,7 @@ export function EmployeeFormPage({
 
           {/* Tab 2: Akses & Keamanan POS */}
           <TabsContent value="security-pos" className="pt-6 space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground">
                   Peran & Hak Akses POS *
@@ -529,30 +482,44 @@ export function EmployeeFormPage({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">
+                <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <KeyRound className="size-3.5 text-muted-foreground" />
                   PIN Otorisasi Kasir (4 Digit) *
                 </label>
-                <div className="flex items-center gap-2">
+                <div className="relative">
                   <Input
-                    type="password"
+                    type={showPin ? "text" : "password"}
                     maxLength={4}
                     value={pin}
                     onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
                     placeholder="1234"
-                    className="h-9 text-xs font-mono tracking-widest font-bold"
+                    className="h-9 text-xs font-mono tracking-widest font-bold pr-9"
                   />
-                  <Button
+                  <button
                     type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setTempPin(pin)
-                      setIsPinModalOpen(true)
-                    }}
-                    className="h-9 text-xs shrink-0"
+                    onClick={() => setShowPin(!showPin)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                    title={showPin ? "Sembunyikan PIN" : "Tampilkan PIN"}
                   >
-                    Ganti PIN
-                  </Button>
+                    {showPin ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">
+                  Status Staf / Keaktifan Akun
+                </label>
+                <div className="flex items-center justify-between h-9 px-3 rounded-lg border border-border bg-muted/20">
+                  <span className="text-xs font-medium text-foreground">
+                    {status === "active" ? "Aktif Bertugas" : "Sedang Cuti"}
+                  </span>
+                  <Switch
+                    checked={status === "active"}
+                    onCheckedChange={(checked) =>
+                      setStatus(checked ? "active" : "on_leave")
+                    }
+                  />
                 </div>
               </div>
             </div>
@@ -644,35 +611,6 @@ export function EmployeeFormPage({
           </TabsContent>
         </Tabs>
       </div>
-
-      {/* Modal Pengaturan PIN Cepat */}
-      <ActionModal
-        open={isPinModalOpen}
-        onOpenChange={setIsPinModalOpen}
-        title="Pengaturan PIN Akses Kasir POS"
-        description={`Karyawan: ${name || "Staf"} (${jobTitle})`}
-        confirmLabel="Simpan PIN Baru"
-        onConfirm={handleUpdatePin}
-      >
-        <div className="space-y-3">
-          <div className="text-xs text-muted-foreground">
-            PIN 4-digit digunakan untuk otorisasi cepat saat kasir berganti shift di Point of Sale.
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">
-              Nomor PIN Baru (4 Digit Angka) *
-            </label>
-            <Input
-              type="password"
-              maxLength={4}
-              value={tempPin}
-              onChange={(e) => setTempPin(e.target.value.replace(/\D/g, ""))}
-              placeholder="Contoh: 1234"
-              className="h-10 text-center tracking-widest font-mono text-lg font-bold"
-            />
-          </div>
-        </div>
-      </ActionModal>
     </div>
   )
 }
