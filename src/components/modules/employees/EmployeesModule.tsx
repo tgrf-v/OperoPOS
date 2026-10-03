@@ -6,6 +6,7 @@ import {
   KeyRound,
   GitFork,
   Users,
+  SquarePen,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,66 +15,71 @@ import {
   DataTable,
   StatusBadge,
   ActionModal,
-  SideDrawer,
-  FormSelect,
 } from "@/components/common"
 import { initialEmployees, type Employee } from "@/data/mockData"
+import { EmployeeFormPage } from "./EmployeeFormPage"
+import type { ExtendedEmployee } from "./types"
 
 export function EmployeesModule() {
-  const [employees, setEmployees] = React.useState<Employee[]>(initialEmployees)
+  const [employees, setEmployees] = React.useState<ExtendedEmployee[]>(
+    initialEmployees.map((emp) => ({
+      ...emp,
+      shiftType: "fleksibel",
+      joinDate: "2024-01-15",
+      permissions: {
+        canVoidTransaction: emp.role === "pharmacist" || emp.role === "admin",
+        canGiveDiscount: emp.role === "pharmacist" || emp.role === "admin",
+        canOpenCashDrawer: true,
+      },
+    }))
+  )
   const [viewMode, setViewMode] = React.useState<"list" | "org-chart">("list")
-  const [selectedEmployee, setSelectedEmployee] = React.useState<Employee | null>(null)
+  const [isFormOpen, setIsFormOpen] = React.useState(false)
+  const [editingEmployee, setEditingEmployee] = React.useState<ExtendedEmployee | null>(null)
+
+  // PIN quick modal states
+  const [selectedEmployeeForPin, setSelectedEmployeeForPin] = React.useState<ExtendedEmployee | null>(null)
   const [isPinModalOpen, setIsPinModalOpen] = React.useState(false)
   const [newPin, setNewPin] = React.useState("")
-  const [isAddDrawerOpen, setIsAddDrawerOpen] = React.useState(false)
-
-  // Add form states
-  const [name, setName] = React.useState("")
-  const [jobTitle, setJobTitle] = React.useState("Tenaga Teknis Kefarmasian")
-  const [department, setDepartment] = React.useState("Kefarmasian & Medis")
-  const [email, setEmail] = React.useState("")
-  const [phone, setPhone] = React.useState("")
-  const [role, setRole] = React.useState<"pharmacist" | "cashier" | "warehouse">("pharmacist")
 
   const handleUpdatePin = () => {
-    if (!selectedEmployee || newPin.length !== 4) {
+    if (!selectedEmployeeForPin || newPin.length !== 4) {
       alert("PIN harus berupa 4 digit angka!")
       return
     }
 
     setEmployees((prev) =>
       prev.map((emp) =>
-        emp.id === selectedEmployee.id ? { ...emp, pin: newPin } : emp
+        emp.id === selectedEmployeeForPin.id ? { ...emp, pin: newPin } : emp
       )
     )
     setIsPinModalOpen(false)
     setNewPin("")
   }
 
-  const handleAddEmployee = () => {
-    if (!name.trim()) return
-
-    const newEmp: Employee = {
-      id: `emp-${Date.now()}`,
-      employeeCode: `EMP-00${employees.length + 1}`,
-      name,
-      jobTitle,
-      department,
-      managerId: "emp-1",
-      managerName: "apt. Nurul Aini, S.Farm",
-      email: email || `${name.toLowerCase().replace(/\s+/g, ".")}@operopos.id`,
-      phone: phone || "0812-xxxx-xxxx",
-      pin: "0000",
-      role,
-      status: "active",
-    }
-
-    setEmployees([...employees, newEmp])
-    setIsAddDrawerOpen(false)
-    setName("")
+  const handleOpenCreateForm = () => {
+    setEditingEmployee(null)
+    setIsFormOpen(true)
   }
 
-  const columns: ColumnDef<Employee>[] = [
+  const handleOpenEditForm = (emp: ExtendedEmployee) => {
+    setEditingEmployee(emp)
+    setIsFormOpen(true)
+  }
+
+  const handleSaveEmployee = (employeeData: ExtendedEmployee) => {
+    if (editingEmployee) {
+      setEmployees((prev) =>
+        prev.map((emp) => (emp.id === employeeData.id ? employeeData : emp))
+      )
+    } else {
+      setEmployees((prev) => [employeeData, ...prev])
+    }
+    setIsFormOpen(false)
+    setEditingEmployee(null)
+  }
+
+  const columns: ColumnDef<ExtendedEmployee>[] = [
     {
       id: "select",
       size: 40,
@@ -128,9 +134,12 @@ export function EmployeesModule() {
       size: 220,
       minSize: 180,
       cell: ({ row }) => (
-        <div className="font-semibold text-foreground text-xs truncate">
+        <button
+          onClick={() => handleOpenEditForm(row.original)}
+          className="font-semibold text-foreground text-xs truncate text-left hover:underline hover:text-emerald-700 transition-colors"
+        >
           {row.getValue("name")}
-        </div>
+        </button>
       ),
     },
     {
@@ -176,7 +185,7 @@ export function EmployeesModule() {
           variant="outline"
           size="sm"
           onClick={() => {
-            setSelectedEmployee(row.original)
+            setSelectedEmployeeForPin(row.original)
             setIsPinModalOpen(true)
           }}
           className="h-6 px-2 text-[11px] font-mono flex items-center gap-1 border-dashed"
@@ -200,7 +209,39 @@ export function EmployeesModule() {
         )
       },
     },
+    {
+      id: "actions",
+      header: "Aksi",
+      size: 90,
+      minSize: 80,
+      cell: ({ row }) => (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => handleOpenEditForm(row.original)}
+          className="h-6 px-2 text-[11px] gap-1 text-muted-foreground hover:text-foreground"
+        >
+          <SquarePen className="size-3" />
+          <span>Detail</span>
+        </Button>
+      ),
+    },
   ]
+
+  // If in dedicated detail/form mode, render EmployeeFormPage
+  if (isFormOpen) {
+    return (
+      <EmployeeFormPage
+        employee={editingEmployee}
+        allEmployees={employees}
+        onSave={handleSaveEmployee}
+        onBack={() => {
+          setIsFormOpen(false)
+          setEditingEmployee(null)
+        }}
+      />
+    )
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -210,15 +251,12 @@ export function EmployeesModule() {
           <h2 className="text-xl font-bold tracking-tight text-foreground">
             Manajemen Karyawan & Otorisasi Kasir (HR)
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Direktori profil staf apotek, hierarki bagan organisasi, dan manajemen 4-digit PIN akses kasir POS.
-          </p>
         </div>
 
         <div className="flex items-center gap-2">
           <Button
             size="sm"
-            onClick={() => setIsAddDrawerOpen(true)}
+            onClick={handleOpenCreateForm}
             className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
           >
             <Plus className="size-3.5 mr-1.5" />
@@ -269,7 +307,10 @@ export function EmployeesModule() {
       {viewMode === "org-chart" && (
         <div className="bg-card border border-border rounded-lg p-6 flex flex-col items-center gap-6 shadow-xs">
           {/* Top Leader (APA) */}
-          <div className="p-4 rounded-lg border-2 border-foreground bg-muted/30 w-72 text-center shadow-xs">
+          <div
+            onClick={() => handleOpenEditForm(employees[0])}
+            className="p-4 rounded-lg border-2 border-foreground bg-muted/30 w-72 text-center shadow-xs cursor-pointer hover:bg-muted/50 transition-colors"
+          >
             <span className="font-mono text-[10px] text-muted-foreground px-2 py-0.5 rounded bg-background border border-border">
               Pimpinan Apotek
             </span>
@@ -281,14 +322,15 @@ export function EmployeesModule() {
           </div>
 
           {/* Hierarchy Connector Line */}
-          <div className="w-0.5 h-6 bg-border"></div>
+          <div className="w-0.5 h-6 bg-border" />
 
           {/* Subordinates Row */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-4xl">
             {employees.slice(1).map((sub) => (
               <div
                 key={sub.id}
-                className="p-3.5 rounded-lg border border-border bg-muted/10 text-center hover:border-foreground/40 transition-colors"
+                onClick={() => handleOpenEditForm(sub)}
+                className="p-3.5 rounded-lg border border-border bg-muted/10 text-center hover:border-foreground/40 transition-colors cursor-pointer"
               >
                 <span className="font-mono text-[10px] text-muted-foreground px-2 py-0.5 rounded bg-card border border-border">
                   {sub.department}
@@ -304,20 +346,20 @@ export function EmployeesModule() {
         </div>
       )}
 
-      {/* PIN Change Modal */}
-      {selectedEmployee && (
+      {/* Quick PIN Change Modal */}
+      {selectedEmployeeForPin && (
         <ActionModal
           open={isPinModalOpen}
           onOpenChange={setIsPinModalOpen}
           title="Pengaturan PIN Akses Kasir POS"
-          description={`Karyawan: ${selectedEmployee.name} (${selectedEmployee.jobTitle})`}
+          description={`Karyawan: ${selectedEmployeeForPin.name} (${selectedEmployeeForPin.jobTitle})`}
           confirmLabel="Simpan PIN Baru"
           onConfirm={handleUpdatePin}
         >
           <div className="space-y-3">
-            <p className="text-xs text-muted-foreground">
+            <div className="text-xs text-muted-foreground">
               PIN kasir 4-digit digunakan untuk verifikasi cepat saat kasir berganti shift di terminal Point of Sale tanpa harus logout akun email.
-            </p>
+            </div>
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground">Nomor PIN Baru (4 Digit Angka) *</label>
               <Input
@@ -332,99 +374,6 @@ export function EmployeesModule() {
           </div>
         </ActionModal>
       )}
-
-      {/* Add Employee Drawer */}
-      <SideDrawer
-        open={isAddDrawerOpen}
-        onOpenChange={setIsAddDrawerOpen}
-        title="Daftarkan Staf Karyawan Baru"
-        description="Lengkapi profil kerja dan departemen staf apotek baru."
-        footer={
-          <div className="flex items-center justify-end gap-2 w-full">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsAddDrawerOpen(false)}
-            >
-              Batal
-            </Button>
-            <Button
-              variant="default"
-              size="sm"
-              onClick={handleAddEmployee}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
-            >
-              Simpan Profil Staf
-            </Button>
-          </div>
-        }
-      >
-        <div className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">Nama Lengkap & Gelar *</label>
-            <Input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Contoh: Rina Anggraini, S.Farm"
-              className="text-xs h-9"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">Jabatan Kerja *</label>
-            <Input
-              value={jobTitle}
-              onChange={(e) => setJobTitle(e.target.value)}
-              placeholder="Asisten Apoteker"
-              className="text-xs h-9"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">Departemen</label>
-            <Input
-              value={department}
-              onChange={(e) => setDepartment(e.target.value)}
-              placeholder="Kefarmasian & Medis"
-              className="text-xs h-9"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">Hak Akses & Peran POS *</label>
-            <FormSelect
-              value={role}
-              onValueChange={(val) => setRole(val as "pharmacist" | "cashier" | "warehouse")}
-              options={[
-                { value: "pharmacist", label: "Apoteker (Pharmacist - Full Control)" },
-                { value: "cashier", label: "Kasir POS (Front Desk)" },
-                { value: "warehouse", label: "Staf Logistik & Gudang" },
-              ]}
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Email Kantor</label>
-              <Input
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="nama@operopos.id"
-                className="text-xs h-9"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Nomor Telepon</label>
-              <Input
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="0812-xxxx-xxxx"
-                className="text-xs h-9 font-mono"
-              />
-            </div>
-          </div>
-        </div>
-      </SideDrawer>
     </div>
   )
 }
