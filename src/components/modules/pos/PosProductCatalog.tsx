@@ -1,4 +1,4 @@
-import { Pill, Plus, FileSignature } from "lucide-react"
+import { Pill, Plus } from "lucide-react"
 import { initialProducts, type Product } from "@/data/mockData"
 import type { OrderItem, PricingMode } from "./types"
 
@@ -51,19 +51,6 @@ export function PosProductCatalog({
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden bg-slate-50 dark:bg-muted/10 p-3 gap-2.5">
-      {/* Banner Indikator Mode Resep jika aktif */}
-      {pricingMode === "resep" && (
-        <div className="px-3 py-1.5 rounded-lg bg-emerald-600/10 border border-emerald-600/30 text-emerald-800 dark:text-emerald-300 text-xs flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-1.5 font-semibold">
-            <FileSignature className="size-3.5 text-emerald-600" />
-            <span>Mode Resep Dokter Aktif</span>
-          </div>
-          <span className="text-[11px] opacity-90 font-medium">
-            Katalog menampilkan harga resep (margin 25%)
-          </span>
-        </div>
-      )}
-
       {/* Top Categories Bar tanpa icon, clean and responsive */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 shrink-0 scrollbar-none">
         {categories.map((cat) => {
