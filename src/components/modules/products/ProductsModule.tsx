@@ -27,10 +27,61 @@ export function ProductsModule() {
   const [newBarcode, setNewBarcode] = React.useState("")
   const [newCategory, setNewCategory] = React.useState("Obat Bebas")
   const [newUom, setNewUom] = React.useState("Strip")
-  const [newBuyPrice, setNewBuyPrice] = React.useState(5000)
-  const [newSellPrice, setNewSellPrice] = React.useState(7500)
-  const [newStock, setNewStock] = React.useState(50)
+
+  // Pricing & Margin calculation states
+  const [newBuyPrice, setNewBuyPrice] = React.useState<number>(10000) // Modal
+  const [newBuyPriceWithPpn, setNewBuyPriceWithPpn] = React.useState<number>(11100) // Modal x PPN (11%)
+  const [newMarginPercent, setNewMarginPercent] = React.useState<number>(30) // Margin Non-Resep (%)
+  const [newSellPrice, setNewSellPrice] = React.useState<number>(14430) // Harga Jual Satuan (Non-Resep)
+  const [newMarginPrescriptionPercent, setNewMarginPrescriptionPercent] = React.useState<number>(25) // Margin Resep (%)
+  const [newPrescriptionPrice, setNewPrescriptionPrice] = React.useState<number>(13875) // Harga Resep
+
+  // Stock & Inventory
+  const [newStock, setNewStock] = React.useState<number>(50)
   const [newLocation, setNewLocation] = React.useState("Rak A-01")
+
+  // Handlers for reactive two-way calculations
+  const handleBuyPriceChange = (modal: number) => {
+    setNewBuyPrice(modal)
+    const modalPpn = Math.round(modal * 1.11)
+    setNewBuyPriceWithPpn(modalPpn)
+
+    // Recalculate sell price based on current non-resep margin
+    const sell = Math.round(modalPpn * (1 + newMarginPercent / 100))
+    setNewSellPrice(sell)
+
+    // Recalculate prescription price based on current prescription margin
+    const presc = Math.round(modalPpn * (1 + newMarginPrescriptionPercent / 100))
+    setNewPrescriptionPrice(presc)
+  }
+
+  const handleMarginChange = (margin: number) => {
+    setNewMarginPercent(margin)
+    const sell = Math.round(newBuyPriceWithPpn * (1 + margin / 100))
+    setNewSellPrice(sell)
+  }
+
+  const handleSellPriceChange = (sell: number) => {
+    setNewSellPrice(sell)
+    if (newBuyPriceWithPpn > 0) {
+      const margin = Math.round(((sell - newBuyPriceWithPpn) / newBuyPriceWithPpn) * 100)
+      setNewMarginPercent(margin)
+    }
+  }
+
+  const handleMarginPrescriptionChange = (margin: number) => {
+    setNewMarginPrescriptionPercent(margin)
+    const presc = Math.round(newBuyPriceWithPpn * (1 + margin / 100))
+    setNewPrescriptionPrice(presc)
+  }
+
+  const handlePrescriptionPriceChange = (presc: number) => {
+    setNewPrescriptionPrice(presc)
+    if (newBuyPriceWithPpn > 0) {
+      const margin = Math.round(((presc - newBuyPriceWithPpn) / newBuyPriceWithPpn) * 100)
+      setNewMarginPrescriptionPercent(margin)
+    }
+  }
 
   const filteredProducts = products.filter(
     (p) => selectedCategory === "Semua Kategori" || p.category === selectedCategory
@@ -47,7 +98,11 @@ export function ProductsModule() {
       category: newCategory,
       uom: newUom,
       buyPrice: Number(newBuyPrice),
+      buyPriceWithPpn: Number(newBuyPriceWithPpn),
+      marginPercent: Number(newMarginPercent),
       sellPrice: Number(newSellPrice),
+      marginPrescriptionPercent: Number(newMarginPrescriptionPercent),
+      prescriptionPrice: Number(newPrescriptionPrice),
       stock: Number(newStock),
       minStock: 15,
       maxStock: 200,
@@ -93,22 +148,11 @@ export function ProductsModule() {
     {
       accessorKey: "sku",
       header: "Kode SKU",
-      size: 110,
-      minSize: 90,
+      size: 100,
+      minSize: 85,
       cell: ({ row }) => (
         <span className="font-mono text-xs font-semibold text-foreground">
           {row.getValue("sku")}
-        </span>
-      ),
-    },
-    {
-      accessorKey: "barcode",
-      header: "Barcode",
-      size: 130,
-      minSize: 110,
-      cell: ({ row }) => (
-        <span className="font-mono text-xs text-muted-foreground">
-          {row.getValue("barcode")}
         </span>
       ),
     },
@@ -125,8 +169,8 @@ export function ProductsModule() {
           <ArrowUpDown className="ml-1 size-3" />
         </Button>
       ),
-      size: 240,
-      minSize: 180,
+      size: 220,
+      minSize: 170,
       cell: ({ row }) => (
         <div className="font-medium text-foreground text-xs truncate">
           {row.getValue("name")}
@@ -136,8 +180,8 @@ export function ProductsModule() {
     {
       accessorKey: "category",
       header: "Kategori",
-      size: 140,
-      minSize: 110,
+      size: 130,
+      minSize: 100,
       cell: ({ row }) => (
         <span className="text-xs text-muted-foreground truncate block">
           {row.getValue("category")}
@@ -145,44 +189,73 @@ export function ProductsModule() {
       ),
     },
     {
-      accessorKey: "uom",
-      header: "Satuan",
-      size: 80,
-      minSize: 70,
-      cell: ({ row }) => (
-        <span className="text-xs text-muted-foreground font-mono">
-          {row.getValue("uom")}
-        </span>
-      ),
-    },
-    {
       accessorKey: "buyPrice",
-      header: () => <div className="text-right w-full pr-1 font-medium">Harga Beli</div>,
-      size: 110,
-      minSize: 90,
+      header: () => <div className="text-right w-full pr-1 font-medium">Modal</div>,
+      size: 100,
+      minSize: 85,
       cell: ({ row }) => {
         const amount = parseFloat(row.getValue("buyPrice"))
-        const formatted = new Intl.NumberFormat("id-ID", {
-          style: "currency",
-          currency: "IDR",
-          maximumFractionDigits: 0,
-        }).format(amount)
-        return <div className="text-right font-mono text-xs text-muted-foreground pr-1">{formatted}</div>
+        return (
+          <div className="text-right font-mono text-xs text-muted-foreground pr-1">
+            Rp {amount.toLocaleString("id-ID")}
+          </div>
+        )
+      },
+    },
+    {
+      accessorKey: "buyPriceWithPpn",
+      header: () => <div className="text-right w-full pr-1 font-medium">Modal &times; PPN</div>,
+      size: 110,
+      minSize: 95,
+      cell: ({ row }) => {
+        const buy = row.original.buyPrice
+        const val = row.original.buyPriceWithPpn || Math.round(buy * 1.11)
+        return (
+          <div className="text-right font-mono text-xs text-muted-foreground pr-1">
+            Rp {val.toLocaleString("id-ID")}
+          </div>
+        )
       },
     },
     {
       accessorKey: "sellPrice",
-      header: () => <div className="text-right w-full pr-1 font-medium">Harga Jual</div>,
-      size: 120,
-      minSize: 100,
+      header: () => <div className="text-right w-full pr-1 font-medium">Harga Jual (Non-Resep)</div>,
+      size: 150,
+      minSize: 130,
       cell: ({ row }) => {
-        const amount = parseFloat(row.getValue("sellPrice"))
-        const formatted = new Intl.NumberFormat("id-ID", {
-          style: "currency",
-          currency: "IDR",
-          maximumFractionDigits: 0,
-        }).format(amount)
-        return <div className="text-right font-mono text-xs text-foreground font-semibold pr-1">{formatted}</div>
+        const sell = row.original.sellPrice
+        const margin = row.original.marginPercent ?? 30
+        return (
+          <div className="text-right pr-1">
+            <div className="font-mono text-xs text-foreground font-semibold">
+              Rp {sell.toLocaleString("id-ID")}
+            </div>
+            <div className="text-[10px] text-muted-foreground font-mono">
+              Margin {margin}%
+            </div>
+          </div>
+        )
+      },
+    },
+    {
+      accessorKey: "prescriptionPrice",
+      header: () => <div className="text-right w-full pr-1 font-medium">Harga Resep</div>,
+      size: 140,
+      minSize: 120,
+      cell: ({ row }) => {
+        const buyPpn = row.original.buyPriceWithPpn || Math.round(row.original.buyPrice * 1.11)
+        const presc = row.original.prescriptionPrice || Math.round(buyPpn * 1.25)
+        const margin = row.original.marginPrescriptionPercent ?? 25
+        return (
+          <div className="text-right pr-1">
+            <div className="font-mono text-xs text-emerald-700 dark:text-emerald-300 font-semibold">
+              Rp {presc.toLocaleString("id-ID")}
+            </div>
+            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">
+              Margin {margin}%
+            </div>
+          </div>
+        )
       },
     },
     {
@@ -198,8 +271,8 @@ export function ProductsModule() {
           <ArrowUpDown className="ml-1 size-3" />
         </Button>
       ),
-      size: 110,
-      minSize: 90,
+      size: 100,
+      minSize: 85,
       cell: ({ row }) => (
         <span className="font-mono text-xs text-foreground font-medium">
           {row.original.stock} {row.original.uom}
@@ -209,8 +282,8 @@ export function ProductsModule() {
     {
       accessorKey: "status",
       header: "Status Stok",
-      size: 120,
-      minSize: 100,
+      size: 110,
+      minSize: 95,
       cell: ({ row }) => {
         const status = row.getValue("status") as string
         if (status === "available") {
@@ -221,17 +294,6 @@ export function ProductsModule() {
         }
         return <StatusBadge variant="danger">Habis</StatusBadge>
       },
-    },
-    {
-      accessorKey: "location",
-      header: "Rak Gudang",
-      size: 100,
-      minSize: 90,
-      cell: ({ row }) => (
-        <span className="font-mono text-xs text-muted-foreground">
-          {row.getValue("location")}
-        </span>
-      ),
     },
   ]
 
@@ -244,7 +306,7 @@ export function ProductsModule() {
             Katalog Obat & Produk Farmasi
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Kelola master data obat, satuan ukuran, harga beli/jual, dan batas stok minimum.
+            Kelola master data obat, modal PBF, margin non-resep, margin resep dokter, dan stok persediaan.
           </p>
         </div>
 
@@ -287,12 +349,12 @@ export function ProductsModule() {
         />
       </div>
 
-      {/* Add Product SideDrawer */}
+      {/* Add Product SideDrawer dengan Form Margin Resep & Non-Resep */}
       <SideDrawer
         open={isDrawerOpen}
         onOpenChange={setIsDrawerOpen}
         title="Tambah Produk Farmasi Baru"
-        description="Daftarkan entitas obat baru ke master katalog dan tentukan kuantitas stok awal."
+        description="Lengkapi nama produk, modal PBF, formula margin resep & non-resep, serta stok awal obat."
         footer={
           <div className="flex items-center justify-end gap-2 w-full">
             <Button
@@ -314,99 +376,202 @@ export function ProductsModule() {
           </div>
         }
       >
-        <div className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">Nama Produk / Obat *</label>
-            <Input
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              placeholder="Contoh: Paracetamol 500mg Kaplet"
-              className="text-xs h-9"
-            />
-          </div>
+        <div className="space-y-5">
+          {/* Section 1: Identitas Produk */}
+          <div className="space-y-3">
+            <div className="text-xs font-bold text-foreground border-b border-border/60 pb-1.5">
+              1. Identitas Produk Obat
+            </div>
 
-          <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Kode SKU *</label>
+              <label className="text-xs font-semibold text-foreground">
+                Nama Produk / Obat <span className="text-destructive">*</span>
+              </label>
               <Input
-                value={newSku}
-                onChange={(e) => setNewSku(e.target.value)}
-                placeholder="MED-00120"
-                className="text-xs h-9 font-mono"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="Contoh: Paracetamol 500mg Tablet"
+                className="text-xs h-9"
               />
             </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Barcode EAN-13</label>
-              <Input
-                value={newBarcode}
-                onChange={(e) => setNewBarcode(e.target.value)}
-                placeholder="8992345100120"
-                className="text-xs h-9 font-mono"
-              />
-            </div>
-          </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Kategori Obat</label>
-              <FormSelect
-                value={newCategory}
-                onValueChange={(val) => setNewCategory(val)}
-                options={initialCategories
-                  .filter((cat) => cat !== "Semua Kategori")
-                  .map((cat) => ({ value: cat, label: cat }))}
-              />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">
+                  Kode SKU <span className="text-destructive">*</span>
+                </label>
+                <Input
+                  value={newSku}
+                  onChange={(e) => setNewSku(e.target.value)}
+                  placeholder="MED-00125"
+                  className="text-xs h-9 font-mono"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">Barcode EAN-13</label>
+                <Input
+                  value={newBarcode}
+                  onChange={(e) => setNewBarcode(e.target.value)}
+                  placeholder="8992345100125"
+                  className="text-xs h-9 font-mono"
+                />
+              </div>
             </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Satuan (UoM)</label>
-              <Input
-                value={newUom}
-                onChange={(e) => setNewUom(e.target.value)}
-                placeholder="Strip / Botol / Box"
-                className="text-xs h-9 font-mono"
-              />
-            </div>
-          </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Harga Beli PBF (Rp)</label>
-              <Input
-                type="number"
-                value={newBuyPrice}
-                onChange={(e) => setNewBuyPrice(Number(e.target.value))}
-                className="text-xs h-9 font-mono"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Harga Jual Kasir (Rp)</label>
-              <Input
-                type="number"
-                value={newSellPrice}
-                onChange={(e) => setNewSellPrice(Number(e.target.value))}
-                className="text-xs h-9 font-mono"
-              />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">Kategori Obat</label>
+                <FormSelect
+                  value={newCategory}
+                  onValueChange={(val) => setNewCategory(val)}
+                  options={initialCategories
+                    .filter((cat) => cat !== "Semua Kategori")
+                    .map((cat) => ({ value: cat, label: cat }))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">Satuan (UoM)</label>
+                <Input
+                  value={newUom}
+                  onChange={(e) => setNewUom(e.target.value)}
+                  placeholder="Strip / Botol / Box / Tablet"
+                  className="text-xs h-9 font-mono"
+                />
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Stok Awal Fisik</label>
-              <Input
-                type="number"
-                value={newStock}
-                onChange={(e) => setNewStock(Number(e.target.value))}
-                className="text-xs h-9 font-mono"
-              />
+          {/* Section 2: Modal, PPN, dan Formula Margin */}
+          <div className="space-y-3">
+            <div className="text-xs font-bold text-foreground border-b border-border/60 pb-1.5">
+              2. Modal & Perhitungan Margin Apotek
             </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Lokasi Rak Gudang</label>
-              <Input
-                value={newLocation}
-                onChange={(e) => setNewLocation(e.target.value)}
-                placeholder="Rak A-03"
-                className="text-xs h-9 font-mono"
-              />
+
+            {/* Modal & Modal x PPN */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">
+                  Modal / Harga Beli PBF (Rp) <span className="text-destructive">*</span>
+                </label>
+                <Input
+                  type="number"
+                  value={newBuyPrice}
+                  onChange={(e) => handleBuyPriceChange(Number(e.target.value))}
+                  placeholder="10000"
+                  className="text-xs h-9 font-mono"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">
+                  Modal &times; PPN 11% (Rp)
+                </label>
+                <Input
+                  type="number"
+                  value={newBuyPriceWithPpn}
+                  readOnly
+                  className="text-xs h-9 font-mono bg-muted/40 cursor-default"
+                />
+                <p className="text-[10px] text-muted-foreground">
+                  Dihitung otomatis: Modal &times; 1,11
+                </p>
+              </div>
+            </div>
+
+            {/* Margin Non-Resep & Harga Jual Satuan */}
+            <div className="p-3 rounded-lg border border-border bg-slate-50 dark:bg-muted/20 space-y-2.5">
+              <div className="text-xs font-semibold text-foreground flex items-center justify-between">
+                <span>Penjualan Tanpa Resep (Obat Bebas / OTC)</span>
+                <span className="text-[10px] text-muted-foreground">Standar apotek &gt; 25%</span>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[11px] text-muted-foreground">Margin (%)</label>
+                  <div className="relative">
+                    <Input
+                      type="number"
+                      value={newMarginPercent}
+                      onChange={(e) => handleMarginChange(Number(e.target.value))}
+                      className="text-xs h-8 font-mono pr-7"
+                    />
+                    <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">
+                      %
+                    </span>
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] text-muted-foreground">Harga Jual Satuan (Rp)</label>
+                  <Input
+                    type="number"
+                    value={newSellPrice}
+                    onChange={(e) => handleSellPriceChange(Number(e.target.value))}
+                    className="text-xs h-8 font-mono font-semibold"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Margin Resep & Harga Resep */}
+            <div className="p-3 rounded-lg border border-emerald-600/30 bg-emerald-50/30 dark:bg-emerald-950/20 space-y-2.5">
+              <div className="text-xs font-semibold text-emerald-900 dark:text-emerald-200 flex items-center justify-between">
+                <span>Penjualan Dengan Resep Dokter</span>
+                <span className="text-[10px] text-emerald-700 dark:text-emerald-400">Standar apotek 25%</span>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[11px] text-muted-foreground">Margin Resep (%)</label>
+                  <div className="relative">
+                    <Input
+                      type="number"
+                      value={newMarginPrescriptionPercent}
+                      onChange={(e) => handleMarginPrescriptionChange(Number(e.target.value))}
+                      className="text-xs h-8 font-mono pr-7"
+                    />
+                    <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">
+                      %
+                    </span>
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] text-muted-foreground">Harga Resep (Rp)</label>
+                  <Input
+                    type="number"
+                    value={newPrescriptionPrice}
+                    onChange={(e) => handlePrescriptionPriceChange(Number(e.target.value))}
+                    className="text-xs h-8 font-mono font-semibold text-emerald-700 dark:text-emerald-300"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Section 3: Stok Fisik & Lokasi */}
+          <div className="space-y-3">
+            <div className="text-xs font-bold text-foreground border-b border-border/60 pb-1.5">
+              3. Stok Persediaan & Lokasi Rak
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">
+                  Stok Awal Fisik <span className="text-destructive">*</span>
+                </label>
+                <Input
+                  type="number"
+                  value={newStock}
+                  onChange={(e) => setNewStock(Number(e.target.value))}
+                  placeholder="50"
+                  className="text-xs h-9 font-mono"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">Lokasi Rak Gudang</label>
+                <Input
+                  value={newLocation}
+                  onChange={(e) => setNewLocation(e.target.value)}
+                  placeholder="Rak A-03"
+                  className="text-xs h-9 font-mono"
+                />
+              </div>
             </div>
           </div>
         </div>

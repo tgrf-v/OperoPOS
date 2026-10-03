@@ -14,7 +14,7 @@ import { PosProductCatalog } from "./PosProductCatalog"
 import { PosOrdersScreen } from "./PosOrdersScreen"
 import { CustomerSelectModal } from "./CustomerSelectModal"
 import { OrderNoteModal } from "./OrderNoteModal"
-import type { PosRegister, PosOrder, OrderItem } from "./types"
+import type { PosRegister, PosOrder, OrderItem, PricingMode } from "./types"
 import { initialProducts, type Product } from "@/data/mockData"
 
 interface PosTerminalProps {
@@ -42,6 +42,7 @@ export function PosTerminal({
       orderNumber: "2001",
       createdAt: "14:35",
       customerName: "Pelanggan Umum",
+      pricingMode: "non_resep",
       items: [
         {
           product: initialProducts[0],
@@ -63,17 +64,18 @@ export function PosTerminal({
       orderNumber: "2002",
       createdAt: "14:37",
       customerName: "Ibu Siti Aminah",
+      pricingMode: "resep",
       items: [
         {
           product: initialProducts[2] || initialProducts[0],
           qty: 3,
-          unitPrice: initialProducts[2]?.sellPrice || 5000,
-          discountPercent: 5,
+          unitPrice: initialProducts[2]?.prescriptionPrice || 4301,
+          discountPercent: 0,
         },
         {
           product: initialProducts[4] || initialProducts[1],
           qty: 1,
-          unitPrice: initialProducts[4]?.sellPrice || 22000,
+          unitPrice: initialProducts[4]?.prescriptionPrice || 44400,
           discountPercent: 0,
         },
       ],
@@ -84,6 +86,7 @@ export function PosTerminal({
       orderNumber: "2003",
       createdAt: "15:01",
       customerName: "Bpk. Bambang Sutrisno",
+      pricingMode: "non_resep",
       items: [
         {
           product: initialProducts[3] || initialProducts[0],
@@ -129,6 +132,7 @@ export function PosTerminal({
       orderNumber: nextNumber,
       createdAt: "Hari Ini",
       customerName: "Pelanggan Umum",
+      pricingMode: "non_resep",
       items: [],
       selectedItemIndex: 0,
     }
@@ -146,6 +150,7 @@ export function PosTerminal({
           orderNumber: "2001",
           createdAt: "Hari Ini",
           customerName: "Pelanggan Umum",
+          pricingMode: "non_resep",
           items: [],
           selectedItemIndex: 0,
         }
@@ -158,6 +163,30 @@ export function PosTerminal({
       }
       return filtered
     })
+  }
+
+  // Actions: Switch Pricing Mode (Tanpa Resep vs Dengan Resep)
+  const handleTogglePricingMode = (mode: PricingMode) => {
+    setOrders((prev) =>
+      prev.map((order) => {
+        if (order.id !== activeOrderId) return order
+        const updatedItems = order.items.map((item) => {
+          const newUnitPrice =
+            mode === "resep"
+              ? item.product.prescriptionPrice || item.product.sellPrice
+              : item.product.sellPrice
+          return {
+            ...item,
+            unitPrice: newUnitPrice,
+          }
+        })
+        return {
+          ...order,
+          pricingMode: mode,
+          items: updatedItems,
+        }
+      })
+    )
   }
 
   // Actions: Add Product to Cart
@@ -182,10 +211,16 @@ export function PosTerminal({
           }
         }
 
+        const mode = order.pricingMode || "non_resep"
+        const appliedPrice =
+          mode === "resep"
+            ? product.prescriptionPrice || product.sellPrice
+            : product.sellPrice
+
         const newItem: OrderItem = {
           product,
           qty: 1,
-          unitPrice: product.sellPrice,
+          unitPrice: appliedPrice,
           discountPercent: 0,
         }
 
@@ -315,6 +350,7 @@ export function PosTerminal({
                 )
               )
             }
+            onTogglePricingMode={handleTogglePricingMode}
             onUpdateQty={handleUpdateQty}
             onUpdateDiscount={handleUpdateDiscount}
             onRemoveItem={handleRemoveItem}
@@ -331,6 +367,7 @@ export function PosTerminal({
           <PosProductCatalog
             searchQuery={searchQuery}
             selectedCategory={selectedCategory}
+            pricingMode={activeOrder.pricingMode || "non_resep"}
             cartItems={activeOrder.items}
             onSelectCategory={setSelectedCategory}
             onAddToCart={handleAddToCart}
@@ -541,6 +578,10 @@ export function PosTerminal({
           </div>
           <KeyValueRow label="No. Struk" value={lastReceiptNumber} isMono />
           <KeyValueRow label="Pelanggan" value={activeOrder.customerName} />
+          <KeyValueRow
+            label="Jenis Transaksi"
+            value={activeOrder.pricingMode === "resep" ? "Dengan Resep Dokter" : "Non-Resep (Reguler)"}
+          />
           <KeyValueRow label="Metode" value={paymentMethod.toUpperCase()} />
           <KeyValueRow label="Total" value={`Rp ${total.toLocaleString("id-ID")}`} isMono isTotal />
           {paymentMethod === "cash" && (

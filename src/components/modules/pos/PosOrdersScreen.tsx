@@ -160,10 +160,19 @@ export function PosOrdersScreen({
                       Rp {orderTotal.toLocaleString("id-ID")}
                     </div>
 
-                    {/* Status Pill */}
-                    <div className="w-28 shrink-0">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-muted text-foreground border border-border">
+                    {/* Status & Jenis Tarif */}
+                    <div className="w-32 shrink-0 flex flex-col items-start gap-1">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-muted text-foreground border border-border">
                         Berlangsung
+                      </span>
+                      <span
+                        className={`text-[10px] font-semibold ${
+                          order.pricingMode === "resep"
+                            ? "text-emerald-700 dark:text-emerald-400"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        {order.pricingMode === "resep" ? "Dengan Resep" : "Non-Resep"}
                       </span>
                     </div>
 
@@ -205,10 +214,18 @@ export function PosOrdersScreen({
       <div className="w-full lg:w-[380px] xl:w-[420px] flex flex-col border-t lg:border-t-0 bg-card shrink-0 select-none overflow-hidden">
         {/* Header Rincian */}
         <div className="p-3 border-b border-border bg-muted/20 flex items-center justify-between">
-          <div className="text-xs font-semibold text-foreground">
-            Rincian Pesanan #{currentSelected?.orderNumber}
+          <div>
+            <div className="text-xs font-semibold text-foreground">
+              Rincian Pesanan #{currentSelected?.orderNumber}
+            </div>
+            <div className="text-[11px] text-muted-foreground mt-0.5">
+              Tarif:{" "}
+              <span className={currentSelected?.pricingMode === "resep" ? "text-emerald-600 font-semibold" : "font-medium"}>
+                {currentSelected?.pricingMode === "resep" ? "Dengan Resep (25%)" : "Non-Resep (Reguler)"}
+              </span>
+            </div>
           </div>
-          <div className="text-[11px] text-muted-foreground">
+          <div className="text-[11px] text-muted-foreground font-medium">
             {currentSelected?.customerName}
           </div>
         </div>

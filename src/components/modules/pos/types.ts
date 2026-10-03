@@ -33,12 +33,16 @@ export interface OrderItem {
   unitPrice: number
 }
 
+export type PricingMode = "non_resep" | "resep"
+
 export interface PosOrder {
   id: string
   orderNumber: string
   createdAt: string
   customerName: string
+  pricingMode?: PricingMode
   note?: string
   items: OrderItem[]
   selectedItemIndex?: number
 }
+

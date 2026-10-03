@@ -1,10 +1,11 @@
-import { Pill, Plus } from "lucide-react"
+import { Pill, Plus, FileSignature } from "lucide-react"
 import { initialProducts, type Product } from "@/data/mockData"
-import type { OrderItem } from "./types"
+import type { OrderItem, PricingMode } from "./types"
 
 interface PosProductCatalogProps {
   searchQuery: string
   selectedCategory: string
+  pricingMode?: PricingMode
   cartItems?: OrderItem[]
   onSelectCategory: (category: string) => void
   onAddToCart: (product: Product) => void
@@ -23,6 +24,7 @@ const categories = [
 export function PosProductCatalog({
   searchQuery,
   selectedCategory,
+  pricingMode = "non_resep",
   cartItems = [],
   onSelectCategory,
   onAddToCart,
@@ -48,7 +50,20 @@ export function PosProductCatalog({
   })
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-slate-50 dark:bg-muted/10 p-3 gap-3">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-slate-50 dark:bg-muted/10 p-3 gap-2.5">
+      {/* Banner Indikator Mode Resep jika aktif */}
+      {pricingMode === "resep" && (
+        <div className="px-3 py-1.5 rounded-lg bg-emerald-600/10 border border-emerald-600/30 text-emerald-800 dark:text-emerald-300 text-xs flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-1.5 font-semibold">
+            <FileSignature className="size-3.5 text-emerald-600" />
+            <span>Mode Resep Dokter Aktif</span>
+          </div>
+          <span className="text-[11px] opacity-90 font-medium">
+            Katalog menampilkan harga resep (margin 25%)
+          </span>
+        </div>
+      )}
+
       {/* Top Categories Bar tanpa icon, clean and responsive */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 shrink-0 scrollbar-none">
         {categories.map((cat) => {
@@ -87,6 +102,10 @@ export function PosProductCatalog({
             {filteredProducts.map((p) => {
               const isOutOfStock = p.stock <= 0
               const qtyInCart = qtyMap.get(p.id) || 0
+              const displayPrice =
+                pricingMode === "resep"
+                  ? p.prescriptionPrice || p.sellPrice
+                  : p.sellPrice
 
               return (
                 <button
@@ -134,9 +153,16 @@ export function PosProductCatalog({
                     </div>
 
                     <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-border/40">
-                      <span className="text-xs font-mono font-bold text-foreground">
-                        Rp {p.sellPrice.toLocaleString("id-ID")}
-                      </span>
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-xs font-mono font-bold text-foreground">
+                          Rp {displayPrice.toLocaleString("id-ID")}
+                        </span>
+                        {pricingMode === "resep" && (
+                          <span className="text-[9px] font-semibold text-emerald-600">
+                            Resep
+                          </span>
+                        )}
+                      </div>
 
                       {/* Tombol aksi / Angka Kuantitas dinamis saat produk sudah dipilih */}
                       {qtyInCart > 0 ? (

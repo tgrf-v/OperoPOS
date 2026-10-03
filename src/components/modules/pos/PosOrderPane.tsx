@@ -2,6 +2,7 @@ import * as React from "react"
 import {
   Users,
   FileText,
+  FileSignature,
   MoreVertical,
   Trash2,
   Delete,
@@ -16,7 +17,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import type { PosOrder } from "./types"
+import type { PosOrder, PricingMode } from "./types"
 
 interface PosOrderPaneProps {
   order: PosOrder
@@ -29,6 +30,7 @@ interface PosOrderPaneProps {
   onOpenCustomerModal: () => void
   onOpenNoteModal: () => void
   onProceedPayment: () => void
+  onTogglePricingMode?: (mode: PricingMode) => void
 }
 
 type NumpadMode = "qty" | "disc" | "price"
@@ -44,8 +46,10 @@ export function PosOrderPane({
   onOpenCustomerModal,
   onOpenNoteModal,
   onProceedPayment,
+  onTogglePricingMode,
 }: PosOrderPaneProps) {
   const [numpadMode, setNumpadMode] = React.useState<NumpadMode>("qty")
+  const currentPricingMode = order.pricingMode || "non_resep"
 
   // Calculations
   const subtotal = order.items.reduce((sum, item) => {
@@ -98,6 +102,33 @@ export function PosOrderPane({
 
   return (
     <div className="w-full lg:w-[420px] xl:w-[460px] flex flex-col h-full border-r border-border bg-card shrink-0 select-none overflow-hidden">
+      {/* 0. Selector Jenis Pembelian Apotek: Non-Resep vs Resep */}
+      <div className="p-2 border-b border-border bg-muted/20 flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          onClick={() => onTogglePricingMode?.("non_resep")}
+          className={`flex-1 h-8 px-2 rounded-md text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            currentPricingMode === "non_resep"
+              ? "bg-background text-foreground shadow-xs border border-border"
+              : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+          }`}
+        >
+          <span>Tanpa Resep (Reguler)</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onTogglePricingMode?.("resep")}
+          className={`flex-1 h-8 px-2 rounded-md text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            currentPricingMode === "resep"
+              ? "bg-emerald-600 text-white shadow-xs font-bold"
+              : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+          }`}
+        >
+          <FileSignature className="size-3.5" />
+          <span>Dengan Resep</span>
+        </button>
+      </div>
+
       {/* 1. Order Lines Cart Area */}
       <div className="flex-1 overflow-y-auto p-3 space-y-1">
         {order.items.length === 0 ? (
@@ -135,6 +166,11 @@ export function PosOrderPane({
                       {item.qty} {item.product.uom} &times; Rp{" "}
                       {item.unitPrice.toLocaleString("id-ID")}
                     </span>
+                    {currentPricingMode === "resep" && (
+                      <span className="text-[9px] px-1 py-0.2 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold font-sans">
+                        Resep
+                      </span>
+                    )}
                     {item.discountPercent > 0 && (
                       <span className="text-destructive font-semibold">
                         Diskon {item.discountPercent}%
@@ -171,8 +207,13 @@ export function PosOrderPane({
             <strong>Catatan:</strong> {order.note}
           </div>
         )}
-        <div className="flex justify-between text-muted-foreground text-[11px]">
-          <span>Subtotal: Rp {subtotal.toLocaleString("id-ID")}</span>
+        <div className="flex justify-between items-center text-muted-foreground text-[11px]">
+          <span className="flex items-center gap-1">
+            Tarif:{" "}
+            <strong className={currentPricingMode === "resep" ? "text-emerald-600 font-medium" : "text-foreground font-medium"}>
+              {currentPricingMode === "resep" ? "Dengan Resep (25%)" : "Tanpa Resep (Reguler)"}
+            </strong>
+          </span>
           <span>PPN (11%): Rp {ppn.toLocaleString("id-ID")}</span>
         </div>
         <div className="flex justify-between text-sm font-bold text-foreground">
