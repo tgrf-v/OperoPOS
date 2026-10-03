@@ -12,6 +12,8 @@ import {
   MapPin,
   Clock,
   FileText,
+  Camera,
+  Trash2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -36,9 +38,18 @@ export function EmployeeFormPage({
   onBack,
 }: EmployeeFormPageProps) {
   const isEditing = !!employee
+  const fileInputRef = React.useRef<HTMLInputElement>(null)
 
-  // Form states
+  // Primary Card States: Photo, Name, Email, Phone
+  const [photo, setPhoto] = React.useState(employee?.photo || "")
   const [name, setName] = React.useState(employee?.name || "")
+  const [email, setEmail] = React.useState(employee?.email || "")
+  const [phone, setPhone] = React.useState(employee?.phone || "")
+  const [status, setStatus] = React.useState<"active" | "on_leave">(
+    employee?.status || "active"
+  )
+
+  // Tab 1: Work & Legality States
   const [employeeCode, setEmployeeCode] = React.useState(
     employee?.employeeCode || `EMP-${String(allEmployees.length + 1).padStart(3, "0")}`
   )
@@ -57,7 +68,7 @@ export function EmployeeFormPage({
     employee?.shiftType || "fleksibel"
   )
 
-  // Security & POS states
+  // Tab 2: Security & POS States
   const [role, setRole] = React.useState<"admin" | "pharmacist" | "cashier" | "warehouse">(
     employee?.role || "pharmacist"
   )
@@ -72,15 +83,10 @@ export function EmployeeFormPage({
     employee?.permissions?.canOpenCashDrawer ?? true
   )
 
-  // Personal & Contact states
-  const [email, setEmail] = React.useState(employee?.email || "")
-  const [phone, setPhone] = React.useState(employee?.phone || "")
+  // Tab 3: Personal & Contact States
   const [address, setAddress] = React.useState(employee?.address || "")
   const [emergencyContact, setEmergencyContact] = React.useState(
     employee?.emergencyContact || ""
-  )
-  const [status, setStatus] = React.useState<"active" | "on_leave">(
-    employee?.status || "active"
   )
 
   // PIN modal state
@@ -119,13 +125,32 @@ export function EmployeeFormPage({
   ]
 
   const getInitials = (fullName: string) => {
-    if (!fullName) return "OP"
+    if (!fullName) return "ST"
     const cleaned = fullName.replace(/^(apt\.|dr\.|drg\.)\s*/i, "")
     const parts = cleaned.trim().split(" ")
     if (parts.length >= 2) {
       return (parts[0][0] + parts[1][0]).toUpperCase()
     }
     return parts[0].substring(0, 2).toUpperCase()
+  }
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      const reader = new FileReader()
+      reader.onload = () => {
+        setPhoto(reader.result as string)
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
+  const handleRemovePhoto = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    setPhoto("")
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ""
+    }
   }
 
   const handleSave = () => {
@@ -149,6 +174,7 @@ export function EmployeeFormPage({
       pin,
       role,
       status,
+      photo,
       straSipa,
       joinDate,
       shiftType: shiftType as "pagi" | "siang" | "malam" | "fleksibel",
@@ -225,71 +251,120 @@ export function EmployeeFormPage({
         </div>
       </div>
 
-      {/* Primary Identity Card */}
+      {/* Primary Identity Card: Foto, Nama, Email, Nomor Telepon */}
       <div className="bg-card border border-border rounded-lg p-5 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
-          <div className="flex items-start gap-4 flex-1">
-            <div className="size-16 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground font-bold text-lg select-none shrink-0">
-              {getInitials(name)}
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+          <div className="flex flex-col sm:flex-row items-start gap-5 flex-1 w-full">
+            {/* Foto Karyawan & Upload Action */}
+            <div className="flex flex-col items-center gap-2 shrink-0">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handlePhotoChange}
+                className="hidden"
+              />
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                className="size-24 rounded-lg bg-muted border border-border flex items-center justify-center relative overflow-hidden group cursor-pointer hover:border-foreground/40 transition-colors select-none"
+                title="Pilih foto profil staf"
+              >
+                {photo ? (
+                  <img
+                    src={photo}
+                    alt={name || "Staf"}
+                    className="size-full object-cover rounded-lg"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center justify-center gap-1 text-muted-foreground">
+                    <User className="size-8" />
+                    <span className="text-[10px] font-semibold font-mono">
+                      {getInitials(name)}
+                    </span>
+                  </div>
+                )}
+
+                {/* Hover overlay */}
+                <div className="absolute inset-0 bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 text-[10px] font-medium p-1 text-center">
+                  <Camera className="size-4" />
+                  <span>{photo ? "Ganti Foto" : "Unggah Foto"}</span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="h-6 px-2 text-[10px] gap-1 border-border"
+                >
+                  <Camera className="size-3" />
+                  <span>{photo ? "Ganti" : "Pilih Foto"}</span>
+                </Button>
+                {photo && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleRemovePhoto}
+                    className="h-6 px-1.5 text-[10px] text-destructive hover:bg-destructive/10"
+                    title="Hapus foto profil"
+                  >
+                    <Trash2 className="size-3" />
+                  </Button>
+                )}
+              </div>
             </div>
 
-            <div className="flex-1 space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="space-y-1 sm:col-span-2">
-                  <label className="text-xs font-semibold text-foreground">
-                    Nama Lengkap & Gelar Staf *
-                  </label>
-                  <Input
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Contoh: apt. Nurul Aini, S.Farm"
-                    className="h-9 text-xs font-medium"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-foreground">
-                    NIP / Kode Karyawan *
-                  </label>
-                  <Input
-                    value={employeeCode}
-                    onChange={(e) => setEmployeeCode(e.target.value)}
-                    placeholder="EMP-001"
-                    className="h-9 text-xs font-mono font-semibold"
-                  />
-                </div>
+            {/* Input Form: Nama Karyawan, Email, Nomor Telepon */}
+            <div className="flex-1 w-full space-y-3">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-foreground">
+                  Nama Lengkap & Gelar Staf *
+                </label>
+                <Input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Contoh: apt. Nurul Aini, S.Farm"
+                  className="h-9 text-xs font-medium"
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-foreground">
-                    Posisi Jabatan *
+                  <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                    <Mail className="size-3.5 text-muted-foreground" />
+                    Email Karyawan *
                   </label>
                   <Input
-                    value={jobTitle}
-                    onChange={(e) => setJobTitle(e.target.value)}
-                    placeholder="Apoteker Pengelola Apotek (APA)"
-                    className="h-8 text-xs"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="nama@operopos.id"
+                    className="h-9 text-xs"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-foreground">
-                    Departemen
+                  <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                    <Phone className="size-3.5 text-muted-foreground" />
+                    Nomor Telepon / WhatsApp *
                   </label>
-                  <FormSelect
-                    value={department}
-                    onValueChange={setDepartment}
-                    options={departmentOptions}
-                    className="h-8 text-xs"
+                  <Input
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="0812-3456-7890"
+                    className="h-9 text-xs font-mono"
                   />
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="flex md:flex-col items-center md:items-end justify-between md:justify-start gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-border">
-            <div className="flex items-center gap-2 bg-muted/40 border border-border rounded-lg p-2.5">
+          {/* Sisi Kanan: Status Staf & Shortcut PIN */}
+          <div className="flex lg:flex-col items-center lg:items-end justify-between lg:justify-start gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-border shrink-0">
+            <div className="flex items-center gap-2.5 bg-muted/40 border border-border rounded-lg p-2.5">
               <div className="text-right">
                 <div className="text-xs font-semibold text-foreground">
                   Status Staf
@@ -307,6 +382,7 @@ export function EmployeeFormPage({
             </div>
 
             <Button
+              type="button"
               variant="outline"
               size="sm"
               onClick={() => {
@@ -335,13 +411,51 @@ export function EmployeeFormPage({
           </TabsTrigger>
           <TabsTrigger value="personal-contact" className="text-xs gap-1.5 px-3 py-1.5">
             <User className="size-3.5" />
-            <span>Kontak & Data Pribadi</span>
+            <span>Data Pribadi & Alamat</span>
           </TabsTrigger>
         </TabsList>
 
-        {/* Tab 1: Info Pekerjaan & Legalitas */}
+        {/* Tab 1: Info Pekerjaan & Legalitas (Jabatan, Departemen, NIP, Atasan, Shift, Legalitas) */}
         <TabsContent value="job-info" className="mt-4">
           <div className="bg-card border border-border rounded-lg p-5 shadow-xs space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">
+                  Posisi Jabatan *
+                </label>
+                <Input
+                  value={jobTitle}
+                  onChange={(e) => setJobTitle(e.target.value)}
+                  placeholder="Tenaga Teknis Kefarmasian"
+                  className="h-9 text-xs"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">
+                  Departemen *
+                </label>
+                <FormSelect
+                  value={department}
+                  onValueChange={setDepartment}
+                  options={departmentOptions}
+                  className="h-9 text-xs"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">
+                  NIP / Kode Karyawan *
+                </label>
+                <Input
+                  value={employeeCode}
+                  onChange={(e) => setEmployeeCode(e.target.value)}
+                  placeholder="EMP-001"
+                  className="h-9 text-xs font-mono font-semibold"
+                />
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
@@ -432,6 +546,7 @@ export function EmployeeFormPage({
                     className="h-9 text-xs font-mono tracking-widest font-bold"
                   />
                   <Button
+                    type="button"
                     variant="outline"
                     size="sm"
                     onClick={() => {
@@ -501,37 +616,9 @@ export function EmployeeFormPage({
           </div>
         </TabsContent>
 
-        {/* Tab 3: Kontak & Data Pribadi */}
+        {/* Tab 3: Data Pribadi & Alamat */}
         <TabsContent value="personal-contact" className="mt-4">
           <div className="bg-card border border-border rounded-lg p-5 shadow-xs space-y-5">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                  <Mail className="size-3.5 text-muted-foreground" />
-                  Email Kantor Resmi
-                </label>
-                <Input
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="staf@operopos.id"
-                  className="h-9 text-xs"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                  <Phone className="size-3.5 text-muted-foreground" />
-                  Nomor Telepon / WhatsApp
-                </label>
-                <Input
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="0812-3456-7890"
-                  className="h-9 text-xs font-mono"
-                />
-              </div>
-            </div>
-
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">

@@ -7,6 +7,7 @@ export interface EmployeePermissions {
 }
 
 export interface ExtendedEmployee extends Employee {
+  photo?: string
   straSipa?: string
   joinDate?: string
   shiftType?: "pagi" | "siang" | "malam" | "fleksibel"
