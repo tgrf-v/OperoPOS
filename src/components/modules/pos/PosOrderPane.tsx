@@ -6,8 +6,6 @@ import {
   MoreVertical,
   Trash2,
   Delete,
-  Percent,
-  Hash,
   Coins,
   ArrowRight,
 } from "lucide-react"
@@ -25,6 +23,7 @@ interface PosOrderPaneProps {
   onSelectItem: (index: number) => void
   onUpdateQty: (itemIndex: number, newQty: number) => void
   onUpdateDiscount: (itemIndex: number, discountPercent: number) => void
+  onUpdatePrice?: (itemIndex: number, newPrice: number) => void
   onRemoveItem: (itemIndex: number) => void
   onClearOrder: () => void
   onOpenCustomerModal: () => void
@@ -41,6 +40,7 @@ export function PosOrderPane({
   onSelectItem,
   onUpdateQty,
   onUpdateDiscount,
+  onUpdatePrice,
   onRemoveItem,
   onClearOrder,
   onOpenCustomerModal,
@@ -79,11 +79,18 @@ export function PosOrderPane({
         const str = String(activeItem.discountPercent)
         const next = str.length > 1 ? Number(str.slice(0, -1)) : 0
         onUpdateDiscount(selectedItemIndex, next)
+      } else if (numpadMode === "price") {
+        const str = String(activeItem.unitPrice)
+        const next = str.length > 1 ? Number(str.slice(0, -1)) : 0
+        onUpdatePrice?.(selectedItemIndex, next)
       }
       return
     }
 
     if (key === "+/-") {
+      if (numpadMode === "qty") {
+        onUpdateQty(selectedItemIndex, Math.max(1, activeItem.qty === 1 ? 1 : activeItem.qty))
+      }
       return
     }
 
@@ -97,6 +104,10 @@ export function PosOrderPane({
       const currentStr = activeItem.discountPercent === 0 ? "" : String(activeItem.discountPercent)
       const nextVal = Math.min(100, Number(`${currentStr}${key}`))
       onUpdateDiscount(selectedItemIndex, nextVal)
+    } else if (numpadMode === "price") {
+      const currentStr = activeItem.unitPrice === 0 ? "" : String(activeItem.unitPrice)
+      const nextVal = Number(`${currentStr}${key}`)
+      onUpdatePrice?.(selectedItemIndex, nextVal)
     }
   }
 
@@ -273,118 +284,155 @@ export function PosOrderPane({
         </DropdownMenu>
       </div>
 
-      {/* 4. Odoo Numpad & Big Payment CTA Button */}
-      <div className="p-2 border-t border-border bg-muted/30 grid grid-cols-4 gap-1.5">
-        {/* Left 3 columns: Digits & Numpad Mode Buttons */}
-        <div className="col-span-3 grid grid-cols-3 gap-1">
-          {/* Row 1 */}
-          {["1", "2", "3"].map((digit) => (
-            <button
-              type="button"
-              key={digit}
-              onClick={() => handleKeyClick(digit)}
-              className="h-9 rounded-md border border-border bg-background hover:bg-muted text-xs font-mono font-bold text-foreground transition-colors"
-            >
-              {digit}
-            </button>
-          ))}
+      {/* 4. Odoo Keypad Grid 4x4 & Tombol Besar Pembayaran di Bawah */}
+      <div className="p-2 border-t border-border bg-muted/20 space-y-1.5">
+        {/* Grid 4 Kolom: 1 2 3 Jml / 4 5 6 % / 7 8 9 Harga / +/- 0 , ⌫ */}
+        <div className="grid grid-cols-4 gap-1">
+          {/* Row 1: 1, 2, 3, Jml */}
+          <button
+            type="button"
+            onClick={() => handleKeyClick("1")}
+            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+          >
+            1
+          </button>
+          <button
+            type="button"
+            onClick={() => handleKeyClick("2")}
+            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+          >
+            2
+          </button>
+          <button
+            type="button"
+            onClick={() => handleKeyClick("3")}
+            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+          >
+            3
+          </button>
+          <button
+            type="button"
+            onClick={() => setNumpadMode("qty")}
+            className={`h-10 rounded-md border text-xs font-semibold transition-colors cursor-pointer ${
+              numpadMode === "qty"
+                ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 font-bold shadow-2xs"
+                : "border-border bg-card hover:bg-muted text-foreground"
+            }`}
+          >
+            Jml
+          </button>
 
-          {/* Row 2 */}
-          {["4", "5", "6"].map((digit) => (
-            <button
-              type="button"
-              key={digit}
-              onClick={() => handleKeyClick(digit)}
-              className="h-9 rounded-md border border-border bg-background hover:bg-muted text-xs font-mono font-bold text-foreground transition-colors"
-            >
-              {digit}
-            </button>
-          ))}
+          {/* Row 2: 4, 5, 6, % */}
+          <button
+            type="button"
+            onClick={() => handleKeyClick("4")}
+            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+          >
+            4
+          </button>
+          <button
+            type="button"
+            onClick={() => handleKeyClick("5")}
+            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+          >
+            5
+          </button>
+          <button
+            type="button"
+            onClick={() => handleKeyClick("6")}
+            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+          >
+            6
+          </button>
+          <button
+            type="button"
+            onClick={() => setNumpadMode("disc")}
+            className={`h-10 rounded-md border text-xs font-semibold transition-colors cursor-pointer ${
+              numpadMode === "disc"
+                ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 font-bold shadow-2xs"
+                : "border-border bg-card hover:bg-muted text-foreground"
+            }`}
+          >
+            %
+          </button>
 
-          {/* Row 3 */}
-          {["7", "8", "9"].map((digit) => (
-            <button
-              type="button"
-              key={digit}
-              onClick={() => handleKeyClick(digit)}
-              className="h-9 rounded-md border border-border bg-background hover:bg-muted text-xs font-mono font-bold text-foreground transition-colors"
-            >
-              {digit}
-            </button>
-          ))}
+          {/* Row 3: 7, 8, 9, Harga */}
+          <button
+            type="button"
+            onClick={() => handleKeyClick("7")}
+            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+          >
+            7
+          </button>
+          <button
+            type="button"
+            onClick={() => handleKeyClick("8")}
+            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+          >
+            8
+          </button>
+          <button
+            type="button"
+            onClick={() => handleKeyClick("9")}
+            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
+          >
+            9
+          </button>
+          <button
+            type="button"
+            onClick={() => setNumpadMode("price")}
+            className={`h-10 rounded-md border text-xs font-semibold transition-colors cursor-pointer ${
+              numpadMode === "price"
+                ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 font-bold shadow-2xs"
+                : "border-border bg-card hover:bg-muted text-foreground"
+            }`}
+          >
+            Harga
+          </button>
 
-          {/* Row 4 */}
+          {/* Row 4: +/-, 0, ,, ⌫ */}
           <button
             type="button"
             onClick={() => handleKeyClick("+/-")}
-            className="h-9 rounded-md border border-border bg-background hover:bg-muted text-xs font-mono font-semibold text-muted-foreground transition-colors"
+            className="h-10 rounded-md border border-amber-200/90 dark:border-amber-900/60 bg-amber-100/70 dark:bg-amber-950/40 hover:bg-amber-200/70 dark:hover:bg-amber-900/60 text-xs font-mono font-bold text-amber-900 dark:text-amber-200 transition-colors cursor-pointer"
           >
             +/-
           </button>
           <button
             type="button"
             onClick={() => handleKeyClick("0")}
-            className="h-9 rounded-md border border-border bg-background hover:bg-muted text-xs font-mono font-bold text-foreground transition-colors"
+            className="h-10 rounded-md border border-border bg-card hover:bg-muted text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
           >
             0
           </button>
           <button
             type="button"
             onClick={() => handleKeyClick(".")}
-            className="h-9 rounded-md border border-border bg-background hover:bg-muted text-xs font-mono font-bold text-foreground transition-colors"
+            className="h-10 rounded-md border border-orange-200/70 dark:border-orange-950/50 bg-orange-50/70 dark:bg-orange-950/20 hover:bg-orange-100/70 dark:hover:bg-orange-900/30 text-sm font-mono font-bold text-foreground transition-colors cursor-pointer"
           >
-            .
+            ,
           </button>
-        </div>
-
-        {/* Right 1 column: Mode selectors (Qty, Disc, Price) & Backspace */}
-        <div className="flex flex-col gap-1">
-          <button
-            type="button"
-            onClick={() => setNumpadMode("qty")}
-            className={`h-9 rounded-md border text-xs font-semibold transition-colors flex items-center justify-center gap-1 ${
-              numpadMode === "qty"
-                ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900"
-                : "border-border bg-background hover:bg-muted text-muted-foreground"
-            }`}
-          >
-            <Hash className="size-3" />
-            <span>Qty</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setNumpadMode("disc")}
-            className={`h-9 rounded-md border text-xs font-semibold transition-colors flex items-center justify-center gap-1 ${
-              numpadMode === "disc"
-                ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900"
-                : "border-border bg-background hover:bg-muted text-muted-foreground"
-            }`}
-          >
-            <Percent className="size-3" />
-            <span>Disc</span>
-          </button>
-
           <button
             type="button"
             onClick={() => handleKeyClick("backspace")}
-            className="h-9 rounded-md border border-border bg-background hover:bg-destructive/10 hover:text-destructive text-muted-foreground flex items-center justify-center transition-colors"
+            className="h-10 rounded-md border border-rose-200/90 dark:border-rose-900/60 bg-rose-100/80 dark:bg-rose-950/50 hover:bg-rose-200/80 dark:hover:bg-rose-900/60 text-rose-800 dark:text-rose-200 flex items-center justify-center transition-colors cursor-pointer"
             title="Hapus / Backspace"
           >
             <Delete className="size-4" />
           </button>
-
-          <button
-            type="button"
-            disabled={order.items.length === 0}
-            onClick={onProceedPayment}
-            className="h-9 rounded-md bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs shadow-xs flex items-center justify-center gap-1 transition-colors"
-            title="Lanjut ke Pembayaran"
-          >
-            <span>Bayar</span>
-            <ArrowRight className="size-3" />
-          </button>
         </div>
+
+        {/* Tombol Besar Pembayaran di Bawah Numpad ala Odoo */}
+        <button
+          type="button"
+          disabled={order.items.length === 0}
+          onClick={onProceedPayment}
+          className="w-full h-11 rounded-md bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-sm shadow-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          title="Lanjut ke Pembayaran"
+        >
+          <span>Pembayaran</span>
+          <ArrowRight className="size-4" />
+        </button>
       </div>
     </div>
   )

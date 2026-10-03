@@ -265,6 +265,18 @@ export function PosTerminal({
     )
   }
 
+  // Update Unit Price
+  const handleUpdatePrice = (itemIndex: number, newPrice: number) => {
+    setOrders((prev) =>
+      prev.map((order) => {
+        if (order.id !== activeOrderId) return order
+        const updated = [...order.items]
+        updated[itemIndex] = { ...updated[itemIndex], unitPrice: Math.max(0, newPrice) }
+        return { ...order, items: updated }
+      })
+    )
+  }
+
   // Remove Item
   const handleRemoveItem = (itemIndex: number) => {
     setOrders((prev) =>
@@ -353,6 +365,7 @@ export function PosTerminal({
             onTogglePricingMode={handleTogglePricingMode}
             onUpdateQty={handleUpdateQty}
             onUpdateDiscount={handleUpdateDiscount}
+            onUpdatePrice={handleUpdatePrice}
             onRemoveItem={handleRemoveItem}
             onClearOrder={handleClearOrder}
             onOpenCustomerModal={() => setIsCustomerModalOpen(true)}
