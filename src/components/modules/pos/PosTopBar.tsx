@@ -1,3 +1,4 @@
+import * as React from "react"
 import {
   Search,
   Barcode,
@@ -8,14 +9,6 @@ import {
   Store,
   User,
 } from "lucide-react"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-  DropdownMenuLabel,
-} from "@/components/ui/dropdown-menu"
 import type { PosOrder, PosRegister } from "./types"
 
 interface PosTopBarProps {
@@ -41,20 +34,38 @@ export function PosTopBar({
   onBackToDashboard,
   onCloseSession,
 }: PosTopBarProps) {
+  const [isMenuOpen, setIsMenuOpen] = React.useState(false)
+  const menuRef = React.useRef<HTMLDivElement>(null)
+
+  // Close dropdown when clicking outside
+  React.useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsMenuOpen(false)
+      }
+    }
+    if (isMenuOpen) {
+      document.addEventListener("mousedown", handleClickOutside)
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [isMenuOpen])
+
   const cashierInitial = register.responsibleName
     .split(" ")
     .map((n) => n[0])
     .filter(Boolean)[0] || "A"
 
   return (
-    <header className="h-12 border-b border-border bg-card px-3 flex items-center justify-between gap-3 shrink-0 select-none">
+    <header className="h-12 border-b border-border bg-card px-3 flex items-center justify-between gap-3 shrink-0 select-none relative z-50">
       {/* Left Navigation: Daftar, Orders Tabs, + Add Order */}
       <div className="flex items-center gap-2 overflow-x-auto scrollbar-none">
         {/* Tombol Daftar */}
         <button
           type="button"
           onClick={onBackToDashboard}
-          className="h-8 px-3 rounded-md border border-border bg-muted/60 hover:bg-muted text-xs font-semibold text-foreground transition-colors flex items-center gap-1.5 shrink-0"
+          className="h-8 px-3 rounded-md border border-border bg-muted/60 hover:bg-muted text-xs font-semibold text-foreground transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
         >
           <span>Daftar</span>
         </button>
@@ -68,7 +79,7 @@ export function PosTopBar({
         <button
           type="button"
           onClick={onNewOrder}
-          className="size-8 rounded-md border border-border hover:bg-muted text-foreground flex items-center justify-center shrink-0 transition-colors"
+          className="size-8 rounded-md border border-border hover:bg-muted text-foreground flex items-center justify-center shrink-0 transition-colors cursor-pointer"
           title="Tambah Antrean Order Baru"
           aria-label="Tambah Antrean Order Baru"
         >
@@ -84,7 +95,7 @@ export function PosTopBar({
                 type="button"
                 key={order.id}
                 onClick={() => onSelectOrder(order.id)}
-                className={`h-8 px-3 rounded-md text-xs font-mono font-semibold transition-all shrink-0 flex items-center gap-1.5 border ${
+                className={`h-8 px-3 rounded-md text-xs font-mono font-semibold transition-all shrink-0 flex items-center gap-1.5 border cursor-pointer ${
                   isActive
                     ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-slate-900 dark:border-slate-100 shadow-xs"
                     : "bg-muted/40 hover:bg-muted text-muted-foreground border-border"
@@ -125,7 +136,7 @@ export function PosTopBar({
         {/* Barcode scanner icon button */}
         <button
           type="button"
-          className="size-8 rounded-md border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors"
+          className="size-8 rounded-md border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
           title="Pemindai Barcode Aktif"
           aria-label="Pemindai Barcode"
         >
@@ -141,43 +152,63 @@ export function PosTopBar({
         </div>
 
         {/* Garis 3 Hamburger Dropdown Menu (Menu Odoo POS) */}
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <button
-                type="button"
-                className="size-8 rounded-md border border-border hover:bg-muted text-foreground flex items-center justify-center transition-colors"
-                aria-label="Menu Opsi POS"
-              />
-            }
+        <div className="relative" ref={menuRef}>
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+            className={`size-8 rounded-md border transition-colors flex items-center justify-center cursor-pointer ${
+              isMenuOpen
+                ? "bg-muted border-foreground/40 text-foreground"
+                : "border-border hover:bg-muted text-foreground"
+            }`}
+            aria-label="Menu Opsi POS"
+            title="Menu Opsi POS"
           >
             <Menu className="size-4" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuLabel className="text-xs">
-              <div className="flex items-center gap-2">
-                <Store className="size-3.5 text-emerald-600" />
-                <span className="font-semibold truncate">{register.name}</span>
+          </button>
+
+          {/* Dropdown Popup Menu */}
+          {isMenuOpen && (
+            <div className="absolute right-0 top-full mt-1.5 w-60 rounded-lg bg-popover p-1.5 text-popover-foreground shadow-lg border border-border z-[100] animate-in fade-in-0 zoom-in-95">
+              <div className="px-2.5 py-2 border-b border-border/60 mb-1">
+                <div className="flex items-center gap-2">
+                  <Store className="size-3.5 text-emerald-600" />
+                  <span className="font-semibold text-xs text-foreground truncate">
+                    {register.name}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-0.5">
+                  <User className="size-3" />
+                  <span className="truncate">{register.responsibleName}</span>
+                </div>
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-0.5">
-                <User className="size-3" />
-                <span className="truncate">{register.responsibleName}</span>
-              </div>
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onBackToDashboard} className="cursor-pointer">
-              <ArrowLeft className="size-4 mr-2" />
-              <span>Kembali ke Dashboard Kasir</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={onCloseSession}
-              className="cursor-pointer text-destructive focus:text-destructive"
-            >
-              <LogOut className="size-4 mr-2" />
-              <span>Tutup Sesi POS</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false)
+                  onBackToDashboard()
+                }}
+                className="w-full flex items-center gap-2 px-2.5 py-2 text-xs rounded-md text-foreground hover:bg-muted cursor-pointer transition-colors text-left"
+              >
+                <ArrowLeft className="size-4 text-muted-foreground" />
+                <span className="font-medium">Kembali ke Dashboard Kasir</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false)
+                  onCloseSession()
+                }}
+                className="w-full flex items-center gap-2 px-2.5 py-2 text-xs rounded-md text-destructive hover:bg-destructive/10 cursor-pointer transition-colors text-left"
+              >
+                <LogOut className="size-4 text-destructive" />
+                <span className="font-medium">Tutup Sesi POS</span>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   )
