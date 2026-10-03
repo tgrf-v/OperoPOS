@@ -1,12 +1,4 @@
 import * as React from "react"
-import {
-  Banknote,
-  QrCode,
-  CreditCard,
-  CheckCircle2,
-} from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { ActionModal, KeyValueRow } from "@/components/common"
 import { PosTopBar } from "./PosTopBar"
 import { PosOrderPane } from "./PosOrderPane"
@@ -14,6 +6,7 @@ import { PosProductCatalog } from "./PosProductCatalog"
 import { PosOrdersScreen } from "./PosOrdersScreen"
 import { CustomerSelectModal } from "./CustomerSelectModal"
 import { OrderNoteModal } from "./OrderNoteModal"
+import { PosPaymentModal, type PaymentMethod } from "./PosPaymentModal"
 import type { PosRegister, PosOrder, OrderItem, PricingMode } from "./types"
 import { initialProducts, type Product } from "@/data/mockData"
 
@@ -111,7 +104,7 @@ export function PosTerminal({
   const [isReceiptOpen, setIsReceiptOpen] = React.useState(false)
 
   // Payment states
-  const [paymentMethod, setPaymentMethod] = React.useState<"cash" | "qris" | "debit">("cash")
+  const [paymentMethod, setPaymentMethod] = React.useState<PaymentMethod>("cash")
   const [cashTendered, setCashTendered] = React.useState<number>(50000)
   const [lastReceiptNumber, setLastReceiptNumber] = React.useState("")
 
@@ -416,162 +409,20 @@ export function PosTerminal({
         onSaveNote={handleSaveNote}
       />
 
-      {/* Modal Pembayaran Transaksi */}
-      <ActionModal
+      {/* Modal Pembayaran Transaksi Berukuran Besar */}
+      <PosPaymentModal
         open={isPaymentOpen}
         onOpenChange={setIsPaymentOpen}
-        title="Pembayaran Transaksi POS Kasir"
-        description="Pilih metode pembayaran dan verifikasi nominal uang yang diterima dari pelanggan."
-        footer={
-          <div className="flex justify-end gap-2 w-full">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setIsPaymentOpen(false)}
-            >
-              Batal
-            </Button>
-            <Button
-              type="button"
-              variant="default"
-              size="sm"
-              disabled={paymentMethod === "cash" && cashTendered < total}
-              onClick={handleCompleteTransaction}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-xs"
-            >
-              <CheckCircle2 className="size-4 mr-1.5" />
-              Selesaikan Transaksi
-            </Button>
-          </div>
-        }
-      >
-        <div className="space-y-4 pt-1">
-          {/* Payment Method Selector */}
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              onClick={() => setPaymentMethod("cash")}
-              className={`p-2.5 rounded-lg border text-xs font-semibold flex flex-col items-center gap-1.5 transition-colors ${
-                paymentMethod === "cash"
-                  ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 shadow-xs"
-                  : "border-border text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              <Banknote className="size-4" />
-              <span>Tunai (Cash)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setPaymentMethod("qris")}
-              className={`p-2.5 rounded-lg border text-xs font-semibold flex flex-col items-center gap-1.5 transition-colors ${
-                paymentMethod === "qris"
-                  ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 shadow-xs"
-                  : "border-border text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              <QrCode className="size-4" />
-              <span>QRIS</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setPaymentMethod("debit")}
-              className={`p-2.5 rounded-lg border text-xs font-semibold flex flex-col items-center gap-1.5 transition-colors ${
-                paymentMethod === "debit"
-                  ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 shadow-xs"
-                  : "border-border text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              <CreditCard className="size-4" />
-              <span>Kartu Debit</span>
-            </button>
-          </div>
-
-          {/* Cash Inputs & Change Calculation */}
-          {paymentMethod === "cash" && (
-            <div className="space-y-3 p-3 rounded-lg border border-border bg-muted/20 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Uang Diterima:</span>
-                <div className="flex items-center gap-1">
-                  <span className="text-muted-foreground font-mono">Rp</span>
-                  <Input
-                    type="number"
-                    value={cashTendered}
-                    onChange={(e) => setCashTendered(Number(e.target.value))}
-                    className="w-32 h-8 font-mono text-right text-xs"
-                  />
-                </div>
-              </div>
-
-              {/* Quick Cash Buttons */}
-              <div className="flex items-center gap-1.5">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setCashTendered(total)}
-                  className="h-7 text-[11px] px-2 flex-1"
-                >
-                  Uang Pas
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setCashTendered(50000)}
-                  className="h-7 text-[11px] px-2 flex-1 font-mono"
-                >
-                  Rp 50k
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setCashTendered(100000)}
-                  className="h-7 text-[11px] px-2 flex-1 font-mono"
-                >
-                  Rp 100k
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setCashTendered(200000)}
-                  className="h-7 text-[11px] px-2 flex-1 font-mono"
-                >
-                  Rp 200k
-                </Button>
-              </div>
-
-              <div className="flex justify-between items-center pt-2 border-t border-border/60">
-                <span className="font-semibold text-foreground">Kembalian:</span>
-                <span className="font-mono text-sm font-bold text-foreground">
-                  Rp {changeDue.toLocaleString("id-ID")}
-                </span>
-              </div>
-            </div>
-          )}
-
-          {paymentMethod === "qris" && (
-            <div className="flex flex-col items-center justify-center p-4 border border-border rounded-lg bg-muted/10 text-center">
-              <QrCode className="size-20 text-foreground mb-2" />
-              <p className="text-xs font-medium">Pindai Kode QRIS OperoPOS</p>
-              <p className="text-[11px] text-muted-foreground mt-0.5 font-mono">
-                Total: Rp {total.toLocaleString("id-ID")}
-              </p>
-            </div>
-          )}
-
-          {paymentMethod === "debit" && (
-            <div className="p-3 border border-border rounded-lg bg-muted/10 text-xs space-y-1.5">
-              <p className="font-medium text-foreground">Terminal EDC Bank:</p>
-              <p className="text-muted-foreground text-[11px]">
-                Gesek kartu dan masukkan nominal Rp {total.toLocaleString("id-ID")} pada mesin EDC.
-              </p>
-            </div>
-          )}
-        </div>
-      </ActionModal>
+        total={total}
+        customerName={activeOrder.customerName}
+        orderNumber={activeOrder.orderNumber}
+        pricingMode={activeOrder.pricingMode}
+        paymentMethod={paymentMethod}
+        onPaymentMethodChange={setPaymentMethod}
+        cashTendered={cashTendered}
+        onCashTenderedChange={setCashTendered}
+        onComplete={handleCompleteTransaction}
+      />
 
       {/* Modal Struk Selesai Transaksi */}
       <ActionModal
@@ -595,7 +446,10 @@ export function PosTerminal({
             label="Jenis Transaksi"
             value={activeOrder.pricingMode === "resep" ? "Dengan Resep Dokter" : "Non-Resep (Reguler)"}
           />
-          <KeyValueRow label="Metode" value={paymentMethod.toUpperCase()} />
+          <KeyValueRow
+            label="Metode"
+            value={paymentMethod === "cash" ? "TUNAI" : paymentMethod === "qris" ? "QRIS" : "KARTU"}
+          />
           <KeyValueRow label="Total" value={`Rp ${total.toLocaleString("id-ID")}`} isMono isTotal />
           {paymentMethod === "cash" && (
             <KeyValueRow label="Kembalian" value={`Rp ${changeDue.toLocaleString("id-ID")}`} isMono />
