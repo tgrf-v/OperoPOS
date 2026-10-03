@@ -6,7 +6,6 @@ import {
   KeyRound,
   GitFork,
   Users,
-  SquarePen,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -136,7 +135,7 @@ export function EmployeesModule() {
       cell: ({ row }) => (
         <button
           onClick={() => handleOpenEditForm(row.original)}
-          className="font-semibold text-foreground text-xs truncate text-left hover:underline hover:text-emerald-700 transition-colors"
+          className="font-semibold text-foreground text-xs truncate text-left hover:underline hover:text-emerald-700 transition-colors cursor-pointer"
         >
           {row.getValue("name")}
         </button>
@@ -208,23 +207,6 @@ export function EmployeesModule() {
           </StatusBadge>
         )
       },
-    },
-    {
-      id: "actions",
-      header: "Aksi",
-      size: 90,
-      minSize: 80,
-      cell: ({ row }) => (
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => handleOpenEditForm(row.original)}
-          className="h-6 px-2 text-[11px] gap-1 text-muted-foreground hover:text-foreground"
-        >
-          <SquarePen className="size-3" />
-          <span>Detail</span>
-        </Button>
-      ),
     },
   ]
 
