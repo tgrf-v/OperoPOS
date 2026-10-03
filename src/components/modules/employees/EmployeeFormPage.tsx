@@ -251,11 +251,12 @@ export function EmployeeFormPage({
         </div>
       </div>
 
-      {/* Primary Identity Card: Foto, Nama, Email, Nomor Telepon */}
-      <div className="bg-card border border-border rounded-lg p-5 shadow-xs">
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
-          <div className="flex flex-col sm:flex-row items-start gap-5 flex-1 w-full">
-            {/* Foto Karyawan & Upload Action */}
+      {/* Unified Odoo-Style Form Sheet Card */}
+      <div className="bg-card border border-border rounded-lg p-6 sm:p-8 shadow-xs space-y-6">
+        {/* Top Header Section: Foto, Nama, Email, Phone, Status, PIN */}
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 pb-2">
+          <div className="flex flex-col sm:flex-row items-start gap-6 flex-1 w-full">
+            {/* Foto Karyawan Box */}
             <div className="relative shrink-0">
               <input
                 ref={fileInputRef}
@@ -266,7 +267,7 @@ export function EmployeeFormPage({
               />
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="size-32 rounded-lg bg-muted border border-border flex items-center justify-center relative overflow-hidden group cursor-pointer hover:border-foreground/40 transition-colors select-none"
+                className="size-28 sm:size-32 rounded-lg bg-muted border border-border flex items-center justify-center relative overflow-hidden group cursor-pointer hover:border-foreground/40 transition-colors select-none"
                 title="Klik untuk memilih atau mengubah foto profil staf"
               >
                 {photo ? (
@@ -304,7 +305,7 @@ export function EmployeeFormPage({
               </div>
             </div>
 
-            {/* Input Form: Nama Karyawan, Email, Nomor Telepon */}
+            {/* Nama & Kontak Cepat (Email & Phone) */}
             <div className="flex-1 w-full space-y-3">
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-foreground">
@@ -314,11 +315,11 @@ export function EmployeeFormPage({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Contoh: apt. Nurul Aini, S.Farm"
-                  className="h-9 text-xs font-medium"
+                  className="h-10 text-sm font-semibold"
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-0.5">
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                     <Mail className="size-3.5 text-muted-foreground" />
@@ -383,29 +384,39 @@ export function EmployeeFormPage({
             </Button>
           </div>
         </div>
-      </div>
 
-      {/* Detailed Form Tabs */}
-      <Tabs defaultValue="job-info" className="w-full">
-        <TabsList className="bg-muted/80 p-1 rounded-lg border border-border w-full sm:w-auto justify-start">
-          <TabsTrigger value="job-info" className="text-xs gap-1.5 px-3 py-1.5">
-            <Briefcase className="size-3.5" />
-            <span>Informasi Pekerjaan</span>
-          </TabsTrigger>
-          <TabsTrigger value="security-pos" className="text-xs gap-1.5 px-3 py-1.5">
-            <ShieldCheck className="size-3.5" />
-            <span>Akses & Keamanan POS</span>
-          </TabsTrigger>
-          <TabsTrigger value="personal-contact" className="text-xs gap-1.5 px-3 py-1.5">
-            <User className="size-3.5" />
-            <span>Data Pribadi & Alamat</span>
-          </TabsTrigger>
-        </TabsList>
+        {/* Integrated Tabs Section inside the Sheet */}
+        <Tabs defaultValue="job-info" className="w-full pt-2">
+          <TabsList
+            variant="line"
+            className="w-full justify-start border-b border-border rounded-none bg-transparent p-0 h-auto gap-6 sm:gap-8 pb-px"
+          >
+            <TabsTrigger
+              value="job-info"
+              className="text-xs font-semibold px-1 py-2.5 gap-2 cursor-pointer data-active:text-foreground text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <Briefcase className="size-3.5" />
+              <span>Informasi Pekerjaan</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="security-pos"
+              className="text-xs font-semibold px-1 py-2.5 gap-2 cursor-pointer data-active:text-foreground text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <ShieldCheck className="size-3.5" />
+              <span>Akses & Keamanan POS</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="personal-contact"
+              className="text-xs font-semibold px-1 py-2.5 gap-2 cursor-pointer data-active:text-foreground text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <User className="size-3.5" />
+              <span>Data Pribadi & Alamat</span>
+            </TabsTrigger>
+          </TabsList>
 
-        {/* Tab 1: Info Pekerjaan & Legalitas (Jabatan, Departemen, NIP, Atasan, Shift, Legalitas) */}
-        <TabsContent value="job-info" className="mt-4">
-          <div className="bg-card border border-border rounded-lg p-5 shadow-xs space-y-5">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Tab 1: Info Pekerjaan & Legalitas */}
+          <TabsContent value="job-info" className="pt-6 space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground">
                   Posisi Jabatan *
@@ -443,7 +454,7 @@ export function EmployeeFormPage({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                   <Building2 className="size-3.5 text-muted-foreground" />
@@ -471,7 +482,7 @@ export function EmployeeFormPage({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                   <FileText className="size-3.5 text-muted-foreground" />
@@ -498,13 +509,11 @@ export function EmployeeFormPage({
                 />
               </div>
             </div>
-          </div>
-        </TabsContent>
+          </TabsContent>
 
-        {/* Tab 2: Akses & Keamanan POS */}
-        <TabsContent value="security-pos" className="mt-4">
-          <div className="bg-card border border-border rounded-lg p-5 shadow-xs space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Tab 2: Akses & Keamanan POS */}
+          <TabsContent value="security-pos" className="pt-6 space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground">
                   Peran & Hak Akses POS *
@@ -548,19 +557,19 @@ export function EmployeeFormPage({
               </div>
             </div>
 
-            <div className="border-t border-border pt-4 space-y-3">
+            <div className="border-t border-border pt-5 space-y-3">
               <h3 className="text-xs font-bold text-foreground">
                 Izin Khusus Otorisasi Kasir POS
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="p-3 rounded-lg border border-border bg-muted/20 flex items-start justify-between gap-3">
+                <div className="p-3.5 rounded-lg border border-border bg-muted/20 flex items-start justify-between gap-3">
                   <div>
                     <div className="text-xs font-semibold text-foreground">
                       Void Transaksi
                     </div>
                     <div className="text-[11px] text-muted-foreground mt-0.5">
-                      Izin membatalkan transaksi atau menghapus item dari nota berjalan
+                      Izin membatalkan transaksi atau menghapus item nota
                     </div>
                   </div>
                   <Switch
@@ -569,13 +578,13 @@ export function EmployeeFormPage({
                   />
                 </div>
 
-                <div className="p-3 rounded-lg border border-border bg-muted/20 flex items-start justify-between gap-3">
+                <div className="p-3.5 rounded-lg border border-border bg-muted/20 flex items-start justify-between gap-3">
                   <div>
                     <div className="text-xs font-semibold text-foreground">
                       Diskon Manual
                     </div>
                     <div className="text-[11px] text-muted-foreground mt-0.5">
-                      Izin memberikan potongan harga manual per item transaksi
+                      Izin memberikan potongan harga per item transaksi
                     </div>
                   </div>
                   <Switch
@@ -584,13 +593,13 @@ export function EmployeeFormPage({
                   />
                 </div>
 
-                <div className="p-3 rounded-lg border border-border bg-muted/20 flex items-start justify-between gap-3">
+                <div className="p-3.5 rounded-lg border border-border bg-muted/20 flex items-start justify-between gap-3">
                   <div>
                     <div className="text-xs font-semibold text-foreground">
                       Buka Cash Drawer
                     </div>
                     <div className="text-[11px] text-muted-foreground mt-0.5">
-                      Izin membuka laci kasir manual tanpa melakukan pembayaran
+                      Izin membuka laci kasir tanpa transaksi belanja
                     </div>
                   </div>
                   <Switch
@@ -600,13 +609,11 @@ export function EmployeeFormPage({
                 </div>
               </div>
             </div>
-          </div>
-        </TabsContent>
+          </TabsContent>
 
-        {/* Tab 3: Data Pribadi & Alamat */}
-        <TabsContent value="personal-contact" className="mt-4">
-          <div className="bg-card border border-border rounded-lg p-5 shadow-xs space-y-5">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Tab 3: Data Pribadi & Alamat */}
+          <TabsContent value="personal-contact" className="pt-6 space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                   <Phone className="size-3.5 text-muted-foreground" />
@@ -634,9 +641,9 @@ export function EmployeeFormPage({
                 />
               </div>
             </div>
-          </div>
-        </TabsContent>
-      </Tabs>
+          </TabsContent>
+        </Tabs>
+      </div>
 
       {/* Modal Pengaturan PIN Cepat */}
       <ActionModal
