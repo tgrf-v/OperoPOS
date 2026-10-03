@@ -98,7 +98,7 @@ export function PosProductCatalog({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
             {filteredProducts.map((p) => {
               const isOutOfStock = p.stock <= 0
               const qtyInCart = qtyMap.get(p.id) || 0
@@ -113,7 +113,7 @@ export function PosProductCatalog({
                   key={p.id}
                   disabled={isOutOfStock}
                   onClick={() => !isOutOfStock && onAddToCart(p)}
-                  className={`group relative rounded-lg border bg-card text-left flex flex-row items-stretch overflow-hidden transition-all shadow-2xs hover:shadow-xs active:scale-[0.98] select-none ${
+                  className={`group relative rounded-lg border bg-card text-left flex flex-col justify-between p-3 overflow-hidden transition-all shadow-2xs hover:shadow-xs active:scale-[0.98] select-none ${
                     isOutOfStock
                       ? "opacity-60 cursor-not-allowed border-border bg-muted/20"
                       : qtyInCart > 0
@@ -121,75 +121,62 @@ export function PosProductCatalog({
                       : "border-border hover:border-emerald-600/60 cursor-pointer"
                   }`}
                 >
-                  {/* Gambar / Visual di sebelah kiri */}
-                  <div className="w-24 sm:w-28 shrink-0 bg-slate-100 dark:bg-muted/30 flex items-center justify-center p-2 relative border-r border-border/50">
-                    <div className="size-12 rounded-full bg-card border border-border flex items-center justify-center text-slate-700 dark:text-slate-300 shadow-2xs group-hover:scale-105 transition-transform">
-                      <Pill className="size-6 text-emerald-600" />
-                    </div>
-
-                    {/* Badge stok obat di pojok kiri atas gambar */}
-                    <span
-                      className={`absolute top-1.5 left-1.5 text-[8px] font-mono px-1 py-0.2 rounded font-semibold ${
-                        p.stock > 10
-                          ? "bg-card/90 text-foreground border border-border"
-                          : p.stock > 0
-                          ? "bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-200 border border-amber-300"
-                          : "bg-destructive text-white"
-                      }`}
-                    >
-                      {p.stock > 0 ? `${p.stock} ${p.uom}` : "Habis"}
-                    </span>
-                  </div>
-
-                  {/* Data produk di sebelah kanan */}
-                  <div className="p-2.5 flex-1 flex flex-col justify-between min-w-0">
-                    <div>
-                      <h4 className="text-xs font-semibold text-foreground line-clamp-2 leading-tight">
+                  {/* Bagian Atas: Nama Produk & Badge Stok Fisik */}
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <h4 className="text-xs font-semibold text-foreground line-clamp-2 leading-tight flex-1">
                         {p.name}
                       </h4>
-                      <p className="text-[10px] text-muted-foreground mt-0.5 truncate">
-                        {p.category} &bull; {p.sku}
-                      </p>
+                      <span
+                        className={`shrink-0 text-[9px] font-mono px-1.5 py-0.5 rounded font-semibold ${
+                          p.stock > 10
+                            ? "bg-muted text-foreground border border-border"
+                            : p.stock > 0
+                            ? "bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-900"
+                            : "bg-destructive/15 text-destructive border border-destructive/30"
+                        }`}
+                      >
+                        {p.stock > 0 ? `${p.stock} ${p.uom}` : "Habis"}
+                      </span>
                     </div>
 
-                    <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-border/40">
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="text-xs font-mono font-bold text-foreground">
-                          Rp {displayPrice.toLocaleString("id-ID")}
-                        </span>
-                        {pricingMode === "resep" && (
-                          <span className="text-[9px] font-semibold text-emerald-600">
-                            Resep
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Tombol aksi / Angka Kuantitas dinamis saat produk sudah dipilih */}
-                      {qtyInCart > 0 ? (
-                        <div
-                          className="min-w-6 h-6 px-1.5 rounded-md bg-emerald-600 text-white font-mono font-bold text-xs flex items-center justify-center shadow-xs"
-                          title={`${qtyInCart} item dalam keranjang (klik untuk tambah)`}
-                        >
-                          {qtyInCart}
-                        </div>
-                      ) : (
-                        <div className="size-6 rounded-md bg-muted text-muted-foreground flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                          <Plus className="size-3.5" />
-                        </div>
-                      )}
-                    </div>
+                    <p className="text-[10px] text-muted-foreground mt-1 truncate">
+                      {p.category} &bull; {p.sku}
+                    </p>
                   </div>
 
-                  {/* Garis aksen samping */}
-                  <div
-                    className={`w-1 shrink-0 ${
-                      qtyInCart > 0
-                        ? "bg-emerald-600"
-                        : isOutOfStock
-                        ? "bg-muted"
-                        : "bg-transparent group-hover:bg-emerald-600"
-                    }`}
-                  />
+                  {/* Bagian Bawah: Harga & Aksi Kuantitas */}
+                  <div className="flex items-center justify-between mt-3 pt-2 border-t border-border/40">
+                    <div className="flex items-baseline gap-1.5 min-w-0">
+                      <span className="text-xs font-mono font-bold text-foreground truncate">
+                        Rp {displayPrice.toLocaleString("id-ID")}
+                      </span>
+                      {pricingMode === "resep" && (
+                        <span className="text-[9px] font-semibold text-emerald-600 shrink-0">
+                          Resep
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Tombol aksi / Angka Kuantitas dinamis saat produk sudah dipilih */}
+                    {qtyInCart > 0 ? (
+                      <div
+                        className="min-w-6 h-6 px-1.5 rounded-md bg-emerald-600 text-white font-mono font-bold text-xs flex items-center justify-center shadow-xs shrink-0"
+                        title={`${qtyInCart} item dalam keranjang (klik untuk tambah)`}
+                      >
+                        {qtyInCart}
+                      </div>
+                    ) : (
+                      <div className="size-6 rounded-md bg-muted text-muted-foreground flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors shrink-0">
+                        <Plus className="size-3.5" />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Garis aksen bawah saat dipilih */}
+                  {qtyInCart > 0 && (
+                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-600" />
+                  )}
                 </button>
               )
             })}
