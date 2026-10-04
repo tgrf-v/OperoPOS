@@ -73,8 +73,8 @@ function OpenSessionForm({ register, onConfirmOpen, onClose }: FormContentProps)
           <label className="text-xs font-semibold text-foreground">
             Saldo Kas Awal / Modal di Laci (Rp)
           </label>
-          <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono text-muted-foreground">
+          <div className="relative flex items-center">
+            <span className="absolute left-3.5 text-base font-mono font-bold text-muted-foreground select-none">
               Rp
             </span>
             <Input
@@ -82,7 +82,7 @@ function OpenSessionForm({ register, onConfirmOpen, onClose }: FormContentProps)
               value={openingBalance}
               onChange={(e) => setOpeningBalance(Number(e.target.value))}
               placeholder="200000"
-              className="h-9 text-xs pl-9 font-mono"
+              className="h-11 sm:h-12 pl-12 pr-3.5 text-base sm:text-lg md:text-lg font-mono font-bold border-border"
             />
           </div>
           <p className="text-[11px] text-muted-foreground">
@@ -95,16 +95,16 @@ function OpenSessionForm({ register, onConfirmOpen, onClose }: FormContentProps)
         <button
           type="button"
           onClick={onClose}
-          className="px-3 py-1.5 text-xs font-medium rounded-md border border-border bg-background hover:bg-muted text-foreground transition-colors"
+          className="h-10 px-4 text-xs sm:text-sm font-semibold rounded-lg border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
         >
           Batal
         </button>
         <button
           type="button"
           onClick={handleOpen}
-          className="px-3 py-1.5 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center gap-1.5 transition-colors"
+          className="h-10 px-4 text-xs sm:text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
         >
-          <Play className="size-3.5" />
+          <Play className="size-4" />
           <span>Buka Sesi & Mulai Menjual</span>
         </button>
       </div>
@@ -125,7 +125,6 @@ export function OpenSessionModal({
       open={open}
       onOpenChange={onOpenChange}
       title={`Buka Sesi - ${register.name}`}
-      description="Verifikasi saldo kas fisik di laci kasir sebelum memulai sesi penjualan."
       footer={null}
     >
       <OpenSessionForm

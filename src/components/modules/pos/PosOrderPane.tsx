@@ -228,9 +228,9 @@ export function PosOrderPane({
           </span>
           <span>PPN (11%): Rp {ppn.toLocaleString("id-ID")}</span>
         </div>
-        <div className="flex justify-between items-center pt-1 border-t border-border/40">
-          <span className="text-sm font-bold text-foreground">Total Tagihan:</span>
-          <span className="text-xl font-mono font-bold text-emerald-600 dark:text-emerald-400">
+        <div className="flex justify-between items-center pt-1.5 border-t border-border/40">
+          <span className="text-sm sm:text-base font-bold text-foreground">Total Tagihan:</span>
+          <span className="text-2xl sm:text-3xl font-mono font-bold text-emerald-600 dark:text-emerald-400">
             Rp {total.toLocaleString("id-ID")}
           </span>
         </div>

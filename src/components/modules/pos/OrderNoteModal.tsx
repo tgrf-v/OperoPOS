@@ -32,7 +32,7 @@ function NoteForm({ initialNote, onSaveNote, onClose }: NoteFormProps) {
           onChange={(e) => setNote(e.target.value)}
           placeholder="Contoh: Aturan minum 3x1 setelah makan, resep dr. Hendra..."
           rows={4}
-          className="text-xs resize-none"
+          className="text-sm md:text-sm resize-none p-3 rounded-lg"
         />
       </div>
 
@@ -40,16 +40,16 @@ function NoteForm({ initialNote, onSaveNote, onClose }: NoteFormProps) {
         <button
           type="button"
           onClick={onClose}
-          className="px-3 py-1.5 text-xs font-medium rounded-md border border-border bg-background hover:bg-muted text-foreground transition-colors"
+          className="h-10 px-4 text-xs sm:text-sm font-semibold rounded-lg border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
         >
           Batal
         </button>
         <button
           type="button"
           onClick={handleSave}
-          className="px-3 py-1.5 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center gap-1.5 transition-colors"
+          className="h-10 px-4 text-xs sm:text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
         >
-          <FileText className="size-3.5" />
+          <FileText className="size-4" />
           <span>Simpan Catatan</span>
         </button>
       </div>
@@ -68,7 +68,6 @@ export function OrderNoteModal({
       open={open}
       onOpenChange={onOpenChange}
       title="Catatan Pesanan Kasir"
-      description="Tambahkan catatan khusus seperti instruksi konsumsi obat atau rincian resep."
       footer={null}
     >
       <NoteForm

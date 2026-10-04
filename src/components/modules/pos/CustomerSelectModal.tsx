@@ -41,7 +41,6 @@ export function CustomerSelectModal({
       open={open}
       onOpenChange={onOpenChange}
       title="Pilih Pelanggan"
-      description="Pilih atau cari kontak pelanggan untuk transaksi resep atau faktur ini."
       footer={null}
     >
       <div className="space-y-3 pt-1">
@@ -49,10 +48,10 @@ export function CustomerSelectModal({
           placeholder="Cari nama pelanggan atau nomor telepon..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="h-9 text-xs"
+          className="h-11 px-3 text-sm md:text-sm"
         />
 
-        <div className="max-h-60 overflow-y-auto space-y-1 pr-1">
+        <div className="max-h-80 overflow-y-auto space-y-1.5 pr-1">
           {filtered.map((cust) => {
             const isSelected = cust.name === currentCustomer
             return (
@@ -60,24 +59,24 @@ export function CustomerSelectModal({
                 type="button"
                 key={cust.id}
                 onClick={() => handleChoose(cust.name)}
-                className={`w-full flex items-center justify-between p-2.5 rounded-lg border text-left transition-colors text-xs ${
+                className={`w-full flex items-center justify-between p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
                   isSelected
-                    ? "border-emerald-600 bg-emerald-50/60 dark:bg-emerald-950/20 text-foreground"
+                    ? "border-emerald-600 bg-emerald-50/60 dark:bg-emerald-950/20 text-foreground shadow-2xs"
                     : "border-border hover:bg-muted text-foreground"
                 }`}
               >
                 <div>
-                  <div className="font-semibold text-foreground flex items-center gap-1.5">
-                    <Users className="size-3.5 text-muted-foreground" />
+                  <div className="font-bold text-sm sm:text-base text-foreground flex items-center gap-2">
+                    <Users className="size-4 text-muted-foreground" />
                     <span>{cust.name}</span>
                   </div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                  <div className="text-xs text-muted-foreground mt-1 font-mono">
                     {cust.type} &bull; {cust.phone}
                   </div>
                 </div>
 
                 {isSelected && (
-                  <Check className="size-4 text-emerald-600 shrink-0" />
+                  <Check className="size-5 text-emerald-600 shrink-0" />
                 )}
               </button>
             )

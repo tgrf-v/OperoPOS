@@ -131,7 +131,7 @@ export function PosOrdersScreen({
                   <div
                     key={order.id}
                     onClick={() => onSelectOrder(order.id)}
-                    className={`px-4 py-3 flex items-center justify-between gap-4 cursor-pointer transition-colors text-xs select-none ${
+                    className={`px-4 py-3.5 flex items-center justify-between gap-4 cursor-pointer transition-colors text-xs sm:text-sm select-none ${
                       isSelected
                         ? "bg-slate-100 dark:bg-muted/40 font-medium"
                         : "hover:bg-muted/20"
@@ -147,16 +147,16 @@ export function PosOrdersScreen({
 
                     {/* Nomor Order */}
                     <div className="w-36 shrink-0 leading-tight">
-                      <div className="font-mono font-bold text-foreground">
+                      <div className="font-mono font-bold text-foreground text-sm sm:text-base">
                         {order.orderNumber}
                       </div>
-                      <div className="text-[11px] text-muted-foreground font-mono mt-0.5">
+                      <div className="text-xs text-muted-foreground font-mono mt-0.5">
                         POS-{order.orderNumber}
                       </div>
                     </div>
 
                     {/* Total Tagihan */}
-                    <div className="flex-1 font-mono font-bold text-foreground text-sm">
+                    <div className="flex-1 font-mono font-bold text-foreground text-sm sm:text-base">
                       Rp {orderTotal.toLocaleString("id-ID")}
                     </div>
 
@@ -177,14 +177,14 @@ export function PosOrdersScreen({
                     </div>
 
                     {/* Action Buttons */}
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation()
                           onSelectOrder(order.id)
                         }}
-                        className="size-7 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors"
+                        className="size-8 rounded-lg border border-border/60 hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
                         title="Rincian Order"
                       >
                         <Info className="size-4" />
@@ -196,7 +196,7 @@ export function PosOrdersScreen({
                           e.stopPropagation()
                           onDeleteOrder(order.id)
                         }}
-                        className="size-7 rounded-md hover:bg-destructive/10 text-muted-foreground hover:text-destructive flex items-center justify-center transition-colors"
+                        className="size-8 rounded-lg border border-border/60 hover:bg-destructive/10 text-muted-foreground hover:text-destructive flex items-center justify-center transition-colors cursor-pointer"
                         title="Hapus Order"
                       >
                         <Trash2 className="size-4" />
