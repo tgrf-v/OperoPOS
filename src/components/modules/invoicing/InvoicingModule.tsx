@@ -17,6 +17,7 @@ import {
 } from "@/components/common"
 import { cn } from "@/lib/utils"
 import { initialInvoices, type Invoice } from "@/data/mockData"
+import { invoicingService } from "@/services/invoicingService"
 
 export function InvoicingModule() {
   const [invoices, setInvoices] = React.useState<Invoice[]>(initialInvoices)
@@ -25,6 +26,21 @@ export function InvoicingModule() {
   const [isPaymentModalOpen, setIsPaymentModalOpen] = React.useState(false)
   const [paymentAmount, setPaymentAmount] = React.useState<number>(0)
   const [paymentMethod, setPaymentMethod] = React.useState("BCA - 2063001122")
+
+  // Ambil faktur dari Supabase
+  React.useEffect(() => {
+    async function loadInvoices() {
+      try {
+        const data = await invoicingService.getInvoices()
+        if (data && data.length > 0) {
+          setInvoices(data)
+        }
+      } catch (err) {
+        console.error("Gagal memuat faktur dari Supabase:", err)
+      }
+    }
+    loadInvoices()
+  }, [])
 
   const filteredInvoices = invoices.filter((inv) => {
     if (invoiceType === "customer") return inv.type === "customer_invoice"
@@ -41,8 +57,14 @@ export function InvoicingModule() {
     .filter((inv) => inv.type === "vendor_bill" && inv.status !== "paid")
     .reduce((sum, inv) => sum + (inv.totalAmount - inv.paidAmount), 0)
 
-  const handleRegisterPayment = () => {
+  const handleRegisterPayment = async () => {
     if (!selectedInvoice) return
+
+    const success = await invoicingService.registerPayment(
+      selectedInvoice.id,
+      paymentAmount,
+      paymentMethod
+    )
 
     setInvoices((prev) =>
       prev.map((inv) => {
@@ -59,6 +81,10 @@ export function InvoicingModule() {
         return inv
       })
     )
+
+    if (!success) {
+      console.warn("Peringatan: Gagal mencatat pembayaran ke Supabase, status lokal diperbarui.")
+    }
 
     setIsPaymentModalOpen(false)
   }
