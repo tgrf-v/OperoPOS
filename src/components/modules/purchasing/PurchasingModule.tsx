@@ -25,12 +25,28 @@ import {
   initialProducts,
   type PurchaseOrder,
 } from "@/data/mockData"
+import { purchasesService } from "@/services/purchasesService"
 
 export function PurchasingModule() {
   const [orders, setOrders] = React.useState<PurchaseOrder[]>(initialPurchaseOrders)
   const [selectedOrder, setSelectedOrder] = React.useState<PurchaseOrder | null>(null)
   const [isDetailOpen, setIsDetailOpen] = React.useState(false)
   const [isNewPoOpen, setIsNewPoOpen] = React.useState(false)
+
+  // Ambil PO riil dari Supabase
+  React.useEffect(() => {
+    async function loadPo() {
+      try {
+        const data = await purchasesService.getPurchaseOrders()
+        if (data && data.length > 0) {
+          setOrders(data)
+        }
+      } catch (err) {
+        console.error("Gagal memuat PO dari Supabase:", err)
+      }
+    }
+    loadPo()
+  }, [])
 
   // New PO form states
   const [selectedVendorId, setSelectedVendorId] = React.useState(initialContacts[0].id)
@@ -67,6 +83,26 @@ export function PurchasingModule() {
       receiptStatus: "pending",
       billingStatus: "no_bill",
     }
+
+    // Sinkronkan ke Supabase
+    purchasesService
+      .createPurchaseOrder({
+        vendorId: Number(vendor.id) || 1,
+        orderNumber: newPo.orderNumber,
+        expectedArrival: newPo.expectedArrival,
+        totalAmount: subtotal,
+        items: [
+          {
+            productId: Number(product.id) || 1,
+            productName: product.name,
+            orderedQty: orderQty,
+            uom: product.uom,
+            unitPrice: product.buyPrice,
+            subtotal,
+          },
+        ],
+      })
+      .catch((e) => console.error("Error creating PO in Supabase:", e))
 
     setOrders([newPo, ...orders])
     setIsNewPoOpen(false)
