@@ -66,14 +66,20 @@ export function InventoryModule() {
   const [selectedReceipt, setSelectedReceipt] = React.useState<StockReceipt | null>(null)
   const [isValidateOpen, setIsValidateOpen] = React.useState(false)
   const [inputQty, setInputQty] = React.useState<number>(0)
+  const [batchNumber, setBatchNumber] = React.useState("BATCH-2026-X1")
+  const [expiryDate, setExpiryDate] = React.useState(
+    () => new Date(Date.now() + 730 * 86400000).toISOString().slice(0, 10)
+  )
 
-  // Validate receiving goods
+  // Validate receiving goods (dengan Batch Number & Expired Date Farmasi)
   const handleValidateReceipt = async () => {
     if (!selectedReceipt) return
 
     const receiptItemsToUpdate = selectedReceipt.items.map((item) => ({
       productId: item.productId,
       doneQty: inputQty || item.demandQty,
+      batchNumber,
+      expiryDate,
     }))
 
     await inventoryService.validateReceipt(selectedReceipt.id, receiptItemsToUpdate)
@@ -473,6 +479,32 @@ export function InventoryModule() {
                   <span className="font-mono text-muted-foreground">Kebutuhan: {it.demandQty} {it.uom}</span>
                 </div>
               ))}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">
+                  Nomor Batch (Lot No) *
+                </label>
+                <Input
+                  value={batchNumber}
+                  onChange={(e) => setBatchNumber(e.target.value)}
+                  placeholder="Contoh: BATCH-2026-X1"
+                  className="h-9 font-mono text-xs"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">
+                  Tanggal Kedaluwarsa (ED) *
+                </label>
+                <Input
+                  type="date"
+                  value={expiryDate}
+                  onChange={(e) => setExpiryDate(e.target.value)}
+                  className="h-9 font-mono text-xs"
+                />
+              </div>
             </div>
 
             <div className="space-y-1.5">

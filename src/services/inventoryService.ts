@@ -46,7 +46,12 @@ export const inventoryService = {
   // Validasi penerimaan barang masuk dari PBF
   async validateReceipt(
     receiptId: string,
-    items: { productId: string; doneQty: number }[]
+    items: {
+      productId: string
+      doneQty: number
+      batchNumber?: string
+      expiryDate?: string
+    }[]
   ): Promise<boolean> {
     const numId = Number(receiptId)
     if (isNaN(numId)) return false
@@ -64,10 +69,13 @@ export const inventoryService = {
       const prodNumId = Number(item.productId)
 
       if (!isNaN(prodNumId)) {
-        // Update mutasi_barang
-        await supabase
-          .from("mutasi_barang")
-          .update({ jumlah_selesai: item.doneQty })
+        // Update mutasi_barang dengan batch & ED
+        const updatePayload: Record<string, any> = { jumlah_selesai: item.doneQty }
+        if (item.batchNumber) updatePayload.nomor_batch = item.batchNumber
+        if (item.expiryDate) updatePayload.tanggal_kedaluwarsa = item.expiryDate
+
+        await (supabase.from("mutasi_barang") as any)
+          .update(updatePayload)
           .match({ surat_jalan_id: numId, produk_id: prodNumId })
 
         // Tambah stok fisik di database produk
@@ -90,6 +98,54 @@ export const inventoryService = {
     memoryCache.invalidate("stock_receipts")
     memoryCache.invalidate("products")
     return true
+  },
+
+  // Buat surat jalan penerimaan barang dari PO (Odoo automated receipt flow)
+  async createStockReceiptFromPo(po: {
+    poId?: number
+    poNumber: string
+    vendorId?: number
+    vendorName: string
+    items: Array<{
+      productId: string | number
+      productName: string
+      demandQty: number
+      uom: string
+    }>
+  }): Promise<string | null> {
+    const sjNo = `WH/IN/${Date.now().toString().slice(-5)}`
+    const { data, error } = await (supabase.from("surat_jalan_stok") as any)
+      .insert({
+        nomor_surat_jalan: sjNo,
+        pesanan_pembelian_id: po.poId || null,
+        rekanan_id: po.vendorId || null,
+        tipe_operasi: "incoming",
+        status_pengiriman: "ready",
+        tanggal_surat_jalan: new Date().toISOString().slice(0, 10),
+      })
+      .select("id")
+      .single()
+
+    if (error || !data) {
+      console.error("Gagal membuat surat jalan di Supabase:", error?.message)
+      return null
+    }
+
+    const receiptId = data.id
+
+    // Masukkan baris mutasi_barang
+    const mutasiRows = po.items.map((it) => ({
+      surat_jalan_id: receiptId,
+      produk_id: Number(it.productId) || null,
+      nama_produk: it.productName,
+      jumlah_permintaan: it.demandQty,
+      jumlah_selesai: 0,
+      satuan_uom: it.uom || "Strip",
+    }))
+
+    await supabase.from("mutasi_barang").insert(mutasiRows)
+    memoryCache.invalidate("stock_receipts")
+    return String(receiptId)
   },
 
   // Simpan stock opname & rekonsiliasi selisih
