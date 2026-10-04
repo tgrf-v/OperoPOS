@@ -11,6 +11,29 @@ import {
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
+export type ActionModalSize =
+  | "sm"
+  | "md"
+  | "lg"
+  | "xl"
+  | "2xl"
+  | "3xl"
+  | "4xl"
+  | "5xl"
+  | "full"
+
+const SIZE_CLASSES: Record<ActionModalSize, string> = {
+  sm: "sm:max-w-sm",
+  md: "sm:max-w-md",
+  lg: "sm:max-w-lg",
+  xl: "sm:max-w-xl",
+  "2xl": "sm:max-w-2xl",
+  "3xl": "sm:max-w-3xl",
+  "4xl": "sm:max-w-4xl",
+  "5xl": "sm:max-w-5xl",
+  full: "sm:max-w-[95vw]",
+}
+
 export interface ActionModalProps {
   open?: boolean
   onOpenChange?: (open: boolean) => void
@@ -26,6 +49,7 @@ export interface ActionModalProps {
   onCancel?: () => void
   footer?: React.ReactNode
   className?: string
+  size?: ActionModalSize
 }
 
 export function ActionModal({
@@ -43,11 +67,23 @@ export function ActionModal({
   onCancel,
   footer,
   className,
+  size,
 }: ActionModalProps) {
+  // Ubah max-w-* tanpa prefiks menjadi sm:max-w-* agar dapat dioverride oleh tailwind-merge terhadap sm:max-w-sm
+  const normalizedCustomClass = className
+    ? className.replace(/(^|\s)max-w-([a-z0-9[\]-]+)/g, "$1sm:max-w-$2")
+    : ""
+
+  const resolvedSizeClass = size
+    ? SIZE_CLASSES[size]
+    : /(^|\s)sm:max-w-/.test(normalizedCustomClass)
+    ? ""
+    : "sm:max-w-md"
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger && <DialogTrigger render={trigger as React.ReactElement} />}
-      <DialogContent className={cn("border-border sm:max-w-md", className)}>
+      <DialogContent className={cn("border-border", resolvedSizeClass, normalizedCustomClass)}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
