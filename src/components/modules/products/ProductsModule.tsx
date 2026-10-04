@@ -15,11 +15,28 @@ import {
   FormSelect,
 } from "@/components/common"
 import { initialProducts, initialCategories, type Product } from "@/data/mockData"
+import { productsService } from "@/services/productsService"
+import { supabase } from "@/lib/supabase"
 
 export function ProductsModule() {
   const [products, setProducts] = React.useState<Product[]>(initialProducts)
   const [selectedCategory, setSelectedCategory] = React.useState("Semua Kategori")
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false)
+
+  // Ambil data produk riil dari Supabase
+  React.useEffect(() => {
+    async function loadProducts() {
+      try {
+        const data = await productsService.getProducts()
+        if (data && data.length > 0) {
+          setProducts(data)
+        }
+      } catch (err) {
+        console.error("Gagal memuat produk dari Supabase:", err)
+      }
+    }
+    loadProducts()
+  }, [])
 
   // Form states
   const [newName, setNewName] = React.useState("")
@@ -109,6 +126,28 @@ export function ProductsModule() {
       location: newLocation,
       status: Number(newStock) > 15 ? "available" : Number(newStock) > 0 ? "low_stock" : "out_of_stock",
     }
+
+    // Sinkronkan ke Supabase
+    supabase
+      .from("produk")
+      .insert({
+        nama_produk: newName,
+        kode_sku: newSku,
+        kode_barcode: newBarcode || "899" + Math.floor(1000000000 + Math.random() * 9000000000),
+        satuan_uom: newUom,
+        harga_modal: Number(newBuyPrice),
+        harga_modal_ppn: Number(newBuyPriceWithPpn),
+        margin_persen: Number(newMarginPercent),
+        harga_jual: Number(newSellPrice),
+        margin_resep_persen: Number(newMarginPrescriptionPercent),
+        harga_resep: Number(newPrescriptionPrice),
+        stok: Number(newStock),
+        lokasi_rak: newLocation,
+        aktif_di_kasir: true,
+      })
+      .then(({ error }) => {
+        if (error) console.error("Error creating product in Supabase:", error.message)
+      })
 
     setProducts([newProd, ...products])
     setIsDrawerOpen(false)
