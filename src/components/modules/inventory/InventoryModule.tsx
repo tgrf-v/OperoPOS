@@ -4,7 +4,6 @@ import {
   Boxes,
   Truck,
   Check,
-  PackageCheck,
   ClipboardList,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -13,7 +12,6 @@ import {
   DataTable,
   StatusBadge,
   ActionModal,
-  AlertBanner,
 } from "@/components/common"
 import { cn } from "@/lib/utils"
 import {
@@ -335,12 +333,6 @@ export function InventoryModule() {
       {/* Tab 2: Penerimaan Barang (Incoming Receipts) */}
       {activeTab === "receipts" && (
         <div className="flex flex-col gap-4">
-          <AlertBanner
-            variant="default"
-            icon={PackageCheck}
-            title="Penerimaan Barang Dari Pemasok PBF"
-            description="Saat truk pengirim tiba, periksa fisik kemasan obat dan cocokkan Done Quantity dengan surat jalan sebelum menekan Validasi."
-          />
           <div className="bg-card border border-border rounded-lg p-4 shadow-xs">
             <DataTable
               columns={receiptColumns}
