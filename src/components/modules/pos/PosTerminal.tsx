@@ -415,6 +415,11 @@ export function PosTerminal({
         cashTendered={cashTendered}
         onCashTenderedChange={setCashTendered}
         onFinishTransaction={handleFinishTransaction}
+        items={activeOrder.items}
+        subtotal={subtotal}
+        tax={ppn}
+        cashierName={register.responsibleName}
+        registerName={register.name}
       />
     </div>
   )

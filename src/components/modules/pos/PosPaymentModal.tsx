@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import type { OrderItem } from "./types"
+import { PosThermalReceipt } from "./PosThermalReceipt"
 
 export type PaymentMethod = "cash" | "card"
 
@@ -32,6 +34,11 @@ interface PosPaymentModalProps {
   cashTendered: number
   onCashTenderedChange: (val: number) => void
   onFinishTransaction: (receiptNumber?: string) => void
+  items?: OrderItem[]
+  subtotal?: number
+  tax?: number
+  cashierName?: string
+  registerName?: string
 }
 
 export function PosPaymentModal({
@@ -46,6 +53,11 @@ export function PosPaymentModal({
   cashTendered,
   onCashTenderedChange,
   onFinishTransaction,
+  items = [],
+  subtotal = 0,
+  tax = 0,
+  cashierName = "Kasir Apotek",
+  registerName,
 }: PosPaymentModalProps) {
   // Step: "payment" (input bayar) atau "success" (jumlah lunas ala Odoo)
   const [step, setStep] = React.useState<"payment" | "success">("payment")
@@ -276,39 +288,52 @@ export function PosPaymentModal({
           </>
         ) : (
           /* =======================================================
-             STEP 2: MODAL SUKSES "JUMLAH LUNAS" (PERSIS GAMBAR REFERENSI)
+             STEP 2: MODAL SUKSES "JUMLAH LUNAS" & PREVIEW STRUK THERMAL
              ======================================================= */
-          <div className="py-2 space-y-4">
-            {/* 1. Icon Bulat Hijau Centang di Tengah Atas */}
-            <div className="flex flex-col items-center justify-center pt-2 text-center">
-              <div className="size-16 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-xs">
-                <Check className="size-9 stroke-[3.5]" />
+          <div className="py-1 space-y-3.5">
+            {/* Header Ringkas Transaksi Lunas */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-border">
+              <div className="flex items-center gap-2.5">
+                <div className="size-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                  <Check className="size-5 stroke-[3]" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-base sm:text-lg text-foreground leading-tight">
+                    Transaksi Lunas
+                  </h3>
+                  <div className="text-xs text-muted-foreground font-mono">
+                    {receiptNumber} • {customerName}
+                  </div>
+                </div>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-foreground mt-3.5 tracking-tight">
-                Jumlah Lunas
-              </h2>
+              <div className="sm:text-right">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block">
+                  Total Lunas ({paymentMethod === "cash" ? "Tunai" : "Kartu"})
+                </span>
+                <span className="text-xl sm:text-2xl font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                  Rp {total.toLocaleString("id-ID")}
+                </span>
+              </div>
             </div>
 
-            {/* 2. Harga Terpampang di Tengah */}
-            <div className="text-center my-3 py-1">
-              <div className="text-4xl sm:text-6xl font-mono font-bold text-foreground tracking-tight select-all">
-                Rp {total.toLocaleString("id-ID")}
-              </div>
-              <div className="text-xs text-muted-foreground font-mono mt-2.5 flex flex-wrap items-center justify-center gap-2">
-                <span className="font-semibold text-foreground">{receiptNumber}</span>
-                <span>•</span>
-                <span>Metode: {paymentMethod === "cash" ? "Tunai" : "Kartu"}</span>
-                {paymentMethod === "cash" && changeDue > 0 && (
-                  <>
-                    <span>•</span>
-                    <span>
-                      Kembalian:{" "}
-                      <strong className="text-foreground font-bold">
-                        Rp {changeDue.toLocaleString("id-ID")}
-                      </strong>
-                    </span>
-                  </>
-                )}
+            {/* Preview Struk Thermal Kasir Apotek (Sesuai Standar Gambar 2) */}
+            <div className="max-h-[360px] overflow-y-auto rounded-xl border border-border bg-neutral-100 dark:bg-neutral-900/40 p-2.5 sm:p-4 flex justify-center shadow-inner">
+              <div className="bg-white text-black shadow-md rounded border border-neutral-300 w-full max-w-[340px]">
+                <PosThermalReceipt
+                  receiptNumber={receiptNumber}
+                  orderNumber={orderNumber}
+                  cashierName={cashierName}
+                  customerName={customerName}
+                  pricingMode={pricingMode}
+                  items={items}
+                  subtotal={subtotal}
+                  tax={tax}
+                  total={total}
+                  paymentMethod={paymentMethod}
+                  cashTendered={cashTendered}
+                  changeDue={changeDue}
+                  pharmacyName={registerName ? `${registerName} Farma` : "OperoPOS Farma"}
+                />
               </div>
             </div>
 
