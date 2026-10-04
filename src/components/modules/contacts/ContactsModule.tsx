@@ -11,11 +11,27 @@ import {
   FormSelect,
 } from "@/components/common"
 import { initialContacts, type Contact } from "@/data/mockData"
+import { contactsService } from "@/services/contactsService"
 
 export function ContactsModule() {
   const [contacts, setContacts] = React.useState<Contact[]>(initialContacts)
   const [roleFilter, setRoleFilter] = React.useState<"all" | "vendor" | "customer">("all")
   const [isModalOpen, setIsModalOpen] = React.useState(false)
+
+  // Ambil kontak dari Supabase
+  React.useEffect(() => {
+    async function loadContacts() {
+      try {
+        const data = await contactsService.getContacts()
+        if (data && data.length > 0) {
+          setContacts(data)
+        }
+      } catch (err) {
+        console.error("Gagal memuat kontak dari Supabase:", err)
+      }
+    }
+    loadContacts()
+  }, [])
 
   // Form states
   const [name, setName] = React.useState("")
@@ -54,6 +70,24 @@ export function ContactsModule() {
       totalTransactions: 0,
       status: "active",
     }
+
+    // Sinkronkan ke Supabase
+    contactsService
+      .createContact({
+        name,
+        isCompany,
+        role,
+        email: email || "-",
+        phone: phone || "-",
+        city: city || "-",
+        address: address || "-",
+        taxId: taxId || undefined,
+        bankName: bankName || undefined,
+        bankAccount: bankAccount || undefined,
+        totalTransactions: 0,
+        status: "active",
+      })
+      .catch((e) => console.error("Error creating contact in Supabase:", e))
 
     setContacts([newContact, ...contacts])
     setIsModalOpen(false)
