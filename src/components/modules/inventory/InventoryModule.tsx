@@ -22,6 +22,8 @@ import {
   type StockReceipt,
   type StockAdjustmentItem,
 } from "@/data/mockData"
+import { inventoryService } from "@/services/inventoryService"
+import { productsService } from "@/services/productsService"
 
 export function InventoryModule() {
   const [activeTab, setActiveTab] = React.useState<"stock" | "receipts" | "opname">("stock")
@@ -29,14 +31,42 @@ export function InventoryModule() {
   const [receipts, setReceipts] = React.useState<StockReceipt[]>(initialStockReceipts)
   const [adjustments, setAdjustments] = React.useState<StockAdjustmentItem[]>(initialStockAdjustments)
 
+  // Muat data produk dan penerimaan dari Supabase
+  React.useEffect(() => {
+    async function loadData() {
+      try {
+        const [prodList, receiptList] = await Promise.all([
+          productsService.getProducts(),
+          inventoryService.getStockReceipts(),
+        ])
+        if (prodList && prodList.length > 0) {
+          setProducts(prodList)
+        }
+        if (receiptList && receiptList.length > 0) {
+          setReceipts(receiptList)
+        }
+      } catch (err) {
+        console.error("Gagal memuat data persediaan dari Supabase:", err)
+      }
+    }
+    loadData()
+  }, [])
+
   // Receipt validate modal state
   const [selectedReceipt, setSelectedReceipt] = React.useState<StockReceipt | null>(null)
   const [isValidateOpen, setIsValidateOpen] = React.useState(false)
   const [inputQty, setInputQty] = React.useState<number>(0)
 
   // Validate receiving goods
-  const handleValidateReceipt = () => {
+  const handleValidateReceipt = async () => {
     if (!selectedReceipt) return
+
+    const receiptItemsToUpdate = selectedReceipt.items.map((item) => ({
+      productId: item.productId,
+      doneQty: inputQty || item.demandQty,
+    }))
+
+    await inventoryService.validateReceipt(selectedReceipt.id, receiptItemsToUpdate)
 
     setReceipts((prev) =>
       prev.map((r) =>
@@ -84,7 +114,9 @@ export function InventoryModule() {
   }
 
   // Apply stock opname adjustment to real products
-  const handleApplyAdjustment = () => {
+  const handleApplyAdjustment = async () => {
+    await inventoryService.saveStockAdjustment(adjustments)
+
     setProducts((prev) =>
       prev.map((p) => {
         const adj = adjustments.find((a) => a.productId === p.id)
