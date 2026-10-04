@@ -38,6 +38,20 @@ interface PoFormLineItem {
   subtotal: number
 }
 
+const UOM_OPTIONS = [
+  { value: "Strip", label: "Strip" },
+  { value: "Box", label: "Box" },
+  { value: "Botol", label: "Botol" },
+  { value: "Tablet", label: "Tablet" },
+  { value: "Kapsul", label: "Kapsul" },
+  { value: "Tube", label: "Tube" },
+  { value: "Sachet", label: "Sachet" },
+  { value: "Fls", label: "Fls (Flask)" },
+  { value: "Vial", label: "Vial" },
+  { value: "Ampul", label: "Ampul" },
+  { value: "Pcs", label: "Pcs" },
+]
+
 export function PurchasingModule() {
   const [orders, setOrders] = React.useState<PurchaseOrder[]>([])
   const [vendors, setVendors] = React.useState<Contact[]>([])
@@ -47,9 +61,10 @@ export function PurchasingModule() {
   const [isNewPoOpen, setIsNewPoOpen] = React.useState(false)
   const [isCreatingBill, setIsCreatingBill] = React.useState(false)
 
-  // New PO form states (Multi-Item ala Odoo)
+  // New PO form states (Multi-Item & Pajak PPN ala Odoo)
   const [selectedVendorId, setSelectedVendorId] = React.useState("")
   const [poLines, setPoLines] = React.useState<PoFormLineItem[]>([])
+  const [taxIncluded, setTaxIncluded] = React.useState(true)
 
   // Ambil PO, vendor, dan produk riil dari Supabase (dengan in-memory cache)
   React.useEffect(() => {
@@ -115,6 +130,8 @@ export function PurchasingModule() {
         item.unitPrice = p.buyPrice
         item.subtotal = item.quantity * p.buyPrice
       }
+    } else if (field === "uom") {
+      item.uom = String(value)
     } else if (field === "quantity") {
       const q = Math.max(1, Number(value) || 1)
       item.quantity = q
@@ -134,11 +151,16 @@ export function PurchasingModule() {
     setPoLines(poLines.filter((_, i) => i !== index))
   }
 
+  // Kalkulasi Pajak & Grand Total PO ala Odoo
+  const subtotalBeforeTax = poLines.reduce((sum, it) => sum + it.subtotal, 0)
+  const taxAmount = taxIncluded ? Math.round(subtotalBeforeTax * 0.11) : 0
+  const grandTotal = subtotalBeforeTax + taxAmount
+
   const handleCreatePo = () => {
     const vendor = vendors.find((c) => c.id === selectedVendorId) || vendors[0]
     if (!vendor || poLines.length === 0) return
 
-    const totalAmount = poLines.reduce((sum, it) => sum + it.subtotal, 0)
+    const totalAmount = grandTotal
     const newPoId = `po-${Date.now()}`
     const newPoNumber = `PO/2026/10/${String(orders.length + 1).padStart(4, "0")}`
 
@@ -560,7 +582,7 @@ export function PurchasingModule() {
                   <tr>
                     <th className="p-2.5 text-left min-w-[220px]">Produk Obat</th>
                     <th className="p-2.5 text-center w-24">Jumlah</th>
-                    <th className="p-2.5 text-center w-20">Satuan</th>
+                    <th className="p-2.5 text-center w-28">Satuan</th>
                     <th className="p-2.5 text-right w-36">Harga Beli</th>
                     <th className="p-2.5 text-right w-36">Subtotal</th>
                     <th className="p-2.5 text-center w-12">Aksi</th>
@@ -589,8 +611,13 @@ export function PurchasingModule() {
                           className="h-8 text-center font-mono text-xs w-full"
                         />
                       </td>
-                      <td className="p-2 text-center font-mono text-muted-foreground">
-                        {line.uom}
+                      <td className="p-2">
+                        <FormSelect
+                          value={line.uom}
+                          onValueChange={(val) => handleUpdatePoLine(index, "uom", val)}
+                          options={UOM_OPTIONS}
+                          className="h-8"
+                        />
                       </td>
                       <td className="p-2 text-right">
                         <Input
@@ -623,11 +650,51 @@ export function PurchasingModule() {
             </div>
           </div>
 
-          <div className="p-3 rounded-md border border-border bg-muted/20 text-xs flex justify-between font-mono">
-            <span className="font-medium text-muted-foreground">Total Estimasi Tagihan PO:</span>
-            <span className="font-bold text-foreground text-sm">
-              Rp {poLines.reduce((sum, it) => sum + it.subtotal, 0).toLocaleString("id-ID")}
-            </span>
+          {/* Opsi PPN 11% & Ringkasan Keuangan Odoo */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end pt-1">
+            <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
+              <span className="text-[11px] font-semibold text-foreground uppercase tracking-wider block">
+                Kalkulasi Pajak Masukan (PPN)
+              </span>
+              <div className="flex items-center gap-1 border border-border rounded-md p-0.5 bg-background w-fit">
+                <button
+                  type="button"
+                  onClick={() => setTaxIncluded(false)}
+                  className={`px-2.5 py-1 text-xs rounded transition-colors ${
+                    !taxIncluded ? "bg-muted font-semibold text-foreground" : "text-muted-foreground hover:bg-muted/50"
+                  }`}
+                >
+                  Non-PPN (0%)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTaxIncluded(true)}
+                  className={`px-2.5 py-1 text-xs rounded transition-colors ${
+                    taxIncluded ? "bg-foreground text-background font-semibold" : "text-muted-foreground hover:bg-muted/50"
+                  }`}
+                >
+                  Termasuk PPN (11%)
+                </button>
+              </div>
+            </div>
+
+            {/* Ringkasan 3 Baris Keuangan ala Odoo */}
+            <div className="p-3 rounded-lg border border-border bg-muted/20 text-xs space-y-1.5 font-mono">
+              <div className="flex justify-between items-center text-muted-foreground">
+                <span>Jumlah Sebelum Pajak:</span>
+                <span>Rp {subtotalBeforeTax.toLocaleString("id-ID")}</span>
+              </div>
+              <div className="flex justify-between items-center text-muted-foreground">
+                <span>Pajak PPN (11%):</span>
+                <span>Rp {taxAmount.toLocaleString("id-ID")}</span>
+              </div>
+              <div className="flex justify-between items-center font-bold text-foreground text-sm pt-1.5 border-t border-border">
+                <span>Total Estimasi Tagihan:</span>
+                <span className="text-emerald-600 dark:text-emerald-400">
+                  Rp {grandTotal.toLocaleString("id-ID")}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </ActionModal>
