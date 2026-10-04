@@ -7,7 +7,7 @@ import { CustomerSelectModal } from "./CustomerSelectModal"
 import { OrderNoteModal } from "./OrderNoteModal"
 import { PosPaymentModal, type PaymentMethod } from "./PosPaymentModal"
 import type { PosRegister, PosOrder, OrderItem, PricingMode } from "./types"
-import { initialProducts, type Product } from "@/data/mockData"
+import type { Product } from "@/data/mockData"
 import { posService } from "@/services/posService"
 import { productsService } from "@/services/productsService"
 
@@ -28,9 +28,9 @@ export function PosTerminal({
   // Search & Category states
   const [searchQuery, setSearchQuery] = React.useState("")
   const [selectedCategory, setSelectedCategory] = React.useState("Semua")
-  const [catalogProducts, setCatalogProducts] = React.useState<Product[]>(initialProducts)
+  const [catalogProducts, setCatalogProducts] = React.useState<Product[]>([])
 
-  // Ambil daftar produk obat terkini dari Supabase
+  // Ambil daftar produk obat terkini dari Supabase (dengan in-memory caching)
   React.useEffect(() => {
     async function fetchProducts() {
       try {
@@ -45,66 +45,15 @@ export function PosTerminal({
     fetchProducts()
   }, [])
 
-  // Multi-order states dengan pesanan awal bergaya Odoo
+  // Multi-order states dimulai dengan 1 pesanan baru yang bersih
   const [orders, setOrders] = React.useState<PosOrder[]>(() => [
     {
       id: "ord-1",
-      orderNumber: "2001",
-      createdAt: "14:35",
+      orderNumber: "0001",
+      createdAt: new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit" }).format(new Date()),
       customerName: "Pelanggan Umum",
       pricingMode: "non_resep",
-      items: [
-        {
-          product: initialProducts[0],
-          qty: 2,
-          unitPrice: initialProducts[0].sellPrice,
-          discountPercent: 0,
-        },
-        {
-          product: initialProducts[1],
-          qty: 1,
-          unitPrice: initialProducts[1].sellPrice,
-          discountPercent: 0,
-        },
-      ],
-      selectedItemIndex: 0,
-    },
-    {
-      id: "ord-2",
-      orderNumber: "2002",
-      createdAt: "14:37",
-      customerName: "Ibu Siti Aminah",
-      pricingMode: "resep",
-      items: [
-        {
-          product: initialProducts[2] || initialProducts[0],
-          qty: 3,
-          unitPrice: initialProducts[2]?.prescriptionPrice || 4301,
-          discountPercent: 0,
-        },
-        {
-          product: initialProducts[4] || initialProducts[1],
-          qty: 1,
-          unitPrice: initialProducts[4]?.prescriptionPrice || 44400,
-          discountPercent: 0,
-        },
-      ],
-      selectedItemIndex: 0,
-    },
-    {
-      id: "ord-3",
-      orderNumber: "2003",
-      createdAt: "15:01",
-      customerName: "Bpk. Bambang Sutrisno",
-      pricingMode: "non_resep",
-      items: [
-        {
-          product: initialProducts[3] || initialProducts[0],
-          qty: 2,
-          unitPrice: initialProducts[3]?.sellPrice || 8500,
-          discountPercent: 0,
-        },
-      ],
+      items: [],
       selectedItemIndex: 0,
     },
   ])

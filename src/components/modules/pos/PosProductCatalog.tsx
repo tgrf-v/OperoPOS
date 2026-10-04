@@ -1,5 +1,5 @@
 import { Pill, Plus } from "lucide-react"
-import { initialProducts, type Product } from "@/data/mockData"
+import type { Product } from "@/data/mockData"
 import type { OrderItem, PricingMode } from "./types"
 
 interface PosProductCatalogProps {
@@ -23,7 +23,7 @@ const categories = [
 ]
 
 export function PosProductCatalog({
-  products = initialProducts,
+  products = [],
   searchQuery,
   selectedCategory,
   pricingMode = "non_resep",

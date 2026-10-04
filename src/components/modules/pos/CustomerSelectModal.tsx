@@ -12,13 +12,7 @@ interface CustomerSelectModalProps {
   onSelectCustomer: (customerName: string) => void
 }
 
-const mockCustomers = [
-  { id: "cust-1", name: "Pelanggan Umum", phone: "-", type: "Walk-in" },
-  { id: "cust-2", name: "Ibu Siti Aminah", phone: "0812-3456-7890", type: "Member Apotek" },
-  { id: "cust-3", name: "Bpk. Bambang Sutrisno", phone: "0813-9876-5432", type: "Pasien Prolanis" },
-  { id: "cust-4", name: "dr. Hendra Kusuma, Sp.A", phone: "0811-2233-4455", type: "Klinik Rekanan" },
-  { id: "cust-5", name: "Ny. Ratna Dewi", phone: "0856-7788-9900", type: "Member Apotek" },
-]
+const defaultWalkIn = { id: "walk-in", name: "Pelanggan Umum", phone: "-", type: "Walk-in" }
 
 export function CustomerSelectModal({
   open,
@@ -26,7 +20,7 @@ export function CustomerSelectModal({
   currentCustomer,
   onSelectCustomer,
 }: CustomerSelectModalProps) {
-  const [customers, setCustomers] = React.useState(mockCustomers)
+  const [customers, setCustomers] = React.useState([defaultWalkIn])
   const [search, setSearch] = React.useState("")
 
   React.useEffect(() => {
@@ -34,17 +28,15 @@ export function CustomerSelectModal({
       try {
         const data = await contactsService.getContacts()
         if (data && data.length > 0) {
-          const mapped = data
+          const clientCustomers = data
             .filter((c) => c.role === "customer" || c.role === "both")
             .map((c) => ({
               id: c.id,
               name: c.name,
               phone: c.phone || "-",
-              type: c.isCompany ? "Perusahaan" : "Pelanggan",
+              type: c.isCompany ? "Perusahaan" : "Member",
             }))
-          if (mapped.length > 0) {
-            setCustomers(mapped)
-          }
+          setCustomers([defaultWalkIn, ...clientCustomers])
         }
       } catch (err) {
         console.error("Gagal memuat kontak dari Supabase:", err)
@@ -79,35 +71,41 @@ export function CustomerSelectModal({
         />
 
         <div className="max-h-80 overflow-y-auto space-y-1.5 pr-1">
-          {filtered.map((cust) => {
-            const isSelected = cust.name === currentCustomer
-            return (
-              <button
-                type="button"
-                key={cust.id}
-                onClick={() => handleChoose(cust.name)}
-                className={`w-full flex items-center justify-between p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
-                  isSelected
-                    ? "border-emerald-600 bg-emerald-50/60 dark:bg-emerald-950/20 text-foreground shadow-2xs"
-                    : "border-border hover:bg-muted text-foreground"
-                }`}
-              >
-                <div>
-                  <div className="font-bold text-sm sm:text-base text-foreground flex items-center gap-2">
-                    <Users className="size-4 text-muted-foreground" />
-                    <span>{cust.name}</span>
+          {filtered.length === 0 ? (
+            <div className="py-8 text-center text-xs text-muted-foreground">
+              Tidak ada pelanggan yang cocok dengan pencarian.
+            </div>
+          ) : (
+            filtered.map((cust) => {
+              const isSelected = cust.name === currentCustomer
+              return (
+                <button
+                  type="button"
+                  key={cust.id}
+                  onClick={() => handleChoose(cust.name)}
+                  className={`w-full flex items-center justify-between p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                    isSelected
+                      ? "border-emerald-600 bg-emerald-50/60 dark:bg-emerald-950/20 text-foreground shadow-2xs"
+                      : "border-border hover:bg-muted text-foreground"
+                  }`}
+                >
+                  <div>
+                    <div className="font-bold text-sm sm:text-base text-foreground flex items-center gap-2">
+                      <Users className="size-4 text-muted-foreground" />
+                      <span>{cust.name}</span>
+                    </div>
+                    <div className="text-xs text-muted-foreground mt-1 font-mono">
+                      {cust.type} &bull; {cust.phone}
+                    </div>
                   </div>
-                  <div className="text-xs text-muted-foreground mt-1 font-mono">
-                    {cust.type} &bull; {cust.phone}
-                  </div>
-                </div>
 
-                {isSelected && (
-                  <Check className="size-5 text-emerald-600 shrink-0" />
-                )}
-              </button>
-            )
-          })}
+                  {isSelected && (
+                    <Check className="size-5 text-emerald-600 shrink-0" />
+                  )}
+                </button>
+              )
+            })
+          )}
         </div>
       </div>
     </ActionModal>

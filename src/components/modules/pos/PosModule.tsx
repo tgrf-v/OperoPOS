@@ -4,72 +4,24 @@ import { PosTerminal } from "./PosTerminal"
 import type { PosRegister } from "./types"
 import { posService } from "@/services/posService"
 
-const initialRegisters: PosRegister[] = [
-  {
-    id: "pos-shop-main",
-    name: "Shop (Kasir Utama)",
-    status: "opened",
-    responsibleId: "emp-3",
-    responsibleName: "Dewi Lestari, A.Md.Farm",
-    lastClosingDate: "02/10/2026",
-    lastClosingBalance: 298000,
-    currentSessionId: "pos-sess-001",
-    currentOpeningBalance: 298000,
-    currentSessionStartedAt: "Hari Ini, 08:00 WIB",
-    todaySales: 1845000,
-    todayOrdersCount: 14,
-    salesHistory: [
-      { date: "27 Sep", amount: 980000 },
-      { date: "28 Sep", amount: 1150000 },
-      { date: "29 Sep", amount: 890000 },
-      { date: "30 Sep", amount: 1420000 },
-      { date: "01 Okt", amount: 1250000 },
-      { date: "02 Okt", amount: 1560000 },
-      { date: "03 Okt", amount: 1845000 },
-    ],
-  },
-  {
-    id: "pos-shop-resep",
-    name: "Kasir Resep & Racikan",
-    status: "closed",
-    responsibleId: "emp-2",
-    responsibleName: "apt. Budi Santoso, S.Farm",
-    lastClosingDate: "01/10/2026",
-    lastClosingBalance: 250000,
-    todaySales: 0,
-    todayOrdersCount: 0,
-    salesHistory: [
-      { date: "27 Sep", amount: 620000 },
-      { date: "28 Sep", amount: 850000 },
-      { date: "29 Sep", amount: 940000 },
-      { date: "30 Sep", amount: 780000 },
-      { date: "01 Okt", amount: 1050000 },
-      { date: "02 Okt", amount: 0 },
-      { date: "03 Okt", amount: 0 },
-    ],
-  },
-]
-
 export function PosModule() {
   const [activeView, setActiveView] = React.useState<"dashboard" | "terminal">("dashboard")
-  const [registers, setRegisters] = React.useState<PosRegister[]>(initialRegisters)
-  const [activeRegisterId, setActiveRegisterId] = React.useState<string>("pos-shop-main")
+  const [registers, setRegisters] = React.useState<PosRegister[]>([])
+  const [activeRegisterId, setActiveRegisterId] = React.useState<string>("")
 
-  // Muat data register riil dari Supabase
+  // Muat data register riil dari Supabase (dengan in-memory caching)
   React.useEffect(() => {
     async function fetchRegisters() {
       try {
         const data = await posService.getRegisters()
         if (data && data.length > 0) {
-          setRegisters((prev) => {
-            // Gabungkan data dari Supabase dengan riwayat grafik default jika belum ada
-            return data.map((d, idx) => ({
-              ...d,
-              todaySales: prev[idx]?.todaySales || 0,
-              todayOrdersCount: prev[idx]?.todayOrdersCount || 0,
-              salesHistory: prev[idx]?.salesHistory || [],
-            }))
-          })
+          setRegisters(data.map((d) => ({
+            ...d,
+            todaySales: d.todaySales || 0,
+            todayOrdersCount: d.todayOrdersCount || 0,
+            salesHistory: d.salesHistory || [],
+          })))
+          setActiveRegisterId((prev) => prev || data[0].id)
         }
       } catch (err) {
         console.error("Gagal memuat register dari Supabase:", err)
