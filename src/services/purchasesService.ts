@@ -96,6 +96,48 @@ export const purchasesService = {
       })
     }
 
+    // Otomatis terbitkan surat jalan penerimaan barang di Gudang (Segitiga Emas Odoo)
+    const sjNo = `WH/IN/${Date.now().toString().slice(-5)}`
+    const { data: sjData } = await (supabase.from("surat_jalan_stok") as any)
+      .insert({
+        nomor_surat_jalan: sjNo,
+        pesanan_pembelian_id: created.id,
+        rekanan_id: po.vendorId,
+        tipe_operasi: "incoming",
+        status_pengiriman: "ready",
+        tanggal_surat_jalan: new Date().toISOString().slice(0, 10),
+      })
+      .select("id")
+      .single()
+
+    if (sjData) {
+      const sjRows = po.items.map((it) => ({
+        surat_jalan_id: sjData.id,
+        produk_id: it.productId,
+        nama_produk: it.productName,
+        jumlah_permintaan: it.orderedQty,
+        jumlah_selesai: 0,
+        satuan_uom: it.uom || "Strip",
+      }))
+      await (supabase.from("mutasi_barang") as any).insert(sjRows)
+      memoryCache.invalidate("stock_receipts")
+    }
+
+    memoryCache.invalidate("purchase_orders")
+    return true
+  },
+
+  // Perbarui status penagihan PO saat tagihan dibuat / dibayar
+  async updateBillingStatus(poId: string | number, status: string): Promise<boolean> {
+    const numId = Number(poId)
+    if (isNaN(numId)) return false
+
+    const { error } = await supabase
+      .from("pesanan_pembelian")
+      .update({ status_penagihan: status })
+      .eq("id", numId)
+
+    if (error) return false
     memoryCache.invalidate("purchase_orders")
     return true
   },

@@ -7,6 +7,9 @@ import {
   Boxes,
   Send,
   Eye,
+  Trash2,
+  FileText,
+  Check,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -15,7 +18,6 @@ import {
   DataTable,
   StatusBadge,
   ActionModal,
-  SideDrawer,
   KeyValueRow,
   FormSelect,
 } from "@/components/common"
@@ -23,6 +25,17 @@ import type { PurchaseOrder, Contact, Product } from "@/data/mockData"
 import { purchasesService } from "@/services/purchasesService"
 import { contactsService } from "@/services/contactsService"
 import { productsService } from "@/services/productsService"
+import { invoicingService } from "@/services/invoicingService"
+
+interface PoFormLineItem {
+  id: string
+  productId: string
+  productName: string
+  quantity: number
+  uom: string
+  unitPrice: number
+  subtotal: number
+}
 
 export function PurchasingModule() {
   const [orders, setOrders] = React.useState<PurchaseOrder[]>([])
@@ -31,11 +44,11 @@ export function PurchasingModule() {
   const [selectedOrder, setSelectedOrder] = React.useState<PurchaseOrder | null>(null)
   const [isDetailOpen, setIsDetailOpen] = React.useState(false)
   const [isNewPoOpen, setIsNewPoOpen] = React.useState(false)
+  const [isCreatingBill, setIsCreatingBill] = React.useState(false)
 
-  // New PO form states
+  // New PO form states (Multi-Item ala Odoo)
   const [selectedVendorId, setSelectedVendorId] = React.useState("")
-  const [selectedProductId, setSelectedProductId] = React.useState("")
-  const [orderQty, setOrderQty] = React.useState(50)
+  const [poLines, setPoLines] = React.useState<PoFormLineItem[]>([])
 
   // Ambil PO, vendor, dan produk riil dari Supabase (dengan in-memory cache)
   React.useEffect(() => {
@@ -54,7 +67,17 @@ export function PurchasingModule() {
         }
         if (prodData && prodData.length > 0) {
           setProducts(prodData)
-          setSelectedProductId(prodData[0].id)
+          setPoLines([
+            {
+              id: `line-${Date.now()}`,
+              productId: prodData[0].id,
+              productName: prodData[0].name,
+              quantity: 50,
+              uom: prodData[0].uom,
+              unitPrice: prodData[0].buyPrice,
+              subtotal: 50 * prodData[0].buyPrice,
+            },
+          ])
         }
       } catch (err) {
         console.error("Gagal memuat PO dari Supabase:", err)
@@ -63,60 +86,141 @@ export function PurchasingModule() {
     loadData()
   }, [])
 
+  const handleAddPoLine = () => {
+    const defaultProduct = products[0]
+    if (!defaultProduct) return
+    const newLine: PoFormLineItem = {
+      id: `line-${Date.now()}-${Math.random()}`,
+      productId: defaultProduct.id,
+      productName: defaultProduct.name,
+      quantity: 20,
+      uom: defaultProduct.uom,
+      unitPrice: defaultProduct.buyPrice,
+      subtotal: 20 * defaultProduct.buyPrice,
+    }
+    setPoLines([...poLines, newLine])
+  }
+
+  const handleUpdatePoLine = (index: number, field: keyof PoFormLineItem, value: any) => {
+    const updated = [...poLines]
+    const item = { ...updated[index] }
+
+    if (field === "productId") {
+      const p = products.find((prod) => prod.id === value)
+      if (p) {
+        item.productId = p.id
+        item.productName = p.name
+        item.uom = p.uom
+        item.unitPrice = p.buyPrice
+        item.subtotal = item.quantity * p.buyPrice
+      }
+    } else if (field === "quantity") {
+      const q = Math.max(1, Number(value) || 1)
+      item.quantity = q
+      item.subtotal = q * item.unitPrice
+    } else if (field === "unitPrice") {
+      const price = Math.max(0, Number(value) || 0)
+      item.unitPrice = price
+      item.subtotal = item.quantity * price
+    }
+
+    updated[index] = item
+    setPoLines(updated)
+  }
+
+  const handleRemovePoLine = (index: number) => {
+    if (poLines.length <= 1) return
+    setPoLines(poLines.filter((_, i) => i !== index))
+  }
+
   const handleCreatePo = () => {
     const vendor = vendors.find((c) => c.id === selectedVendorId) || vendors[0]
-    const product = products.find((p) => p.id === selectedProductId) || products[0]
-    if (!vendor || !product) return
-    const subtotal = product.buyPrice * orderQty
+    if (!vendor || poLines.length === 0) return
+
+    const totalAmount = poLines.reduce((sum, it) => sum + it.subtotal, 0)
+    const newPoId = `po-${Date.now()}`
+    const newPoNumber = `PO/2026/10/${String(orders.length + 1).padStart(4, "0")}`
 
     const newPo: PurchaseOrder = {
-      id: `po-${Date.now()}`,
-      orderNumber: `PO/2026/10/${String(orders.length + 1).padStart(4, "0")}`,
+      id: newPoId,
+      orderNumber: newPoNumber,
       vendorId: vendor.id,
       vendorName: vendor.name,
       orderDate: new Date().toISOString().slice(0, 10),
       expectedArrival: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10),
-      items: [
-        {
-          id: `poi-${Date.now()}`,
-          productId: product.id,
-          productName: product.name,
-          orderedQty: orderQty,
-          receivedQty: 0,
-          billedQty: 0,
-          uom: product.uom,
-          unitPrice: product.buyPrice,
-          subtotal,
-        },
-      ],
-      totalAmount: subtotal,
+      items: poLines.map((it) => ({
+        id: `poi-${Date.now()}-${it.productId}`,
+        productId: it.productId,
+        productName: it.productName,
+        orderedQty: it.quantity,
+        receivedQty: 0,
+        billedQty: 0,
+        uom: it.uom,
+        unitPrice: it.unitPrice,
+        subtotal: it.subtotal,
+      })),
+      totalAmount,
       status: "po_confirmed",
       receiptStatus: "pending",
       billingStatus: "no_bill",
     }
 
-    // Sinkronkan ke Supabase
+    // Sinkronkan ke Supabase & otomatis generate Surat Jalan Gudang
     purchasesService
       .createPurchaseOrder({
         vendorId: Number(vendor.id) || 1,
         orderNumber: newPo.orderNumber,
         expectedArrival: newPo.expectedArrival,
-        totalAmount: subtotal,
-        items: [
-          {
-            productId: Number(product.id) || 1,
-            productName: product.name,
-            orderedQty: orderQty,
-            uom: product.uom,
-            unitPrice: product.buyPrice,
-            subtotal,
-          },
-        ],
+        totalAmount,
+        items: poLines.map((it) => ({
+          productId: Number(it.productId) || 1,
+          productName: it.productName,
+          orderedQty: it.quantity,
+          uom: it.uom,
+          unitPrice: it.unitPrice,
+          subtotal: it.subtotal,
+        })),
       })
       .catch((e) => console.error("Error creating PO in Supabase:", e))
 
     setOrders([newPo, ...orders])
     setIsNewPoOpen(false)
+  }
+
+  // Aksi Odoo: Buat Tagihan Vendor langsung dari PO (Create Bill)
+  const handleCreateBillFromPo = async () => {
+    if (!selectedOrder) return
+    setIsCreatingBill(true)
+    try {
+      const billNumber = `BILL/2026/10/${String(Date.now()).slice(-4)}`
+      await invoicingService.createInvoice({
+        invoiceNumber: billNumber,
+        type: "vendor_bill",
+        partnerId: Number(selectedOrder.vendorId) || undefined,
+        partnerName: selectedOrder.vendorName,
+        invoiceDate: new Date().toISOString().slice(0, 10),
+        dueDate: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+        totalAmount: selectedOrder.totalAmount,
+        status: "posted",
+        purchaseOrderId: Number(selectedOrder.id) || undefined,
+        threeWayMatched: selectedOrder.receiptStatus === "received",
+        items: selectedOrder.items.map((it) => ({
+          productId: Number(it.productId) || undefined,
+          productName: it.productName,
+          quantity: it.orderedQty,
+          unitPrice: it.unitPrice,
+          subtotal: it.subtotal,
+        })),
+      })
+
+      await purchasesService.updateBillingStatus(selectedOrder.id, "billed")
+
+      const updated = { ...selectedOrder, billingStatus: "billed" as const }
+      setSelectedOrder(updated)
+      setOrders((prev) => prev.map((o) => (o.id === selectedOrder.id ? updated : o)))
+    } finally {
+      setIsCreatingBill(false)
+    }
   }
 
   const columns: ColumnDef<PurchaseOrder>[] = [
@@ -311,15 +415,35 @@ export function PurchasingModule() {
         >
           <div className="space-y-4">
             {/* Smart Button Bar */}
-            <div className="flex items-center gap-2 p-2 rounded-md bg-muted/40 border border-border">
-              <div className="flex items-center gap-1.5 text-xs text-foreground font-semibold px-2 py-1 rounded bg-background border border-border">
-                <Boxes className="size-3.5 text-emerald-600" />
-                <span>Penerimaan Gudang: {selectedOrder.receiptStatus.toUpperCase()}</span>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2 rounded-md bg-muted/40 border border-border">
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 text-xs text-foreground font-semibold px-2 py-1 rounded bg-background border border-border">
+                  <Boxes className="size-3.5 text-emerald-600" />
+                  <span>Gudang: {selectedOrder.receiptStatus.toUpperCase()}</span>
+                </div>
+                <div className="flex items-center gap-1.5 text-xs text-foreground font-semibold px-2 py-1 rounded bg-background border border-border">
+                  <Receipt className="size-3.5 text-emerald-600" />
+                  <span>Tagihan: {selectedOrder.billingStatus.toUpperCase()}</span>
+                </div>
               </div>
-              <div className="flex items-center gap-1.5 text-xs text-foreground font-semibold px-2 py-1 rounded bg-background border border-border">
-                <Receipt className="size-3.5 text-emerald-600" />
-                <span>Tagihan: {selectedOrder.billingStatus.toUpperCase()}</span>
-              </div>
+
+              {/* Aksi Odoo: Tombol Buat Tagihan Vendor */}
+              {selectedOrder.billingStatus !== "billed" ? (
+                <Button
+                  size="sm"
+                  onClick={handleCreateBillFromPo}
+                  disabled={isCreatingBill}
+                  className="h-7 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
+                >
+                  <FileText className="size-3 mr-1" />
+                  {isCreatingBill ? "Memproses Tagihan..." : "Buat Tagihan (Create Bill)"}
+                </Button>
+              ) : (
+                <span className="text-[11px] font-mono font-semibold text-emerald-600 flex items-center gap-1">
+                  <Check className="size-3.5" />
+                  Tagihan Vendor Telah Diterbitkan
+                </span>
+              )}
             </div>
 
             {/* Line Items Table with 3-Way Matching Matrix */}
@@ -364,12 +488,12 @@ export function PurchasingModule() {
         </ActionModal>
       )}
 
-      {/* Create New PO Drawer */}
-      <SideDrawer
+      {/* Create New PO Modal (Multi-Item ala Odoo) */}
+      <ActionModal
         open={isNewPoOpen}
         onOpenChange={setIsNewPoOpen}
         title="Buat Pesanan Pembelian Baru (PO)"
-        description="Pilih pemasok dan tentukan item obat yang akan dipesan ke distributor PBF."
+        className="max-w-3xl"
         footer={
           <div className="flex items-center justify-end gap-2 w-full">
             <Button
@@ -391,9 +515,9 @@ export function PurchasingModule() {
           </div>
         }
       >
-        <div className="space-y-4">
+        <div className="space-y-4 pt-1">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">Pilih Pemasok (PBF) *</label>
+            <label className="text-xs font-semibold text-foreground">Pilih Pemasok (Distributor PBF) *</label>
             <FormSelect
               value={selectedVendorId}
               onValueChange={(val) => setSelectedVendorId(val)}
@@ -401,46 +525,105 @@ export function PurchasingModule() {
                 value: v.id,
                 label: `${v.name} (${v.city})`,
               }))}
+              placeholder="Cari atau pilih distributor..."
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">Pilih Produk Obat *</label>
-            <FormSelect
-              value={selectedProductId}
-              onValueChange={(val) => setSelectedProductId(val)}
-              options={products.map((p) => ({
-                value: p.id,
-                label: `${p.name} - Rp ${p.buyPrice.toLocaleString("id-ID")} / ${p.uom}`,
-              }))}
-            />
-          </div>
+          {/* Tabel Baris Pemesanan Obat Multi-Line */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-foreground uppercase tracking-wider">
+                Daftar Obat yang Dipesan
+              </label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleAddPoLine}
+                className="h-7 text-xs flex items-center gap-1 border-dashed"
+              >
+                <Plus className="size-3 text-emerald-600" />
+                Tambahkan Baris
+              </Button>
+            </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">Kuantitas Pemesanan *</label>
-            <Input
-              type="number"
-              min={1}
-              value={orderQty}
-              onChange={(e) => setOrderQty(Math.max(1, Number(e.target.value)))}
-              className="text-xs h-9 font-mono"
-            />
-          </div>
-
-          <div className="p-3 rounded-md border border-border bg-muted/20 text-xs space-y-1.5">
-            <div className="text-muted-foreground text-[11px]">Ringkasan Estimasi:</div>
-            <div className="flex justify-between font-mono">
-              <span>Estimasi Subtotal:</span>
-              <span className="font-bold text-foreground">
-                Rp{" "}
-                {(
-                  (products.find((p) => p.id === selectedProductId)?.buyPrice || 0) * orderQty
-                ).toLocaleString("id-ID")}
-              </span>
+            <div className="border border-border rounded-md overflow-hidden">
+              <table className="w-full text-xs">
+                <thead className="bg-muted/50 border-b border-border text-muted-foreground font-medium">
+                  <tr>
+                    <th className="p-2 text-left min-w-[200px]">Produk Obat</th>
+                    <th className="p-2 text-center w-20">Jumlah</th>
+                    <th className="p-2 text-center w-16">Satuan</th>
+                    <th className="p-2 text-right w-28">Harga Beli</th>
+                    <th className="p-2 text-right w-32">Subtotal</th>
+                    <th className="p-2 text-center w-10">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/60">
+                  {poLines.map((line, index) => (
+                    <tr key={line.id} className="hover:bg-muted/20">
+                      <td className="p-2">
+                        <FormSelect
+                          value={line.productId}
+                          onValueChange={(val) => handleUpdatePoLine(index, "productId", val)}
+                          options={products.map((p) => ({
+                            value: p.id,
+                            label: `${p.name} (Rp ${p.buyPrice.toLocaleString("id-ID")})`,
+                          }))}
+                          className="h-8"
+                        />
+                      </td>
+                      <td className="p-2 text-center">
+                        <Input
+                          type="number"
+                          min={1}
+                          value={line.quantity}
+                          onChange={(e) => handleUpdatePoLine(index, "quantity", e.target.value)}
+                          className="h-8 text-center font-mono text-xs"
+                        />
+                      </td>
+                      <td className="p-2 text-center font-mono text-muted-foreground">
+                        {line.uom}
+                      </td>
+                      <td className="p-2 text-right">
+                        <Input
+                          type="number"
+                          min={0}
+                          value={line.unitPrice}
+                          onChange={(e) => handleUpdatePoLine(index, "unitPrice", e.target.value)}
+                          className="h-8 text-right font-mono text-xs"
+                        />
+                      </td>
+                      <td className="p-2 text-right font-mono font-semibold text-foreground">
+                        Rp {line.subtotal.toLocaleString("id-ID")}
+                      </td>
+                      <td className="p-2 text-center">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          disabled={poLines.length <= 1}
+                          onClick={() => handleRemovePoLine(index)}
+                          className="size-7 text-muted-foreground hover:text-red-600"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
+
+          <div className="p-3 rounded-md border border-border bg-muted/20 text-xs flex justify-between font-mono">
+            <span className="font-medium text-muted-foreground">Total Estimasi Tagihan PO:</span>
+            <span className="font-bold text-foreground text-sm">
+              Rp {poLines.reduce((sum, it) => sum + it.subtotal, 0).toLocaleString("id-ID")}
+            </span>
+          </div>
         </div>
-      </SideDrawer>
+      </ActionModal>
     </div>
   )
 }
