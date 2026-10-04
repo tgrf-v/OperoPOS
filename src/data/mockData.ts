@@ -75,6 +75,8 @@ export interface StockReceipt {
     demandQty: number
     doneQty: number
     uom: string
+    batchNumber?: string
+    expiryDate?: string
   }[]
 }
 

@@ -5,6 +5,7 @@ import {
   Truck,
   Check,
   ClipboardList,
+  PackageCheck,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -12,6 +13,7 @@ import {
   DataTable,
   StatusBadge,
   ActionModal,
+  DatePicker,
 } from "@/components/common"
 import { cn } from "@/lib/utils"
 import {
@@ -63,23 +65,28 @@ export function InventoryModule() {
   }, [])
 
   // Receipt validate modal state
+  interface ValidationItemState {
+    productId: string
+    productName: string
+    demandQty: number
+    doneQty: number
+    uom: string
+    batchNumber: string
+    expiryDate: string
+  }
   const [selectedReceipt, setSelectedReceipt] = React.useState<StockReceipt | null>(null)
   const [isValidateOpen, setIsValidateOpen] = React.useState(false)
-  const [inputQty, setInputQty] = React.useState<number>(0)
-  const [batchNumber, setBatchNumber] = React.useState("BATCH-2026-X1")
-  const [expiryDate, setExpiryDate] = React.useState(
-    () => new Date(Date.now() + 730 * 86400000).toISOString().slice(0, 10)
-  )
+  const [validationItems, setValidationItems] = React.useState<ValidationItemState[]>([])
 
-  // Validate receiving goods (dengan Batch Number & Expired Date Farmasi)
+  // Validate receiving goods (dengan Batch Number & Expired Date Farmasi per obat)
   const handleValidateReceipt = async () => {
     if (!selectedReceipt) return
 
-    const receiptItemsToUpdate = selectedReceipt.items.map((item) => ({
+    const receiptItemsToUpdate = validationItems.map((item) => ({
       productId: item.productId,
-      doneQty: inputQty || item.demandQty,
-      batchNumber,
-      expiryDate,
+      doneQty: item.doneQty || item.demandQty,
+      batchNumber: item.batchNumber,
+      expiryDate: item.expiryDate,
     }))
 
     await inventoryService.validateReceipt(selectedReceipt.id, receiptItemsToUpdate)
@@ -90,7 +97,12 @@ export function InventoryModule() {
           ? {
               ...r,
               status: "done",
-              items: r.items.map((item) => ({ ...item, doneQty: inputQty || item.demandQty })),
+              items: r.items.map((item) => {
+                const updated = receiptItemsToUpdate.find((u) => String(u.productId) === String(item.productId))
+                return updated
+                  ? { ...item, doneQty: updated.doneQty, batchNumber: updated.batchNumber, expiryDate: updated.expiryDate }
+                  : item
+              }),
             }
           : r
       )
@@ -99,9 +111,9 @@ export function InventoryModule() {
     // Automatically increase product stock in internal warehouse!
     setProducts((prev) =>
       prev.map((p) => {
-        const itemReceived = selectedReceipt.items.find((i) => i.productId === p.id)
+        const itemReceived = receiptItemsToUpdate.find((i) => String(i.productId) === String(p.id))
         if (itemReceived) {
-          const added = inputQty || itemReceived.demandQty
+          const added = itemReceived.doneQty
           const newStock = p.stock + added
           return {
             ...p,
@@ -303,7 +315,17 @@ export function InventoryModule() {
             disabled={isDone}
             onClick={() => {
               setSelectedReceipt(row.original)
-              setInputQty(row.original.items[0]?.demandQty || 0)
+              setValidationItems(
+                row.original.items.map((it) => ({
+                  productId: it.productId,
+                  productName: it.productName,
+                  demandQty: it.demandQty,
+                  doneQty: it.doneQty > 0 ? it.doneQty : it.demandQty,
+                  uom: it.uom,
+                  batchNumber: it.batchNumber || `BATCH-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
+                  expiryDate: it.expiryDate || new Date(Date.now() + 730 * 86400000).toISOString().slice(0, 10),
+                }))
+              )
               setIsValidateOpen(true)
             }}
             className={cn("h-7 px-2.5 text-[11px]", !isDone && "bg-emerald-600 hover:bg-emerald-700 text-white")}
@@ -465,58 +487,83 @@ export function InventoryModule() {
         <ActionModal
           open={isValidateOpen}
           onOpenChange={setIsValidateOpen}
-          title="Validasi Barang Masuk Gudang"
+          size="4xl"
+          title={
+            <div className="flex items-center gap-2 pr-8">
+              <PackageCheck className="size-4 text-emerald-600" />
+              <span className="text-sm font-semibold">Validasi Barang Masuk Gudang</span>
+            </div>
+          }
           description={`Surat Jalan: ${selectedReceipt.receiptNumber} dari ${selectedReceipt.vendorName}`}
           confirmLabel="Validasi & Masukkan ke Stok"
           onConfirm={handleValidateReceipt}
         >
-          <div className="space-y-3">
-            <div className="p-3 rounded-md border border-border bg-muted/20 text-xs space-y-2">
-              <div className="font-semibold text-foreground">Rincian Barang:</div>
-              {selectedReceipt.items.map((it, idx) => (
-                <div key={idx} className="flex justify-between items-center text-xs">
-                  <span>{it.productName}</span>
-                  <span className="font-mono text-muted-foreground">Kebutuhan: {it.demandQty} {it.uom}</span>
-                </div>
-              ))}
+          <div className="space-y-3.5 pt-1">
+            <div className="text-xs text-muted-foreground">
+              Periksa fisik barang dari distributor. Masukkan kuantiti riil yang diterima, nomor batch pabrikan, dan tanggal kedaluwarsa untuk tiap item obat:
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">
-                  Nomor Batch (Lot No) *
-                </label>
-                <Input
-                  value={batchNumber}
-                  onChange={(e) => setBatchNumber(e.target.value)}
-                  placeholder="Contoh: BATCH-2026-X1"
-                  className="h-9 font-mono text-xs"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">
-                  Tanggal Kedaluwarsa (ED) *
-                </label>
-                <Input
-                  type="date"
-                  value={expiryDate}
-                  onChange={(e) => setExpiryDate(e.target.value)}
-                  className="h-9 font-mono text-xs"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">
-                Kuantitas Fisik Riil yang Diterima (Done Qty) *
-              </label>
-              <Input
-                type="number"
-                value={inputQty}
-                onChange={(e) => setInputQty(Number(e.target.value))}
-                className="h-9 font-mono text-xs"
-              />
+            <div className="border border-border rounded-md overflow-hidden">
+              <table className="w-full text-xs">
+                <thead className="bg-muted/50 border-b border-border text-muted-foreground font-medium">
+                  <tr>
+                    <th className="p-2.5 text-left min-w-[200px]">Nama Obat</th>
+                    <th className="p-2.5 text-center w-24">Kebutuhan</th>
+                    <th className="p-2.5 text-center w-28">Diterima Riil</th>
+                    <th className="p-2.5 text-left w-40">Nomor Batch (Lot)</th>
+                    <th className="p-2.5 text-left w-48">Kedaluwarsa (ED)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/60">
+                  {validationItems.map((item, idx) => (
+                    <tr key={`${item.productId}-${idx}`} className="hover:bg-muted/20">
+                      <td className="p-2.5 font-medium text-foreground">
+                        {item.productName}
+                      </td>
+                      <td className="p-2.5 text-center font-mono text-muted-foreground">
+                        {item.demandQty} {item.uom}
+                      </td>
+                      <td className="p-2.5 text-center">
+                        <Input
+                          type="number"
+                          min={0}
+                          value={item.doneQty}
+                          onChange={(e) => {
+                            const val = Number(e.target.value)
+                            setValidationItems((prev) =>
+                              prev.map((it, i) => (i === idx ? { ...it, doneQty: val } : it))
+                            )
+                          }}
+                          className="h-8 text-center font-mono text-xs w-full"
+                        />
+                      </td>
+                      <td className="p-2.5">
+                        <Input
+                          value={item.batchNumber}
+                          onChange={(e) => {
+                            const val = e.target.value
+                            setValidationItems((prev) =>
+                              prev.map((it, i) => (i === idx ? { ...it, batchNumber: val } : it))
+                            )
+                          }}
+                          placeholder="BATCH-..."
+                          className="h-8 font-mono text-xs w-full"
+                        />
+                      </td>
+                      <td className="p-2.5">
+                        <DatePicker
+                          value={item.expiryDate}
+                          onChange={(val) => {
+                            setValidationItems((prev) =>
+                              prev.map((it, i) => (i === idx ? { ...it, expiryDate: val } : it))
+                            )
+                          }}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </ActionModal>
