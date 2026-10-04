@@ -428,7 +428,7 @@ export function EmployeeFormPage({
                 </label>
                 <FormSelect
                   value={shiftType}
-                  onValueChange={setShiftType}
+                  onValueChange={(val) => setShiftType(val as "pagi" | "siang" | "malam" | "fleksibel")}
                   options={shiftOptions}
                   className="h-9 text-xs"
                 />

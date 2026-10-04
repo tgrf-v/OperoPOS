@@ -15,9 +15,10 @@ import {
   StatusBadge,
   ActionModal,
 } from "@/components/common"
-import { initialEmployees, type Employee } from "@/data/mockData"
+import { initialEmployees } from "@/data/mockData"
 import { EmployeeFormPage } from "./EmployeeFormPage"
 import type { ExtendedEmployee } from "./types"
+import { employeesService } from "@/services/employeesService"
 
 export function EmployeesModule() {
   const [employees, setEmployees] = React.useState<ExtendedEmployee[]>(
@@ -35,6 +36,32 @@ export function EmployeesModule() {
   const [viewMode, setViewMode] = React.useState<"list" | "org-chart">("list")
   const [isFormOpen, setIsFormOpen] = React.useState(false)
   const [editingEmployee, setEditingEmployee] = React.useState<ExtendedEmployee | null>(null)
+
+  // Ambil data karyawan riil dari Supabase
+  React.useEffect(() => {
+    async function loadEmployees() {
+      try {
+        const data = await employeesService.getEmployees()
+        if (data && data.length > 0) {
+          setEmployees(
+            data.map((emp) => ({
+              ...emp,
+              shiftType: "fleksibel",
+              joinDate: "2024-01-15",
+              permissions: {
+                canVoidTransaction: emp.role === "pharmacist" || emp.role === "admin",
+                canGiveDiscount: emp.role === "pharmacist" || emp.role === "admin",
+                canOpenCashDrawer: true,
+              },
+            }))
+          )
+        }
+      } catch (err) {
+        console.error("Gagal memuat karyawan dari Supabase:", err)
+      }
+    }
+    loadEmployees()
+  }, [])
 
   // PIN quick modal states
   const [selectedEmployeeForPin, setSelectedEmployeeForPin] = React.useState<ExtendedEmployee | null>(null)
