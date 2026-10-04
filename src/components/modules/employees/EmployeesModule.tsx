@@ -15,24 +15,12 @@ import {
   StatusBadge,
   ActionModal,
 } from "@/components/common"
-import { initialEmployees } from "@/data/mockData"
 import { EmployeeFormPage } from "./EmployeeFormPage"
 import type { ExtendedEmployee } from "./types"
 import { employeesService } from "@/services/employeesService"
 
 export function EmployeesModule() {
-  const [employees, setEmployees] = React.useState<ExtendedEmployee[]>(
-    initialEmployees.map((emp) => ({
-      ...emp,
-      shiftType: "fleksibel",
-      joinDate: "2024-01-15",
-      permissions: {
-        canVoidTransaction: emp.role === "pharmacist" || emp.role === "admin",
-        canGiveDiscount: emp.role === "pharmacist" || emp.role === "admin",
-        canOpenCashDrawer: true,
-      },
-    }))
-  )
+  const [employees, setEmployees] = React.useState<ExtendedEmployee[]>([])
   const [viewMode, setViewMode] = React.useState<"list" | "org-chart">("list")
   const [isFormOpen, setIsFormOpen] = React.useState(false)
   const [editingEmployee, setEditingEmployee] = React.useState<ExtendedEmployee | null>(null)
@@ -314,21 +302,26 @@ export function EmployeesModule() {
 
       {/* View 2: Visual Org Chart */}
       {viewMode === "org-chart" && (
-        <div className="bg-card border border-border rounded-lg p-6 flex flex-col items-center gap-6 shadow-xs">
-          {/* Top Leader (APA) */}
-          <div
-            onClick={() => handleOpenEditForm(employees[0])}
-            className="p-4 rounded-lg border-2 border-foreground bg-muted/30 w-72 text-center shadow-xs cursor-pointer hover:bg-muted/50 transition-colors"
-          >
-            <span className="font-mono text-[10px] text-muted-foreground px-2 py-0.5 rounded bg-background border border-border">
-              Pimpinan Apotek
-            </span>
-            <h3 className="font-bold text-sm text-foreground mt-2">{employees[0].name}</h3>
-            <p className="text-xs text-muted-foreground">{employees[0].jobTitle}</p>
-            <div className="mt-2 pt-2 border-t border-border/60 text-[11px] text-muted-foreground">
-              {employees[0].email}
-            </div>
+        employees.length === 0 ? (
+          <div className="bg-card border border-border rounded-lg p-12 text-center text-xs text-muted-foreground">
+            Belum ada struktur organisasi karyawan.
           </div>
+        ) : (
+          <div className="bg-card border border-border rounded-lg p-6 flex flex-col items-center gap-6 shadow-xs">
+            {/* Top Leader (APA) */}
+            <div
+              onClick={() => handleOpenEditForm(employees[0])}
+              className="p-4 rounded-lg border-2 border-foreground bg-muted/30 w-72 text-center shadow-xs cursor-pointer hover:bg-muted/50 transition-colors"
+            >
+              <span className="font-mono text-[10px] text-muted-foreground px-2 py-0.5 rounded bg-background border border-border">
+                Pimpinan Apotek
+              </span>
+              <h3 className="font-bold text-sm text-foreground mt-2">{employees[0].name}</h3>
+              <p className="text-xs text-muted-foreground">{employees[0].jobTitle}</p>
+              <div className="mt-2 pt-2 border-t border-border/60 text-[11px] text-muted-foreground">
+                {employees[0].email}
+              </div>
+            </div>
 
           {/* Hierarchy Connector Line */}
           <div className="w-0.5 h-6 bg-border" />
@@ -353,7 +346,7 @@ export function EmployeesModule() {
             ))}
           </div>
         </div>
-      )}
+      ))}
 
       {/* Quick PIN Change Modal */}
       {selectedEmployeeForPin && (

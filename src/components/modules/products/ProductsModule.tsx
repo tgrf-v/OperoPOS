@@ -14,12 +14,12 @@ import {
   SideDrawer,
   FormSelect,
 } from "@/components/common"
-import { initialProducts, initialCategories, type Product } from "@/data/mockData"
+import { initialCategories, type Product } from "@/data/mockData"
 import { productsService } from "@/services/productsService"
 import { supabase } from "@/lib/supabase"
 
 export function ProductsModule() {
-  const [products, setProducts] = React.useState<Product[]>(initialProducts)
+  const [products, setProducts] = React.useState<Product[]>([])
   const [selectedCategory, setSelectedCategory] = React.useState("Semua Kategori")
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false)
 

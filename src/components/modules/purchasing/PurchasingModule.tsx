@@ -19,43 +19,54 @@ import {
   KeyValueRow,
   FormSelect,
 } from "@/components/common"
-import {
-  initialPurchaseOrders,
-  initialContacts,
-  initialProducts,
-  type PurchaseOrder,
-} from "@/data/mockData"
+import type { PurchaseOrder, Contact, Product } from "@/data/mockData"
 import { purchasesService } from "@/services/purchasesService"
+import { contactsService } from "@/services/contactsService"
+import { productsService } from "@/services/productsService"
 
 export function PurchasingModule() {
-  const [orders, setOrders] = React.useState<PurchaseOrder[]>(initialPurchaseOrders)
+  const [orders, setOrders] = React.useState<PurchaseOrder[]>([])
+  const [vendors, setVendors] = React.useState<Contact[]>([])
+  const [products, setProducts] = React.useState<Product[]>([])
   const [selectedOrder, setSelectedOrder] = React.useState<PurchaseOrder | null>(null)
   const [isDetailOpen, setIsDetailOpen] = React.useState(false)
   const [isNewPoOpen, setIsNewPoOpen] = React.useState(false)
 
-  // Ambil PO riil dari Supabase
+  // New PO form states
+  const [selectedVendorId, setSelectedVendorId] = React.useState("")
+  const [selectedProductId, setSelectedProductId] = React.useState("")
+  const [orderQty, setOrderQty] = React.useState(50)
+
+  // Ambil PO, vendor, dan produk riil dari Supabase (dengan in-memory cache)
   React.useEffect(() => {
-    async function loadPo() {
+    async function loadData() {
       try {
-        const data = await purchasesService.getPurchaseOrders()
-        if (data && data.length > 0) {
-          setOrders(data)
+        const [poData, contactData, prodData] = await Promise.all([
+          purchasesService.getPurchaseOrders(),
+          contactsService.getContacts(),
+          productsService.getProducts(),
+        ])
+        if (poData && poData.length > 0) setOrders(poData)
+        if (contactData && contactData.length > 0) {
+          const vendorList = contactData.filter((c) => c.role === "vendor" || c.role === "both")
+          setVendors(vendorList)
+          if (vendorList.length > 0) setSelectedVendorId(vendorList[0].id)
+        }
+        if (prodData && prodData.length > 0) {
+          setProducts(prodData)
+          setSelectedProductId(prodData[0].id)
         }
       } catch (err) {
         console.error("Gagal memuat PO dari Supabase:", err)
       }
     }
-    loadPo()
+    loadData()
   }, [])
 
-  // New PO form states
-  const [selectedVendorId, setSelectedVendorId] = React.useState(initialContacts[0].id)
-  const [selectedProductId, setSelectedProductId] = React.useState(initialProducts[0].id)
-  const [orderQty, setOrderQty] = React.useState(50)
-
   const handleCreatePo = () => {
-    const vendor = initialContacts.find((c) => c.id === selectedVendorId) || initialContacts[0]
-    const product = initialProducts.find((p) => p.id === selectedProductId) || initialProducts[0]
+    const vendor = vendors.find((c) => c.id === selectedVendorId) || vendors[0]
+    const product = products.find((p) => p.id === selectedProductId) || products[0]
+    if (!vendor || !product) return
     const subtotal = product.buyPrice * orderQty
 
     const newPo: PurchaseOrder = {
@@ -386,12 +397,10 @@ export function PurchasingModule() {
             <FormSelect
               value={selectedVendorId}
               onValueChange={(val) => setSelectedVendorId(val)}
-              options={initialContacts
-                .filter((c) => c.role === "vendor" || c.role === "both")
-                .map((v) => ({
-                  value: v.id,
-                  label: `${v.name} (${v.city})`,
-                }))}
+              options={vendors.map((v) => ({
+                value: v.id,
+                label: `${v.name} (${v.city})`,
+              }))}
             />
           </div>
 
@@ -400,7 +409,7 @@ export function PurchasingModule() {
             <FormSelect
               value={selectedProductId}
               onValueChange={(val) => setSelectedProductId(val)}
-              options={initialProducts.map((p) => ({
+              options={products.map((p) => ({
                 value: p.id,
                 label: `${p.name} - Rp ${p.buyPrice.toLocaleString("id-ID")} / ${p.uom}`,
               }))}
@@ -425,7 +434,7 @@ export function PurchasingModule() {
               <span className="font-bold text-foreground">
                 Rp{" "}
                 {(
-                  (initialProducts.find((p) => p.id === selectedProductId)?.buyPrice || 0) * orderQty
+                  (products.find((p) => p.id === selectedProductId)?.buyPrice || 0) * orderQty
                 ).toLocaleString("id-ID")}
               </span>
             </div>

@@ -15,9 +15,6 @@ import {
 } from "@/components/common"
 import { cn } from "@/lib/utils"
 import {
-  initialProducts,
-  initialStockReceipts,
-  initialStockAdjustments,
   type Product,
   type StockReceipt,
   type StockAdjustmentItem,
@@ -27,11 +24,11 @@ import { productsService } from "@/services/productsService"
 
 export function InventoryModule() {
   const [activeTab, setActiveTab] = React.useState<"stock" | "receipts" | "opname">("stock")
-  const [products, setProducts] = React.useState<Product[]>(initialProducts)
-  const [receipts, setReceipts] = React.useState<StockReceipt[]>(initialStockReceipts)
-  const [adjustments, setAdjustments] = React.useState<StockAdjustmentItem[]>(initialStockAdjustments)
+  const [products, setProducts] = React.useState<Product[]>([])
+  const [receipts, setReceipts] = React.useState<StockReceipt[]>([])
+  const [adjustments, setAdjustments] = React.useState<StockAdjustmentItem[]>([])
 
-  // Muat data produk dan penerimaan dari Supabase
+  // Muat data produk dan penerimaan dari Supabase (dengan in-memory caching)
   React.useEffect(() => {
     async function loadData() {
       try {
@@ -41,6 +38,19 @@ export function InventoryModule() {
         ])
         if (prodList && prodList.length > 0) {
           setProducts(prodList)
+          setAdjustments(
+            prodList.map((p) => ({
+              id: `adj-${p.id}`,
+              productId: p.id,
+              productName: p.name,
+              sku: p.sku,
+              location: p.location,
+              onHandQty: p.stock,
+              countedQty: p.stock,
+              difference: 0,
+              uom: p.uom,
+            }))
+          )
         }
         if (receiptList && receiptList.length > 0) {
           setReceipts(receiptList)

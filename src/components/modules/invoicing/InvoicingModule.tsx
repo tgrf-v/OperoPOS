@@ -16,11 +16,11 @@ import {
   FormSelect,
 } from "@/components/common"
 import { cn } from "@/lib/utils"
-import { initialInvoices, type Invoice } from "@/data/mockData"
+import { type Invoice } from "@/data/mockData"
 import { invoicingService } from "@/services/invoicingService"
 
 export function InvoicingModule() {
-  const [invoices, setInvoices] = React.useState<Invoice[]>(initialInvoices)
+  const [invoices, setInvoices] = React.useState<Invoice[]>([])
   const [invoiceType, setInvoiceType] = React.useState<"all" | "customer" | "vendor">("all")
   const [selectedInvoice, setSelectedInvoice] = React.useState<Invoice | null>(null)
   const [isPaymentModalOpen, setIsPaymentModalOpen] = React.useState(false)

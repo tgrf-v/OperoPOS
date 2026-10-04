@@ -10,11 +10,11 @@ import {
   ActionModal,
   FormSelect,
 } from "@/components/common"
-import { initialContacts, type Contact } from "@/data/mockData"
+import type { Contact } from "@/data/mockData"
 import { contactsService } from "@/services/contactsService"
 
 export function ContactsModule() {
-  const [contacts, setContacts] = React.useState<Contact[]>(initialContacts)
+  const [contacts, setContacts] = React.useState<Contact[]>([])
   const [roleFilter, setRoleFilter] = React.useState<"all" | "vendor" | "customer">("all")
   const [isModalOpen, setIsModalOpen] = React.useState(false)
 
