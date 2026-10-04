@@ -3,6 +3,8 @@ import { Users, Check } from "lucide-react"
 import { ActionModal } from "@/components/common"
 import { Input } from "@/components/ui/input"
 
+import { contactsService } from "@/services/contactsService"
+
 interface CustomerSelectModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -24,9 +26,34 @@ export function CustomerSelectModal({
   currentCustomer,
   onSelectCustomer,
 }: CustomerSelectModalProps) {
+  const [customers, setCustomers] = React.useState(mockCustomers)
   const [search, setSearch] = React.useState("")
 
-  const filtered = mockCustomers.filter((c) =>
+  React.useEffect(() => {
+    async function loadCustomers() {
+      try {
+        const data = await contactsService.getContacts()
+        if (data && data.length > 0) {
+          const mapped = data
+            .filter((c) => c.role === "customer" || c.role === "both")
+            .map((c) => ({
+              id: c.id,
+              name: c.name,
+              phone: c.phone || "-",
+              type: c.isCompany ? "Perusahaan" : "Pelanggan",
+            }))
+          if (mapped.length > 0) {
+            setCustomers(mapped)
+          }
+        }
+      } catch (err) {
+        console.error("Gagal memuat kontak dari Supabase:", err)
+      }
+    }
+    loadCustomers()
+  }, [])
+
+  const filtered = customers.filter((c) =>
     c.name.toLowerCase().includes(search.toLowerCase()) ||
     c.phone.includes(search)
   )

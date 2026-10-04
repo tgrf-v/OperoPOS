@@ -3,6 +3,7 @@ import { initialProducts, type Product } from "@/data/mockData"
 import type { OrderItem, PricingMode } from "./types"
 
 interface PosProductCatalogProps {
+  products?: Product[]
   searchQuery: string
   selectedCategory: string
   pricingMode?: PricingMode
@@ -22,6 +23,7 @@ const categories = [
 ]
 
 export function PosProductCatalog({
+  products = initialProducts,
   searchQuery,
   selectedCategory,
   pricingMode = "non_resep",
@@ -36,7 +38,7 @@ export function PosProductCatalog({
   }
 
   // Filter products by category and search
-  const filteredProducts = initialProducts.filter((product) => {
+  const filteredProducts = products.filter((product) => {
     const matchesCategory =
       selectedCategory === "Semua" ||
       product.category.toLowerCase().includes(selectedCategory.toLowerCase())

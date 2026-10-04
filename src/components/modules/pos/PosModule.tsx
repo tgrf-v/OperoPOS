@@ -2,6 +2,7 @@ import * as React from "react"
 import { PosDashboard } from "./PosDashboard"
 import { PosTerminal } from "./PosTerminal"
 import type { PosRegister } from "./types"
+import { posService } from "@/services/posService"
 
 const initialRegisters: PosRegister[] = [
   {
@@ -54,6 +55,29 @@ export function PosModule() {
   const [registers, setRegisters] = React.useState<PosRegister[]>(initialRegisters)
   const [activeRegisterId, setActiveRegisterId] = React.useState<string>("pos-shop-main")
 
+  // Muat data register riil dari Supabase
+  React.useEffect(() => {
+    async function fetchRegisters() {
+      try {
+        const data = await posService.getRegisters()
+        if (data && data.length > 0) {
+          setRegisters((prev) => {
+            // Gabungkan data dari Supabase dengan riwayat grafik default jika belum ada
+            return data.map((d, idx) => ({
+              ...d,
+              todaySales: prev[idx]?.todaySales || 0,
+              todayOrdersCount: prev[idx]?.todayOrdersCount || 0,
+              salesHistory: prev[idx]?.salesHistory || [],
+            }))
+          })
+        }
+      } catch (err) {
+        console.error("Gagal memuat register dari Supabase:", err)
+      }
+    }
+    fetchRegisters()
+  }, [])
+
   const activeRegister =
     registers.find((r) => r.id === activeRegisterId) || registers[0]
 
@@ -72,6 +96,11 @@ export function PosModule() {
     const timeStr = `Hari Ini, ${String(now.getHours()).padStart(2, "0")}:${String(
       now.getMinutes()
     ).padStart(2, "0")} WIB`
+
+    // Sinkronkan ke Supabase
+    posService.openSession(registerId, openingBalance, responsibleName).catch((e) => {
+      console.error("Error opening session in Supabase:", e)
+    })
 
     setRegisters((prev) =>
       prev.map((reg) => {
@@ -104,6 +133,11 @@ export function PosModule() {
     const dateFormatted = `${String(today.getDate()).padStart(2, "0")}/${String(
       today.getMonth() + 1
     ).padStart(2, "0")}/${today.getFullYear()}`
+
+    // Sinkronkan ke Supabase
+    posService.closeSession(registerId, closingBalance).catch((e) => {
+      console.error("Error closing session in Supabase:", e)
+    })
 
     setRegisters((prev) =>
       prev.map((reg) => {

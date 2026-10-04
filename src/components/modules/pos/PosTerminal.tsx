@@ -8,6 +8,8 @@ import { OrderNoteModal } from "./OrderNoteModal"
 import { PosPaymentModal, type PaymentMethod } from "./PosPaymentModal"
 import type { PosRegister, PosOrder, OrderItem, PricingMode } from "./types"
 import { initialProducts, type Product } from "@/data/mockData"
+import { posService } from "@/services/posService"
+import { productsService } from "@/services/productsService"
 
 interface PosTerminalProps {
   register: PosRegister
@@ -26,6 +28,22 @@ export function PosTerminal({
   // Search & Category states
   const [searchQuery, setSearchQuery] = React.useState("")
   const [selectedCategory, setSelectedCategory] = React.useState("Semua")
+  const [catalogProducts, setCatalogProducts] = React.useState<Product[]>(initialProducts)
+
+  // Ambil daftar produk obat terkini dari Supabase
+  React.useEffect(() => {
+    async function fetchProducts() {
+      try {
+        const data = await productsService.getProducts()
+        if (data && data.length > 0) {
+          setCatalogProducts(data)
+        }
+      } catch (err) {
+        console.error("Gagal memuat produk POS dari Supabase:", err)
+      }
+    }
+    fetchProducts()
+  }, [])
 
   // Multi-order states dengan pesanan awal bergaya Odoo
   const [orders, setOrders] = React.useState<PosOrder[]>(() => [
@@ -312,7 +330,24 @@ export function PosTerminal({
   }
 
   // Finish Transaction (setelah kasir klik "Lanjutkan" di layar Jumlah Lunas)
-  const handleFinishTransaction = () => {
+  const handleFinishTransaction = async (receiptNumber?: string) => {
+    if (activeOrder.items.length > 0) {
+      try {
+        await posService.saveTransaction({
+          order: activeOrder,
+          receiptNumber: receiptNumber || `PJ${Date.now()}`,
+          subtotal,
+          tax: ppn,
+          total,
+          cashTendered,
+          changeDue: Math.max(0, cashTendered - total),
+          paymentMethod,
+          cashierName: register.responsibleName,
+        })
+      } catch (err) {
+        console.error("Error saving transaction to Supabase:", err)
+      }
+    }
     setIsPaymentOpen(false)
     handleClearOrder()
   }
@@ -364,6 +399,7 @@ export function PosTerminal({
 
           {/* Sisi Kanan: Katalog Produk */}
           <PosProductCatalog
+            products={catalogProducts}
             searchQuery={searchQuery}
             selectedCategory={selectedCategory}
             pricingMode={activeOrder.pricingMode || "non_resep"}
