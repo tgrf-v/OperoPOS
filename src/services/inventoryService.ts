@@ -1,9 +1,13 @@
 import { supabase } from "@/lib/supabase"
 import type { StockReceipt, StockAdjustmentItem } from "@/data/mockData"
+import { memoryCache } from "./cache"
 
 export const inventoryService = {
-  // Ambil data penerimaan barang masuk (incoming shipments)
+  // Ambil data penerimaan barang masuk (incoming shipments) (dengan in-memory caching)
   async getStockReceipts(): Promise<StockReceipt[]> {
+    const cached = memoryCache.get<StockReceipt[]>("stock_receipts")
+    if (cached) return cached
+
     const { data, error } = await supabase
       .from("surat_jalan_stok")
       .select(`
@@ -19,7 +23,7 @@ export const inventoryService = {
       return []
     }
 
-    return (data || []).map((row: any) => ({
+    const result = (data || []).map((row: any) => ({
       id: String(row.id),
       receiptNumber: row.nomor_surat_jalan,
       poNumber: row.pesanan_pembelian?.nomor_pesanan || "-",
@@ -34,6 +38,9 @@ export const inventoryService = {
         uom: m.satuan_uom || "Strip",
       })),
     }))
+
+    memoryCache.set("stock_receipts", result)
+    return result
   },
 
   // Validasi penerimaan barang masuk dari PBF
@@ -80,6 +87,8 @@ export const inventoryService = {
       }
     }
 
+    memoryCache.invalidate("stock_receipts")
+    memoryCache.invalidate("products")
     return true
   },
 
@@ -124,6 +133,8 @@ export const inventoryService = {
       }
     }
 
+    memoryCache.invalidate("stock_receipts")
+    memoryCache.invalidate("products")
     return true
   },
 }

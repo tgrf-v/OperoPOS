@@ -1,9 +1,13 @@
 import { supabase } from "@/lib/supabase"
 import type { PurchaseOrder } from "@/data/mockData"
+import { memoryCache } from "./cache"
 
 export const purchasesService = {
-  // Ambil semua purchase orders
+  // Ambil semua purchase orders (dengan in-memory caching)
   async getPurchaseOrders(): Promise<PurchaseOrder[]> {
+    const cached = memoryCache.get<PurchaseOrder[]>("purchase_orders")
+    if (cached) return cached
+
     const { data, error } = await supabase
       .from("pesanan_pembelian")
       .select(`
@@ -18,7 +22,7 @@ export const purchasesService = {
       return []
     }
 
-    return (data || []).map((row: any) => ({
+    const result = (data || []).map((row: any) => ({
       id: String(row.id),
       orderNumber: row.nomor_pesanan,
       vendorId: String(row.pemasok_id),
@@ -41,6 +45,9 @@ export const purchasesService = {
         subtotal: Number(item.subtotal),
       })),
     }))
+
+    memoryCache.set("purchase_orders", result)
+    return result
   },
 
   // Buat Purchase Order baru
@@ -89,6 +96,7 @@ export const purchasesService = {
       })
     }
 
+    memoryCache.invalidate("purchase_orders")
     return true
   },
 }

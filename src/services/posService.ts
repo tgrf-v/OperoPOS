@@ -1,10 +1,16 @@
 import { supabase } from "@/lib/supabase"
 import type { PosRegister, PosOrder } from "@/components/modules/pos/types"
 import { productsService } from "./productsService"
+import { memoryCache } from "./cache"
 
 export const posService = {
-  // Ambil data register kasir dari Supabase
+  // Ambil data register kasir dari Supabase (dengan in-memory caching)
   async getRegisters(): Promise<PosRegister[]> {
+    const cached = memoryCache.get<PosRegister[]>("pos_registers")
+    if (cached) {
+      return cached
+    }
+
     const { data, error } = await supabase
       .from("pengaturan_kasir")
       .select("*")
@@ -15,7 +21,7 @@ export const posService = {
       return []
     }
 
-    return (data || []).map((row) => ({
+    const result: PosRegister[] = (data || []).map((row) => ({
       id: String(row.id),
       name: row.nama_terminal_kasir,
       status: (row.status_aktif as "opened" | "closed") || "opened",
@@ -25,6 +31,9 @@ export const posService = {
       lastClosingBalance: Number(row.saldo_penutupan_terakhir || 200000),
       currentOpeningBalance: Number(row.saldo_awal_default || 200000),
     }))
+
+    memoryCache.set("pos_registers", result)
+    return result
   },
 
   // Buka sesi kasir baru
@@ -55,6 +64,7 @@ export const posService = {
       total_penjualan: 0,
     })
 
+    memoryCache.invalidate("pos_registers")
     return !sessionErr
   },
 
@@ -80,6 +90,7 @@ export const posService = {
       })
       .eq("id", numericId)
 
+    memoryCache.invalidate("pos_registers")
     return !error
   },
 
@@ -159,6 +170,8 @@ export const posService = {
       }
     }
 
+    memoryCache.invalidate("pos_registers")
+    memoryCache.invalidate("products")
     return true
   },
 }

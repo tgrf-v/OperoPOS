@@ -1,9 +1,13 @@
 import { supabase } from "@/lib/supabase"
 import type { Contact } from "@/data/mockData"
+import { memoryCache } from "./cache"
 
 export const contactsService = {
-  // Ambil semua kontak rekanan (pelanggan & pemasok)
+  // Ambil semua kontak rekanan (pelanggan & pemasok) (dengan in-memory caching)
   async getContacts(): Promise<Contact[]> {
+    const cached = memoryCache.get<Contact[]>("contacts")
+    if (cached) return cached
+
     const { data, error } = await supabase
       .from("kontak_rekanan")
       .select("*")
@@ -14,7 +18,7 @@ export const contactsService = {
       return []
     }
 
-    return (data || []).map((row) => ({
+    const result = (data || []).map((row) => ({
       id: String(row.id),
       name: row.nama_lengkap,
       isCompany: Boolean(row.apakah_perusahaan),
@@ -29,6 +33,9 @@ export const contactsService = {
       totalTransactions: row.total_transaksi || 0,
       status: (row.status_aktif as "active" | "inactive") || "active",
     }))
+
+    memoryCache.set("contacts", result)
+    return result
   },
 
   // Tambah kontak rekanan baru
@@ -47,6 +54,9 @@ export const contactsService = {
       status_aktif: contact.status,
     })
 
+    if (!error) {
+      memoryCache.invalidate("contacts")
+    }
     return !error
   },
 }

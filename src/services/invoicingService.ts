@@ -1,9 +1,13 @@
 import { supabase } from "@/lib/supabase"
 import type { Invoice } from "@/data/mockData"
+import { memoryCache } from "./cache"
 
 export const invoicingService = {
-  // Ambil semua faktur & tagihan
+  // Ambil semua faktur & tagihan (dengan in-memory caching)
   async getInvoices(): Promise<Invoice[]> {
+    const cached = memoryCache.get<Invoice[]>("invoices")
+    if (cached) return cached
+
     const { data, error } = await supabase
       .from("faktur_tagihan")
       .select("*")
@@ -14,7 +18,7 @@ export const invoicingService = {
       return []
     }
 
-    return (data || []).map((row) => ({
+    const result = (data || []).map((row) => ({
       id: String(row.id),
       invoiceNumber: row.nomor_faktur,
       type: (row.tipe_faktur as Invoice["type"]) || "customer_invoice",
@@ -27,6 +31,9 @@ export const invoicingService = {
       paymentMethod: row.metode_pembayaran || undefined,
       threeWayMatched: Boolean(row.three_way_matched),
     }))
+
+    memoryCache.set("invoices", result)
+    return result
   },
 
   // Daftarkan pembayaran faktur
@@ -71,6 +78,7 @@ export const invoicingService = {
       metode_pembayaran: method,
     })
 
+    memoryCache.invalidate("invoices")
     return true
   },
 }

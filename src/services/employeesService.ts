@@ -1,9 +1,13 @@
 import { supabase } from "@/lib/supabase"
 import type { Employee } from "@/data/mockData"
+import { memoryCache } from "./cache"
 
 export const employeesService = {
-  // Ambil data karyawan dari Supabase
+  // Ambil data karyawan dari Supabase (dengan in-memory caching)
   async getEmployees(): Promise<Employee[]> {
+    const cached = memoryCache.get<Employee[]>("employees")
+    if (cached) return cached
+
     const { data, error } = await supabase
       .from("karyawan")
       .select(`
@@ -18,7 +22,7 @@ export const employeesService = {
       return []
     }
 
-    return (data || []).map((row: any) => ({
+    const result = (data || []).map((row: any) => ({
       id: String(row.id),
       employeeCode: row.kode_karyawan,
       name: row.nama_karyawan,
@@ -31,6 +35,9 @@ export const employeesService = {
       role: (row.peran as Employee["role"]) || "cashier",
       status: (row.status as Employee["status"]) || "active",
     }))
+
+    memoryCache.set("employees", result)
+    return result
   },
 
   // Tambah karyawan baru
@@ -45,6 +52,9 @@ export const employeesService = {
       status: employee.status,
     })
 
+    if (!error) {
+      memoryCache.invalidate("employees")
+    }
     return !error
   },
 }

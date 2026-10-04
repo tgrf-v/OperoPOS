@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase"
 import type { Database } from "@/types/database.types"
 import type { Product } from "@/data/mockData"
+import { memoryCache } from "./cache"
 
 type ProdukRow = Database["public"]["Tables"]["produk"]["Row"]
 type ProdukInsert = Database["public"]["Tables"]["produk"]["Insert"]
@@ -28,8 +29,11 @@ export function mapProdukRowToProduct(row: ProdukRow): Product {
 }
 
 export const productsService = {
-  // Ambil semua produk obat aktif
+  // Ambil semua produk obat aktif (dengan in-memory caching)
   async getProducts(): Promise<Product[]> {
+    const cached = memoryCache.get<Product[]>("products")
+    if (cached) return cached
+
     const { data, error } = await supabase
       .from("produk")
       .select(`
@@ -45,17 +49,23 @@ export const productsService = {
       return []
     }
 
-    return (data || []).map((row: any) => {
+    const result = (data || []).map((row: any) => {
       const p = mapProdukRowToProduct(row)
       if (row.kategori_produk?.nama_kategori) {
         p.category = row.kategori_produk.nama_kategori
       }
       return p
     })
+
+    memoryCache.set("products", result)
+    return result
   },
 
-  // Ambil daftar kategori produk
+  // Ambil daftar kategori produk (dengan in-memory caching)
   async getCategories(): Promise<string[]> {
+    const cached = memoryCache.get<string[]>("categories")
+    if (cached) return cached
+
     const { data, error } = await supabase
       .from("kategori_produk")
       .select("nama_kategori")
@@ -66,7 +76,9 @@ export const productsService = {
       return []
     }
 
-    return (data || []).map((c) => c.nama_kategori)
+    const result = (data || []).map((c) => c.nama_kategori)
+    memoryCache.set("categories", result)
+    return result
   },
 
   // Kurangi stok produk saat transaksi kasir
@@ -99,6 +111,7 @@ export const productsService = {
       })
       .eq("id", numericId)
 
+    memoryCache.invalidate("products")
     return !updateErr
   },
 
@@ -109,6 +122,7 @@ export const productsService = {
       console.error("Gagal menambahkan produk ke Supabase:", error.message)
       return false
     }
+    memoryCache.invalidate("products")
     return true
   },
 }
