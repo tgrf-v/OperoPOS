@@ -1,0 +1,7 @@
+export { productsService } from "./productsService"
+export { posService } from "./posService"
+export { contactsService } from "./contactsService"
+export { employeesService } from "./employeesService"
+export { purchasesService } from "./purchasesService"
+export { invoicingService } from "./invoicingService"
+export { inventoryService } from "./inventoryService"

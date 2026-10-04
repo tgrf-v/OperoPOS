@@ -15,6 +15,7 @@ export interface Product {
   minStock: number
   maxStock: number
   location: string
+  expiryDate?: string
   status: "available" | "low_stock" | "out_of_stock"
 }
 
