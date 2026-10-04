@@ -4,6 +4,8 @@ import {
   Plus,
   ArrowUpDown,
   CheckCircle2,
+  Pencil,
+  Trash2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -13,15 +15,19 @@ import {
   StatusBadge,
   SideDrawer,
   FormSelect,
+  ActionModal,
 } from "@/components/common"
 import { initialCategories, type Product } from "@/data/mockData"
 import { productsService } from "@/services/productsService"
-import { supabase } from "@/lib/supabase"
 
 export function ProductsModule() {
   const [products, setProducts] = React.useState<Product[]>([])
   const [selectedCategory, setSelectedCategory] = React.useState("Semua Kategori")
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false)
+  const [editingProduct, setEditingProduct] = React.useState<Product | null>(null)
+  const [deleteCandidate, setDeleteCandidate] = React.useState<Product | null>(null)
+  const [isDeleteOpen, setIsDeleteOpen] = React.useState(false)
+  const [isDeleting, setIsDeleting] = React.useState(false)
 
   // Ambil data produk riil dari Supabase
   React.useEffect(() => {
@@ -104,36 +110,108 @@ export function ProductsModule() {
     (p) => selectedCategory === "Semua Kategori" || p.category === selectedCategory
   )
 
-  const handleAddProduct = () => {
+  const handleOpenAddDrawer = () => {
+    setEditingProduct(null)
+    setNewName("")
+    setNewSku(`SKU-${Date.now().toString().slice(-4)}`)
+    setNewBarcode("")
+    setNewCategory("Obat Bebas")
+    setNewUom("Strip")
+    setNewBuyPrice(10000)
+    setNewBuyPriceWithPpn(11100)
+    setNewMarginPercent(30)
+    setNewSellPrice(14430)
+    setNewMarginPrescriptionPercent(25)
+    setNewPrescriptionPrice(13875)
+    setNewStock(50)
+    setNewLocation("Rak A-01")
+    setIsDrawerOpen(true)
+  }
+
+  const handleOpenEditDrawer = (product: Product) => {
+    setEditingProduct(product)
+    setNewName(product.name)
+    setNewSku(product.sku)
+    setNewBarcode(product.barcode)
+    setNewCategory(product.category)
+    setNewUom(product.uom)
+    setNewBuyPrice(product.buyPrice)
+    setNewBuyPriceWithPpn(product.buyPriceWithPpn || Math.round(product.buyPrice * 1.11))
+    setNewMarginPercent(product.marginPercent ?? 30)
+    setNewSellPrice(product.sellPrice)
+    setNewMarginPrescriptionPercent(product.marginPrescriptionPercent ?? 25)
+    setNewPrescriptionPrice(product.prescriptionPrice ?? Math.round((product.buyPriceWithPpn || Math.round(product.buyPrice * 1.11)) * 1.25))
+    setNewStock(product.stock)
+    setNewLocation(product.location)
+    setIsDrawerOpen(true)
+  }
+
+  const handleSaveProduct = async () => {
     if (!newName.trim() || !newSku.trim()) return
 
-    const newProd: Product = {
-      id: `prod-${Date.now()}`,
-      sku: newSku,
-      barcode: newBarcode || "899" + Math.floor(1000000000 + Math.random() * 9000000000),
-      name: newName,
-      category: newCategory,
-      uom: newUom,
-      buyPrice: Number(newBuyPrice),
-      buyPriceWithPpn: Number(newBuyPriceWithPpn),
-      marginPercent: Number(newMarginPercent),
-      sellPrice: Number(newSellPrice),
-      marginPrescriptionPercent: Number(newMarginPrescriptionPercent),
-      prescriptionPrice: Number(newPrescriptionPrice),
-      stock: Number(newStock),
-      minStock: 15,
-      maxStock: 200,
-      location: newLocation,
-      status: Number(newStock) > 15 ? "available" : Number(newStock) > 0 ? "low_stock" : "out_of_stock",
-    }
+    if (editingProduct) {
+      const updatedProd: Product = {
+        ...editingProduct,
+        name: newName,
+        sku: newSku,
+        barcode: newBarcode || editingProduct.barcode,
+        category: newCategory,
+        uom: newUom,
+        buyPrice: Number(newBuyPrice),
+        buyPriceWithPpn: Number(newBuyPriceWithPpn),
+        marginPercent: Number(newMarginPercent),
+        sellPrice: Number(newSellPrice),
+        marginPrescriptionPercent: Number(newMarginPrescriptionPercent),
+        prescriptionPrice: Number(newPrescriptionPrice),
+        stock: Number(newStock),
+        location: newLocation,
+        status: Number(newStock) > 15 ? "available" : Number(newStock) > 0 ? "low_stock" : "out_of_stock",
+      }
 
-    // Sinkronkan ke Supabase
-    supabase
-      .from("produk")
-      .insert({
+      await productsService.updateProduct(editingProduct.id, {
         nama_produk: newName,
         kode_sku: newSku,
-        kode_barcode: newBarcode || "899" + Math.floor(1000000000 + Math.random() * 9000000000),
+        kode_barcode: newBarcode || editingProduct.barcode,
+        satuan_uom: newUom,
+        harga_modal: Number(newBuyPrice),
+        harga_modal_ppn: Number(newBuyPriceWithPpn),
+        margin_persen: Number(newMarginPercent),
+        harga_jual: Number(newSellPrice),
+        margin_resep_persen: Number(newMarginPrescriptionPercent),
+        harga_resep: Number(newPrescriptionPrice),
+        stok: Number(newStock),
+        lokasi_rak: newLocation,
+      })
+
+      setProducts((prev) => prev.map((p) => (p.id === editingProduct.id ? updatedProd : p)))
+      setIsDrawerOpen(false)
+      setEditingProduct(null)
+    } else {
+      const generatedBarcode = newBarcode || "899" + Math.floor(1000000000 + Math.random() * 9000000000)
+      const newProd: Product = {
+        id: `prod-${Date.now()}`,
+        sku: newSku,
+        barcode: generatedBarcode,
+        name: newName,
+        category: newCategory,
+        uom: newUom,
+        buyPrice: Number(newBuyPrice),
+        buyPriceWithPpn: Number(newBuyPriceWithPpn),
+        marginPercent: Number(newMarginPercent),
+        sellPrice: Number(newSellPrice),
+        marginPrescriptionPercent: Number(newMarginPrescriptionPercent),
+        prescriptionPrice: Number(newPrescriptionPrice),
+        stock: Number(newStock),
+        minStock: 15,
+        maxStock: 200,
+        location: newLocation,
+        status: Number(newStock) > 15 ? "available" : Number(newStock) > 0 ? "low_stock" : "out_of_stock",
+      }
+
+      await productsService.createProduct({
+        nama_produk: newName,
+        kode_sku: newSku,
+        kode_barcode: generatedBarcode,
         satuan_uom: newUom,
         harga_modal: Number(newBuyPrice),
         harga_modal_ppn: Number(newBuyPriceWithPpn),
@@ -145,15 +223,23 @@ export function ProductsModule() {
         lokasi_rak: newLocation,
         aktif_di_kasir: true,
       })
-      .then(({ error }) => {
-        if (error) console.error("Error creating product in Supabase:", error.message)
-      })
 
-    setProducts([newProd, ...products])
-    setIsDrawerOpen(false)
-    setNewName("")
-    setNewSku("")
-    setNewBarcode("")
+      setProducts([newProd, ...products])
+      setIsDrawerOpen(false)
+    }
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!deleteCandidate) return
+    setIsDeleting(true)
+    try {
+      await productsService.deleteProduct(deleteCandidate.id)
+      setProducts((prev) => prev.filter((p) => p.id !== deleteCandidate.id))
+      setIsDeleteOpen(false)
+      setDeleteCandidate(null)
+    } finally {
+      setIsDeleting(false)
+    }
   }
 
   const columns: ColumnDef<Product>[] = [
@@ -334,6 +420,39 @@ export function ProductsModule() {
         return <StatusBadge variant="danger">Habis</StatusBadge>
       },
     },
+    {
+      id: "actions",
+      header: () => <div className="text-center w-full">Aksi</div>,
+      size: 90,
+      minSize: 80,
+      cell: ({ row }) => (
+        <div className="flex items-center justify-center gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => handleOpenEditDrawer(row.original)}
+            className="size-7 text-muted-foreground hover:text-foreground"
+            title="Edit Produk"
+          >
+            <Pencil className="size-3.5" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => {
+              setDeleteCandidate(row.original)
+              setIsDeleteOpen(true)
+            }}
+            className="size-7 text-muted-foreground hover:text-red-600"
+            title="Hapus Produk"
+          >
+            <Trash2 className="size-3.5" />
+          </Button>
+        </div>
+      ),
+    },
   ]
 
   return (
@@ -352,7 +471,7 @@ export function ProductsModule() {
         <div className="flex items-center gap-2">
           <Button
             size="sm"
-            onClick={() => setIsDrawerOpen(true)}
+            onClick={handleOpenAddDrawer}
             className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
           >
             <Plus className="size-3.5 mr-1.5" />
@@ -388,29 +507,39 @@ export function ProductsModule() {
         />
       </div>
 
-      {/* Add Product SideDrawer dengan Form Margin Resep & Non-Resep */}
+      {/* Add / Edit Product SideDrawer dengan Form Margin Resep & Non-Resep */}
       <SideDrawer
         open={isDrawerOpen}
-        onOpenChange={setIsDrawerOpen}
-        title="Tambah Produk Farmasi Baru"
-        description="Lengkapi nama produk, modal PBF, formula margin resep & non-resep, serta stok awal obat."
+        onOpenChange={(op) => {
+          setIsDrawerOpen(op)
+          if (!op) setEditingProduct(null)
+        }}
+        title={editingProduct ? "Edit Data Obat & Produk Farmasi" : "Tambah Produk Farmasi Baru"}
+        description={
+          editingProduct
+            ? `Perbarui informasi, harga modal, formula margin, atau stok untuk ${editingProduct.name}.`
+            : "Lengkapi nama produk, modal PBF, formula margin resep & non-resep, serta stok awal obat."
+        }
         footer={
           <div className="flex items-center justify-end gap-2 w-full">
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setIsDrawerOpen(false)}
+              onClick={() => {
+                setIsDrawerOpen(false)
+                setEditingProduct(null)
+              }}
             >
               Batal
             </Button>
             <Button
               variant="default"
               size="sm"
-              onClick={handleAddProduct}
+              onClick={handleSaveProduct}
               className="bg-emerald-600 hover:bg-emerald-700 text-white"
             >
               <CheckCircle2 className="size-4 mr-1.5" />
-              Simpan Produk
+              {editingProduct ? "Perbarui Produk" : "Simpan Produk"}
             </Button>
           </div>
         }
@@ -615,6 +744,29 @@ export function ProductsModule() {
           </div>
         </div>
       </SideDrawer>
+
+      {/* Delete Confirmation ActionModal */}
+      {deleteCandidate && (
+        <ActionModal
+          open={isDeleteOpen}
+          onOpenChange={(op) => {
+            setIsDeleteOpen(op)
+            if (!op) setDeleteCandidate(null)
+          }}
+          title="Konfirmasi Hapus Produk Obat"
+          description={`Apakah Anda yakin ingin menghapus produk "${deleteCandidate.name}" (${deleteCandidate.sku})? Tindakan ini akan menghapus data master obat dari database.`}
+          confirmLabel={isDeleting ? "Menghapus..." : "Hapus Permanen"}
+          confirmVariant="destructive"
+          onConfirm={handleConfirmDelete}
+        >
+          <div className="p-3 rounded-md border border-border bg-muted/20 text-xs text-muted-foreground space-y-1">
+            <div className="font-semibold text-foreground">Detail Obat yang Akan Dihapus:</div>
+            <div>Nama: <span className="font-medium text-foreground">{deleteCandidate.name}</span></div>
+            <div>Kategori: <span className="font-medium text-foreground">{deleteCandidate.category}</span></div>
+            <div>Stok Tersisa: <span className="font-mono font-medium text-foreground">{deleteCandidate.stock} {deleteCandidate.uom}</span></div>
+          </div>
+        </ActionModal>
+      )}
     </div>
   )
 }

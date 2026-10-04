@@ -125,4 +125,40 @@ export const productsService = {
     memoryCache.invalidate("products")
     return true
   },
+
+  // Perbarui data produk obat di Supabase
+  async updateProduct(id: string | number, updates: Partial<ProdukInsert>): Promise<boolean> {
+    const numericId = Number(id)
+    if (isNaN(numericId)) return false
+
+    const { error } = await supabase
+      .from("produk")
+      .update(updates)
+      .eq("id", numericId)
+
+    if (error) {
+      console.error("Gagal memperbarui produk di Supabase:", error.message)
+      return false
+    }
+    memoryCache.invalidate("products")
+    return true
+  },
+
+  // Hapus produk obat dari Supabase
+  async deleteProduct(id: string | number): Promise<boolean> {
+    const numericId = Number(id)
+    if (isNaN(numericId)) return false
+
+    const { error } = await supabase
+      .from("produk")
+      .delete()
+      .eq("id", numericId)
+
+    if (error) {
+      console.error("Gagal menghapus produk dari Supabase:", error.message)
+      return false
+    }
+    memoryCache.invalidate("products")
+    return true
+  },
 }
