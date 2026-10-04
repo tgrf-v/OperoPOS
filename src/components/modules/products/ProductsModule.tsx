@@ -6,10 +6,17 @@ import {
   CheckCircle2,
   Pencil,
   Trash2,
+  MoreVertical,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu"
 import {
   DataTable,
   StatusBadge,
@@ -422,34 +429,45 @@ export function ProductsModule() {
     },
     {
       id: "actions",
-      header: () => <div className="text-center w-full">Aksi</div>,
-      size: 90,
-      minSize: 80,
+      header: () => null,
+      size: 48,
+      minSize: 40,
+      maxSize: 55,
       cell: ({ row }) => (
-        <div className="flex items-center justify-center gap-1">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={() => handleOpenEditDrawer(row.original)}
-            className="size-7 text-muted-foreground hover:text-foreground"
-            title="Edit Produk"
-          >
-            <Pencil className="size-3.5" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={() => {
-              setDeleteCandidate(row.original)
-              setIsDeleteOpen(true)
-            }}
-            className="size-7 text-muted-foreground hover:text-red-600"
-            title="Hapus Produk"
-          >
-            <Trash2 className="size-3.5" />
-          </Button>
+        <div className="flex items-center justify-center">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <button
+                  type="button"
+                  className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                  aria-label="Opsi tindakan obat"
+                />
+              }
+            >
+              <MoreVertical className="size-4" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-36">
+              <DropdownMenuItem
+                onClick={() => handleOpenEditDrawer(row.original)}
+                className="cursor-pointer text-xs gap-2"
+              >
+                <Pencil className="size-3.5" />
+                <span>Edit Produk</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={() => {
+                  setDeleteCandidate(row.original)
+                  setIsDeleteOpen(true)
+                }}
+                className="cursor-pointer text-xs gap-2 text-destructive focus:text-destructive"
+              >
+                <Trash2 className="size-3.5" />
+                <span>Hapus Produk</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       ),
     },
