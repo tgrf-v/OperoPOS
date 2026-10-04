@@ -14,9 +14,29 @@ import {
   EmployeesModule,
   DesignSystemModule,
 } from "@/components/modules"
+import {
+  posService,
+  productsService,
+  contactsService,
+  employeesService,
+  purchasesService,
+  invoicingService,
+  inventoryService,
+} from "@/services"
 
 export function App() {
   const [activePage, setActivePage] = React.useState<PageId>("dashboard")
+
+  // Prefetch cache awal di background agar navigasi sidebar instan (0ms)
+  React.useEffect(() => {
+    posService.getRegisters()
+    productsService.getProducts()
+    contactsService.getContacts()
+    employeesService.getEmployees()
+    purchasesService.getPurchaseOrders()
+    invoicingService.getInvoices()
+    inventoryService.getStockReceipts()
+  }, [])
 
   return (
     <TooltipProvider>
