@@ -2,7 +2,7 @@ import * as React from "react"
 import { Plus, Trash2, Receipt, Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { ActionModal, FormSelect } from "@/components/common"
+import { ActionModal, FormSelect, DatePicker } from "@/components/common"
 import type { Invoice, Contact, Product } from "@/data/mockData"
 
 export interface InvoiceLineItem {
@@ -240,53 +240,54 @@ export function InvoiceFormModal({
     <ActionModal
       open={isOpen}
       onOpenChange={(op) => !op && onClose()}
+      size="4xl"
       title={
-        <div className="flex items-center justify-between w-full pr-6">
-          <div className="flex items-center gap-2">
-            <Receipt className="size-4 text-emerald-600" />
-            <span className="text-sm font-semibold">
-              {docType === "customer_invoice" ? "Faktur Pelanggan Baru" : "Tagihan Pemasok PBF Baru"}
-            </span>
-          </div>
-          {/* Status Pipeline ala Odoo di kanan atas */}
-          <div className="flex items-center gap-1.5 font-mono text-[11px]">
-            <span className="px-2 py-0.5 rounded bg-muted font-medium text-foreground">Draft</span>
-            <span className="text-muted-foreground">→</span>
-            <span className="px-2 py-0.5 rounded border border-border text-muted-foreground">Terekam (Posted)</span>
-          </div>
+        <div className="flex items-center gap-2 pr-8">
+          <Receipt className="size-4 text-emerald-600" />
+          <span className="text-sm font-semibold">
+            {docType === "customer_invoice" ? "Faktur Pelanggan Baru" : "Tagihan Pemasok PBF Baru"}
+          </span>
         </div>
       }
-      className="max-w-4xl"
     >
       <div className="space-y-4 pt-1">
-        {/* Pilihan Jenis Dokumen */}
-        <div className="flex items-center gap-2 pb-2 border-b border-border/70">
-          <button
-            type="button"
-            onClick={() => setDocType("customer_invoice")}
-            className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
-              docType === "customer_invoice"
-                ? "bg-foreground text-background font-semibold"
-                : "text-muted-foreground hover:bg-muted"
-            }`}
-          >
-            Faktur Pelanggan (Piutang)
-          </button>
-          <button
-            type="button"
-            onClick={() => setDocType("vendor_bill")}
-            className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
-              docType === "vendor_bill"
-                ? "bg-foreground text-background font-semibold"
-                : "text-muted-foreground hover:bg-muted"
-            }`}
-          >
-            Tagihan Pemasok PBF (Hutang)
-          </button>
+        {/* Statusbar & Pilihan Jenis Dokumen ala Odoo */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-border/70">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setDocType("customer_invoice")}
+              className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+                docType === "customer_invoice"
+                  ? "bg-foreground text-background font-semibold"
+                  : "text-muted-foreground hover:bg-muted"
+              }`}
+            >
+              Faktur Pelanggan (Piutang)
+            </button>
+            <button
+              type="button"
+              onClick={() => setDocType("vendor_bill")}
+              className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+                docType === "vendor_bill"
+                  ? "bg-foreground text-background font-semibold"
+                  : "text-muted-foreground hover:bg-muted"
+              }`}
+            >
+              Tagihan Pemasok PBF (Hutang)
+            </button>
+          </div>
+
+          {/* Status Pipeline ala Odoo di sisi kanan statusbar */}
+          <div className="flex items-center gap-1.5 font-mono text-xs">
+            <span className="px-2.5 py-1 rounded bg-muted font-medium text-foreground">Draft</span>
+            <span className="text-muted-foreground">→</span>
+            <span className="px-2.5 py-1 rounded border border-border text-muted-foreground font-medium">Terekam (Posted)</span>
+          </div>
         </div>
 
         {/* Header Dokumen Odoo (2 Kolom) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-muted/20 p-3 rounded-lg border border-border/60">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-muted/20 p-3.5 rounded-lg border border-border/60">
           <div className="space-y-3">
             <div>
               <label className="text-[11px] font-semibold text-foreground uppercase tracking-wider block mb-1">
@@ -312,27 +313,23 @@ export function InvoiceFormModal({
           </div>
 
           <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-[11px] font-semibold text-foreground uppercase tracking-wider block mb-1">
                   Tanggal Faktur
                 </label>
-                <Input
-                  type="date"
+                <DatePicker
                   value={invoiceDate}
-                  onChange={(e) => setInvoiceDate(e.target.value)}
-                  className="h-9 text-xs font-mono"
+                  onChange={setInvoiceDate}
                 />
               </div>
               <div>
                 <label className="text-[11px] font-semibold text-foreground uppercase tracking-wider block mb-1">
                   Jatuh Tempo (Batas Waktu)
                 </label>
-                <Input
-                  type="date"
+                <DatePicker
                   value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
-                  className="h-9 text-xs font-mono"
+                  onChange={setDueDate}
                 />
               </div>
             </div>
@@ -426,7 +423,7 @@ export function InvoiceFormModal({
                         className="h-8 text-right font-mono text-xs"
                       />
                     </td>
-                    <td className="p-2 text-right font-mono font-semibold text-foreground">
+                    <td className="p-2 text-right font-mono font-semibold text-foreground whitespace-nowrap">
                       Rp {item.subtotal.toLocaleString("id-ID")}
                     </td>
                     <td className="p-2 text-center">
