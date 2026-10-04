@@ -77,6 +77,7 @@ Setiap AI yang bekerja pada codebase ini **WAJIB** mematuhi aturan berikut tanpa
    - Jika instruksi atau pesan pengguna mengandung pertanyaan atau terkesan bertanya, **dilarang langsung mengedit kode**. Jelaskan terlebih dahulu solusinya sampai tuntas, lalu edit kode hanya setelah pengguna memberi persetujuan atau perintah eksplisit.
 2. **Kebijakan Git:**
    - **Diperbolehkan** membuat git commit lokal dengan pesan commit konvensional (*conventional commits*, contoh: `feat:`, `fix:`, `refactor:`).
+   - **Wajib Commit Terpisah untuk Perubahan Besar:** Jika perubahan kode berskala besar atau mencakup banyak modul/fitur, wajib memecah git commit menjadi beberapa commit terpisah yang spesifik dan granular (misal per modul atau per fungsi logis); dilarang menggabungkannya menjadi satu commit besar.
    - **Dilarang keras melakukan `git push`** ke remote repository dalam kondisi apa pun.
 3. **Penyampaian Respon:**
    - Setelah selesai mengedit kode, berikan penjelasan singkat dan jelas dengan bahasa Indonesia yang santai, lugas, dan mudah dipahami.
