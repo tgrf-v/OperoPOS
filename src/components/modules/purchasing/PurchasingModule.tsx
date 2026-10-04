@@ -10,6 +10,7 @@ import {
   Trash2,
   FileText,
   Check,
+  ShoppingCart,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -408,6 +409,7 @@ export function PurchasingModule() {
         <ActionModal
           open={isDetailOpen}
           onOpenChange={setIsDetailOpen}
+          size="2xl"
           title={`Detail Pesanan: ${selectedOrder.orderNumber}`}
           description={`Pemasok: ${selectedOrder.vendorName} | Tanggal: ${selectedOrder.orderDate}`}
           confirmLabel="Tutup"
@@ -492,8 +494,13 @@ export function PurchasingModule() {
       <ActionModal
         open={isNewPoOpen}
         onOpenChange={setIsNewPoOpen}
-        title="Buat Pesanan Pembelian Baru (PO)"
-        className="max-w-3xl"
+        size="4xl"
+        title={
+          <div className="flex items-center gap-2 pr-8">
+            <ShoppingCart className="size-4 text-emerald-600" />
+            <span className="text-sm font-semibold">Buat Pesanan Pembelian Baru (PO)</span>
+          </div>
+        }
         footer={
           <div className="flex items-center justify-end gap-2 w-full">
             <Button
@@ -551,12 +558,12 @@ export function PurchasingModule() {
               <table className="w-full text-xs">
                 <thead className="bg-muted/50 border-b border-border text-muted-foreground font-medium">
                   <tr>
-                    <th className="p-2 text-left min-w-[200px]">Produk Obat</th>
-                    <th className="p-2 text-center w-20">Jumlah</th>
-                    <th className="p-2 text-center w-16">Satuan</th>
-                    <th className="p-2 text-right w-28">Harga Beli</th>
-                    <th className="p-2 text-right w-32">Subtotal</th>
-                    <th className="p-2 text-center w-10">Aksi</th>
+                    <th className="p-2.5 text-left min-w-[220px]">Produk Obat</th>
+                    <th className="p-2.5 text-center w-24">Jumlah</th>
+                    <th className="p-2.5 text-center w-20">Satuan</th>
+                    <th className="p-2.5 text-right w-36">Harga Beli</th>
+                    <th className="p-2.5 text-right w-36">Subtotal</th>
+                    <th className="p-2.5 text-center w-12">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60">
@@ -579,7 +586,7 @@ export function PurchasingModule() {
                           min={1}
                           value={line.quantity}
                           onChange={(e) => handleUpdatePoLine(index, "quantity", e.target.value)}
-                          className="h-8 text-center font-mono text-xs"
+                          className="h-8 text-center font-mono text-xs w-full"
                         />
                       </td>
                       <td className="p-2 text-center font-mono text-muted-foreground">
@@ -591,10 +598,10 @@ export function PurchasingModule() {
                           min={0}
                           value={line.unitPrice}
                           onChange={(e) => handleUpdatePoLine(index, "unitPrice", e.target.value)}
-                          className="h-8 text-right font-mono text-xs"
+                          className="h-8 text-right font-mono text-xs w-full"
                         />
                       </td>
-                      <td className="p-2 text-right font-mono font-semibold text-foreground">
+                      <td className="p-2 text-right font-mono font-semibold text-foreground whitespace-nowrap">
                         Rp {line.subtotal.toLocaleString("id-ID")}
                       </td>
                       <td className="p-2 text-center">
