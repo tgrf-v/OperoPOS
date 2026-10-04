@@ -4,6 +4,7 @@ import {
   Receipt,
   ArrowUpDown,
   CreditCard,
+  Plus,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -16,8 +17,11 @@ import {
   FormSelect,
 } from "@/components/common"
 import { cn } from "@/lib/utils"
-import { type Invoice } from "@/data/mockData"
+import { type Invoice, type Contact, type Product } from "@/data/mockData"
 import { invoicingService } from "@/services/invoicingService"
+import { contactsService } from "@/services/contactsService"
+import { productsService } from "@/services/productsService"
+import { InvoiceFormModal } from "./InvoiceFormModal"
 
 export function InvoicingModule() {
   const [invoices, setInvoices] = React.useState<Invoice[]>([])
@@ -26,20 +30,27 @@ export function InvoicingModule() {
   const [isPaymentModalOpen, setIsPaymentModalOpen] = React.useState(false)
   const [paymentAmount, setPaymentAmount] = React.useState<number>(0)
   const [paymentMethod, setPaymentMethod] = React.useState("BCA - 2063001122")
+  const [isInvoiceModalOpen, setIsInvoiceModalOpen] = React.useState(false)
+  const [contacts, setContacts] = React.useState<Contact[]>([])
+  const [products, setProducts] = React.useState<Product[]>([])
 
-  // Ambil faktur dari Supabase
+  // Ambil faktur, kontak, dan produk dari Supabase
   React.useEffect(() => {
-    async function loadInvoices() {
+    async function loadData() {
       try {
-        const data = await invoicingService.getInvoices()
-        if (data && data.length > 0) {
-          setInvoices(data)
-        }
+        const [invData, contactData, prodData] = await Promise.all([
+          invoicingService.getInvoices(),
+          contactsService.getContacts(),
+          productsService.getProducts(),
+        ])
+        if (invData && invData.length > 0) setInvoices(invData)
+        if (contactData && contactData.length > 0) setContacts(contactData)
+        if (prodData && prodData.length > 0) setProducts(prodData)
       } catch (err) {
-        console.error("Gagal memuat faktur dari Supabase:", err)
+        console.error("Gagal memuat data faktur:", err)
       }
     }
-    loadInvoices()
+    loadData()
   }, [])
 
   const filteredInvoices = invoices.filter((inv) => {
@@ -87,6 +98,23 @@ export function InvoicingModule() {
     }
 
     setIsPaymentModalOpen(false)
+  }
+
+  const handleCreateInvoice = async (invoiceData: any) => {
+    const res = await invoicingService.createInvoice(invoiceData)
+    const newInv: Invoice = {
+      id: res?.id || `inv-${Date.now()}`,
+      invoiceNumber: invoiceData.invoiceNumber,
+      type: invoiceData.type,
+      partnerName: invoiceData.partnerName,
+      invoiceDate: invoiceData.invoiceDate,
+      dueDate: invoiceData.dueDate,
+      totalAmount: invoiceData.totalAmount,
+      paidAmount: 0,
+      status: invoiceData.status || "posted",
+      threeWayMatched: invoiceData.threeWayMatched ?? false,
+    }
+    setInvoices([newInv, ...invoices])
   }
 
   const columns: ColumnDef<Invoice>[] = [
@@ -251,6 +279,17 @@ export function InvoicingModule() {
             Pengelolaan faktur pelanggan, tagihan hutang vendor dengan validasi 3-way matching, dan registrasi pembayaran kas/bank.
           </p>
         </div>
+
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            onClick={() => setIsInvoiceModalOpen(true)}
+            className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-xs"
+          >
+            <Plus className="size-3.5 mr-1.5" />
+            Buat Faktur / Tagihan
+          </Button>
+        </div>
       </div>
 
       {/* KPI Cards: Receivables & Payables */}
@@ -377,6 +416,16 @@ export function InvoicingModule() {
           </div>
         </ActionModal>
       )}
+
+      {/* Modal Form Faktur / Tagihan Bergaya Odoo */}
+      <InvoiceFormModal
+        isOpen={isInvoiceModalOpen}
+        onClose={() => setIsInvoiceModalOpen(false)}
+        onSave={handleCreateInvoice}
+        contacts={contacts}
+        products={products}
+        initialType={invoiceType === "customer" ? "customer_invoice" : "vendor_bill"}
+      />
     </div>
   )
 }

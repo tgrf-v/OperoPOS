@@ -81,4 +81,70 @@ export const invoicingService = {
     memoryCache.invalidate("invoices")
     return true
   },
+
+  // Buat faktur pelanggan atau tagihan vendor baru
+  async createInvoice(invoice: {
+    invoiceNumber: string
+    type: Invoice["type"]
+    partnerId?: number
+    partnerName: string
+    invoiceDate: string
+    dueDate: string
+    totalAmount: number
+    status?: Invoice["status"]
+    purchaseOrderId?: number
+    threeWayMatched?: boolean
+    items?: Array<{
+      productId?: number
+      productName: string
+      quantity: number
+      unitPrice: number
+      subtotal: number
+    }>
+  }): Promise<{ id: string } | null> {
+    const { data, error } = await supabase
+      .from("faktur_tagihan")
+      .insert({
+        nomor_faktur: invoice.invoiceNumber,
+        tipe_faktur: invoice.type,
+        pihak_rekanan_id: invoice.partnerId || null,
+        pesanan_pembelian_id: invoice.purchaseOrderId || null,
+        nama_mitra: invoice.partnerName,
+        tanggal_faktur: invoice.invoiceDate,
+        tanggal_jatuh_tempo: invoice.dueDate,
+        total_tagihan: invoice.totalAmount,
+        dibayar: 0,
+        status_faktur: invoice.status || "draft",
+        three_way_matched: invoice.threeWayMatched ?? false,
+      })
+      .select("id")
+      .single()
+
+    if (error || !data) {
+      console.error("Gagal membuat faktur di Supabase:", error?.message)
+      return null
+    }
+
+    const invoiceId = data.id
+
+    // Jika ada baris faktur, simpan ke baris_faktur
+    if (invoice.items && invoice.items.length > 0) {
+      const lineRows = invoice.items.map((item) => ({
+        faktur_id: invoiceId,
+        produk_id: item.productId || null,
+        nama_produk: item.productName,
+        jumlah_barang: item.quantity,
+        harga_satuan: item.unitPrice,
+        subtotal: item.subtotal,
+      }))
+
+      const { error: lineErr } = await supabase.from("baris_faktur").insert(lineRows)
+      if (lineErr) {
+        console.warn("Gagal menyimpan baris faktur:", lineErr.message)
+      }
+    }
+
+    memoryCache.invalidate("invoices")
+    return { id: String(invoiceId) }
+  },
 }
