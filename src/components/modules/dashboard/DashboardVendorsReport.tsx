@@ -1,3 +1,4 @@
+import * as React from "react"
 import {
   Building2,
   DollarSign,
@@ -11,7 +12,8 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { StatusBadge } from "@/components/common"
-import { initialContacts } from "@/data/mockData"
+import type { Contact } from "@/data/mockData"
+import { contactsService } from "@/services/contactsService"
 import type { PageId } from "@/components/layout/AppSidebar"
 
 interface DashboardVendorsReportProps {
@@ -20,7 +22,17 @@ interface DashboardVendorsReportProps {
 }
 
 export function DashboardVendorsReport({ timeRange, onNavigate }: DashboardVendorsReportProps) {
-  const vendorContacts = initialContacts.filter((c) => c.role === "vendor")
+  const [contacts, setContacts] = React.useState<Contact[]>([])
+
+  React.useEffect(() => {
+    async function fetchContacts() {
+      const data = await contactsService.getContacts()
+      if (data && data.length > 0) setContacts(data)
+    }
+    fetchContacts()
+  }, [])
+
+  const vendorContacts = contacts.filter((c) => c.role === "vendor" || c.role === "both")
 
   const metrics = [
     {
@@ -277,48 +289,56 @@ export function DashboardVendorsReport({ timeRange, onNavigate }: DashboardVendo
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
-              {vendorContacts.map((v) => (
-                <tr key={v.id} className="hover:bg-muted/20 transition-colors">
-                  <td className="p-3">
-                    <div className="font-medium text-foreground">{v.name}</div>
-                    <div className="text-[11px] text-muted-foreground font-mono">{v.taxId || "NPWP Terlampir"}</div>
-                  </td>
-                  <td className="p-3 text-muted-foreground">{v.city}</td>
-                  <td className="p-3">
-                    <div className="flex items-center gap-1.5 text-muted-foreground text-[11px]">
-                      <Phone className="size-3" />
-                      <span>{v.phone}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-muted-foreground text-[11px]">
-                      <Mail className="size-3" />
-                      <span className="truncate max-w-[140px]">{v.email}</span>
-                    </div>
-                  </td>
-                  <td className="p-3">
-                    <div className="font-semibold text-foreground text-[11px]">{v.bankName || "BCA"}</div>
-                    <div className="font-mono text-muted-foreground text-[11px]">{v.bankAccount || "-"}</div>
-                  </td>
-                  <td className="p-3 text-right font-mono font-medium text-foreground">
-                    {v.totalTransactions} Transaksi
-                  </td>
-                  <td className="p-3 text-center">
-                    <StatusBadge variant="success" className="text-[10px]">
-                      Aktif
-                    </StatusBadge>
-                  </td>
-                  <td className="p-3 text-right">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onNavigate("contacts")}
-                      className="h-6 text-[11px] text-muted-foreground hover:text-foreground"
-                    >
-                      Detail
-                      <ArrowRight className="size-3 ml-1" />
-                    </Button>
+              {vendorContacts.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="p-6 text-center text-xs text-muted-foreground">
+                    Belum ada distributor atau vendor PBF yang terdaftar.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                vendorContacts.map((v) => (
+                  <tr key={v.id} className="hover:bg-muted/20 transition-colors">
+                    <td className="p-3">
+                      <div className="font-medium text-foreground">{v.name}</div>
+                      <div className="text-[11px] text-muted-foreground font-mono">{v.taxId || "NPWP Terlampir"}</div>
+                    </td>
+                    <td className="p-3 text-muted-foreground">{v.city}</td>
+                    <td className="p-3">
+                      <div className="flex items-center gap-1.5 text-muted-foreground text-[11px]">
+                        <Phone className="size-3" />
+                        <span>{v.phone}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-muted-foreground text-[11px]">
+                        <Mail className="size-3" />
+                        <span className="truncate max-w-[140px]">{v.email}</span>
+                      </div>
+                    </td>
+                    <td className="p-3">
+                      <div className="font-semibold text-foreground text-[11px]">{v.bankName || "BCA"}</div>
+                      <div className="font-mono text-muted-foreground text-[11px]">{v.bankAccount || "-"}</div>
+                    </td>
+                    <td className="p-3 text-right font-mono font-medium text-foreground">
+                      {v.totalTransactions} Transaksi
+                    </td>
+                    <td className="p-3 text-center">
+                      <StatusBadge variant="success" className="text-[10px]">
+                        Aktif
+                      </StatusBadge>
+                    </td>
+                    <td className="p-3 text-right">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onNavigate("contacts")}
+                        className="h-6 text-[11px] text-muted-foreground hover:text-foreground"
+                      >
+                        Detail
+                        <ArrowRight className="size-3 ml-1" />
+                      </Button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </CardContent>

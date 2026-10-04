@@ -9,10 +9,12 @@ import {
   ClipboardList,
   Receipt,
 } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import * as React from "react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { StatusBadge } from "@/components/common"
-import { initialInvoices } from "@/data/mockData"
+import type { Invoice } from "@/data/mockData"
+import { invoicingService } from "@/services/invoicingService"
 import type { PageId } from "@/components/layout/AppSidebar"
 
 interface DashboardOverviewProps {
@@ -21,6 +23,15 @@ interface DashboardOverviewProps {
 }
 
 export function DashboardOverview({ timeRange, onNavigate }: DashboardOverviewProps) {
+  const [invoices, setInvoices] = React.useState<Invoice[]>([])
+
+  React.useEffect(() => {
+    async function fetchInvoices() {
+      const data = await invoicingService.getInvoices()
+      if (data && data.length > 0) setInvoices(data)
+    }
+    fetchInvoices()
+  }, [])
   const kpis = [
     {
       title: "Omzet Penjualan Kasir",
@@ -167,12 +178,7 @@ export function DashboardOverview({ timeRange, onNavigate }: DashboardOverviewPr
         <Card className="lg:col-span-2 border-border">
           <CardHeader className="p-4 sm:p-5 border-b border-border/60">
             <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-sm font-semibold">5 Obat Terlaris Periode Ini</CardTitle>
-                <CardDescription className="text-xs mt-0.5">
-                  Berdasarkan volume penjualan kasir dan kontribusi omzet tertinggi.
-                </CardDescription>
-              </div>
+              <CardTitle className="text-sm font-semibold">5 Obat Terlaris Periode Ini</CardTitle>
               <Button
                 variant="ghost"
                 size="sm"
@@ -230,38 +236,44 @@ export function DashboardOverview({ timeRange, onNavigate }: DashboardOverviewPr
               </div>
             </CardHeader>
             <CardContent className="p-3 space-y-2">
-              {initialInvoices.slice(0, 5).map((inv) => (
-                <div
-                  key={inv.id}
-                  className="flex items-center justify-between p-2 rounded-md border border-border/60 text-xs bg-muted/20"
-                >
-                  <div>
-                    <div className="font-mono font-semibold text-foreground text-[11px]">
-                      {inv.invoiceNumber}
-                    </div>
-                    <div className="text-muted-foreground text-[11px] truncate max-w-[140px]">
-                      {inv.partnerName}
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="font-mono font-semibold text-foreground text-[11px]">
-                      Rp {inv.totalAmount.toLocaleString("id-ID")}
-                    </div>
-                    <StatusBadge
-                      variant={
-                        inv.status === "paid"
-                          ? "success"
-                          : inv.status === "partial"
-                          ? "warning"
-                          : "neutral"
-                      }
-                      className="text-[10px] px-1.5 py-0"
-                    >
-                      {inv.status === "paid" ? "Lunas" : inv.status === "partial" ? "Parsial" : "Posted"}
-                    </StatusBadge>
-                  </div>
+              {invoices.length === 0 ? (
+                <div className="py-6 text-center text-xs text-muted-foreground">
+                  Belum ada faktur tagihan terbaru.
                 </div>
-              ))}
+              ) : (
+                invoices.slice(0, 5).map((inv) => (
+                  <div
+                    key={inv.id}
+                    className="flex items-center justify-between p-2 rounded-md border border-border/60 text-xs bg-muted/20"
+                  >
+                    <div>
+                      <div className="font-mono font-semibold text-foreground text-[11px]">
+                        {inv.invoiceNumber}
+                      </div>
+                      <div className="text-muted-foreground text-[11px] truncate max-w-[140px]">
+                        {inv.partnerName}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-mono font-semibold text-foreground text-[11px]">
+                        Rp {inv.totalAmount.toLocaleString("id-ID")}
+                      </div>
+                      <StatusBadge
+                        variant={
+                          inv.status === "paid"
+                            ? "success"
+                            : inv.status === "partial"
+                            ? "warning"
+                            : "neutral"
+                        }
+                        className="text-[10px] px-1.5 py-0"
+                      >
+                        {inv.status === "paid" ? "Lunas" : inv.status === "partial" ? "Parsial" : "Posted"}
+                      </StatusBadge>
+                    </div>
+                  </div>
+                ))
+              )}
             </CardContent>
           </Card>
         </div>

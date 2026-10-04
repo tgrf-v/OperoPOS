@@ -1,3 +1,4 @@
+import * as React from "react"
 import {
   Boxes,
   AlertTriangle,
@@ -8,7 +9,8 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { StatusBadge } from "@/components/common"
-import { initialProducts } from "@/data/mockData"
+import type { Product } from "@/data/mockData"
+import { productsService } from "@/services/productsService"
 import type { PageId } from "@/components/layout/AppSidebar"
 
 interface DashboardInventoryReportProps {
@@ -17,6 +19,19 @@ interface DashboardInventoryReportProps {
 }
 
 export function DashboardInventoryReport({ timeRange, onNavigate }: DashboardInventoryReportProps) {
+  const [products, setProducts] = React.useState<Product[]>([])
+
+  React.useEffect(() => {
+    async function fetchProducts() {
+      const data = await productsService.getProducts()
+      if (data && data.length > 0) setProducts(data)
+    }
+    fetchProducts()
+  }, [])
+
+  const criticalProducts = products.filter(
+    (p) => p.status === "low_stock" || p.status === "out_of_stock"
+  )
   const metrics = [
     {
       title: "Total Stok di Tangan (On Hand)",
@@ -78,11 +93,6 @@ export function DashboardInventoryReport({ timeRange, onNavigate }: DashboardInv
       examples: "Salep Khusus Kulit, Vitamin Impor",
     },
   ]
-
-  // Filter products needing reorder (low stock or zero)
-  const criticalProducts = initialProducts.filter(
-    (p) => p.status === "low_stock" || p.status === "out_of_stock"
-  )
 
   const incomingShipments = [
     {
@@ -243,38 +253,46 @@ export function DashboardInventoryReport({ timeRange, onNavigate }: DashboardInv
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
-              {criticalProducts.map((p) => (
-                <tr key={p.id} className="hover:bg-muted/20 transition-colors">
-                  <td className="p-3 font-mono text-muted-foreground">{p.sku}</td>
-                  <td className="p-3 font-medium text-foreground">{p.name}</td>
-                  <td className="p-3 text-muted-foreground">{p.category}</td>
-                  <td className="p-3 text-right font-mono font-bold text-red-600">
-                    {p.stock} {p.uom}
-                  </td>
-                  <td className="p-3 text-right font-mono text-muted-foreground">
-                    {p.minStock} {p.uom}
-                  </td>
-                  <td className="p-3 text-center">
-                    <StatusBadge
-                      variant={p.status === "low_stock" ? "warning" : "danger"}
-                      className="text-[10px]"
-                    >
-                      {p.status === "low_stock" ? "Stok Kritis" : "Habis"}
-                    </StatusBadge>
-                  </td>
-                  <td className="p-3 text-right">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => onNavigate("purchasing")}
-                      className="h-6 text-[11px] text-foreground hover:bg-muted"
-                    >
-                      Order PBF
-                      <ArrowRight className="size-3 ml-1" />
-                    </Button>
+              {criticalProducts.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="p-6 text-center text-xs text-muted-foreground">
+                    Semua stok obat dalam kondisi aman di atas batas minimum.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                criticalProducts.map((p) => (
+                  <tr key={p.id} className="hover:bg-muted/20 transition-colors">
+                    <td className="p-3 font-mono text-muted-foreground">{p.sku}</td>
+                    <td className="p-3 font-medium text-foreground">{p.name}</td>
+                    <td className="p-3 text-muted-foreground">{p.category}</td>
+                    <td className="p-3 text-right font-mono font-bold text-red-600">
+                      {p.stock} {p.uom}
+                    </td>
+                    <td className="p-3 text-right font-mono text-muted-foreground">
+                      {p.minStock} {p.uom}
+                    </td>
+                    <td className="p-3 text-center">
+                      <StatusBadge
+                        variant={p.status === "low_stock" ? "warning" : "danger"}
+                        className="text-[10px]"
+                      >
+                        {p.status === "low_stock" ? "Stok Kritis" : "Habis"}
+                      </StatusBadge>
+                    </td>
+                    <td className="p-3 text-right">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onNavigate("purchasing")}
+                        className="h-6 text-[11px] text-foreground hover:bg-muted"
+                      >
+                        Order PBF
+                        <ArrowRight className="size-3 ml-1" />
+                      </Button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </CardContent>
