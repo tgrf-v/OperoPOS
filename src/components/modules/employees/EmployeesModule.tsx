@@ -96,9 +96,9 @@ export function EmployeesModule() {
   const columns: ColumnDef<ExtendedEmployee>[] = [
     {
       id: "select",
-      size: 40,
-      minSize: 40,
-      maxSize: 40,
+      size: 36,
+      minSize: 36,
+      maxSize: 36,
       header: ({ table }) => (
         <div className="flex items-center justify-center">
           <Checkbox
@@ -124,8 +124,8 @@ export function EmployeesModule() {
     {
       accessorKey: "employeeCode",
       header: "NIP / Kode",
-      size: 110,
-      minSize: 90,
+      size: 95,
+      minSize: 85,
       cell: ({ row }) => (
         <span className="font-mono text-xs font-semibold text-foreground">
           {row.getValue("employeeCode")}
@@ -145,8 +145,8 @@ export function EmployeesModule() {
           <ArrowUpDown className="ml-1 size-3" />
         </Button>
       ),
-      size: 220,
-      minSize: 180,
+      size: 180,
+      minSize: 150,
       cell: ({ row }) => (
         <button
           onClick={() => handleOpenEditForm(row.original)}
@@ -159,8 +159,8 @@ export function EmployeesModule() {
     {
       accessorKey: "jobTitle",
       header: "Posisi Jabatan",
-      size: 230,
-      minSize: 180,
+      size: 160,
+      minSize: 130,
       cell: ({ row }) => (
         <div className="text-xs text-foreground truncate">
           {row.getValue("jobTitle")}
@@ -170,8 +170,8 @@ export function EmployeesModule() {
     {
       accessorKey: "department",
       header: "Departemen",
-      size: 170,
-      minSize: 130,
+      size: 150,
+      minSize: 120,
       cell: ({ row }) => (
         <span className="text-xs text-muted-foreground truncate block">
           {row.getValue("department")}
@@ -181,8 +181,8 @@ export function EmployeesModule() {
     {
       accessorKey: "managerName",
       header: "Atasan Langsung",
-      size: 180,
-      minSize: 140,
+      size: 150,
+      minSize: 120,
       cell: ({ row }) => (
         <span className="text-xs text-muted-foreground truncate block">
           {row.getValue("managerName") || "Pimpinan Utama"}
@@ -193,7 +193,7 @@ export function EmployeesModule() {
       accessorKey: "pin",
       header: "Akses PIN Kasir",
       size: 130,
-      minSize: 100,
+      minSize: 110,
       cell: ({ row }) => (
         <Button
           variant="outline"
@@ -212,8 +212,8 @@ export function EmployeesModule() {
     {
       accessorKey: "status",
       header: "Status Kerja",
-      size: 120,
-      minSize: 100,
+      size: 110,
+      minSize: 95,
       cell: ({ row }) => {
         const s = row.getValue("status") as string
         return (
