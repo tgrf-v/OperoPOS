@@ -1,9 +1,16 @@
 import * as React from "react"
-import { Plus, Trash2, Receipt, Check } from "lucide-react"
+import { Receipt, Check, LayoutGrid } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ActionModal, FormSelect, DatePicker } from "@/components/common"
+import {
+  getStoredTaxOptions,
+  saveStoredTaxOptions,
+  type TaxOption,
+} from "@/lib/taxUtils"
 import type { Invoice, Contact, Product } from "@/data/mockData"
+import { OdooLinesTable, type OdooDocumentLine } from "./OdooLinesTable"
+import { ProductCatalogView } from "./ProductCatalogView"
 
 export interface InvoiceLineItem {
   id: string
@@ -67,19 +74,39 @@ export function InvoiceFormModal({
 }: InvoiceFormModalProps) {
   const [docType, setDocType] = React.useState<Invoice["type"]>(initialType)
   const [selectedPartnerId, setSelectedPartnerId] = React.useState("")
-  const [invoiceDate, setInvoiceDate] = React.useState(new Date().toISOString().slice(0, 10))
-  const [dueDate, setDueDate] = React.useState(
+  const [invoiceDate, setInvoiceDate] = React.useState(() => new Date().toISOString().slice(0, 10))
+  const [dueDate, setDueDate] = React.useState(() =>
     new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)
   )
-  const [taxIncluded, setTaxIncluded] = React.useState(false)
   const [notes, setNotes] = React.useState("")
   const [isSubmitting, setIsSubmitting] = React.useState(false)
 
-  // Sub-tabel Baris Faktur (Multi-line Items ala Odoo)
-  const [lineItems, setLineItems] = React.useState<InvoiceLineItem[]>([])
+  // Mode Tampilan: "lines" (Tabel Faktur Standar) atau "catalog" (Sub-view Katalog Produk)
+  const [viewMode, setViewMode] = React.useState<"lines" | "catalog">("lines")
+
+  // Daftar Opsi Pajak Dinamis (Disimpan di localStorage agar persisten)
+  const [availableTaxes, setAvailableTaxes] = React.useState<TaxOption[]>(() => getStoredTaxOptions())
+
+  // Sub-tabel Baris Faktur Multi-Tipe ala Odoo (Produk, Section, Note)
+  const [lineItems, setLineItems] = React.useState<OdooDocumentLine[]>([])
+
+  const handleAddTaxOption = (newTax: TaxOption) => {
+    setAvailableTaxes((prev) => {
+      const already = prev.some((t) => t.rate === newTax.rate)
+      if (already) return prev
+      const updated = [...prev, newTax]
+      saveStoredTaxOptions(updated)
+      return updated
+    })
+  }
 
   // Sinkronkan state saat modal dibuka atau ada default PO reference
   React.useEffect(() => {
+    if (!isOpen) {
+      setViewMode("lines")
+      return
+    }
+
     if (defaultPoReference) {
       setDocType("vendor_bill")
       setSelectedPartnerId(defaultPoReference.vendorId)
@@ -87,12 +114,13 @@ export function InvoiceFormModal({
       setLineItems(
         defaultPoReference.items.map((it, idx) => ({
           id: `line-${idx}-${Date.now()}`,
+          type: "product",
           productId: it.productId,
           productName: it.productName,
           quantity: it.quantity,
           unitPrice: it.unitPrice,
           uom: it.uom,
-          taxPercent: 0,
+          taxPercent: 11,
           subtotal: it.quantity * it.unitPrice,
         }))
       )
@@ -103,27 +131,29 @@ export function InvoiceFormModal({
           ? c.role === "customer" || c.role === "both"
           : c.role === "vendor" || c.role === "both"
       )
-      if (firstPartner) setSelectedPartnerId(firstPartner.id)
+      if (firstPartner && !selectedPartnerId) setSelectedPartnerId(firstPartner.id)
 
-      // Baris awal jika ada produk
-      if (products.length > 0 && lineItems.length === 0) {
+      // Baris awal jika ada produk dan belum ada baris
+      setLineItems((prev) => {
+        if (prev.length > 0 || products.length === 0) return prev
         const p = products[0]
         const price = initialType === "customer_invoice" ? p.sellPrice : p.buyPrice
-        setLineItems([
+        return [
           {
             id: `line-${Date.now()}`,
+            type: "product",
             productId: p.id,
             productName: p.name,
             quantity: 10,
             unitPrice: price,
             uom: p.uom,
-            taxPercent: 0,
+            taxPercent: 11,
             subtotal: 10 * price,
           },
-        ])
-      }
+        ]
+      })
     }
-  }, [isOpen, defaultPoReference, initialType, contacts, products])
+  }, [isOpen, defaultPoReference, initialType, contacts, products, selectedPartnerId])
 
   // Pilihan rekanan sesuai jenis dokumen
   const partnerOptions = React.useMemo(() => {
@@ -138,73 +168,136 @@ export function InvoiceFormModal({
     }))
   }, [contacts, docType])
 
-  // Pilihan produk obat
-  const productOptions = React.useMemo(() => {
-    return products.map((p) => ({
-      value: p.id,
-      label: `${p.name} - Rp ${(docType === "customer_invoice" ? p.sellPrice : p.buyPrice).toLocaleString("id-ID")}/${p.uom}`,
-    }))
-  }, [products, docType])
-
-  // Tambah baris baru
-  const handleAddLine = () => {
+  // Handler Penambahan Baris
+  const handleAddProductLine = () => {
     const defaultProduct = products[0]
     if (!defaultProduct) return
     const price = docType === "customer_invoice" ? defaultProduct.sellPrice : defaultProduct.buyPrice
-    const newLine: InvoiceLineItem = {
+    const newLine: OdooDocumentLine = {
       id: `line-${Date.now()}-${Math.random()}`,
+      type: "product",
       productId: defaultProduct.id,
       productName: defaultProduct.name,
-      quantity: 5,
+      quantity: 1,
       unitPrice: price,
       uom: defaultProduct.uom,
-      taxPercent: taxIncluded ? 11 : 0,
-      subtotal: 5 * price,
+      taxPercent: availableTaxes.some((t) => t.rate === 11) ? 11 : 0,
+      subtotal: price,
     }
-    setLineItems([...lineItems, newLine])
+    setLineItems((prev) => [...prev, newLine])
   }
 
-  // Update baris tertentu
-  const handleUpdateLine = (index: number, field: keyof InvoiceLineItem, value: any) => {
-    const updated = [...lineItems]
-    const item = { ...updated[index] }
-
-    if (field === "productId") {
-      const p = products.find((prod) => prod.id === value)
-      if (p) {
-        item.productId = p.id
-        item.productName = p.name
-        item.uom = p.uom
-        item.unitPrice = docType === "customer_invoice" ? p.sellPrice : p.buyPrice
-        item.subtotal = item.quantity * item.unitPrice
-      }
-    } else if (field === "quantity") {
-      const q = Math.max(1, Number(value) || 1)
-      item.quantity = q
-      item.subtotal = q * item.unitPrice
-    } else if (field === "unitPrice") {
-      const price = Math.max(0, Number(value) || 0)
-      item.unitPrice = price
-      item.subtotal = item.quantity * price
+  const handleAddSectionLine = () => {
+    const newSection: OdooDocumentLine = {
+      id: `section-${Date.now()}-${Math.random()}`,
+      type: "section",
+      title: "",
     }
-
-    updated[index] = item
-    setLineItems(updated)
+    setLineItems((prev) => [...prev, newSection])
   }
 
-  // Hapus baris
+  const handleAddNoteLine = () => {
+    const newNote: OdooDocumentLine = {
+      id: `note-${Date.now()}-${Math.random()}`,
+      type: "note",
+      title: "",
+    }
+    setLineItems((prev) => [...prev, newNote])
+  }
+
+  const handleUpdateLine = (index: number, updatedFields: Partial<OdooDocumentLine>) => {
+    setLineItems((prev) => {
+      const updated = [...prev]
+      updated[index] = { ...updated[index], ...updatedFields }
+      return updated
+    })
+  }
+
   const handleRemoveLine = (index: number) => {
-    if (lineItems.length <= 1) return
-    setLineItems(lineItems.filter((_, i) => i !== index))
+    setLineItems((prev) => prev.filter((_, i) => i !== index))
   }
 
-  // Kalkulasi total
-  const subtotalBeforeTax = lineItems.reduce((sum, it) => sum + it.subtotal, 0)
-  const taxAmount = taxIncluded ? Math.round(subtotalBeforeTax * 0.11) : 0
-  const grandTotal = subtotalBeforeTax + taxAmount
+  // Integrasi Katalog Produk: Tambah Produk & Update Kuantitas
+  const handleAddProductFromCatalog = (product: Product) => {
+    const existingIndex = lineItems.findIndex(
+      (it) => it.type === "product" && it.productId === product.id
+    )
+    const price = docType === "customer_invoice" ? product.sellPrice : product.buyPrice
+
+    if (existingIndex >= 0) {
+      setLineItems((prev) => {
+        const updated = [...prev]
+        const current = updated[existingIndex]
+        const newQty = (current.quantity || 1) + 1
+        updated[existingIndex] = {
+          ...current,
+          quantity: newQty,
+          subtotal: newQty * (current.unitPrice || price),
+        }
+        return updated
+      })
+    } else {
+      const newLine: OdooDocumentLine = {
+        id: `line-${Date.now()}-${Math.random()}`,
+        type: "product",
+        productId: product.id,
+        productName: product.name,
+        quantity: 1,
+        unitPrice: price,
+        uom: product.uom,
+        taxPercent: 11,
+        subtotal: price,
+      }
+      setLineItems((prev) => [...prev, newLine])
+    }
+  }
+
+  const handleUpdateQuantityFromCatalog = (productId: string, delta: number) => {
+    setLineItems((prev) => {
+      const existingIndex = prev.findIndex(
+        (it) => it.type === "product" && it.productId === productId
+      )
+      if (existingIndex < 0) return prev
+
+      const updated = [...prev]
+      const current = updated[existingIndex]
+      const newQty = (current.quantity || 1) + delta
+
+      if (newQty <= 0) {
+        return prev.filter((_, i) => i !== existingIndex)
+      } else {
+        updated[existingIndex] = {
+          ...current,
+          quantity: newQty,
+          subtotal: newQty * (current.unitPrice || 0),
+        }
+        return updated
+      }
+    })
+  }
+
+  // Kalkulasi Total Sesuai Pajak Tiap Baris Produk
+  const { subtotalBeforeTax, totalTax, grandTotal } = React.useMemo(() => {
+    let subtotal = 0
+    let tax = 0
+    lineItems.forEach((it) => {
+      if (it.type === "product") {
+        const lineSub = (it.quantity || 0) * (it.unitPrice || 0)
+        const lineTax = lineSub * ((it.taxPercent || 0) / 100)
+        subtotal += lineSub
+        tax += lineTax
+      }
+    })
+    return {
+      subtotalBeforeTax: subtotal,
+      totalTax: Math.round(tax),
+      grandTotal: Math.round(subtotal + tax),
+    }
+  }, [lineItems])
 
   const handleSubmit = async (targetStatus: Invoice["status"] = "posted") => {
-    if (lineItems.length === 0) return
+    const productLines = lineItems.filter((it) => it.type === "product" && it.productId)
+    if (productLines.length === 0) return
     setIsSubmitting(true)
     try {
       const partner = contacts.find((c) => c.id === selectedPartnerId)
@@ -222,12 +315,12 @@ export function InvoiceFormModal({
         totalAmount: grandTotal,
         status: targetStatus,
         purchaseOrderId: defaultPoReference?.poId ? Number(defaultPoReference.poId) : undefined,
-        items: lineItems.map((it) => ({
+        items: productLines.map((it) => ({
           productId: Number(it.productId) || undefined,
-          productName: it.productName,
-          quantity: it.quantity,
-          unitPrice: it.unitPrice,
-          subtotal: it.subtotal,
+          productName: it.productName || "Obat",
+          quantity: it.quantity || 1,
+          unitPrice: it.unitPrice || 0,
+          subtotal: (it.quantity || 1) * (it.unitPrice || 0),
         })),
       })
       onClose()
@@ -240,277 +333,216 @@ export function InvoiceFormModal({
     <ActionModal
       open={isOpen}
       onOpenChange={(op) => !op && onClose()}
-      size="4xl"
+      size="5xl"
       title={
         <div className="flex items-center gap-2 pr-8">
-          <Receipt className="size-4 text-emerald-600" />
-          <span className="text-sm font-semibold">
-            {docType === "customer_invoice" ? "Faktur Pelanggan Baru" : "Tagihan Pemasok PBF Baru"}
-          </span>
+          {viewMode === "catalog" ? (
+            <>
+              <LayoutGrid className="size-4 text-emerald-600" />
+              <span className="text-sm font-semibold">Katalog Produk Obat</span>
+            </>
+          ) : (
+            <>
+              <Receipt className="size-4 text-emerald-600" />
+              <span className="text-sm font-semibold">
+                {docType === "customer_invoice" ? "Faktur Pelanggan Baru" : "Tagihan Pemasok PBF Baru"}
+              </span>
+            </>
+          )}
         </div>
       }
     >
-      <div className="space-y-4 pt-1">
-        {/* Statusbar & Pilihan Jenis Dokumen ala Odoo */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-border/70">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setDocType("customer_invoice")}
-              className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
-                docType === "customer_invoice"
-                  ? "bg-foreground text-background font-semibold"
-                  : "text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              Faktur Pelanggan (Piutang)
-            </button>
-            <button
-              type="button"
-              onClick={() => setDocType("vendor_bill")}
-              className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
-                docType === "vendor_bill"
-                  ? "bg-foreground text-background font-semibold"
-                  : "text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              Tagihan Pemasok PBF (Hutang)
-            </button>
-          </div>
-
-          {/* Status Pipeline ala Odoo di sisi kanan statusbar */}
-          <div className="flex items-center gap-1.5 font-mono text-xs">
-            <span className="px-2.5 py-1 rounded bg-muted font-medium text-foreground">Draft</span>
-            <span className="text-muted-foreground">→</span>
-            <span className="px-2.5 py-1 rounded border border-border text-muted-foreground font-medium">Terekam (Posted)</span>
-          </div>
-        </div>
-
-        {/* Header Dokumen Odoo (2 Kolom) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-muted/20 p-3.5 rounded-lg border border-border/60">
-          <div className="space-y-3">
-            <div>
-              <label className="text-[11px] font-semibold text-foreground uppercase tracking-wider block mb-1">
-                {docType === "customer_invoice" ? "Pelanggan / Faskes Mitra" : "Pemasok (Distributor PBF)"}
-              </label>
-              <FormSelect
-                value={selectedPartnerId}
-                onValueChange={setSelectedPartnerId}
-                options={partnerOptions}
-                placeholder="Cari atau pilih rekanan..."
-              />
+      {viewMode === "catalog" ? (
+        <ProductCatalogView
+          products={products}
+          lineItems={lineItems}
+          onAddProduct={handleAddProductFromCatalog}
+          onUpdateQuantity={handleUpdateQuantityFromCatalog}
+          onBackToInvoice={() => setViewMode("lines")}
+          priceMode={docType === "customer_invoice" ? "sell" : "buy"}
+        />
+      ) : (
+        <div className="space-y-4 pt-1">
+          {/* Statusbar & Pilihan Jenis Dokumen ala Odoo */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-border/70">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setDocType("customer_invoice")}
+                className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors cursor-pointer ${
+                  docType === "customer_invoice"
+                    ? "bg-foreground text-background font-semibold"
+                    : "text-muted-foreground hover:bg-muted"
+                }`}
+              >
+                Faktur Pelanggan (Piutang)
+              </button>
+              <button
+                type="button"
+                onClick={() => setDocType("vendor_bill")}
+                className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors cursor-pointer ${
+                  docType === "vendor_bill"
+                    ? "bg-foreground text-background font-semibold"
+                    : "text-muted-foreground hover:bg-muted"
+                }`}
+              >
+                Tagihan Pemasok PBF (Hutang)
+              </button>
             </div>
-            <div>
-              <label className="text-[11px] font-semibold text-foreground uppercase tracking-wider block mb-1">
-                Jurnal Keuangan
-              </label>
-              <Input
-                readOnly
-                value={docType === "customer_invoice" ? "Jurnal Penjualan Kas/Bank" : "Jurnal Pembelian Hutang Dagang"}
-                className="h-9 text-xs bg-muted/40 font-mono"
-              />
+
+            {/* Status Pipeline ala Odoo di sisi kanan statusbar */}
+            <div className="flex items-center gap-1.5 font-mono text-xs">
+              <span className="px-2.5 py-1 rounded bg-muted font-medium text-foreground">Draft</span>
+              <span className="text-muted-foreground">→</span>
+              <span className="px-2.5 py-1 rounded border border-border text-muted-foreground font-medium">Terekam (Posted)</span>
             </div>
           </div>
 
-          <div className="space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* Header Dokumen Odoo (2 Kolom Bersih tanpa Toggle Pajak Global) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-muted/20 p-3.5 rounded-lg border border-border/60">
+            <div className="space-y-3">
               <div>
                 <label className="text-[11px] font-semibold text-foreground uppercase tracking-wider block mb-1">
-                  Tanggal Faktur
+                  {docType === "customer_invoice" ? "Pelanggan / Faskes Mitra" : "Pemasok (Distributor PBF)"}
                 </label>
-                <DatePicker
-                  value={invoiceDate}
-                  onChange={setInvoiceDate}
+                <FormSelect
+                  value={selectedPartnerId}
+                  onValueChange={setSelectedPartnerId}
+                  options={partnerOptions}
+                  placeholder="Cari atau pilih rekanan..."
                 />
               </div>
               <div>
                 <label className="text-[11px] font-semibold text-foreground uppercase tracking-wider block mb-1">
-                  Jatuh Tempo (Batas Waktu)
+                  Jurnal Keuangan
                 </label>
-                <DatePicker
-                  value={dueDate}
-                  onChange={setDueDate}
+                <Input
+                  readOnly
+                  value={docType === "customer_invoice" ? "Jurnal Penjualan Kas/Bank" : "Jurnal Pembelian Hutang Dagang"}
+                  className="h-9 text-xs bg-muted/40 font-mono"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-1">
-              <span className="text-xs text-muted-foreground">Kalkulasi Pajak PPN (11%)</span>
-              <div className="flex items-center gap-1 border border-border rounded-md p-0.5 bg-background">
-                <button
-                  type="button"
-                  onClick={() => setTaxIncluded(false)}
-                  className={`px-2 py-1 text-[11px] rounded transition-colors ${
-                    !taxIncluded ? "bg-muted font-semibold text-foreground" : "text-muted-foreground"
-                  }`}
-                >
-                  Non-PPN
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTaxIncluded(true)}
-                  className={`px-2 py-1 text-[11px] rounded transition-colors ${
-                    taxIncluded ? "bg-muted font-semibold text-foreground" : "text-muted-foreground"
-                  }`}
-                >
-                  Termasuk PPN 11%
-                </button>
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-foreground uppercase tracking-wider block mb-1">
+                    Tanggal Faktur
+                  </label>
+                  <DatePicker
+                    value={invoiceDate}
+                    onChange={setInvoiceDate}
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-foreground uppercase tracking-wider block mb-1">
+                    Jatuh Tempo (Batas Waktu)
+                  </label>
+                  <DatePicker
+                    value={dueDate}
+                    onChange={setDueDate}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[11px] font-semibold text-foreground uppercase tracking-wider block mb-1">
+                  Syarat & Ketentuan / Catatan Faktur
+                </label>
+                <Input
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Contoh: Pembayaran tempo via transfer BCA Rekening Apotek..."
+                  className="h-9 text-xs"
+                />
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Sub-Tabel Baris Faktur Multi-Line ala Odoo */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <h4 className="text-xs font-semibold text-foreground uppercase tracking-wider">
-              Baris Faktur (Daftar Obat)
-            </h4>
+          {/* Sub-Tabel Baris Faktur Odoo (o_section_and_note_list_view) */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-semibold text-foreground uppercase tracking-wider">
+                Baris Faktur (Daftar Obat)
+              </h4>
+            </div>
+
+            <OdooLinesTable
+              lines={lineItems}
+              products={products}
+              priceMode={docType === "customer_invoice" ? "sell" : "buy"}
+              availableTaxes={availableTaxes}
+              onAddTaxOption={handleAddTaxOption}
+              onUpdateLine={handleUpdateLine}
+              onRemoveLine={handleRemoveLine}
+              onAddProductLine={handleAddProductLine}
+              onAddSectionLine={handleAddSectionLine}
+              onAddNoteLine={handleAddNoteLine}
+              onOpenCatalog={() => setViewMode("catalog")}
+            />
+          </div>
+
+          {/* Footer Ringkasan Kalkulasi Total Odoo */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1 items-end">
+            <div className="text-xs text-muted-foreground space-y-1">
+              <p className="font-medium text-foreground">Catatan Pajak:</p>
+              <p className="text-[11px] leading-relaxed">
+                Pajak dihitung secara individual per baris item sesuai standar Odoo ERP. Opsi pajak baru yang diketikkan akan otomatis disimpan ke daftar pilihan.
+              </p>
+            </div>
+
+            <div className="bg-muted/30 p-3.5 rounded-lg border border-border/70 space-y-2 font-mono text-xs">
+              <div className="flex items-center justify-between text-muted-foreground">
+                <span>Jumlah Sebelum Pajak:</span>
+                <span>Rp {subtotalBeforeTax.toLocaleString("id-ID")}</span>
+              </div>
+              <div className="flex items-center justify-between text-muted-foreground">
+                <span>Pajak (PPN):</span>
+                <span>Rp {totalTax.toLocaleString("id-ID")}</span>
+              </div>
+              <div className="border-t border-border pt-2 flex items-center justify-between text-sm font-bold text-foreground">
+                <span>Total Tagihan:</span>
+                <span className="text-emerald-600">Rp {grandTotal.toLocaleString("id-ID")}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Tombol Aksi Bawah */}
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
             <Button
               type="button"
               variant="outline"
               size="sm"
-              onClick={handleAddLine}
-              className="h-7 text-xs flex items-center gap-1 border-dashed"
+              onClick={onClose}
+              disabled={isSubmitting}
+              className="text-xs h-8"
             >
-              <Plus className="size-3 text-emerald-600" />
-              Tambahkan Baris
+              Batal
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => handleSubmit("draft")}
+              disabled={isSubmitting}
+              className="text-xs h-8 border-border"
+            >
+              Simpan Draf
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => handleSubmit("posted")}
+              disabled={isSubmitting}
+              className="text-xs h-8 bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-xs"
+            >
+              <Check className="size-3.5 mr-1" />
+              Konfirmasi (Posted)
             </Button>
           </div>
-
-          <div className="border border-border rounded-md overflow-hidden">
-            <table className="w-full text-xs">
-              <thead className="bg-muted/50 border-b border-border text-muted-foreground font-medium">
-                <tr>
-                  <th className="p-2.5 text-left min-w-[220px]">Produk Obat</th>
-                  <th className="p-2.5 text-center w-24">Jumlah</th>
-                  <th className="p-2.5 text-center w-20">Satuan</th>
-                  <th className="p-2.5 text-right w-32">Harga Satuan</th>
-                  <th className="p-2.5 text-right w-36">Subtotal</th>
-                  <th className="p-2.5 text-center w-12">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
-                {lineItems.map((item, index) => (
-                  <tr key={item.id} className="hover:bg-muted/20">
-                    <td className="p-2">
-                      <FormSelect
-                        value={item.productId}
-                        onValueChange={(val) => handleUpdateLine(index, "productId", val)}
-                        options={productOptions}
-                        placeholder="Pilih obat..."
-                        className="h-8"
-                      />
-                    </td>
-                    <td className="p-2 text-center">
-                      <Input
-                        type="number"
-                        min="1"
-                        value={item.quantity}
-                        onChange={(e) => handleUpdateLine(index, "quantity", e.target.value)}
-                        className="h-8 text-center font-mono text-xs"
-                      />
-                    </td>
-                    <td className="p-2 text-center font-mono text-muted-foreground">
-                      {item.uom}
-                    </td>
-                    <td className="p-2 text-right">
-                      <Input
-                        type="number"
-                        min="0"
-                        value={item.unitPrice}
-                        onChange={(e) => handleUpdateLine(index, "unitPrice", e.target.value)}
-                        className="h-8 text-right font-mono text-xs"
-                      />
-                    </td>
-                    <td className="p-2 text-right font-mono font-semibold text-foreground whitespace-nowrap">
-                      Rp {item.subtotal.toLocaleString("id-ID")}
-                    </td>
-                    <td className="p-2 text-center">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        disabled={lineItems.length <= 1}
-                        onClick={() => handleRemoveLine(index)}
-                        className="size-7 text-muted-foreground hover:text-red-600"
-                      >
-                        <Trash2 className="size-3.5" />
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </div>
-
-        {/* Footer Ringkasan Kalkulasi Total Odoo */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-          <div>
-            <label className="text-[11px] font-semibold text-foreground uppercase tracking-wider block mb-1">
-              Syarat & Ketentuan / Catatan
-            </label>
-            <Input
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Contoh: Pembayaran tempo via transfer BCA Rekening Apotek..."
-              className="h-9 text-xs"
-            />
-          </div>
-
-          <div className="bg-muted/30 p-3 rounded-lg border border-border/70 space-y-1.5 font-mono text-xs">
-            <div className="flex items-center justify-between text-muted-foreground">
-              <span>Jumlah Sebelum Pajak:</span>
-              <span>Rp {subtotalBeforeTax.toLocaleString("id-ID")}</span>
-            </div>
-            {taxIncluded && (
-              <div className="flex items-center justify-between text-muted-foreground">
-                <span>PPN 11%:</span>
-                <span>Rp {taxAmount.toLocaleString("id-ID")}</span>
-              </div>
-            )}
-            <div className="border-t border-border pt-1.5 flex items-center justify-between text-sm font-bold text-foreground">
-              <span>Total Tagihan:</span>
-              <span className="text-emerald-600">Rp {grandTotal.toLocaleString("id-ID")}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Tombol Aksi Bawah */}
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onClose}
-            disabled={isSubmitting}
-            className="text-xs h-8"
-          >
-            Batal
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => handleSubmit("draft")}
-            disabled={isSubmitting}
-            className="text-xs h-8 border-border"
-          >
-            Simpan Draf
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => handleSubmit("posted")}
-            disabled={isSubmitting}
-            className="text-xs h-8 bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-xs"
-          >
-            <Check className="size-3.5 mr-1" />
-            Konfirmasi (Posted)
-          </Button>
-        </div>
-      </div>
+      )}
     </ActionModal>
   )
 }
