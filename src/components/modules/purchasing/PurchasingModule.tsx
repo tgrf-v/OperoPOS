@@ -6,7 +6,6 @@ import {
   Receipt,
   Boxes,
   Send,
-  Eye,
   Trash2,
   FileText,
   Check,
@@ -346,9 +345,16 @@ export function PurchasingModule() {
       size: 140,
       minSize: 120,
       cell: ({ row }) => (
-        <span className="font-mono text-xs font-semibold text-foreground">
+        <button
+          type="button"
+          onClick={() => {
+            setSelectedOrder(row.original)
+            setIsDetailOpen(true)
+          }}
+          className="font-mono text-xs font-semibold text-foreground hover:text-emerald-600 hover:underline cursor-pointer text-left transition-colors"
+        >
           {row.getValue("orderNumber")}
-        </span>
+        </button>
       ),
     },
     {
@@ -364,12 +370,19 @@ export function PurchasingModule() {
           <ArrowUpDown className="ml-1 size-3" />
         </Button>
       ),
-      size: 250,
+      size: 280,
       minSize: 180,
       cell: ({ row }) => (
-        <div className="font-medium text-foreground text-xs truncate">
+        <button
+          type="button"
+          onClick={() => {
+            setSelectedOrder(row.original)
+            setIsDetailOpen(true)
+          }}
+          className="font-medium text-foreground text-xs truncate hover:text-emerald-600 hover:underline cursor-pointer text-left transition-colors block max-w-full"
+        >
           {row.getValue("vendorName")}
-        </div>
+        </button>
       ),
     },
     {
@@ -397,8 +410,8 @@ export function PurchasingModule() {
     {
       accessorKey: "totalAmount",
       header: () => <div className="text-right w-full pr-1 font-medium">Total Nilai PO</div>,
-      size: 130,
-      minSize: 100,
+      size: 140,
+      minSize: 110,
       cell: ({ row }) => {
         const amount = parseFloat(row.getValue("totalAmount"))
         const formatted = new Intl.NumberFormat("id-ID", {
@@ -433,26 +446,6 @@ export function PurchasingModule() {
         if (r === "partial") return <span className="font-mono text-[11px] text-amber-600 font-medium">Parsial</span>
         return <span className="font-mono text-[11px] text-muted-foreground">Menunggu</span>
       },
-    },
-    {
-      id: "actions",
-      header: "Detail",
-      size: 80,
-      minSize: 70,
-      cell: ({ row }) => (
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setSelectedOrder(row.original)
-            setIsDetailOpen(true)
-          }}
-          className="h-7 px-2 text-[11px] flex items-center gap-1"
-        >
-          <Eye className="size-3" />
-          Lihat
-        </Button>
-      ),
     },
   ]
 
