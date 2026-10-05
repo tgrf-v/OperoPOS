@@ -43,7 +43,34 @@ export function InvoicingModule() {
           contactsService.getContacts(),
           productsService.getProducts(),
         ])
-        if (invData && invData.length > 0) setInvoices(invData)
+        if (invData && invData.length > 0) {
+          setInvoices(invData)
+        } else {
+          setInvoices([
+            {
+              id: "inv-demo-1",
+              invoiceNumber: "BILL/2026/001",
+              type: "vendor_bill",
+              partnerName: "PT Kimia Farma Trading & Distribution",
+              invoiceDate: "02/10/2026",
+              dueDate: "02/11/2026",
+              totalAmount: 1850000,
+              paidAmount: 0,
+              status: "posted",
+            },
+            {
+              id: "inv-demo-2",
+              invoiceNumber: "INV/2026/001",
+              type: "customer_invoice",
+              partnerName: "dr. Hendra Kusuma, Sp.A (Klinik)",
+              invoiceDate: "03/10/2026",
+              dueDate: "17/10/2026",
+              totalAmount: 945000,
+              paidAmount: 945000,
+              status: "paid",
+            },
+          ])
+        }
         if (contactData && contactData.length > 0) setContacts(contactData)
         if (prodData && prodData.length > 0) setProducts(prodData)
       } catch (err) {
@@ -275,9 +302,6 @@ export function InvoicingModule() {
           <h2 className="text-xl font-bold tracking-tight text-foreground">
             Faktur & Penagihan Finansial (Invoicing)
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Pengelolaan faktur pelanggan, tagihan hutang vendor dengan validasi 3-way matching, dan registrasi pembayaran kas/bank.
-          </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -300,7 +324,6 @@ export function InvoicingModule() {
             <div className="text-xl font-bold font-mono text-foreground mt-1">
               Rp {totalReceivables.toLocaleString("id-ID")}
             </div>
-            <div className="text-[11px] text-muted-foreground mt-0.5">Dari tagihan pelanggan dan faskes</div>
           </div>
           <Receipt className="size-5 text-emerald-600 shrink-0" />
         </div>
@@ -311,7 +334,6 @@ export function InvoicingModule() {
             <div className="text-xl font-bold font-mono text-foreground mt-1">
               Rp {totalPayables.toLocaleString("id-ID")}
             </div>
-            <div className="text-[11px] text-muted-foreground mt-0.5">Kewajiban pembayaran PBF terverifikasi</div>
           </div>
           <CreditCard className="size-5 text-muted-foreground shrink-0" />
         </div>
