@@ -26,6 +26,7 @@ import { purchasesService } from "@/services/purchasesService"
 import { contactsService } from "@/services/contactsService"
 import { productsService } from "@/services/productsService"
 import { invoicingService } from "@/services/invoicingService"
+import { PurchaseOrderFormView } from "./PurchaseOrderFormView"
 
 interface PoFormLineItem {
   id: string
@@ -55,6 +56,8 @@ export function PurchasingModule() {
   const [orders, setOrders] = React.useState<PurchaseOrder[]>([])
   const [vendors, setVendors] = React.useState<Contact[]>([])
   const [products, setProducts] = React.useState<Product[]>([])
+  const [viewMode, setViewMode] = React.useState<"list" | "form">("list")
+  const [editingOrder, setEditingOrder] = React.useState<PurchaseOrder | null>(null)
   const [selectedOrder, setSelectedOrder] = React.useState<PurchaseOrder | null>(null)
   const [isDetailOpen, setIsDetailOpen] = React.useState(false)
   const [isNewPoOpen, setIsNewPoOpen] = React.useState(false)
@@ -276,23 +279,24 @@ export function PurchasingModule() {
   }
 
   // Aksi Odoo: Buat Tagihan Vendor langsung dari PO (Create Bill)
-  const handleCreateBillFromPo = async () => {
-    if (!selectedOrder) return
+  const handleCreateBillFromPo = async (orderToBill?: PurchaseOrder) => {
+    const target = orderToBill || selectedOrder || editingOrder
+    if (!target) return
     setIsCreatingBill(true)
     try {
       const billNumber = `BILL/2026/10/${String(Date.now()).slice(-4)}`
       await invoicingService.createInvoice({
         invoiceNumber: billNumber,
         type: "vendor_bill",
-        partnerId: Number(selectedOrder.vendorId) || undefined,
-        partnerName: selectedOrder.vendorName,
+        partnerId: Number(target.vendorId) || undefined,
+        partnerName: target.vendorName,
         invoiceDate: new Date().toISOString().slice(0, 10),
         dueDate: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
-        totalAmount: selectedOrder.totalAmount,
+        totalAmount: target.totalAmount,
         status: "posted",
-        purchaseOrderId: Number(selectedOrder.id) || undefined,
-        threeWayMatched: selectedOrder.receiptStatus === "received",
-        items: selectedOrder.items.map((it) => ({
+        purchaseOrderId: Number(target.id) || undefined,
+        threeWayMatched: target.receiptStatus === "received",
+        items: target.items.map((it) => ({
           productId: Number(it.productId) || undefined,
           productName: it.productName,
           quantity: it.orderedQty,
@@ -301,11 +305,12 @@ export function PurchasingModule() {
         })),
       })
 
-      await purchasesService.updateBillingStatus(selectedOrder.id, "billed")
+      await purchasesService.updateBillingStatus(target.id, "billed")
 
-      const updated = { ...selectedOrder, billingStatus: "billed" as const }
-      setSelectedOrder(updated)
-      setOrders((prev) => prev.map((o) => (o.id === selectedOrder.id ? updated : o)))
+      const updated = { ...target, billingStatus: "billed" as const }
+      if (editingOrder?.id === target.id) setEditingOrder(updated)
+      if (selectedOrder?.id === target.id) setSelectedOrder(updated)
+      setOrders((prev) => prev.map((o) => (o.id === target.id ? updated : o)))
     } finally {
       setIsCreatingBill(false)
     }
@@ -348,8 +353,8 @@ export function PurchasingModule() {
         <button
           type="button"
           onClick={() => {
-            setSelectedOrder(row.original)
-            setIsDetailOpen(true)
+            setEditingOrder(row.original)
+            setViewMode("form")
           }}
           className="font-mono text-xs font-semibold text-foreground hover:text-emerald-600 hover:underline cursor-pointer text-left transition-colors"
         >
@@ -376,8 +381,8 @@ export function PurchasingModule() {
         <button
           type="button"
           onClick={() => {
-            setSelectedOrder(row.original)
-            setIsDetailOpen(true)
+            setEditingOrder(row.original)
+            setViewMode("form")
           }}
           className="font-medium text-foreground text-xs truncate hover:text-emerald-600 hover:underline cursor-pointer text-left transition-colors block max-w-full"
         >
@@ -449,6 +454,35 @@ export function PurchasingModule() {
     },
   ]
 
+  if (viewMode === "form") {
+    return (
+      <PurchaseOrderFormView
+        order={editingOrder}
+        vendors={vendors}
+        products={products}
+        onBack={() => {
+          setViewMode("list")
+          setEditingOrder(null)
+        }}
+        onSave={(savedPo) => {
+          setOrders((prev) => {
+            const exists = prev.some((o) => o.id === savedPo.id)
+            if (exists) return prev.map((o) => (o.id === savedPo.id ? savedPo : o))
+            return [savedPo, ...prev]
+          })
+          setEditingOrder(savedPo)
+        }}
+        onCreateBill={handleCreateBillFromPo}
+        onConfirmPo={(confirmedPo) => {
+          const updated = { ...confirmedPo, status: "po_confirmed" as const }
+          setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)))
+          setEditingOrder(updated)
+          purchasesService.updateBillingStatus(updated.id, updated.billingStatus)
+        }}
+      />
+    )
+  }
+
   return (
     <div className="flex flex-col gap-5">
       {/* Header */}
@@ -462,8 +496,11 @@ export function PurchasingModule() {
         <div className="flex items-center gap-2">
           <Button
             size="sm"
-            onClick={() => setIsNewPoOpen(true)}
-            className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
+            onClick={() => {
+              setEditingOrder(null)
+              setViewMode("form")
+            }}
+            className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs cursor-pointer"
           >
             <Plus className="size-3.5 mr-1.5" />
             Buat Draf Pesanan (PO)
@@ -510,7 +547,7 @@ export function PurchasingModule() {
               {selectedOrder.billingStatus !== "billed" ? (
                 <Button
                   size="sm"
-                  onClick={handleCreateBillFromPo}
+                  onClick={() => handleCreateBillFromPo(selectedOrder)}
                   disabled={isCreatingBill}
                   className="h-7 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
                 >
