@@ -66,10 +66,10 @@ export function DashboardPosFilterBar({
   onResetFilters,
 }: DashboardPosFilterBarProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-1.5 justify-end">
       {/* Interactive Time Period Filter Dropdown */}
       <Select value={periodFilter} onValueChange={(val) => setPeriodFilter(val ?? "90d")}>
-        <SelectTrigger className="h-8 text-xs bg-background w-auto min-w-[130px]">
+        <SelectTrigger className="h-8 text-xs bg-background w-auto min-w-[115px]">
           <CalendarDays className="size-3.5 text-muted-foreground mr-1" />
           <span className="text-muted-foreground mr-1">Periode:</span>
           <span className="font-medium text-foreground">
@@ -100,7 +100,7 @@ export function DashboardPosFilterBar({
 
       {/* Filter Sesi */}
       <Select value={sessionFilter} onValueChange={(val) => setSessionFilter(val ?? "all")}>
-        <SelectTrigger className="h-8 text-xs bg-background w-auto min-w-[105px]">
+        <SelectTrigger className="h-8 text-xs bg-background w-auto min-w-[85px]">
           <span className="text-muted-foreground mr-1">Sesi:</span>
           <span className="font-medium text-foreground">
             {sessionFilter === "all" ? "Semua" : sessionFilter}
@@ -117,7 +117,7 @@ export function DashboardPosFilterBar({
 
       {/* Filter POS */}
       <Select value={posTerminalFilter} onValueChange={(val) => setPosTerminalFilter(val ?? "all")}>
-        <SelectTrigger className="h-8 text-xs bg-background w-auto min-w-[105px]">
+        <SelectTrigger className="h-8 text-xs bg-background w-auto min-w-[80px]">
           <span className="text-muted-foreground mr-1">POS:</span>
           <span className="font-medium text-foreground">
             {posLabelMap[posTerminalFilter] || "Semua"}
@@ -132,7 +132,7 @@ export function DashboardPosFilterBar({
 
       {/* Filter Penanggung Jawab */}
       <Select value={responsibleFilter} onValueChange={(val) => setResponsibleFilter(val ?? "all")}>
-        <SelectTrigger className="h-8 text-xs bg-background w-auto min-w-[115px]">
+        <SelectTrigger className="h-8 text-xs bg-background w-auto min-w-[85px]">
           <span className="text-muted-foreground mr-1">Kasir:</span>
           <span className="font-medium text-foreground">
             {responsibleLabelMap[responsibleFilter] || "Semua"}
@@ -148,7 +148,7 @@ export function DashboardPosFilterBar({
 
       {/* Filter Produk */}
       <Select value={productFilter} onValueChange={(val) => setProductFilter(val ?? "all")}>
-        <SelectTrigger className="h-8 text-xs bg-background w-auto min-w-[120px]">
+        <SelectTrigger className="h-8 text-xs bg-background w-auto min-w-[90px]">
           <span className="text-muted-foreground mr-1">Produk:</span>
           <span className="font-medium text-foreground">
             {productLabelMap[productFilter] || "Semua"}

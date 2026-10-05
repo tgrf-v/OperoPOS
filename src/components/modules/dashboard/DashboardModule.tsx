@@ -60,7 +60,7 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
       {/* Dashboard Navigation Tabs Bar with Integrated Filter Bar */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b border-border pb-3">
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1.5 shrink-0 overflow-x-auto no-scrollbar">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id
             return (
