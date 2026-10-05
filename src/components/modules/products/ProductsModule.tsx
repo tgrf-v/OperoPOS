@@ -252,9 +252,9 @@ export function ProductsModule() {
   const columns: ColumnDef<Product>[] = [
     {
       id: "select",
-      size: 40,
-      minSize: 40,
-      maxSize: 40,
+      size: 36,
+      minSize: 36,
+      maxSize: 36,
       header: ({ table }) => (
         <div className="flex items-center justify-center">
           <Checkbox
@@ -280,8 +280,8 @@ export function ProductsModule() {
     {
       accessorKey: "sku",
       header: "Kode SKU",
-      size: 100,
-      minSize: 85,
+      size: 85,
+      minSize: 75,
       cell: ({ row }) => (
         <span className="font-mono text-xs font-semibold text-foreground">
           {row.getValue("sku")}
@@ -301,8 +301,8 @@ export function ProductsModule() {
           <ArrowUpDown className="ml-1 size-3" />
         </Button>
       ),
-      size: 220,
-      minSize: 170,
+      size: 190,
+      minSize: 150,
       cell: ({ row }) => (
         <div className="font-medium text-foreground text-xs truncate">
           {row.getValue("name")}
@@ -312,8 +312,8 @@ export function ProductsModule() {
     {
       accessorKey: "category",
       header: "Kategori",
-      size: 130,
-      minSize: 100,
+      size: 110,
+      minSize: 90,
       cell: ({ row }) => (
         <span className="text-xs text-muted-foreground truncate block">
           {row.getValue("category")}
@@ -323,8 +323,8 @@ export function ProductsModule() {
     {
       accessorKey: "buyPrice",
       header: () => <div className="text-right w-full pr-1 font-medium">Modal</div>,
-      size: 100,
-      minSize: 85,
+      size: 85,
+      minSize: 75,
       cell: ({ row }) => {
         const amount = parseFloat(row.getValue("buyPrice"))
         return (
@@ -337,8 +337,8 @@ export function ProductsModule() {
     {
       accessorKey: "buyPriceWithPpn",
       header: () => <div className="text-right w-full pr-1 font-medium">Modal &times; PPN</div>,
-      size: 110,
-      minSize: 95,
+      size: 95,
+      minSize: 85,
       cell: ({ row }) => {
         const buy = row.original.buyPrice
         const val = row.original.buyPriceWithPpn || Math.round(buy * 1.11)
@@ -352,8 +352,8 @@ export function ProductsModule() {
     {
       accessorKey: "sellPrice",
       header: () => <div className="text-right w-full pr-1 font-medium">Harga Jual (Non-Resep)</div>,
-      size: 150,
-      minSize: 130,
+      size: 120,
+      minSize: 110,
       cell: ({ row }) => {
         const sell = row.original.sellPrice
         const margin = row.original.marginPercent ?? 30
@@ -372,8 +372,8 @@ export function ProductsModule() {
     {
       accessorKey: "prescriptionPrice",
       header: () => <div className="text-right w-full pr-1 font-medium">Harga Resep</div>,
-      size: 140,
-      minSize: 120,
+      size: 120,
+      minSize: 110,
       cell: ({ row }) => {
         const buyPpn = row.original.buyPriceWithPpn || Math.round(row.original.buyPrice * 1.11)
         const presc = row.original.prescriptionPrice || Math.round(buyPpn * 1.25)
@@ -403,8 +403,8 @@ export function ProductsModule() {
           <ArrowUpDown className="ml-1 size-3" />
         </Button>
       ),
-      size: 100,
-      minSize: 85,
+      size: 85,
+      minSize: 75,
       cell: ({ row }) => (
         <span className="font-mono text-xs text-foreground font-medium">
           {row.original.stock} {row.original.uom}
@@ -414,8 +414,8 @@ export function ProductsModule() {
     {
       accessorKey: "status",
       header: "Status Stok",
-      size: 110,
-      minSize: 95,
+      size: 95,
+      minSize: 85,
       cell: ({ row }) => {
         const status = row.getValue("status") as string
         if (status === "available") {
@@ -430,9 +430,9 @@ export function ProductsModule() {
     {
       id: "actions",
       header: () => null,
-      size: 48,
+      size: 42,
       minSize: 40,
-      maxSize: 55,
+      maxSize: 45,
       cell: ({ row }) => (
         <div className="flex items-center justify-center">
           <DropdownMenu>
@@ -481,9 +481,6 @@ export function ProductsModule() {
           <h2 className="text-xl font-bold tracking-tight text-foreground">
             Katalog Obat & Produk Farmasi
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Kelola master data obat, modal PBF, margin non-resep, margin resep dokter, dan stok persediaan.
-          </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -533,11 +530,6 @@ export function ProductsModule() {
           if (!op) setEditingProduct(null)
         }}
         title={editingProduct ? "Edit Data Obat & Produk Farmasi" : "Tambah Produk Farmasi Baru"}
-        description={
-          editingProduct
-            ? `Perbarui informasi, harga modal, formula margin, atau stok untuk ${editingProduct.name}.`
-            : "Lengkapi nama produk, modal PBF, formula margin resep & non-resep, serta stok awal obat."
-        }
         footer={
           <div className="flex items-center justify-end gap-2 w-full">
             <Button
