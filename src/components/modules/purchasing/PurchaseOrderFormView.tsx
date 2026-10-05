@@ -342,44 +342,55 @@ export function PurchaseOrderFormView({
             </span>
           </div>
 
-          {/* Status Pipeline Tracker Kanan (Odoo Status bar) */}
-          <div className="flex items-center overflow-x-auto rounded-lg border border-border p-1 bg-muted/30 self-start lg:self-auto text-xs font-mono">
+          {/* Status Pipeline Tracker Kanan (Odoo Arrow Chevron Statusbar) */}
+          <div className="flex items-center overflow-x-auto self-start lg:self-auto py-0.5">
             {/* Stage 1: RFQ / PPW */}
-            <div
-              className={`px-3 py-1 rounded font-semibold transition-colors ${
+            <button
+              type="button"
+              onClick={() => setStatus("draft")}
+              className={`relative h-8 px-4 text-xs font-semibold flex items-center justify-center cursor-pointer transition-all ${
                 status === "draft"
-                  ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 shadow-xs"
-                  : "text-muted-foreground"
+                  ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 z-30 shadow-xs"
+                  : "bg-muted text-muted-foreground hover:bg-muted/80 z-10"
               }`}
+              style={{
+                clipPath: "polygon(0% 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 0% 100%)",
+              }}
             >
               Permintaan Penawaran (PPW)
-            </div>
-
-            <div className="text-muted-foreground/40 px-1">&rsaquo;</div>
+            </button>
 
             {/* Stage 2: Sent */}
-            <div
-              className={`px-3 py-1 rounded font-semibold transition-colors ${
+            <button
+              type="button"
+              onClick={() => setStatus("sent")}
+              className={`relative -ml-2.5 h-8 pl-5 pr-4 text-xs font-semibold flex items-center justify-center cursor-pointer transition-all ${
                 status === "sent"
-                  ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 shadow-xs"
-                  : "text-muted-foreground"
+                  ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 z-30 shadow-xs"
+                  : "bg-muted text-muted-foreground hover:bg-muted/80 z-20"
               }`}
+              style={{
+                clipPath: "polygon(0% 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 0% 100%, 10px 50%)",
+              }}
             >
               PPW Dikirim
-            </div>
-
-            <div className="text-muted-foreground/40 px-1">&rsaquo;</div>
+            </button>
 
             {/* Stage 3: Confirmed PO */}
-            <div
-              className={`px-3 py-1 rounded font-semibold transition-colors ${
+            <button
+              type="button"
+              onClick={() => setStatus("po_confirmed")}
+              className={`relative -ml-2.5 h-8 pl-5 pr-4 text-xs font-semibold flex items-center justify-center cursor-pointer transition-all ${
                 status === "po_confirmed" || status === "done"
-                  ? "bg-emerald-600 text-white shadow-xs"
-                  : "text-muted-foreground"
+                  ? "bg-emerald-600 text-white z-30 font-bold shadow-xs"
+                  : "bg-muted text-muted-foreground hover:bg-muted/80 z-10"
               }`}
+              style={{
+                clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 10px 50%)",
+              }}
             >
               Order Pembelian Resmi
-            </div>
+            </button>
           </div>
         </div>
 
@@ -501,29 +512,45 @@ export function PurchaseOrderFormView({
               </h2>
             </div>
 
-            {/* Smart Buttons (Penerimaan Gudang & Tagihan Vendor) */}
-            <div className="flex items-center gap-2">
+            {/* Smart Buttons Odoo (Stat Buttons Kotak Vertikal) */}
+            <div className="flex items-center rounded-lg border border-border bg-card shadow-2xs overflow-hidden divide-x divide-border">
               {/* Stat Button: Penerimaan Gudang */}
-              <div className="px-3 py-1.5 rounded-lg border border-border bg-muted/30 flex items-center gap-2 text-xs font-mono">
-                <Truck className="size-4 text-emerald-600 shrink-0" />
-                <div className="text-left">
-                  <span className="block font-bold text-foreground">
-                    {order?.receiptStatus === "received" ? "Lengkap" : "1 Penerimaan"}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground uppercase">Gudang</span>
+              <button
+                type="button"
+                className="h-12 px-3 py-1 hover:bg-muted/40 transition-colors flex items-center gap-2.5 text-left cursor-pointer group"
+                title="Dokumen penerimaan gudang"
+              >
+                <div className="size-8 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-600/20 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                  <Truck className="size-4 text-emerald-600 group-hover:text-white transition-colors" />
                 </div>
-              </div>
+                <div>
+                  <span className="block font-mono font-bold text-sm text-foreground leading-none">
+                    {order?.receiptStatus === "received" ? "1 Selesai" : "1"}
+                  </span>
+                  <span className="block text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mt-1">
+                    Penerimaan
+                  </span>
+                </div>
+              </button>
 
               {/* Stat Button: Tagihan Vendor */}
-              <div className="px-3 py-1.5 rounded-lg border border-border bg-muted/30 flex items-center gap-2 text-xs font-mono">
-                <Receipt className="size-4 text-emerald-600 shrink-0" />
-                <div className="text-left">
-                  <span className="block font-bold text-foreground">
-                    {order?.billingStatus === "billed" ? "Terbit" : "0 Tagihan"}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground uppercase">Faktur Vendor</span>
+              <button
+                type="button"
+                className="h-12 px-3 py-1 hover:bg-muted/40 transition-colors flex items-center gap-2.5 text-left cursor-pointer group"
+                title="Faktur tagihan vendor"
+              >
+                <div className="size-8 rounded-md bg-slate-100 dark:bg-slate-800 border border-border flex items-center justify-center shrink-0 group-hover:bg-slate-900 group-hover:text-white dark:group-hover:bg-slate-100 dark:group-hover:text-slate-900 transition-colors">
+                  <Receipt className="size-4 text-foreground transition-colors" />
                 </div>
-              </div>
+                <div>
+                  <span className="block font-mono font-bold text-sm text-foreground leading-none">
+                    {order?.billingStatus === "billed" ? "1 Terbit" : "0"}
+                  </span>
+                  <span className="block text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mt-1">
+                    Tagihan
+                  </span>
+                </div>
+              </button>
             </div>
           </div>
 
@@ -676,13 +703,31 @@ export function PurchaseOrderFormView({
                           </td>
 
                           {/* Diterima */}
-                          <td className="p-2 text-right text-emerald-600 font-bold">
-                            {line.receivedQty}
+                          <td className="p-2 text-right">
+                            {line.receivedQty > 0 ? (
+                              <span
+                                className={`inline-flex items-center justify-end px-2 py-0.5 rounded font-mono font-bold text-xs ${
+                                  line.receivedQty >= line.quantity
+                                    ? "bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-600/30"
+                                    : "bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-200 border border-amber-500/30"
+                                }`}
+                              >
+                                {line.receivedQty}
+                              </span>
+                            ) : (
+                              <span className="font-mono text-xs text-muted-foreground/60">0</span>
+                            )}
                           </td>
 
                           {/* Ditagih */}
-                          <td className="p-2 text-right text-muted-foreground">
-                            {line.billedQty}
+                          <td className="p-2 text-right">
+                            {line.billedQty > 0 ? (
+                              <span className="inline-flex items-center justify-end px-2 py-0.5 rounded font-mono font-bold text-xs bg-muted text-foreground border border-border">
+                                {line.billedQty}
+                              </span>
+                            ) : (
+                              <span className="font-mono text-xs text-muted-foreground/60">0</span>
+                            )}
                           </td>
 
                           {/* Satuan UoM */}
