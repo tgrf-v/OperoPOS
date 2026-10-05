@@ -12,3 +12,4 @@ export { FormSelect, type FormSelectProps, type FormSelectOption } from "./FormS
 export { DatePicker, type DatePickerProps } from "./DatePicker"
 export { OperoLogo, OperoIcon, type OperoLogoProps } from "./OperoLogo"
 export { CreatableTaxSelect } from "./CreatableTaxSelect"
+export { DocumentChatter, type DocumentChatterProps, type ChatterLogItem } from "./DocumentChatter"
