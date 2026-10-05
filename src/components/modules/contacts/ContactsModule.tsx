@@ -234,9 +234,6 @@ export function ContactsModule() {
           <h2 className="text-xl font-bold tracking-tight text-foreground">
             Direktori Kontak & Rekanan (Partners)
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Pusat master data tunggal untuk seluruh pemasok (PBF), pelanggan faskes, dokter, dan rekanan apotek.
-          </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -300,7 +297,6 @@ export function ContactsModule() {
         open={isModalOpen}
         onOpenChange={setIsModalOpen}
         title="Tambah Rekanan Bisnis Baru"
-        description="Daftarkan pemasok farmasi atau pelanggan institusi baru ke dalam direktori master."
         confirmLabel="Simpan Rekanan"
         confirmVariant="default"
         onConfirm={handleAddContact}
