@@ -56,6 +56,26 @@ export function InventoryModule() {
         }
         if (receiptList && receiptList.length > 0) {
           setReceipts(receiptList)
+        } else {
+          setReceipts([
+            {
+              id: "rcp-demo-1",
+              receiptNumber: "WH/IN/0001",
+              poNumber: "PO/2026/001",
+              vendorName: "PT Kimia Farma Trading & Distribution",
+              date: "04/10/2026",
+              status: "ready",
+              items: [
+                {
+                  productId: "prod-1",
+                  productName: "Paracetamol 500mg Tablet",
+                  demandQty: 50,
+                  doneQty: 0,
+                  uom: "Strip",
+                },
+              ],
+            },
+          ])
         }
       } catch (err) {
         console.error("Gagal memuat data persediaan dari Supabase:", err)
@@ -345,9 +365,6 @@ export function InventoryModule() {
           <h2 className="text-xl font-bold tracking-tight text-foreground">
             Stok Persediaan & Operasi Gudang (Inventory)
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Manajemen persediaan buku-ganda: saldo on-hand, penerimaan barang dari PBF, dan audit stock opname fisik.
-          </p>
         </div>
       </div>
 
