@@ -27,6 +27,11 @@ import {
 export function App() {
   const [activePage, setActivePage] = React.useState<PageId>("dashboard")
 
+  // Expose untuk automated browser testing
+  React.useEffect(() => {
+    (window as unknown as { __setActivePage?: (p: PageId) => void }).__setActivePage = setActivePage
+  }, [setActivePage])
+
   // Prefetch cache awal di background agar navigasi sidebar instan (0ms)
   React.useEffect(() => {
     posService.getRegisters()
