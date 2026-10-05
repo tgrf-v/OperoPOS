@@ -517,12 +517,10 @@ export function PurchaseOrderFormView({
               {/* Stat Button: Penerimaan Gudang */}
               <button
                 type="button"
-                className="h-12 px-3.5 py-1 hover:bg-muted/60 transition-colors flex items-center gap-2.5 text-left cursor-pointer"
+                className="h-12 px-3.5 py-1 hover:bg-muted/50 transition-colors flex items-center gap-2.5 text-left cursor-pointer"
                 title="Dokumen penerimaan gudang"
               >
-                <div className="size-8 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-600/20 text-emerald-600 flex items-center justify-center shrink-0">
-                  <Truck className="size-4" />
-                </div>
+                <Truck className="size-4.5 text-emerald-600 shrink-0" />
                 <div>
                   <span className="block font-mono font-bold text-sm text-foreground leading-none">
                     {order?.receiptStatus === "received" ? "1 Selesai" : "1"}
@@ -536,18 +534,14 @@ export function PurchaseOrderFormView({
               {/* Stat Button: Tagihan Vendor */}
               <button
                 type="button"
-                className="h-12 px-3.5 py-1 hover:bg-muted/60 transition-colors flex items-center gap-2.5 text-left cursor-pointer"
+                className="h-12 px-3.5 py-1 hover:bg-muted/50 transition-colors flex items-center gap-2.5 text-left cursor-pointer"
                 title="Faktur tagihan vendor"
               >
-                <div
-                  className={`size-8 rounded-md border flex items-center justify-center shrink-0 ${
-                    order?.billingStatus === "billed"
-                      ? "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-600/20 text-emerald-600"
-                      : "bg-muted/60 border-border text-muted-foreground"
+                <Receipt
+                  className={`size-4.5 shrink-0 ${
+                    order?.billingStatus === "billed" ? "text-emerald-600" : "text-muted-foreground"
                   }`}
-                >
-                  <Receipt className="size-4" />
-                </div>
+                />
                 <div>
                   <span className="block font-mono font-bold text-sm text-foreground leading-none">
                     {order?.billingStatus === "billed" ? "1 Terbit" : "0"}
@@ -592,12 +586,12 @@ export function PurchaseOrderFormView({
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1">
+                <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-0.5">
                   Mata Uang
                 </label>
-                <div className="font-mono font-semibold text-foreground bg-muted/30 px-2.5 py-1.5 rounded-md border border-border inline-block">
-                  IDR - Indonesian Rupiah
-                </div>
+                <p className="font-mono font-semibold text-xs text-foreground py-1">
+                  IDR &bull; Indonesian Rupiah
+                </p>
               </div>
             </div>
 
@@ -626,12 +620,12 @@ export function PurchaseOrderFormView({
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1">
+                <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-0.5">
                   Syarat Pembayaran
                 </label>
-                <div className="font-mono font-medium text-foreground bg-muted/30 px-2.5 py-1.5 rounded-md border border-border inline-block">
+                <p className="font-sans font-medium text-xs text-foreground py-1">
                   Net 30 Hari (Jatuh Tempo Faktur)
-                </div>
+                </p>
               </div>
             </div>
           </div>
@@ -843,21 +837,21 @@ export function PurchaseOrderFormView({
               <div className="p-4 rounded-xl border border-border bg-muted/20 space-y-3 text-xs">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1">
+                    <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-0.5">
                       Pembeli / Penanggung Jawab
                     </label>
-                    <div className="font-medium text-foreground bg-background p-2 rounded border border-border font-sans">
+                    <p className="font-medium text-foreground text-xs py-1">
                       Apoteker Dewi Lestari, S.Farm., Apt.
-                    </div>
+                    </p>
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1">
+                    <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-0.5">
                       Kebijakan Kontrol Faktur
                     </label>
-                    <div className="font-medium text-foreground bg-background p-2 rounded border border-border font-sans">
+                    <p className="font-medium text-foreground text-xs py-1">
                       Berdasarkan Kuantitas yang Diterima (3-Way Matching)
-                    </div>
+                    </p>
                   </div>
                 </div>
 

@@ -43,6 +43,17 @@ Setiap AI yang bekerja pada codebase ini **WAJIB** mematuhi aturan berikut tanpa
    - Komponen baru yang memiliki logika tersendiri atau dipakai berulang wajib dipisahkan ke file tersendiri di dalam direktori komponen yang sesuai (misalnya `@/components/common` atau sub-modul terkait).
    - Jangan menduplikasi komponen yang sudah terdaftar di `COMPONENTS.md`.
 
+### E. Larangan Pembungkus Ikon dalam Kotak (No Nested Icon Box)
+- **Dilarang membungkus ikon di dalam kotak background/border tersendiri** jika sudah berada di dalam tombol, kartu, atau baris list.
+- **Ikon harus langsung diletakkan berdampingan secara alami dengan teks atau angkanya** tanpa bingkai tambahan.
+
+### F. Standar Tampilan Formulir: Read-Only vs Input Interaktif
+1. **Field Read-Only / Informasi Statis:**
+   - Dilarang keras membungkus nilai read-only di dalam kotak berbingkai border atau background abu-abu yang menyerupai input form (seperti disabled input).
+   - Wajib ditampilkan sebagai teks polos yang bersih, tegas, dan mudah dibaca tepat di bawah labelnya.
+2. **Field Input Interaktif:**
+   - Seluruh input form interaktif (Input teks, Dropdown Select, DatePicker) wajib memiliki tampilan visual yang konsisten dan seragam.
+
 ---
 
 ## 3. Standar Pola Antarmuka & Dashboard
