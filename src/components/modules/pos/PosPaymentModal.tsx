@@ -4,7 +4,6 @@ import {
   CreditCard,
   CheckCircle2,
   Check,
-  Receipt,
   ChevronLeft,
   Printer,
   Send,
@@ -20,6 +19,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import type { OrderItem } from "./types"
 import { PosThermalReceipt } from "./PosThermalReceipt"
+import { PosTransactionMotionGraphic } from "./PosTransactionMotionGraphic"
 
 export type PaymentMethod = "cash" | "card"
 
@@ -84,14 +84,14 @@ export function PosPaymentModal({
   const changeDue = Math.max(0, cashTendered - total)
   const underpaidAmount = Math.max(0, total - cashTendered)
 
-  // Aksi: Kasir menyelesaikan pembayaran -> transisi ke animasi sukses singkat lalu ke layar Jumlah Lunas
+  // Aksi: Kasir menyelesaikan pembayaran -> transisi ke animasi sukses motion graphic lalu ke layar Jumlah Lunas
   const handleProceedPaymentSuccess = () => {
     const generatedNo = `POS/${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${orderNumber}`
     setReceiptNumber(generatedNo)
     setStep("animating")
     setTimeout(() => {
       setStep("success")
-    }, 1200)
+    }, 2200)
   }
 
   // Aksi: Cetak struk kasir
@@ -132,62 +132,20 @@ export function PosPaymentModal({
       <DialogContent className="sm:max-w-3xl p-6 sm:p-7 gap-5 border-border bg-card">
         {step === "animating" ? (
           /* =======================================================
-             STEP ANIMASI: FEEDBACK SUKSES TRANSAKSI BERHASIL
+             STEP ANIMASI: MOTION GRAPHIC SUKSES TRANSAKSI KASIR
              ======================================================= */
-          <div className="py-10 px-4 flex flex-col items-center justify-center text-center space-y-5 animate-in fade-in-0 zoom-in-95 duration-200">
+          <>
             <DialogHeader className="sr-only">
               <DialogTitle>Memproses Pembayaran</DialogTitle>
             </DialogHeader>
-
-            {/* Checkmark Emerald dengan Lingkaran Gelombang Pulse */}
-            <div className="relative flex items-center justify-center my-3">
-              <span className="absolute size-28 rounded-full bg-emerald-500/15 animate-ping duration-1000" />
-              <span className="absolute size-20 rounded-full border-2 border-emerald-500/40 animate-pulse" />
-              <div className="relative size-16 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-md transition-transform">
-                <Check className="size-9 stroke-[3] animate-in zoom-in-50 duration-300" />
-              </div>
-            </div>
-
-            {/* Teks Judul Status Transaksi */}
-            <div className="space-y-1">
-              <h3 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
-                Pembayaran Berhasil!
-              </h3>
-              <p className="text-xs text-muted-foreground font-medium font-mono">
-                Pesanan #{orderNumber} • {customerName}
-              </p>
-            </div>
-
-            {/* Rincian Singkat Pembayaran */}
-            <div className="p-3.5 rounded-xl border border-border bg-muted/20 w-full max-w-xs space-y-2 font-mono text-xs">
-              <div className="flex justify-between items-center text-muted-foreground">
-                <span>Metode:</span>
-                <span className="font-semibold text-foreground">
-                  {paymentMethod === "cash" ? "Tunai" : "Kartu Bank"}
-                </span>
-              </div>
-              <div className="flex justify-between items-center text-muted-foreground">
-                <span>Total Lunas:</span>
-                <span className="font-bold text-emerald-600 dark:text-emerald-400 text-sm">
-                  Rp {total.toLocaleString("id-ID")}
-                </span>
-              </div>
-              {paymentMethod === "cash" && changeDue > 0 && (
-                <div className="flex justify-between items-center text-muted-foreground pt-1.5 border-t border-border/60">
-                  <span>Kembalian:</span>
-                  <span className="font-bold text-foreground">
-                    Rp {changeDue.toLocaleString("id-ID")}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* Animasi Kuitansi / Struk Meluncur */}
-            <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground animate-pulse pt-1">
-              <Receipt className="size-4 text-emerald-600 animate-bounce" />
-              <span>Mencetak bukti transaksi kasir...</span>
-            </div>
-          </div>
+            <PosTransactionMotionGraphic
+              total={total}
+              orderNumber={orderNumber}
+              customerName={customerName}
+              paymentMethod={paymentMethod}
+              changeDue={changeDue}
+            />
+          </>
         ) : step === "payment" ? (
           /* =======================================================
              STEP 1: MODAL PEMBAYARAN (TUNAI / KARTU)
