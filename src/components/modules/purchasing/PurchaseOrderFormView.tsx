@@ -517,11 +517,11 @@ export function PurchaseOrderFormView({
               {/* Stat Button: Penerimaan Gudang */}
               <button
                 type="button"
-                className="h-12 px-3 py-1 hover:bg-muted/40 transition-colors flex items-center gap-2.5 text-left cursor-pointer group"
+                className="h-12 px-3.5 py-1 hover:bg-muted/60 transition-colors flex items-center gap-2.5 text-left cursor-pointer"
                 title="Dokumen penerimaan gudang"
               >
-                <div className="size-8 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-600/20 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                  <Truck className="size-4 text-emerald-600 group-hover:text-white transition-colors" />
+                <div className="size-8 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-600/20 text-emerald-600 flex items-center justify-center shrink-0">
+                  <Truck className="size-4" />
                 </div>
                 <div>
                   <span className="block font-mono font-bold text-sm text-foreground leading-none">
@@ -536,11 +536,17 @@ export function PurchaseOrderFormView({
               {/* Stat Button: Tagihan Vendor */}
               <button
                 type="button"
-                className="h-12 px-3 py-1 hover:bg-muted/40 transition-colors flex items-center gap-2.5 text-left cursor-pointer group"
+                className="h-12 px-3.5 py-1 hover:bg-muted/60 transition-colors flex items-center gap-2.5 text-left cursor-pointer"
                 title="Faktur tagihan vendor"
               >
-                <div className="size-8 rounded-md bg-slate-100 dark:bg-slate-800 border border-border flex items-center justify-center shrink-0 group-hover:bg-slate-900 group-hover:text-white dark:group-hover:bg-slate-100 dark:group-hover:text-slate-900 transition-colors">
-                  <Receipt className="size-4 text-foreground transition-colors" />
+                <div
+                  className={`size-8 rounded-md border flex items-center justify-center shrink-0 ${
+                    order?.billingStatus === "billed"
+                      ? "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-600/20 text-emerald-600"
+                      : "bg-muted/60 border-border text-muted-foreground"
+                  }`}
+                >
+                  <Receipt className="size-4" />
                 </div>
                 <div>
                   <span className="block font-mono font-bold text-sm text-foreground leading-none">
