@@ -59,9 +59,6 @@ export function PosDashboard({
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             Point of Sale
           </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Kelola sesi kasir toko apotek dan buka transaksi penjualan.
-          </p>
         </div>
 
         <div className="flex items-center gap-3">
