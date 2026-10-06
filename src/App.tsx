@@ -64,6 +64,31 @@ function AppContent() {
     }
   }, [user, activePage, canAccessPage])
 
+  // Tangani navigasi via hashchange (misal link pintasan ke #settings)
+  React.useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.replace("#", "") as PageId
+      const validPages: PageId[] = [
+        "dashboard",
+        "pos",
+        "products",
+        "contacts",
+        "purchasing",
+        "inventory",
+        "invoicing",
+        "employees",
+        "settings",
+        "design-system",
+      ]
+      if (validPages.includes(hash) && canAccessPage(hash)) {
+        setActivePage(hash)
+      }
+    }
+
+    window.addEventListener("hashchange", handleHashChange)
+    return () => window.removeEventListener("hashchange", handleHashChange)
+  }, [canAccessPage])
+
   // Expose untuk automated browser testing
   React.useEffect(() => {
     ;(window as unknown as { __setActivePage?: (p: PageId) => void }).__setActivePage = setActivePage

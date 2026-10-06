@@ -6,6 +6,7 @@ import {
   KeyRound,
   GitFork,
   Users,
+  ShieldCheck,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -254,9 +255,24 @@ export function EmployeesModule() {
 
         <div className="flex items-center gap-2">
           <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              window.location.hash = "settings"
+              window.dispatchEvent(
+                new CustomEvent("operopos_switch_settings_tab", { detail: "roles" })
+              )
+            }}
+            className="h-8 text-xs cursor-pointer"
+          >
+            <ShieldCheck className="size-3.5 mr-1.5" />
+            Kelola Hak Akses
+          </Button>
+
+          <Button
             size="sm"
             onClick={handleOpenCreateForm}
-            className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
+            className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs cursor-pointer"
           >
             <Plus className="size-3.5 mr-1.5" />
             Tambah Karyawan

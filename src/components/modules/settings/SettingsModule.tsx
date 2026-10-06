@@ -45,6 +45,18 @@ export function SettingsModule() {
   const [hasChanges, setHasChanges] = React.useState(false)
   const [saveSuccess, setSaveSuccess] = React.useState(false)
 
+  // Tangani perpindahan tab dari modul lain (misal pintasan dari data karyawan)
+  React.useEffect(() => {
+    const handleSwitchTab = (e: Event) => {
+      const customEvent = e as CustomEvent<TabKey>
+      if (customEvent.detail) {
+        setActiveTab(customEvent.detail)
+      }
+    }
+    window.addEventListener("operopos_switch_settings_tab", handleSwitchTab)
+    return () => window.removeEventListener("operopos_switch_settings_tab", handleSwitchTab)
+  }, [])
+
   // Handler update tiap bagian
   const updateCompany = <K extends keyof PharmacySettings["company"]>(
     field: K,

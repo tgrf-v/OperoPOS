@@ -23,6 +23,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { FormSelect, DatePicker } from "@/components/common"
+import { rolesService, type AppRole } from "@/services"
 import type { Employee } from "@/data/mockData"
 import type { ExtendedEmployee } from "./types"
 
@@ -68,9 +69,15 @@ export function EmployeeFormPage({
   )
 
   // Tab 2: Security & POS States
-  const [role, setRole] = React.useState<"admin" | "pharmacist" | "cashier" | "warehouse">(
-    employee?.role || "pharmacist"
-  )
+  const [availableRoles, setAvailableRoles] = React.useState<AppRole[]>(() => rolesService.getRoles())
+
+  React.useEffect(() => {
+    return rolesService.subscribe(() => {
+      setAvailableRoles(rolesService.getRoles())
+    })
+  }, [])
+
+  const [role, setRole] = React.useState<string>(employee?.role || "pharmacist")
   const [pin, setPin] = React.useState(employee?.pin || "")
   const [showPin, setShowPin] = React.useState(false)
   const [status, setStatus] = React.useState<"active" | "on_leave">(
@@ -106,12 +113,14 @@ export function EmployeeFormPage({
     { value: "fleksibel", label: "Penuh Waktu / Fleksibel" },
   ]
 
-  const roleOptions = [
-    { value: "pharmacist", label: "Apoteker (Pharmacist - Full Control)" },
-    { value: "cashier", label: "Kasir POS (Front Desk)" },
-    { value: "warehouse", label: "Staf Logistik & Gudang" },
-    { value: "admin", label: "Administrator Sistem" },
-  ]
+  const roleOptions = React.useMemo(() => {
+    return availableRoles.map((r) => ({
+      value: r.id,
+      label: r.name,
+    }))
+  }, [availableRoles])
+
+  const selectedRoleInfo = availableRoles.find((r) => r.id === role)
 
   const managerOptions = [
     { value: "none", label: "Tanpa Atasan (Pimpinan Utama)" },
@@ -467,17 +476,34 @@ export function EmployeeFormPage({
           <TabsContent value="security-pos" className="pt-6 space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">
-                  Peran & Hak Akses POS *
-                </label>
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-foreground">
+                    Peran & Hak Akses Akun *
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      window.location.hash = "settings"
+                      window.dispatchEvent(
+                        new CustomEvent("operopos_switch_settings_tab", { detail: "roles" })
+                      )
+                    }}
+                    className="text-[11px] text-emerald-600 hover:text-emerald-700 hover:underline cursor-pointer"
+                  >
+                    Kelola Peran
+                  </button>
+                </div>
                 <FormSelect
                   value={role}
-                  onValueChange={(val) =>
-                    setRole(val as "admin" | "pharmacist" | "cashier" | "warehouse")
-                  }
+                  onValueChange={(val) => setRole(val)}
                   options={roleOptions}
                   className="h-9 text-xs"
                 />
+                {selectedRoleInfo && (
+                  <p className="text-[11px] text-muted-foreground leading-tight pt-0.5">
+                    {selectedRoleInfo.description || `${selectedRoleInfo.allowedPages.length} modul diizinkan.`}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-1.5">
