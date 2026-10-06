@@ -65,7 +65,7 @@ export function LoginPage() {
                 <Mail className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
                   type="email"
-                  placeholder="contoh: nurul.aini@operopos.id"
+                  placeholder="contoh: admin@gmail.com"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   className="pl-9 h-10 text-xs bg-white dark:bg-card"

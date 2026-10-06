@@ -6,7 +6,7 @@ interface AuthContextType {
   user: AuthUser | null
   isAuthenticated: boolean
   isLoading: boolean
-  login: (identifier: string, passwordOrPin: string) => Promise<{ success: boolean; error?: string }>
+  login: (identifier: string, password: string) => Promise<{ success: boolean; error?: string }>
   loginAsDemoUser: (demoUser: AuthUser) => void
   logout: () => void
   switchCashier: (pin: string) => Promise<{ success: boolean; error?: string }>
@@ -29,10 +29,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const login = React.useCallback(
-    async (identifier: string, passwordOrPin: string) => {
+    async (identifier: string, password: string) => {
       setIsLoading(true)
       try {
-        const res = await authService.login(identifier, passwordOrPin)
+        const res = await authService.login(identifier, password)
         if (res.user) {
           setUser(res.user)
           return { success: true }

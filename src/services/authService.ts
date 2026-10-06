@@ -20,51 +20,15 @@ const AUTH_STORAGE_KEY = "operopos_auth_session_v1"
 // Data fallback akun jika offline/koneksi Supabase terputus
 export const fallbackAuthEmployees: AuthUser[] = [
   {
-    id: "1",
-    employeeCode: "EMP-001",
-    name: "apt. Nurul Aini, S.Farm",
-    jobTitle: "Apoteker Penanggung Jawab",
-    department: "Manajemen & Kefarmasian",
-    email: "nurul.aini@operopos.id",
-    phone: "0812-3456-7890",
-    pin: "1234",
+    id: "5",
+    employeeCode: "ADM-001",
+    name: "Administrator",
+    jobTitle: "Finance & Administrator",
+    department: "Manajemen & Keuangan",
+    email: "admin@gmail.com",
+    phone: "0812-0000-0000",
+    password: "admin",
     role: "admin",
-    status: "active",
-  },
-  {
-    id: "2",
-    employeeCode: "EMP-002",
-    name: "apt. Budi Santoso, S.Farm",
-    jobTitle: "Apoteker Pendamping",
-    department: "Kefarmasian & Medis",
-    email: "budi.santoso@operopos.id",
-    phone: "0812-3456-7891",
-    pin: "2345",
-    role: "pharmacist",
-    status: "active",
-  },
-  {
-    id: "3",
-    employeeCode: "EMP-003",
-    name: "Dewi Lestari, A.Md.Farm",
-    jobTitle: "Tenaga Teknis Kefarmasian / Kasir",
-    department: "Operasional Kasir",
-    email: "dewi.lestari@operopos.id",
-    phone: "0812-3456-7892",
-    pin: "3456",
-    role: "cashier",
-    status: "active",
-  },
-  {
-    id: "4",
-    employeeCode: "EMP-004",
-    name: "Ahmad Rizky",
-    jobTitle: "Staff Pengadaan & Gudang",
-    department: "Gudang & Logistik",
-    email: "ahmad.rizky@operopos.id",
-    phone: "0812-3456-7893",
-    pin: "4567",
-    role: "warehouse",
     status: "active",
   },
 ]
@@ -75,7 +39,13 @@ export const authService = {
     try {
       const saved = localStorage.getItem(AUTH_STORAGE_KEY)
       if (saved) {
-        return JSON.parse(saved) as AuthUser
+        const parsed = JSON.parse(saved) as AuthUser
+        // Jika session lama bukan akun admin@gmail.com, bersihkan sesi agar user diarahkan ke login
+        if (parsed.email && parsed.email.toLowerCase() !== "admin@gmail.com") {
+          localStorage.removeItem(AUTH_STORAGE_KEY)
+          return null
+        }
+        return parsed
       }
     } catch (e) {
       console.warn("Gagal membaca session auth:", e)
@@ -110,6 +80,7 @@ export const authService = {
           email: emp.email || `${emp.employeeCode.toLowerCase()}@operopos.id`,
           phone: emp.phone,
           pin: emp.pin || undefined,
+          password: emp.email.toLowerCase() === "admin@gmail.com" ? "admin" : "admin",
           role: emp.role,
           status: emp.status,
         }))
@@ -120,13 +91,13 @@ export const authService = {
     return fallbackAuthEmployees
   },
 
-  // Proses login via Email dan Kata Sandi
+  // Proses login via Email dan Kata Sandi (PIN kasir 4-angka ditiadakan dari form login)
   async login(
     identifier: string,
-    passwordOrPin: string
+    password: string
   ): Promise<{ user: AuthUser | null; error?: string }> {
     const trimmedId = identifier.trim().toLowerCase()
-    const trimmedPass = passwordOrPin.trim()
+    const trimmedPass = password.trim()
 
     if (!trimmedId) {
       return { user: null, error: "Email wajib diisi." }
@@ -137,11 +108,12 @@ export const authService = {
 
     const accounts = await this.getEmployeeAccounts()
 
-    // Cari akun berdasarkan email
+    // Cari akun berdasarkan email, kode karyawan, atau alias 'admin'
     const matched = accounts.find(
       (acc) =>
         acc.email.toLowerCase() === trimmedId ||
-        acc.employeeCode.toLowerCase() === trimmedId
+        acc.employeeCode.toLowerCase() === trimmedId ||
+        (trimmedId === "admin" && (acc.email.toLowerCase() === "admin@gmail.com" || acc.role === "admin"))
     )
 
     if (!matched) {
@@ -152,18 +124,9 @@ export const authService = {
       return { user: null, error: "Akun sedang nonaktif atau cuti. Hubungi Administrator." }
     }
 
-    // Verifikasi kredensial password
-    const validPasswords = [
-      "admin123",
-      "opero123",
-      "password",
-      "1234",
-      ...(matched.pin ? [matched.pin] : []),
-      ...(matched.password ? [matched.password] : []),
-    ]
-    const isPasswordValid = validPasswords.includes(trimmedPass)
-
-    if (!isPasswordValid) {
+    // Verifikasi kata sandi murni (tanpa mengecek PIN kasir 4 angka)
+    const expectedPassword = matched.password || (matched.email.toLowerCase() === "admin@gmail.com" ? "admin" : "admin")
+    if (trimmedPass !== expectedPassword) {
       return { user: null, error: "Kata sandi yang Anda masukkan salah." }
     }
 
