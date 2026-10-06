@@ -187,7 +187,7 @@ export const posService = {
         *,
         baris_transaksi_kasir (*)
       `)
-      .order("dibuat_pada", { ascending: false })
+      .order("created_at", { ascending: false })
 
     if (error) {
       console.warn("Gagal mengambil data transaksi kasir dari Supabase:", error.message)

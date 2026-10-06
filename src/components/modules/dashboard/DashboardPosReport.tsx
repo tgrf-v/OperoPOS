@@ -55,7 +55,8 @@ export function DashboardPosReport({
   const filteredTrx = React.useMemo(() => {
     const now = new Date()
     return transactions.filter((t) => {
-      const trxDate = t.dibuat_pada ? new Date(t.dibuat_pada) : new Date()
+      const rawDate = t.created_at || t.dibuat_pada
+      const trxDate = rawDate ? new Date(rawDate) : new Date()
       const diffDays = (now.getTime() - trxDate.getTime()) / (1000 * 3600 * 24)
 
       if (periodFilter === "today") {
@@ -182,7 +183,8 @@ export function DashboardPosReport({
 
       // Hitung order riil di bulan ini dari data transaksi
       const count = transactions.filter((t) => {
-        const trxDate = t.dibuat_pada ? new Date(t.dibuat_pada) : new Date()
+        const rawDate = t.created_at || t.dibuat_pada
+        const trxDate = rawDate ? new Date(rawDate) : new Date()
         return trxDate.getMonth() === mIdx && trxDate.getFullYear() === y
       }).length
 
@@ -282,9 +284,9 @@ export function DashboardPosReport({
       id: t.nomor_order || t.nomor_struk || `ORD-${t.id}`,
       session: t.nomor_struk || `POS/00${t.id}`,
       terminal: "Kasir Utama",
-      date: t.dibuat_pada
+      date: (t.created_at || t.dibuat_pada)
         ? new Intl.DateTimeFormat("id-ID", { dateStyle: "short" }).format(
-            new Date(t.dibuat_pada)
+            new Date(t.created_at || t.dibuat_pada)
           )
         : "Hari Ini",
       customer: t.nama_pelanggan || "Pelanggan Umum",
