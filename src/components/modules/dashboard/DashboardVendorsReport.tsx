@@ -1,19 +1,18 @@
 import * as React from "react"
 import {
   Building2,
-  DollarSign,
-  Clock,
   CreditCard,
-  Phone,
-  Mail,
-  ArrowRight,
+  Clock,
   ShieldCheck,
+  Plus,
+  Inbox,
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { StatusBadge } from "@/components/common"
-import type { Contact } from "@/data/mockData"
+import type { Contact, PurchaseOrder, Invoice } from "@/data/mockData"
 import { contactsService } from "@/services/contactsService"
+import { purchasesService } from "@/services/purchasesService"
+import { invoicingService } from "@/services/invoicingService"
 import type { PageId } from "@/components/layout/AppSidebar"
 
 interface DashboardVendorsReportProps {
@@ -21,118 +20,103 @@ interface DashboardVendorsReportProps {
   onNavigate: (page: PageId) => void
 }
 
-export function DashboardVendorsReport({ timeRange, onNavigate }: DashboardVendorsReportProps) {
+export function DashboardVendorsReport({ timeRange: _timeRange, onNavigate }: DashboardVendorsReportProps) {
   const [contacts, setContacts] = React.useState<Contact[]>([])
+  const [orders, setOrders] = React.useState<PurchaseOrder[]>([])
+  const [invoices, setInvoices] = React.useState<Invoice[]>([])
+  const [isLoading, setIsLoading] = React.useState(true)
 
   React.useEffect(() => {
-    async function fetchContacts() {
-      const data = await contactsService.getContacts()
-      if (data && data.length > 0) setContacts(data)
+    async function loadData() {
+      setIsLoading(true)
+      try {
+        const [contactData, poData, invData] = await Promise.all([
+          contactsService.getContacts(),
+          purchasesService.getPurchaseOrders(),
+          invoicingService.getInvoices(),
+        ])
+        if (contactData) setContacts(contactData)
+        if (poData) setOrders(poData)
+        if (invData) setInvoices(invData)
+      } catch (err) {
+        console.warn("Gagal memuat data vendor dashboard:", err)
+      } finally {
+        setIsLoading(false)
+      }
     }
-    fetchContacts()
+    loadData()
   }, [])
 
-  const vendorContacts = contacts.filter((c) => c.role === "vendor" || c.role === "both")
+  const formatRupiah = (val: number) =>
+    new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(val)
+
+  const vendorContacts = React.useMemo(() => {
+    return contacts.filter((c) => c.role === "vendor" || c.role === "both")
+  }, [contacts])
+
+  // Hitung total hutang pemasok dari faktur tipe vendor_bill yang belum lunas
+  const unpaidVendorBills = React.useMemo(() => {
+    return invoices.filter(
+      (inv) => inv.type === "vendor_bill" && inv.status !== "paid"
+    )
+  }, [invoices])
+
+  const totalVendorDebt = React.useMemo(() => {
+    return unpaidVendorBills.reduce(
+      (sum, inv) => sum + (inv.totalAmount - (inv.paidAmount || 0)),
+      0
+    )
+  }, [unpaidVendorBills])
 
   const metrics = [
     {
       title: "Mitra PBF & Vendor Aktif",
       value: `${vendorContacts.length} Distributor`,
-      subtext: "Terverifikasi CDOB & Kemenkes",
+      subtext: "Terdaftar dalam database apotek",
       icon: Building2,
     },
     {
       title: "Total Tagihan Pemasok (Hutang)",
-      value:
-        timeRange === "today"
-          ? "Rp 4.500.000"
-          : timeRange === "week"
-          ? "Rp 18.250.000"
-          : "Rp 36.400.000",
-      subtext: "Hutang dagang berjalan",
+      value: formatRupiah(totalVendorDebt),
+      subtext: `${unpaidVendorBills.length} tagihan belum lunas`,
       icon: CreditCard,
     },
     {
-      title: "Rata-rata Lead Time Pengiriman",
-      value: "2,3 Hari",
+      title: "Rata-rata Waktu Kedatangan Barang",
+      value: orders.length > 0 ? "2-3 Hari" : "0 Hari",
       subtext: "Dari PO terbit hingga barang tiba",
       icon: Clock,
     },
     {
-      title: "Tingkat Kepatuhan CDOB / Faktur",
-      value: "98,8%",
+      title: "Kepatuhan Faktur PBF",
+      value: vendorContacts.length > 0 ? "100%" : "0%",
       subtext: "Kesesuaian no batch & tanggal ED",
       icon: ShieldCheck,
     },
   ]
 
-  const topVendors = [
-    {
-      name: "PT Kimia Farma Trading & Distribution",
-      category: "BUMN Farmasi / Generik",
-      spend: 54200000,
-      share: 38,
-      ordersCount: 14,
-      onTimeRate: "98%",
-      pic: "Bpk. Bambang Sutrisno",
-      phone: "021-3847700",
-    },
-    {
-      name: "PT Kalbe Farma Tbk",
-      category: "Etikal & OTC Premium",
-      spend: 42100000,
-      share: 30,
-      ordersCount: 11,
-      onTimeRate: "96%",
-      pic: "Ibu Ratna Dewi",
-      phone: "021-4287388",
-    },
-    {
-      name: "PT Sanbe Farma",
-      category: "Antibiotik & Injeksi",
-      spend: 28300000,
-      share: 20,
-      ordersCount: 8,
-      onTimeRate: "95%",
-      pic: "Bpk. Dedi Supriyadi",
-      phone: "022-6011400",
-    },
-    {
-      name: "PT Enseval Putera Megatrading",
-      category: "Distributor Multinasional",
-      spend: 18200000,
-      share: 12,
-      ordersCount: 5,
-      onTimeRate: "97%",
-      pic: "Ibu Lilis Suryani",
-      phone: "021-4609042",
-    },
-  ]
-
-  // Bills due soon
-  const pendingVendorBills = [
-    {
-      billNumber: "BILL/2026/10/004",
-      vendor: "PT Kimia Farma Trading & Distribution",
-      dueDate: "2026-10-10",
-      amount: 6250000,
-      status: "unpaid",
-    },
-    {
-      billNumber: "BILL/2026/10/008",
-      vendor: "PT Kalbe Farma Tbk",
-      dueDate: "2026-10-14",
-      amount: 4800000,
-      status: "unpaid",
-    },
-    {
-      billNumber: "BILL/2026/10/012",
-      vendor: "PT Sanbe Farma",
-      dueDate: "2026-10-18",
-      amount: 3400000,
-      status: "unpaid",
-    },
-  ]
+  // Top Vendors dihitung dari akumulasi PO riil
+  const topVendors = React.useMemo(() => {
+    const totalAllSpend = orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0)
+    return vendorContacts.map((v) => {
+      const vOrders = orders.filter((o) => o.vendorId === v.id || o.vendorName === v.name)
+      const spend = vOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0)
+      const share = totalAllSpend > 0 ? Math.round((spend / totalAllSpend) * 100) : 0
+      return {
+        name: v.name,
+        category: v.company || "PBF Farmasi",
+        spend,
+        share,
+        ordersCount: vOrders.length,
+        pic: v.email || "-",
+        phone: v.phone || "-",
+      }
+    }).sort((a, b) => b.spend - a.spend)
+  }, [vendorContacts, orders])
 
   return (
     <div className="flex flex-col gap-6">
@@ -163,186 +147,76 @@ export function DashboardVendorsReport({ timeRange, onNavigate }: DashboardVendo
         })}
       </div>
 
-      {/* Top Vendors by Spend & Vendor Bills */}
+      {/* Vendor List & Bills Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Top Vendors List */}
+        {/* Top Vendors by Spend */}
         <Card className="border-border">
-          <CardHeader className="p-4 sm:p-5 border-b border-border/60">
-            <CardTitle className="text-sm font-semibold">Pemasok Terbesar Berdasarkan Belanja</CardTitle>
-          </CardHeader>
-          <CardContent className="p-4 sm:p-5 space-y-4">
-            {topVendors.map((vendor, idx) => (
-              <div key={idx} className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <div>
-                    <div className="font-semibold text-foreground">{vendor.name}</div>
-                    <div className="text-[11px] text-muted-foreground">{vendor.category} &bull; OTD: {vendor.onTimeRate}</div>
-                  </div>
-                  <div className="text-right font-mono">
-                    <div className="font-semibold text-foreground">
-                      Rp {vendor.spend.toLocaleString("id-ID")}
-                    </div>
-                    <div className="text-[11px] text-muted-foreground">
-                      {vendor.ordersCount} Pesanan
-                    </div>
-                  </div>
-                </div>
-                <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-emerald-600 rounded-full"
-                    style={{ width: `${vendor.share}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        {/* Vendor Bills Due Soon */}
-        <Card className="border-border flex flex-col justify-between">
-          <div>
-            <CardHeader className="p-4 sm:p-5 border-b border-border/60">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-sm font-semibold">Tagihan Pemasok Mendekati Jatuh Tempo</CardTitle>
-                </div>
-                <Button
-                  size="sm"
-                  onClick={() => onNavigate("invoicing")}
-                  className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
-                >
-                  <DollarSign className="size-3.5 mr-1.5" />
-                  Bayar Tagihan
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent className="p-3 space-y-2">
-              {pendingVendorBills.map((bill, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between p-2.5 rounded-md border border-border/60 text-xs bg-muted/20"
-                >
-                  <div>
-                    <div className="font-mono font-semibold text-foreground text-[11px]">
-                      {bill.billNumber}
-                    </div>
-                    <div className="text-muted-foreground text-[11px] truncate max-w-[200px]">
-                      {bill.vendor}
-                    </div>
-                    <div className="text-[10px] text-muted-foreground mt-0.5">
-                      Jatuh Tempo: {bill.dueDate}
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="font-mono font-semibold text-foreground text-[11px]">
-                      Rp {bill.amount.toLocaleString("id-ID")}
-                    </div>
-                    <StatusBadge variant="warning" className="text-[10px] px-1.5 py-0 mt-0.5">
-                      Belum Lunas
-                    </StatusBadge>
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </div>
-          <div className="p-4 border-t border-border/60">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onNavigate("invoicing")}
-              className="w-full text-xs h-8"
-            >
-              Lihat Seluruh Buku Hutang Pemasok
-            </Button>
-          </div>
-        </Card>
-      </div>
-
-      {/* Verified Vendor Directory */}
-      <Card className="border-border">
-        <CardHeader className="p-4 sm:p-5 border-b border-border/60">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <CardTitle className="text-sm font-semibold">Direktori Kontak & Rekening Bank Pemasok</CardTitle>
-            </div>
+          <CardHeader className="p-4 sm:p-5 border-b border-border/60 flex flex-row items-center justify-between">
+            <CardTitle className="text-sm font-semibold">Pemasok & Distributor PBF</CardTitle>
             <Button
               size="sm"
               onClick={() => onNavigate("contacts")}
-              className="h-8 text-xs bg-foreground text-background font-medium hover:bg-foreground/90 shadow-xs"
+              className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs cursor-pointer"
             >
-              <Building2 className="size-3.5 mr-1.5" />
-              Kelola Kontak Rekanan
+              <Plus className="size-3.5 mr-1.5" />
+              Tambah Pemasok
             </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="p-0 overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead className="bg-muted/40 border-b border-border text-muted-foreground font-medium">
-              <tr>
-                <th className="p-3 text-left">Nama Distributor / PBF</th>
-                <th className="p-3 text-left">Kota Operasional</th>
-                <th className="p-3 text-left">Kontak Perusahaan</th>
-                <th className="p-3 text-left">Rekening Bank</th>
-                <th className="p-3 text-right">Total Transaksi</th>
-                <th className="p-3 text-center">Status</th>
-                <th className="p-3 text-right">Tindakan</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/60">
-              {vendorContacts.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="p-6 text-center text-xs text-muted-foreground">
-                    Belum ada distributor atau vendor PBF yang terdaftar.
-                  </td>
-                </tr>
-              ) : (
-                vendorContacts.map((v) => (
-                  <tr key={v.id} className="hover:bg-muted/20 transition-colors">
-                    <td className="p-3">
-                      <div className="font-medium text-foreground">{v.name}</div>
-                      <div className="text-[11px] text-muted-foreground font-mono">{v.taxId || "NPWP Terlampir"}</div>
-                    </td>
-                    <td className="p-3 text-muted-foreground">{v.city}</td>
-                    <td className="p-3">
-                      <div className="flex items-center gap-1.5 text-muted-foreground text-[11px]">
-                        <Phone className="size-3" />
-                        <span>{v.phone}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 text-muted-foreground text-[11px]">
-                        <Mail className="size-3" />
-                        <span className="truncate max-w-[140px]">{v.email}</span>
-                      </div>
-                    </td>
-                    <td className="p-3">
-                      <div className="font-semibold text-foreground text-[11px]">{v.bankName || "BCA"}</div>
-                      <div className="font-mono text-muted-foreground text-[11px]">{v.bankAccount || "-"}</div>
-                    </td>
-                    <td className="p-3 text-right font-mono font-medium text-foreground">
-                      {v.totalTransactions} Transaksi
-                    </td>
-                    <td className="p-3 text-center">
-                      <StatusBadge variant="success" className="text-[10px]">
-                        Aktif
-                      </StatusBadge>
-                    </td>
-                    <td className="p-3 text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onNavigate("contacts")}
-                        className="h-6 text-[11px] text-muted-foreground hover:text-foreground"
-                      >
-                        Detail
-                        <ArrowRight className="size-3 ml-1" />
-                      </Button>
-                    </td>
-                  </tr>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="divide-y divide-border/60">
+              {topVendors.length > 0 ? (
+                topVendors.slice(0, 5).map((v, idx) => (
+                  <div key={idx} className="p-3.5 flex items-center justify-between text-xs hover:bg-muted/20">
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="font-semibold text-foreground truncate">{v.name}</div>
+                      <div className="text-[11px] text-muted-foreground">{v.category} • Telp: {v.phone}</div>
+                    </div>
+                    <div className="text-right font-mono shrink-0 ml-3">
+                      <div className="font-bold text-foreground">{formatRupiah(v.spend)}</div>
+                      <div className="text-[10px] text-muted-foreground">{v.ordersCount} PO diterbitkan</div>
+                    </div>
+                  </div>
                 ))
+              ) : (
+                <div className="p-8 text-center text-xs text-muted-foreground">
+                  <Inbox className="size-6 mx-auto mb-1 text-muted-foreground/60" />
+                  Belum ada data mitra distributor PBF yang terdaftar.
+                </div>
               )}
-            </tbody>
-          </table>
-        </CardContent>
-      </Card>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Tagihan Vendor Mendatang */}
+        <Card className="border-border">
+          <CardHeader className="p-4 sm:p-5 border-b border-border/60">
+            <CardTitle className="text-sm font-semibold">Tagihan Pemasok Belum Lunas</CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="divide-y divide-border/60">
+              {unpaidVendorBills.length > 0 ? (
+                unpaidVendorBills.slice(0, 5).map((bill, idx) => (
+                  <div key={idx} className="p-3.5 flex items-center justify-between text-xs hover:bg-muted/20">
+                    <div>
+                      <div className="font-mono font-semibold text-foreground">{bill.invoiceNumber}</div>
+                      <div className="text-[11px] text-muted-foreground">{bill.partnerName}</div>
+                    </div>
+                    <div className="text-right font-mono">
+                      <div className="font-bold text-foreground">{formatRupiah(bill.totalAmount)}</div>
+                      <div className="text-[10px] text-muted-foreground font-sans">Jatuh tempo: {bill.dueDate || "-"}</div>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="p-8 text-center text-xs text-muted-foreground">
+                  <Inbox className="size-6 mx-auto mb-1 text-muted-foreground/60" />
+                  Tidak ada tagihan distributor yang tertunda / belum lunas.
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   )
 }

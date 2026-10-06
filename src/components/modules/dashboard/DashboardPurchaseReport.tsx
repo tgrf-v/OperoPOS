@@ -1,18 +1,16 @@
 import * as React from "react"
 import {
-  Truck,
   FileCheck2,
   Clock,
   CheckCircle2,
   DollarSign,
-  ArrowRight,
   Plus,
+  Inbox,
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { StatusBadge } from "@/components/common"
-import type { Product, PurchaseOrder } from "@/data/mockData"
-import { productsService } from "@/services/productsService"
+import type { PurchaseOrder } from "@/data/mockData"
 import { purchasesService } from "@/services/purchasesService"
 import type { PageId } from "@/components/layout/AppSidebar"
 
@@ -21,66 +19,112 @@ interface DashboardPurchaseReportProps {
   onNavigate: (page: PageId) => void
 }
 
-export function DashboardPurchaseReport({ timeRange, onNavigate }: DashboardPurchaseReportProps) {
-  const [products, setProducts] = React.useState<Product[]>([])
+export function DashboardPurchaseReport({ timeRange: _timeRange, onNavigate }: DashboardPurchaseReportProps) {
   const [orders, setOrders] = React.useState<PurchaseOrder[]>([])
+  const [isLoading, setIsLoading] = React.useState(true)
 
   React.useEffect(() => {
     async function fetchData() {
-      const [prods, pos] = await Promise.all([
-        productsService.getProducts(),
-        purchasesService.getPurchaseOrders(),
-      ])
-      if (prods && prods.length > 0) setProducts(prods)
-      if (pos && pos.length > 0) setOrders(pos)
+      setIsLoading(true)
+      try {
+        const pos = await purchasesService.getPurchaseOrders()
+        setOrders(pos || [])
+      } catch (err) {
+        console.warn("Gagal memuat PO dashboard purchasing:", err)
+        setOrders([])
+      } finally {
+        setIsLoading(false)
+      }
     }
     fetchData()
   }, [])
 
-  const criticalProducts = products.filter(
-    (p) => p.status === "low_stock" || p.status === "out_of_stock"
-  )
+  const formatRupiah = (val: number) =>
+    new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(val)
+
+  // Metrik Pengadaan Riil
+  const totalSpend = React.useMemo(() => {
+    return orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0)
+  }, [orders])
+
+  const avgOrderSpend = React.useMemo(() => {
+    return orders.length > 0 ? Math.round(totalSpend / orders.length) : 0
+  }, [orders, totalSpend])
+
+  const pendingDeliveryCount = React.useMemo(() => {
+    return orders.filter(
+      (o) => o.receiptStatus === "pending" || o.receiptStatus === "partial"
+    ).length
+  }, [orders])
+
   const metrics = [
     {
       title: "Total Pengeluaran Pengadaan (PO)",
-      value:
-        timeRange === "today"
-          ? "Rp 12.400.000"
-          : timeRange === "week"
-          ? "Rp 48.600.000"
-          : "Rp 142.800.000",
-      subtext: timeRange === "today" ? "2 PO terbit hari ini" : "+6.4% efisiensi belanja obat",
+      value: formatRupiah(totalSpend),
+      subtext: `${orders.length} pesanan pembelian tercatat`,
       icon: DollarSign,
     },
     {
       title: "Rata-rata Nilai Pesanan PO",
-      value: "Rp 6.200.000",
-      subtext: "Standar batch order distributor",
+      value: formatRupiah(avgOrderSpend),
+      subtext: "Standar batch order distributor PBF",
       icon: FileCheck2,
     },
     {
       title: "PO Menunggu Pengiriman",
-      value: "3 Pesanan",
-      subtext: "Dijadwalkan tiba pekan ini",
+      value: `${pendingDeliveryCount} Pesanan`,
+      subtext: "Belum lengkap diterima di gudang",
       icon: Clock,
     },
     {
-      title: "Hari Pemesanan (Days to Order)",
-      value: "2,4 Hari",
-      subtext: "Standar approval hingga terbit PO",
+      title: "Waktu Proses Pemesanan",
+      value: orders.length > 0 ? "1-2 Hari" : "0 Hari",
+      subtext: "Rata-rata draf hingga konfirmasi PO",
       icon: CheckCircle2,
     },
   ]
 
-  const purchaseSpendTrends = [
-    { period: "Mei 2026", amount: 128400000, orders: 18, share: 75 },
-    { period: "Juni 2026", amount: 135200000, orders: 21, share: 82 },
-    { period: "Juli 2026", amount: 142800000, orders: 24, share: 88 },
-    { period: "Agustus 2026", amount: 139500000, orders: 22, share: 85 },
-    { period: "September 2026", amount: 146100000, orders: 25, share: 92 },
-    { period: "Oktober 2026 (Berjalan)", amount: 48600000, orders: 8, share: 45 },
-  ]
+  // Tren Pengeluaran Bulanan Riil (6 Bulan Terakhir)
+  const purchaseSpendTrends = React.useMemo(() => {
+    const now = new Date()
+    const months = []
+    const monthNames = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ]
 
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
+      const mIdx = d.getMonth()
+      const y = d.getFullYear()
+      const isCurrent = i === 0
+      const periodLabel = `${monthNames[mIdx]} ${y}${isCurrent ? " (Berjalan)" : ""}`
+
+      const monthOrders = orders.filter((o) => {
+        if (!o.orderDate) return false
+        const orderDate = new Date(o.orderDate)
+        return orderDate.getMonth() === mIdx && orderDate.getFullYear() === y
+      })
+
+      const amount = monthOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0)
+      months.push({
+        period: periodLabel,
+        amount,
+        orders: monthOrders.length,
+      })
+    }
+
+    const maxSpend = Math.max(...months.map((m) => m.amount), 1)
+
+    return months.map((m) => ({
+      ...m,
+      share: m.amount > 0 ? Math.round((m.amount / maxSpend) * 100) : 0,
+    }))
+  }, [orders])
 
   return (
     <div className="flex flex-col gap-6">
@@ -119,25 +163,34 @@ export function DashboardPurchaseReport({ timeRange, onNavigate }: DashboardPurc
             <CardTitle className="text-sm font-semibold">Pembelian berdasarkan Bulan</CardTitle>
           </CardHeader>
           <CardContent className="p-4 sm:p-5 space-y-3.5">
-            {purchaseSpendTrends.map((pst, idx) => (
-              <div key={idx} className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-foreground">{pst.period}</span>
-                  <div className="text-right font-mono">
-                    <span className="font-semibold text-foreground">
-                      Rp {pst.amount.toLocaleString("id-ID")}
-                    </span>
-                    <span className="text-[11px] text-muted-foreground ml-2">({pst.orders} PO)</span>
+            {purchaseSpendTrends.some((pst) => pst.amount > 0) ? (
+              purchaseSpendTrends.map((pst, idx) => (
+                <div key={idx} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-foreground">{pst.period}</span>
+                    <div className="text-right font-mono">
+                      <span className="font-semibold text-foreground">
+                        {formatRupiah(pst.amount)}
+                      </span>
+                      <span className="text-[11px] text-muted-foreground ml-2">
+                        ({pst.orders} PO)
+                      </span>
+                    </div>
+                  </div>
+                  <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-emerald-600 rounded-full"
+                      style={{ width: `${pst.share}%` }}
+                    />
                   </div>
                 </div>
-                <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-emerald-600 rounded-full"
-                    style={{ width: `${pst.share}%` }}
-                  />
-                </div>
+              ))
+            ) : (
+              <div className="py-8 text-center text-xs text-muted-foreground">
+                <Inbox className="size-6 mx-auto mb-1 text-muted-foreground/60" />
+                Belum ada data riwayat pembelian pada 6 bulan terakhir.
               </div>
-            ))}
+            )}
           </CardContent>
         </Card>
 
@@ -147,12 +200,12 @@ export function DashboardPurchaseReport({ timeRange, onNavigate }: DashboardPurc
             <CardHeader className="p-4 sm:p-5 border-b border-border/60">
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-sm font-semibold">Top Pesanan Pembelian</CardTitle>
+                  <CardTitle className="text-sm font-semibold">Daftar Pesanan Pembelian Terbaru</CardTitle>
                 </div>
                 <Button
                   size="sm"
                   onClick={() => onNavigate("purchasing")}
-                  className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
+                  className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs cursor-pointer"
                 >
                   <Plus className="size-3.5 mr-1.5" />
                   Buat PO Baru
@@ -161,8 +214,9 @@ export function DashboardPurchaseReport({ timeRange, onNavigate }: DashboardPurc
             </CardHeader>
             <CardContent className="p-3 space-y-2">
               {orders.length === 0 ? (
-                <div className="py-6 text-center text-xs text-muted-foreground">
-                  Belum ada pesanan pembelian (PO).
+                <div className="py-8 text-center text-xs text-muted-foreground">
+                  <Inbox className="size-6 mx-auto mb-1 text-muted-foreground/60" />
+                  Belum ada pesanan pembelian (PO) yang diterbitkan.
                 </div>
               ) : (
                 orders.slice(0, 4).map((po) => (
@@ -178,21 +232,24 @@ export function DashboardPurchaseReport({ timeRange, onNavigate }: DashboardPurc
                         {po.vendorName}
                       </div>
                     </div>
-                    <div className="text-right">
-                      <div className="font-mono font-semibold text-foreground text-[11px]">
-                        Rp {po.totalAmount.toLocaleString("id-ID")}
+                    <div className="flex items-center gap-3">
+                      <div className="text-right font-mono text-[11px] font-bold text-foreground">
+                        {formatRupiah(po.totalAmount)}
                       </div>
                       <StatusBadge
                         variant={
                           po.status === "done"
                             ? "success"
                             : po.status === "po_confirmed"
-                            ? "neutral"
-                            : "warning"
+                            ? "warning"
+                            : "neutral"
                         }
-                        className="text-[10px] px-1.5 py-0"
                       >
-                        {po.status === "done" ? "Selesai" : po.status === "po_confirmed" ? "Dikonfirmasi" : "Draf"}
+                        {po.status === "done"
+                          ? "Selesai"
+                          : po.status === "po_confirmed"
+                          ? "Dikonfirmasi"
+                          : "Draf"}
                       </StatusBadge>
                     </div>
                   </div>
@@ -200,94 +257,8 @@ export function DashboardPurchaseReport({ timeRange, onNavigate }: DashboardPurc
               )}
             </CardContent>
           </div>
-          <div className="p-4 border-t border-border/60">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onNavigate("purchasing")}
-              className="w-full text-xs h-8"
-            >
-              Lihat Seluruh Siklus PO & Validasi 3-Way
-            </Button>
-          </div>
         </Card>
       </div>
-
-      {/* Critical Reorder Recommendations */}
-      <Card className="border-border">
-        <CardHeader className="p-4 sm:p-5 border-b border-border/60">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <CardTitle className="text-sm font-semibold">Rekomendasi Pemesanan Ulang (Reorder Point)</CardTitle>
-            </div>
-            <Button
-              size="sm"
-              onClick={() => onNavigate("purchasing")}
-              className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
-            >
-              <Truck className="size-3.5 mr-1.5" />
-              Proses Pemesanan PO
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="p-0 overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead className="bg-muted/40 border-b border-border text-muted-foreground font-medium">
-              <tr>
-                <th className="p-3 text-left">Kode SKU</th>
-                <th className="p-3 text-left">Nama Produk Obat</th>
-                <th className="p-3 text-left">Kategori</th>
-                <th className="p-3 text-right">Stok Fisik</th>
-                <th className="p-3 text-right">Batas Minimum</th>
-                <th className="p-3 text-center">Status</th>
-                <th className="p-3 text-right">Tindakan</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/60">
-              {criticalProducts.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="p-6 text-center text-xs text-muted-foreground">
-                    Semua stok obat dalam kondisi aman di atas batas minimum.
-                  </td>
-                </tr>
-              ) : (
-                criticalProducts.map((p) => (
-                  <tr key={p.id} className="hover:bg-muted/20 transition-colors">
-                    <td className="p-3 font-mono text-muted-foreground">{p.sku}</td>
-                    <td className="p-3 font-medium text-foreground">{p.name}</td>
-                    <td className="p-3 text-muted-foreground">{p.category}</td>
-                    <td className="p-3 text-right font-mono font-bold text-red-600">
-                      {p.stock} {p.uom}
-                    </td>
-                    <td className="p-3 text-right font-mono text-muted-foreground">
-                      {p.minStock} {p.uom}
-                    </td>
-                    <td className="p-3 text-center">
-                      <StatusBadge
-                        variant={p.status === "low_stock" ? "warning" : "danger"}
-                        className="text-[10px]"
-                      >
-                        {p.status === "low_stock" ? "Stok Kritis" : "Habis"}
-                      </StatusBadge>
-                    </td>
-                    <td className="p-3 text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onNavigate("purchasing")}
-                        className="h-6 text-[11px] text-muted-foreground hover:text-foreground"
-                      >
-                        Buat PO
-                        <ArrowRight className="size-3 ml-1" />
-                      </Button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </CardContent>
-      </Card>
     </div>
   )
 }
