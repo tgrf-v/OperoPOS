@@ -1,19 +1,36 @@
-# Skrip Pembawa Jendela Antigravity ke Depan (Focus Window)
+# Skrip Pembawa Jendela Antigravity ke Depan (Focus Window Across Desktop Sessions)
 $code = @"
 using System;
 using System.Text;
-using System.Collections.Generic;
+using System.Threading;
 using System.Runtime.InteropServices;
 
-public class WinUtil {
+public class AntigravityFocuser {
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern IntPtr OpenDesktop(string lpszDesktop, uint dwFlags, bool fInherit, uint dwDesiredAccess);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool SetThreadDesktop(IntPtr hDesktop);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool CloseDesktop(IntPtr hDesktop);
+
+    public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    public static extern bool EnumDesktopWindows(IntPtr hDesktop, EnumWindowsProc lpfn, IntPtr lParam);
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto)]
+    public static extern int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
+
+    [DllImport("user32.dll")]
+    public static extern bool IsWindowVisible(IntPtr hWnd);
+
     [DllImport("user32.dll")]
     public static extern IntPtr GetForegroundWindow();
 
     [DllImport("user32.dll")]
     public static extern uint GetWindowThreadProcessId(IntPtr hWnd, IntPtr ProcessId);
-
-    [DllImport("user32.dll")]
-    public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
 
     [DllImport("kernel32.dll")]
     public static extern uint GetCurrentThreadId();
@@ -36,97 +53,93 @@ public class WinUtil {
     [DllImport("user32.dll")]
     public static extern bool SwitchToThisWindow(IntPtr hWnd, bool fAltTab);
 
-    public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+    public static bool FocusWindow() {
+        bool success = false;
 
-    [DllImport("user32.dll")]
-    public static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
+        // Wajib menggunakan Thread baru tanpa windows/hooks agar SetThreadDesktop tidak error 170 (ERROR_BUSY)
+        Thread t = new Thread(() => {
+            IntPtr hDefault = OpenDesktop("default", 0, false, 0x01FF);
+            if (hDefault == IntPtr.Zero) {
+                hDefault = OpenDesktop("default", 0, false, 0x0040 | 0x0001);
+            }
 
-    [DllImport("user32.dll", CharSet = CharSet.Auto)]
-    public static extern int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
+            if (hDefault == IntPtr.Zero) return;
 
-    [DllImport("user32.dll")]
-    public static extern bool IsWindowVisible(IntPtr hWnd);
+            // Berpindah dari desktop sandbox (exebox) ke desktop interaktif pengguna
+            if (!SetThreadDesktop(hDefault)) {
+                CloseDesktop(hDefault);
+                return;
+            }
 
-    public static void ForceForeground(IntPtr hWnd) {
-        if (hWnd == IntPtr.Zero) return;
+            IntPtr targetHWnd = IntPtr.Zero;
 
-        IntPtr fgHwnd = GetForegroundWindow();
-        uint fgThread = GetWindowThreadProcessId(fgHwnd, IntPtr.Zero);
-        uint curThread = GetCurrentThreadId();
+            EnumDesktopWindows(hDefault, (hWnd, lParam) => {
+                if (IsWindowVisible(hWnd)) {
+                    var sb = new StringBuilder(512);
+                    GetWindowText(hWnd, sb, 512);
+                    string title = sb.ToString();
 
-        // Hubungkan thread input untuk merebut fokus dari aplikasi/game aktif (seperti Roblox)
-        if (fgThread != curThread && fgThread != 0) {
-            AttachThreadInput(curThread, fgThread, true);
-        }
+                    // Cocokkan judul jendela kerja Antigravity
+                    if (title.IndexOf("PosApotek", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        title.IndexOf("OperoPOS", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        title.IndexOf("Antigravity", StringComparison.OrdinalIgnoreCase) >= 0) {
+                        if (title.IndexOf("Google Chrome", StringComparison.OrdinalIgnoreCase) < 0 &&
+                            title.IndexOf("Edge", StringComparison.OrdinalIgnoreCase) < 0) {
+                            targetHWnd = hWnd;
+                            return false; // Berhenti mencari
+                        }
+                    }
+                }
+                return true;
+            }, IntPtr.Zero);
 
-        // 9 = SW_RESTORE (kembalikan jika di-minimize)
-        ShowWindow(hWnd, 9);
-        BringWindowToTop(hWnd);
+            if (targetHWnd == IntPtr.Zero) {
+                CloseDesktop(hDefault);
+                return;
+            }
 
-        // Simulasi keypress ALT (0x12) untuk bypass Foreground Lock Timeout di Windows
-        keybd_event(0x12, 0, 0, 0); // ALT key down
-        keybd_event(0x12, 0, 2, 0); // ALT key up
+            // Dapatkan thread jendela yang sedang aktif di layar (misal Roblox atau game lain)
+            IntPtr fgHwnd = GetForegroundWindow();
+            uint fgThread = GetWindowThreadProcessId(fgHwnd, IntPtr.Zero);
+            uint curThread = GetCurrentThreadId();
 
-        SetForegroundWindow(hWnd);
-        SwitchToThisWindow(hWnd, true);
+            // Hubungkan input queue untuk merebut izin fokus
+            if (fgThread != curThread && fgThread != 0) {
+                AttachThreadInput(curThread, fgThread, true);
+            }
 
-        if (fgThread != curThread && fgThread != 0) {
-            AttachThreadInput(curThread, fgThread, false);
-        }
+            // 9 = SW_RESTORE (pulihkan jika jendela diminimize)
+            ShowWindow(targetHWnd, 9);
+            BringWindowToTop(targetHWnd);
+
+            // Simulasi ALT key down & up untuk membypass Foreground Lock Timeout Windows
+            keybd_event(0x12, 0, 0, 0);
+            keybd_event(0x12, 0, 2, 0);
+
+            SetForegroundWindow(targetHWnd);
+            SwitchToThisWindow(targetHWnd, true);
+
+            // Lepaskan kaitan input queue
+            if (fgThread != curThread && fgThread != 0) {
+                AttachThreadInput(curThread, fgThread, false);
+            }
+
+            CloseDesktop(hDefault);
+            success = true;
+        });
+
+        t.SetApartmentState(ApartmentState.STA);
+        t.Start();
+        t.Join();
+
+        return success;
     }
 }
 "@
 
-if (-not ([System.Management.Automation.PSTypeName]'WinUtil').Type) {
+if (-not ([System.Management.Automation.PSTypeName]'AntigravityFocuser').Type) {
     Add-Type -TypeDefinition $code
 }
 
-$focused = $false
-
-# 1. Cari via Get-Process (nama proses Antigravity atau Antigravity IDE)
-$procs = Get-Process -Name "*antigravity*", "*Antigravity IDE*" -ErrorAction SilentlyContinue |
-    Where-Object { $_.MainWindowHandle -ne 0 }
-
-foreach ($p in $procs) {
-    if ($p.MainWindowHandle -ne 0) {
-        [WinUtil]::ForceForeground($p.MainWindowHandle)
-        $focused = $true
-        break
-    }
-}
-
-# 2. Jika belum ditemukan (misal di beberapa versi Electron), cari via EnumWindows judul jendela
-if (-not $focused) {
-    $targetHWnd = [IntPtr]::Zero
-
-    [WinUtil]::EnumWindows({
-        param($hWnd, $lParam)
-        $sb = New-Object System.Text.StringBuilder 512
-        [WinUtil]::GetWindowText($hWnd, $sb, 512) | Out-Null
-        $title = $sb.ToString()
-        
-        if (![string]::IsNullOrWhiteSpace($title)) {
-            if ($title -like "*Antigravity*" -or $title -like "*PosApotek*" -or $title -like "*OperoPOS*") {
-                if ([WinUtil]::IsWindowVisible($hWnd)) {
-                    $script:targetHWnd = $hWnd
-                    return $false # Stop enumerating
-                }
-            }
-        }
-        return $true
-    }, [IntPtr]::Zero) | Out-Null
-
-    if ($targetHWnd -ne [IntPtr]::Zero) {
-        [WinUtil]::ForceForeground($targetHWnd)
-        $focused = $true
-    }
-}
-
-# 3. Fallback ketiga: WScript.Shell AppActivate (sangat handal merebut fokus judul jendela)
-try {
-    $wsh = New-Object -ComObject WScript.Shell
-    $wsh.AppActivate("Antigravity") | Out-Null
-    $wsh.AppActivate("Antigravity IDE") | Out-Null
-    $wsh.AppActivate("PosApotek") | Out-Null
-    $wsh.AppActivate("OperoPOS") | Out-Null
-} catch {}
+# Jalankan fokus jendela
+[AntigravityFocuser]::FocusWindow() | Out-Null
