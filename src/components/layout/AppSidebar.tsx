@@ -245,20 +245,20 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
                 side="top"
                 align="start"
                 sideOffset={8}
-                className="w-56 p-1.5 z-50 bg-popover text-popover-foreground shadow-md border border-border"
+                className="w-56 p-1.5 z-50 bg-sidebar text-slate-100 shadow-xl border border-sidebar-border ring-1 ring-sidebar-border"
               >
-                <div className="p-2 border-b border-border/80">
-                  <div className="text-xs font-semibold text-foreground truncate">
+                <div className="p-2 border-b border-sidebar-border">
+                  <div className="text-xs font-semibold text-slate-100 truncate">
                     {user?.name || "Karyawan"}
                   </div>
-                  <div className="text-[11px] text-muted-foreground truncate">
+                  <div className="text-[11px] text-slate-400 truncate">
                     {user?.email || "admin@gmail.com"}
                   </div>
-                  <div className="mt-1 flex items-center gap-1.5">
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border font-semibold text-foreground">
+                  <div className="mt-1.5 flex items-center gap-1.5">
+                    <span className={cn("text-[9px] px-1 py-0.5 rounded border font-semibold shrink-0 leading-none", roleBadge.bg)}>
                       {roleBadge.label}
                     </span>
-                    <span className="text-[10px] text-muted-foreground truncate">
+                    <span className="text-[10px] text-slate-400 truncate">
                       {user?.jobTitle || "Staff"}
                     </span>
                   </div>
@@ -266,9 +266,9 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
 
                 <DropdownMenuItem
                   onClick={logout}
-                  className="text-xs text-rose-600 focus:text-rose-600 focus:bg-rose-50 dark:focus:bg-rose-950/30 cursor-pointer flex items-center gap-2 py-1.5 mt-1"
+                  className="text-xs text-rose-400 hover:text-rose-300 focus:text-rose-300 focus:bg-sidebar-accent cursor-pointer flex items-center gap-2 py-1.5 mt-1 rounded-md"
                 >
-                  <LogOut className="size-3.5 text-rose-600" />
+                  <LogOut className="size-3.5 text-rose-400" />
                   Keluar (Logout)
                 </DropdownMenuItem>
               </DropdownMenuContent>
