@@ -313,7 +313,7 @@ export function InventoryModule() {
       minSize: 100,
       cell: ({ row }) => {
         const s = row.getValue("status") as string
-        if (s === "done") return <StatusBadge variant="success">Selesai (Done)</StatusBadge>
+        if (s === "done") return <StatusBadge variant="success">Selesai</StatusBadge>
         if (s === "backorder") return <StatusBadge variant="warning">Backorder</StatusBadge>
         return <StatusBadge variant="neutral">Menunggu Truk</StatusBadge>
       },

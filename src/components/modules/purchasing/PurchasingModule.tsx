@@ -434,7 +434,7 @@ export function PurchasingModule() {
       minSize: 100,
       cell: ({ row }) => {
         const s = row.getValue("status") as string
-        if (s === "done") return <StatusBadge variant="success">Selesai (Done)</StatusBadge>
+        if (s === "done") return <StatusBadge variant="success">Selesai</StatusBadge>
         if (s === "po_confirmed") return <StatusBadge variant="warning">PO Dikonfirmasi</StatusBadge>
         if (s === "sent") return <StatusBadge variant="neutral">RFQ Terkirim</StatusBadge>
         return <StatusBadge variant="neutral">Draf RFQ</StatusBadge>
@@ -448,7 +448,7 @@ export function PurchasingModule() {
       cell: ({ row }) => {
         const r = row.getValue("receiptStatus") as string
         if (r === "received") return <span className="font-mono text-[11px] text-emerald-600 font-medium">Lengkap</span>
-        if (r === "partial") return <span className="font-mono text-[11px] text-amber-600 font-medium">Parsial</span>
+        if (r === "partial") return <span className="font-mono text-[11px] text-amber-600 font-medium">Sebagian</span>
         return <span className="font-mono text-[11px] text-muted-foreground">Menunggu</span>
       },
     },
