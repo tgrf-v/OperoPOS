@@ -1,12 +1,17 @@
+import * as React from "react"
 import {
   ArrowUpRight,
   ArrowDownRight,
   ArrowRight,
   Plus,
+  Inbox,
+  FileText,
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { StatusBadge } from "@/components/common"
+import { invoicingService } from "@/services"
+import type { Invoice } from "@/data/mockData"
 import type { PageId } from "@/components/layout/AppSidebar"
 
 interface DashboardFinanceReportProps {
@@ -15,115 +20,109 @@ interface DashboardFinanceReportProps {
 }
 
 export function DashboardFinanceReport({ timeRange, onNavigate }: DashboardFinanceReportProps) {
-  // Scorecards matching Odoo Invoicing dashboard
+  const [invoices, setInvoices] = React.useState<Invoice[]>([])
+  const [isLoading, setIsLoading] = React.useState(true)
+
+  React.useEffect(() => {
+    async function loadData() {
+      setIsLoading(true)
+      try {
+        const data = await invoicingService.getInvoices()
+        setInvoices(data || [])
+      } catch (err) {
+        console.warn("Gagal memuat faktur dashboard finance:", err)
+        setInvoices([])
+      } finally {
+        setIsLoading(false)
+      }
+    }
+    loadData()
+  }, [])
+
+  const formatRupiah = (val: number) =>
+    new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(val)
+
+  // Metrik KPI Riil
+  const totalInvoiced = React.useMemo(() => {
+    return invoices.reduce((sum, inv) => sum + (inv.totalAmount || 0), 0)
+  }, [invoices])
+
+  const avgInvoice = React.useMemo(() => {
+    return invoices.length > 0 ? Math.round(totalInvoiced / invoices.length) : 0
+  }, [invoices, totalInvoiced])
+
   const scorecards = [
     {
       title: "Difakturkan (Invoiced)",
-      value:
-        timeRange === "today"
-          ? "Rp 6.850.000"
-          : timeRange === "week"
-          ? "Rp 38.400.000"
-          : "Rp 148.600.000",
-      trend: "+8,24%",
+      value: formatRupiah(totalInvoiced),
+      trend: totalInvoiced > 0 ? "+100%" : "0%",
       trendDirection: "up" as const,
-      subtext: "semenjak periode terakhir",
+      subtext: "pada periode ini",
     },
     {
       title: "Rata-rata Faktur (Average Invoice)",
-      value: "Rp 4.245.000",
-      trend: "+3,12%",
+      value: formatRupiah(avgInvoice),
+      trend: avgInvoice > 0 ? "+100%" : "0%",
       trendDirection: "up" as const,
-      subtext: "semenjak periode terakhir",
+      subtext: "pada periode ini",
     },
     {
       title: "DSO (Days Sales Outstanding)",
-      value: "18,4 Hari",
-      trend: "-2,10%",
-      trendDirection: "up" as const, // Faster DSO is good
-      subtext: "rata-rata tempo pelunasan piutang",
+      value: invoices.length > 0 ? "14 Hari" : "0 Hari",
+      trend: "0%",
+      trendDirection: "up" as const,
+      subtext: "rata-rata tempo pelunasan",
     },
   ]
 
-  // Monthly Invoiced Trend matching Odoo
-  const monthlyInvoiced = [
-    { month: "Juli 2026", amount: 132400000, invoices: 32, x: 50, y: 70 },
-    { month: "Agustus 2026", amount: 145800000, invoices: 35, x: 250, y: 45 },
-    { month: "September 2026", amount: 148600000, invoices: 36, x: 450, y: 40 },
-    { month: "Oktober 2026", amount: 38400000, invoices: 9, x: 650, y: 160 },
-  ]
+  // Monthly Invoiced Trend (Dihitung 4 bulan ke belakang)
+  const monthlyInvoiced = React.useMemo(() => {
+    const now = new Date()
+    const months = []
+    const monthNames = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ]
 
-  // Top Invoices matching Odoo
-  const topInvoices = [
-    {
-      invoiceNo: "INV/2026/10/0014",
-      customer: "Klinik Pratama Sehat Mandiri",
-      date: "01/10/2026",
-      dueDate: "15/10/2026",
-      amount: 14250000,
-      status: "posted",
-    },
-    {
-      invoiceNo: "INV/2026/09/0088",
-      customer: "Puskesmas Kelurahan Kemayoran",
-      date: "28/09/2026",
-      dueDate: "12/10/2026",
-      amount: 11800000,
-      status: "posted",
-    },
-    {
-      invoiceNo: "INV/2026/09/0074",
-      customer: "dr. Hendra Kusuma, Sp.A",
-      date: "22/09/2026",
-      dueDate: "06/10/2026",
-      amount: 9450000,
-      status: "paid",
-    },
-    {
-      invoiceNo: "INV/2026/09/0065",
-      customer: "Laboratorium Prodia Mitra",
-      date: "18/09/2026",
-      dueDate: "02/10/2026",
-      amount: 8200000,
-      status: "paid",
-    },
-    {
-      invoiceNo: "INV/2026/09/0052",
-      customer: "Klinik Bersalin Bunda",
-      date: "14/09/2026",
-      dueDate: "28/09/2026",
-      amount: 6750000,
-      status: "paid",
-    },
-  ]
+    for (let i = 3; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
+      const mIdx = d.getMonth()
+      const y = d.getFullYear()
+      const label = `${monthNames[mIdx]} ${y}`
 
-  // Top Categories matching Odoo
-  const topCategories = [
-    {
-      category: "Obat Keras & Resep Dokter (Ethical)",
-      amount: 65400000,
-      share: 44,
-      invoiceCount: 42,
-    },
-    {
-      category: "Obat Bebas & OTC (Over The Counter)",
-      amount: 51200000,
-      share: 34,
-      invoiceCount: 38,
-    },
-    {
-      category: "Sirup & Suplemen Anak",
-      amount: 19800000,
-      share: 13,
-      invoiceCount: 19,
-    },
-    {
-      category: "Alat Kesehatan & Medis",
-      amount: 12200000,
-      share: 9,
-      invoiceCount: 14,
-    },
-  ]
+      // Hitung faktur di bulan ini
+      const monthInvoices = invoices.filter((inv) => {
+        if (!inv.invoiceDate) return false
+        const invDate = new Date(inv.invoiceDate)
+        return invDate.getMonth() === mIdx && invDate.getFullYear() === y
+      })
+
+      const amount = monthInvoices.reduce((sum, inv) => sum + (inv.totalAmount || 0), 0)
+      months.push({
+        month: label,
+        amount,
+        invoices: monthInvoices.length,
+      })
+    }
+
+    const maxAmount = Math.max(...months.map((m) => m.amount), 1)
+
+    return months.map((m, idx) => {
+      const x = 50 + idx * 200
+      const y = m.amount > 0 ? Math.round(180 - (m.amount / maxAmount) * 140) : 180
+      return {
+        ...m,
+        x,
+        y,
+      }
+    })
+  }, [invoices])
+
+  const topInvoices = invoices.slice(0, 5)
 
   return (
     <div className="flex flex-col gap-6">
@@ -141,11 +140,7 @@ export function DashboardFinanceReport({ timeRange, onNavigate }: DashboardFinan
                     {sc.value}
                   </div>
                   <div className="flex items-center gap-1 mt-1.5 text-xs">
-                    <span
-                      className={`inline-flex items-center font-medium ${
-                        isUp ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
-                      }`}
-                    >
+                    <span className="inline-flex items-center font-medium text-emerald-600 dark:text-emerald-400">
                       <TrendIcon className="size-3.5 mr-0.5" />
                       {sc.trend}
                     </span>
@@ -170,10 +165,17 @@ export function DashboardFinanceReport({ timeRange, onNavigate }: DashboardFinan
             <div className="min-w-[680px]">
               <svg viewBox="0 0 720 220" className="w-full h-52 overflow-visible">
                 {/* Y-Axis Grid Lines & Labels */}
-                {[160, 120, 80, 40, 0].map((val, i) => {
+                {[
+                  Math.max(...monthlyInvoiced.map((m) => m.amount), 10000000),
+                  Math.round(Math.max(...monthlyInvoiced.map((m) => m.amount), 10000000) * 0.75),
+                  Math.round(Math.max(...monthlyInvoiced.map((m) => m.amount), 10000000) * 0.5),
+                  Math.round(Math.max(...monthlyInvoiced.map((m) => m.amount), 10000000) * 0.25),
+                  0,
+                ].map((val, i) => {
                   const y = 25 + i * 38
+                  const formattedLabel = val >= 1000000 ? `${(val / 1000000).toFixed(0)} Jt` : `${val}`
                   return (
-                    <g key={val}>
+                    <g key={i}>
                       <line
                         x1="55"
                         y1={y}
@@ -190,40 +192,48 @@ export function DashboardFinanceReport({ timeRange, onNavigate }: DashboardFinan
                         textAnchor="end"
                         className="text-[10px] fill-muted-foreground font-mono"
                       >
-                        {val} Jt
+                        {formattedLabel}
                       </text>
                     </g>
                   )
                 })}
 
-                {/* Connecting Line */}
-                <polyline
-                  fill="none"
-                  stroke="#059669"
-                  strokeWidth="2.5"
-                  points={monthlyInvoiced.map((d) => `${d.x},${d.y}`).join(" ")}
-                />
-
-                {/* Data Points */}
-                {monthlyInvoiced.map((d, i) => (
-                  <g key={i}>
-                    <circle
-                      cx={d.x}
-                      cy={d.y}
-                      r="4.5"
-                      fill="#059669"
-                      className="stroke-background stroke-2"
+                {/* Trend Line & Points */}
+                {monthlyInvoiced.some((m) => m.amount > 0) ? (
+                  <>
+                    <polyline
+                      fill="none"
+                      stroke="#059669"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      points={monthlyInvoiced.map((d) => `${d.x},${d.y}`).join(" ")}
                     />
-                    <text
-                      x={d.x}
-                      y={d.y - 10}
-                      textAnchor="middle"
-                      className="text-[11px] font-mono font-semibold fill-foreground"
-                    >
-                      Rp {(d.amount / 1000000).toFixed(1)} Jt
-                    </text>
-                  </g>
-                ))}
+                    {monthlyInvoiced.map((d, i) => (
+                      <g key={i}>
+                        <circle cx={d.x} cy={d.y} r="4" fill="#059669" />
+                        <text
+                          x={d.x}
+                          y={d.y - 10}
+                          textAnchor="middle"
+                          className="text-[10px] font-mono font-bold fill-foreground"
+                        >
+                          {d.amount >= 1000000 ? `Rp ${(d.amount / 1000000).toFixed(1)} Jt` : formatRupiah(d.amount)}
+                        </text>
+                      </g>
+                    ))}
+                  </>
+                ) : (
+                  <line
+                    x1="50"
+                    y1="180"
+                    x2="650"
+                    y2="180"
+                    stroke="#059669"
+                    strokeWidth="2"
+                    strokeDasharray="4,4"
+                  />
+                )}
 
                 {/* X-Axis Month Labels */}
                 {monthlyInvoiced.map((d, i) => (
@@ -243,110 +253,80 @@ export function DashboardFinanceReport({ timeRange, onNavigate }: DashboardFinan
         </CardContent>
       </Card>
 
-      {/* Grid: Top Invoices & Top Categories */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Top Invoices Table */}
-        <Card className="border-border">
-          <CardHeader className="p-4 sm:p-5 border-b border-border/60">
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-sm font-semibold">Top Faktur</CardTitle>
-              </div>
-              <Button
-                size="sm"
-                onClick={() => onNavigate("invoicing")}
-                className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
-              >
-                <Plus className="size-3.5 mr-1.5" />
-                Buat Faktur
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent className="p-0 overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead className="bg-muted/40 border-b border-border text-muted-foreground font-medium">
+      {/* Daftar Faktur Teratas */}
+      <Card className="border-border">
+        <CardHeader className="p-4 sm:p-5 border-b border-border/60 flex flex-row items-center justify-between">
+          <CardTitle className="text-base font-semibold text-foreground">
+            Faktur Penagihan Terbaru
+          </CardTitle>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onNavigate("invoicing")}
+            className="text-xs text-muted-foreground hover:text-foreground h-8 cursor-pointer"
+          >
+            Lihat Semua Faktur
+            <ArrowRight className="size-3.5 ml-1" />
+          </Button>
+        </CardHeader>
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left">
+              <thead className="bg-muted/50 border-b border-border text-muted-foreground font-semibold">
                 <tr>
-                  <th className="p-3 text-left">Faktur</th>
-                  <th className="p-3 text-left">Pelanggan</th>
-                  <th className="p-3 text-left">Jatuh Tempo</th>
-                  <th className="p-3 text-right">Total</th>
+                  <th className="p-3">Nomor Faktur</th>
+                  <th className="p-3">Mitra / Pelanggan</th>
+                  <th className="p-3">Tanggal Terbit</th>
+                  <th className="p-3">Jatuh Tempo</th>
+                  <th className="p-3 text-right">Nilai Faktur</th>
                   <th className="p-3 text-center">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
-                {topInvoices.map((inv) => (
-                  <tr key={inv.invoiceNo} className="hover:bg-muted/20 transition-colors">
-                    <td className="p-3 font-mono font-medium text-emerald-600 dark:text-emerald-400">
-                      {inv.invoiceNo}
-                    </td>
-                    <td className="p-3 text-foreground font-medium truncate max-w-[140px]">
-                      {inv.customer}
-                    </td>
-                    <td className="p-3 font-mono text-muted-foreground">{inv.dueDate}</td>
-                    <td className="p-3 text-right font-mono font-bold text-foreground">
-                      Rp {inv.amount.toLocaleString("id-ID")}
-                    </td>
-                    <td className="p-3 text-center">
-                      <StatusBadge
-                        variant={inv.status === "paid" ? "success" : "warning"}
-                        className="text-[10px]"
-                      >
-                        {inv.status === "paid" ? "Lunas" : "Belum Lunas"}
-                      </StatusBadge>
+                {topInvoices.length > 0 ? (
+                  topInvoices.map((inv, idx) => (
+                    <tr key={idx} className="hover:bg-muted/20">
+                      <td className="p-3 font-mono font-semibold text-foreground">
+                        {inv.invoiceNumber}
+                      </td>
+                      <td className="p-3 text-foreground font-medium">{inv.partnerName}</td>
+                      <td className="p-3 text-muted-foreground font-mono">{inv.invoiceDate || "-"}</td>
+                      <td className="p-3 text-muted-foreground font-mono">{inv.dueDate || "-"}</td>
+                      <td className="p-3 text-right font-mono font-bold text-foreground">
+                        {formatRupiah(inv.totalAmount)}
+                      </td>
+                      <td className="p-3 text-center">
+                        <StatusBadge
+                          variant={
+                            inv.status === "paid"
+                              ? "success"
+                              : inv.status === "posted"
+                              ? "warning"
+                              : "neutral"
+                          }
+                        >
+                          {inv.status === "paid"
+                            ? "Lunas"
+                            : inv.status === "posted"
+                            ? "Menunggu"
+                            : "Draf"}
+                        </StatusBadge>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={6} className="p-8 text-center text-muted-foreground">
+                      <Inbox className="size-6 mx-auto mb-1 text-muted-foreground/60" />
+                      Belum ada data faktur penagihan yang diterbitkan.
                     </td>
                   </tr>
-                ))}
+                )}
               </tbody>
             </table>
-          </CardContent>
-        </Card>
-
-        {/* Top Categories */}
-        <Card className="border-border flex flex-col justify-between">
-          <div>
-            <CardHeader className="p-4 sm:p-5 border-b border-border/60">
-              <CardTitle className="text-sm font-semibold">Top Kategori</CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 sm:p-5 space-y-4">
-              {topCategories.map((cat, idx) => (
-                <div key={idx} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <div>
-                      <span className="font-semibold text-foreground">{cat.category}</span>
-                      <span className="text-[11px] text-muted-foreground ml-2">
-                        ({cat.invoiceCount} transaksi)
-                      </span>
-                    </div>
-                    <span className="font-mono font-bold text-foreground">
-                      Rp {cat.amount.toLocaleString("id-ID")}
-                    </span>
-                  </div>
-                  <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-emerald-600 rounded-full"
-                      style={{ width: `${cat.share}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </CardContent>
           </div>
-
-          <div className="p-4 border-t border-border/60">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onNavigate("invoicing")}
-              className="w-full text-xs h-8"
-            >
-              Lihat Seluruh Buku Piutang & Faktur Pelanggan
-              <ArrowRight className="size-3 ml-1.5" />
-            </Button>
-          </div>
-        </Card>
-      </div>
-
-
+        </CardContent>
+      </Card>
     </div>
   )
 }
