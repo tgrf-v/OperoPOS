@@ -21,6 +21,13 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { SearchInput } from "./SearchInput"
 import { cn } from "@/lib/utils"
 import {
@@ -67,7 +74,7 @@ export function DataTable<TData, TValue>({
     },
     initialState: {
       pagination: {
-        pageSize: 6,
+        pageSize: 20,
       },
     },
   })
@@ -179,14 +186,35 @@ export function DataTable<TData, TValue>({
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-muted-foreground px-1 gap-2">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-muted-foreground px-1 gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <span>
             Halaman {table.getState().pagination.pageIndex + 1} dari{" "}
             {table.getPageCount() || 1}
           </span>
           <span className="text-muted-foreground/60">&bull;</span>
-          <span className="italic text-[11px]">
+          <div className="flex items-center gap-1.5">
+            <span>Baris:</span>
+            <Select
+              value={String(table.getState().pagination.pageSize)}
+              onValueChange={(val) => {
+                if (val) table.setPageSize(Number(val))
+              }}
+            >
+              <SelectTrigger size="sm" className="h-7 w-auto min-w-[58px] text-xs px-2 bg-card">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent side="top" className="min-w-[64px]">
+                {[10, 20, 50, 100].map((size) => (
+                  <SelectItem key={size} value={String(size)} className="text-xs">
+                    {size}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <span className="text-muted-foreground/60 hidden md:inline">&bull;</span>
+          <span className="italic text-[11px] hidden md:inline">
             Tarik pembatas kolom pada header untuk menyesuaikan ukuran kolom.
           </span>
         </div>
