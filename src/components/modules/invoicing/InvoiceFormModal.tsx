@@ -399,7 +399,7 @@ export function InvoiceFormModal({
           </div>
 
           {/* Header Dokumen Odoo (2 Kolom Bersih tanpa Toggle Pajak Global) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-muted/20 p-3.5 rounded-lg border border-border/60">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-card p-3.5 rounded-lg border border-border">
             <div className="space-y-3">
               <div>
                 <label className="text-[11px] font-semibold text-foreground uppercase tracking-wider block mb-1">

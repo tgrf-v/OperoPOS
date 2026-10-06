@@ -509,7 +509,7 @@ export function EmployeeFormPage({
                 <label className="text-xs font-semibold text-foreground">
                   Status Staf / Keaktifan Akun
                 </label>
-                <div className="flex items-center justify-between h-9 px-3 rounded-lg border border-border bg-muted/20">
+                <div className="flex items-center justify-between h-9 px-3 rounded-lg border border-border bg-card">
                   <span className="text-xs font-medium text-foreground">
                     {status === "active" ? "Aktif Bertugas" : "Sedang Cuti"}
                   </span>
@@ -529,7 +529,7 @@ export function EmployeeFormPage({
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="p-3.5 rounded-lg border border-border bg-muted/20 flex items-start justify-between gap-3">
+                <div className="p-3.5 rounded-lg border border-border bg-card flex items-start justify-between gap-3">
                   <div>
                     <div className="text-xs font-semibold text-foreground">
                       Void Transaksi
@@ -544,7 +544,7 @@ export function EmployeeFormPage({
                   />
                 </div>
 
-                <div className="p-3.5 rounded-lg border border-border bg-muted/20 flex items-start justify-between gap-3">
+                <div className="p-3.5 rounded-lg border border-border bg-card flex items-start justify-between gap-3">
                   <div>
                     <div className="text-xs font-semibold text-foreground">
                       Diskon Manual
@@ -559,7 +559,7 @@ export function EmployeeFormPage({
                   />
                 </div>
 
-                <div className="p-3.5 rounded-lg border border-border bg-muted/20 flex items-start justify-between gap-3">
+                <div className="p-3.5 rounded-lg border border-border bg-card flex items-start justify-between gap-3">
                   <div>
                     <div className="text-xs font-semibold text-foreground">
                       Buka Cash Drawer

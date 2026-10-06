@@ -48,7 +48,7 @@ function OpenSessionForm({ register, onConfirmOpen, onClose }: FormContentProps)
   return (
     <>
       <div className="space-y-4 pt-1">
-        <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-1">
+        <div className="p-3 rounded-lg border border-border bg-card space-y-1">
           <div className="text-[11px] text-muted-foreground">Register Toko</div>
           <div className="font-semibold text-xs text-foreground">{register.name}</div>
           <div className="text-[11px] text-muted-foreground pt-1">
@@ -95,7 +95,7 @@ function OpenSessionForm({ register, onConfirmOpen, onClose }: FormContentProps)
         <button
           type="button"
           onClick={onClose}
-          className="h-10 px-4 text-xs sm:text-sm font-semibold rounded-lg border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
+          className="h-10 px-4 text-xs sm:text-sm font-semibold rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors cursor-pointer"
         >
           Batal
         </button>

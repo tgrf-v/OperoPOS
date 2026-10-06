@@ -77,7 +77,7 @@ function CloseSessionForm({
         <button
           type="button"
           onClick={onClose}
-          className="h-10 px-4 text-xs sm:text-sm font-semibold rounded-lg border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
+          className="h-10 px-4 text-xs sm:text-sm font-semibold rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors cursor-pointer"
         >
           Batal
         </button>
