@@ -744,11 +744,11 @@ export function PurchasingModule() {
 
           {/* Opsi PPN 11% & Ringkasan Keuangan Odoo */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end pt-1">
-            <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
+            <div className="p-3 rounded-lg border border-border bg-card space-y-2">
               <span className="text-[11px] font-semibold text-foreground uppercase tracking-wider block">
                 Kalkulasi Pajak Masukan (PPN)
               </span>
-              <div className="flex items-center gap-1 border border-border rounded-md p-0.5 bg-background w-fit">
+              <div className="flex items-center gap-1 border border-border rounded-md p-0.5 bg-card w-fit">
                 <button
                   type="button"
                   onClick={() => setTaxIncluded(false)}
@@ -771,7 +771,7 @@ export function PurchasingModule() {
             </div>
 
             {/* Ringkasan 3 Baris Keuangan ala Odoo */}
-            <div className="p-3 rounded-lg border border-border bg-muted/20 text-xs space-y-1.5 font-mono">
+            <div className="p-3 rounded-lg border border-border bg-card text-xs space-y-1.5 font-mono">
               <div className="flex justify-between items-center text-muted-foreground">
                 <span>Jumlah Sebelum Pajak:</span>
                 <span>Rp {subtotalBeforeTax.toLocaleString("id-ID")}</span>

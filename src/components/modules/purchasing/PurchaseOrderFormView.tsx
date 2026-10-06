@@ -834,7 +834,7 @@ export function PurchaseOrderFormView({
 
             {/* KONTEN TAB 2: INFORMASI LAINNYA */}
             {activeTab === "other" && (
-              <div className="p-4 rounded-xl border border-border bg-muted/20 space-y-3 text-xs">
+              <div className="p-4 rounded-xl border border-border bg-card space-y-3 text-xs">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-0.5">
