@@ -201,11 +201,11 @@ export function ProductsModule() {
       setIsDrawerOpen(false)
       setEditingProduct(null)
     } else {
-      const generatedBarcode = newBarcode || "899" + Math.floor(1000000000 + Math.random() * 9000000000)
+      const finalBarcode = newBarcode.trim() || ""
       const newProd: Product = {
         id: `prod-${Date.now()}`,
         sku: newSku,
-        barcode: generatedBarcode,
+        barcode: finalBarcode,
         name: newName,
         category: newCategory,
         uom: newUom,
@@ -225,7 +225,7 @@ export function ProductsModule() {
       await productsService.createProduct({
         nama_produk: newName,
         kode_sku: newSku,
-        kode_barcode: generatedBarcode,
+        kode_barcode: finalBarcode || null,
         satuan_uom: newUom,
         harga_modal: Number(newBuyPrice),
         harga_modal_ppn: Number(newBuyPriceWithPpn),
@@ -607,11 +607,13 @@ export function ProductsModule() {
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Barcode EAN-13</label>
+                <label className="text-xs font-semibold text-foreground">
+                  Barcode EAN-13 <span className="text-muted-foreground font-normal">(Opsional)</span>
+                </label>
                 <Input
                   value={newBarcode}
                   onChange={(e) => setNewBarcode(e.target.value)}
-                  placeholder="8992345100125"
+                  placeholder="Opsional (misal: 8992345100125)"
                   className="text-xs h-9 font-mono"
                 />
               </div>

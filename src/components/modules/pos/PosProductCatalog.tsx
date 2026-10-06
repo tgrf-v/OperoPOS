@@ -46,7 +46,7 @@ export function PosProductCatalog({
     const matchesSearch =
       product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       product.sku.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      product.barcode.includes(searchQuery)
+      (product.barcode || "").includes(searchQuery)
 
     return matchesCategory && matchesSearch
   })
