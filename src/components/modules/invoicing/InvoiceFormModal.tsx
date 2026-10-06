@@ -413,14 +413,12 @@ export function InvoiceFormModal({
                 />
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-foreground uppercase tracking-wider block mb-1">
+                <label className="text-[11px] font-semibold text-foreground uppercase tracking-wider block mb-0.5">
                   Jurnal Keuangan
                 </label>
-                <Input
-                  readOnly
-                  value={docType === "customer_invoice" ? "Jurnal Penjualan Kas/Bank" : "Jurnal Pembelian Hutang Dagang"}
-                  className="h-9 text-xs bg-muted/40 font-mono"
-                />
+                <p className="font-mono font-medium text-xs text-foreground py-1">
+                  {docType === "customer_invoice" ? "Jurnal Penjualan Kas/Bank" : "Jurnal Pembelian Hutang Dagang"}
+                </p>
               </div>
             </div>
 
