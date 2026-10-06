@@ -45,9 +45,7 @@ const posLabelMap: Record<string, string> = {
 
 const responsibleLabelMap: Record<string, string> = {
   all: "Semua Kasir",
-  budi: "Budi S.",
-  siti: "Siti R.",
-  ahmad: "Ahmad F.",
+  admin: "Administrator",
 }
 
 const productLabelMap: Record<string, string> = {
@@ -237,9 +235,7 @@ export function DashboardPosFilterBar({
                 </SelectTrigger>
                 <SelectContent className="z-[80]">
                   <SelectItem value="all" className="text-xs">Semua Kasir</SelectItem>
-                  <SelectItem value="budi" className="text-xs">Budi Santoso</SelectItem>
-                  <SelectItem value="siti" className="text-xs">Siti Rahayu</SelectItem>
-                  <SelectItem value="ahmad" className="text-xs">Ahmad Fauzi</SelectItem>
+                  <SelectItem value="admin" className="text-xs">Administrator</SelectItem>
                 </SelectContent>
               </Select>
             </div>

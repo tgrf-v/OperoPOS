@@ -85,7 +85,7 @@ export const defaultSettings: PharmacySettings = {
     legalName: "PT Opero Medika Nusantara",
     licenseNumberSIA: "SIA.503/442.1/045/DPMPTSP/2024",
     pharmacistSIPA: "SIPA.19940812/STRA-ITB/2021/2144",
-    pharmacistName: "apt. Nurul Aini, S.Farm",
+    pharmacistName: "Administrator",
     address: "Jl. Pemuda No. 88, RT 02 / RW 05, Rawamangun",
     city: "Jakarta Timur",
     postalCode: "13220",
@@ -111,7 +111,7 @@ export const defaultSettings: PharmacySettings = {
   },
   receipt: {
     headerLine: "APOTEK OPERO SEHAT",
-    headerText: "Jl. Pemuda No. 88, Rawamangun, Jakarta Timur\nTelp: 0812-3456-7890\nSIA: 503/442.1/045/DPMPTSP/2024\nSIPA: apt. Nurul Aini (2021/2144)",
+    headerText: "Jl. Pemuda No. 88, Rawamangun, Jakarta Timur\nTelp: 0812-3456-7890\nSIA: 503/442.1/045/DPMPTSP/2024\nSIPA: SIPA/2024/001 (Administrator)",
     footerText: "Obat yang dibeli tidak dapat ditukar/dikembalikan kecuali cacat produksi.\nTerima kasih, semoga lekas sembuh!",
     paperSize: "80mm",
     showLogo: true,

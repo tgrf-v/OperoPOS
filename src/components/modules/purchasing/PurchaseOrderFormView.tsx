@@ -841,7 +841,7 @@ export function PurchaseOrderFormView({
                       Pembeli / Penanggung Jawab
                     </label>
                     <p className="font-medium text-foreground text-xs py-1">
-                      Apoteker Dewi Lestari, S.Farm., Apt.
+                      Administrator
                     </p>
                   </div>
 

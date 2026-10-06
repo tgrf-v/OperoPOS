@@ -4,6 +4,8 @@ import { ActionModal, FormSelect } from "@/components/common"
 import { Input } from "@/components/ui/input"
 import type { PosRegister } from "./types"
 
+import { employeesService } from "@/services/employeesService"
+
 interface OpenSessionModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -15,11 +17,8 @@ interface OpenSessionModalProps {
   ) => void
 }
 
-const employeeOptions = [
-  { value: "Dewi Lestari, A.Md.Farm", label: "Dewi Lestari, A.Md.Farm (Kasir Senior)" },
-  { value: "apt. Budi Santoso, S.Farm", label: "apt. Budi Santoso, S.Farm (Apoteker Pendamping)" },
-  { value: "Ahmad Rizky", label: "Ahmad Rizky (Kasir & Staff Gudang)" },
-  { value: "apt. Nurul Aini, S.Farm", label: "apt. Nurul Aini, S.Farm (Apoteker Pengelola)" },
+const defaultEmployeeOptions = [
+  { value: "Administrator", label: "Administrator (Administrator Sistem)" },
 ]
 
 interface FormContentProps {
@@ -36,9 +35,31 @@ function OpenSessionForm({ register, onConfirmOpen, onClose }: FormContentProps)
   const [openingBalance, setOpeningBalance] = React.useState<number>(
     register.lastClosingBalance || 200000
   )
+  const [options, setOptions] = React.useState(defaultEmployeeOptions)
   const [cashierName, setCashierName] = React.useState<string>(
-    register.responsibleName || employeeOptions[0].value
+    register.responsibleName || "Administrator"
   )
+
+  React.useEffect(() => {
+    async function load() {
+      try {
+        const emps = await employeesService.getEmployees()
+        if (emps && emps.length > 0) {
+          const mapped = emps.map((e) => ({
+            value: e.name,
+            label: `${e.name} (${e.jobTitle || "Kasir"})`,
+          }))
+          setOptions(mapped)
+          if (!register.responsibleName || !mapped.some((m) => m.value === register.responsibleName)) {
+            setCashierName(mapped[0].value)
+          }
+        }
+      } catch (err) {
+        console.error("Gagal memuat opsi kasir sesi:", err)
+      }
+    }
+    load()
+  }, [register.responsibleName])
 
   const handleOpen = () => {
     onConfirmOpen(register.id, openingBalance, cashierName)
@@ -64,7 +85,7 @@ function OpenSessionForm({ register, onConfirmOpen, onClose }: FormContentProps)
           <FormSelect
             value={cashierName}
             onValueChange={setCashierName}
-            options={employeeOptions}
+            options={options}
             placeholder="Pilih kasir yang login..."
           />
         </div>

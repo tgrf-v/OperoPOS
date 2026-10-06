@@ -4,17 +4,16 @@ import { ActionModal, FormSelect } from "@/components/common"
 import { Input } from "@/components/ui/input"
 import type { PosRegister } from "./types"
 
+import { employeesService } from "@/services/employeesService"
+
 interface NewRegisterModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onAddRegister: (newRegister: PosRegister) => void
 }
 
-const employeeOptions = [
-  { value: "emp-2", label: "apt. Budi Santoso, S.Farm (Apoteker Pendamping)" },
-  { value: "emp-3", label: "Dewi Lestari, A.Md.Farm (Kasir Senior)" },
-  { value: "emp-4", label: "Ahmad Rizky (Kasir & Staff Gudang)" },
-  { value: "emp-1", label: "apt. Nurul Aini, S.Farm (Apoteker Pengelola)" },
+const defaultEmployeeOptions = [
+  { value: "Administrator", label: "Administrator (Administrator Sistem)" },
 ]
 
 export function NewRegisterModal({
@@ -23,18 +22,40 @@ export function NewRegisterModal({
   onAddRegister,
 }: NewRegisterModalProps) {
   const [name, setName] = React.useState("")
-  const [responsibleId, setResponsibleId] = React.useState("emp-3")
+  const [responsibleId, setResponsibleId] = React.useState("Administrator")
   const [defaultCash, setDefaultCash] = React.useState<number>(200000)
+  const [options, setOptions] = React.useState(defaultEmployeeOptions)
+
+  React.useEffect(() => {
+    async function load() {
+      try {
+        const emps = await employeesService.getEmployees()
+        if (emps && emps.length > 0) {
+          const mapped = emps.map((e) => ({
+            value: e.name,
+            label: `${e.name} (${e.jobTitle || "Kasir"})`,
+          }))
+          setOptions(mapped)
+          if (!mapped.some((m) => m.value === responsibleId)) {
+            setResponsibleId(mapped[0].value)
+          }
+        }
+      } catch (err) {
+        console.error("Gagal memuat opsi karyawan register:", err)
+      }
+    }
+    load()
+  }, [])
 
   const handleSubmit = () => {
     if (!name.trim()) return
 
-    const selectedEmployee = employeeOptions.find(
+    const selectedEmployee = options.find(
       (opt) => opt.value === responsibleId
     )
     const responsibleName = selectedEmployee
       ? selectedEmployee.label.split(" (")[0]
-      : "Kasir Bertugas"
+      : "Administrator"
 
     const newRegister: PosRegister = {
       id: `pos-${Date.now()}`,
@@ -94,7 +115,7 @@ export function NewRegisterModal({
           <FormSelect
             value={responsibleId}
             onValueChange={setResponsibleId}
-            options={employeeOptions}
+            options={options}
             placeholder="Pilih staf kasir..."
           />
         </div>
