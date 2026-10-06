@@ -17,8 +17,10 @@ import {
 import { EmployeeFormPage } from "./EmployeeFormPage"
 import type { ExtendedEmployee } from "./types"
 import { employeesService } from "@/services/employeesService"
+import { useAuth } from "@/contexts/AuthContext"
 
 export function EmployeesModule() {
+  const { user, loginAsDemoUser } = useAuth()
   const [employees, setEmployees] = React.useState<ExtendedEmployee[]>([])
   const [viewMode, setViewMode] = React.useState<"list" | "org-chart">("list")
   const [isFormOpen, setIsFormOpen] = React.useState(false)
@@ -55,7 +57,7 @@ export function EmployeesModule() {
   const [isPinModalOpen, setIsPinModalOpen] = React.useState(false)
   const [newPin, setNewPin] = React.useState("")
 
-  const handleUpdatePin = () => {
+  const handleUpdatePin = async () => {
     if (!selectedEmployeeForPin) return
     const trimmed = newPin.trim()
     if (trimmed && trimmed.length !== 4) {
@@ -63,11 +65,30 @@ export function EmployeesModule() {
       return
     }
 
+    const pinValue = trimmed || null
+
+    // 1. Simpan PIN ke Supabase
+    await employeesService.updatePin(selectedEmployeeForPin.id, pinValue)
+
+    // 2. Perbarui state lokal
     setEmployees((prev) =>
       prev.map((emp) =>
-        emp.id === selectedEmployeeForPin.id ? { ...emp, pin: trimmed || undefined } : emp
+        emp.id === selectedEmployeeForPin.id ? { ...emp, pin: pinValue || undefined } : emp
       )
     )
+
+    // 3. Sinkronkan sesi login aktif jika staf ini adalah user yang sedang aktif
+    if (
+      user &&
+      (user.id === selectedEmployeeForPin.id ||
+        user.email.toLowerCase() === selectedEmployeeForPin.email.toLowerCase())
+    ) {
+      loginAsDemoUser({
+        ...user,
+        pin: pinValue || undefined,
+      })
+    }
+
     setIsPinModalOpen(false)
     setNewPin("")
   }
@@ -82,13 +103,74 @@ export function EmployeesModule() {
     setIsFormOpen(true)
   }
 
-  const handleSaveEmployee = (employeeData: ExtendedEmployee) => {
+  const handleSaveEmployee = async (employeeData: ExtendedEmployee) => {
     if (editingEmployee) {
+      // 1. Kirim update langsung ke tabel Supabase
+      await employeesService.updateEmployee(employeeData.id, {
+        name: employeeData.name,
+        employeeCode: employeeData.employeeCode,
+        email: employeeData.email,
+        phone: employeeData.phone,
+        role: employeeData.role,
+        status: employeeData.status,
+        pin: employeeData.pin,
+      })
+
+      // 2. Update state memori lokal
       setEmployees((prev) =>
         prev.map((emp) => (emp.id === employeeData.id ? employeeData : emp))
       )
+
+      // 3. Sinkronkan sesi akun login jika yang diubah adalah user yang sedang aktif (misal Admin)
+      if (
+        user &&
+        (user.id === employeeData.id ||
+          user.email.toLowerCase() === employeeData.email.toLowerCase() ||
+          user.employeeCode === employeeData.employeeCode)
+      ) {
+        loginAsDemoUser({
+          ...user,
+          name: employeeData.name,
+          email: employeeData.email,
+          phone: employeeData.phone,
+          jobTitle: employeeData.jobTitle,
+          department: employeeData.department,
+          role: employeeData.role,
+          pin: employeeData.pin,
+        })
+      }
     } else {
-      setEmployees((prev) => [employeeData, ...prev])
+      // Tambah karyawan baru ke Supabase
+      const created = await employeesService.createEmployee({
+        employeeCode: employeeData.employeeCode,
+        name: employeeData.name,
+        jobTitle: employeeData.jobTitle,
+        department: employeeData.department,
+        managerId: employeeData.managerId,
+        email: employeeData.email,
+        phone: employeeData.phone,
+        pin: employeeData.pin,
+        role: employeeData.role,
+        status: employeeData.status,
+      })
+
+      if (created) {
+        setEmployees((prev) => [
+          {
+            ...created,
+            shiftType: employeeData.shiftType || "fleksibel",
+            joinDate: employeeData.joinDate || "2026-10-01",
+            permissions: employeeData.permissions || {
+              canVoidTransaction: created.role === "pharmacist" || created.role === "admin",
+              canGiveDiscount: created.role === "pharmacist" || created.role === "admin",
+              canOpenCashDrawer: true,
+            },
+          },
+          ...prev,
+        ])
+      } else {
+        setEmployees((prev) => [employeeData, ...prev])
+      }
     }
     setIsFormOpen(false)
     setEditingEmployee(null)
@@ -378,14 +460,30 @@ export function EmployeesModule() {
             <div className="text-xs text-muted-foreground">
               PIN kasir 4-digit digunakan untuk verifikasi cepat saat kasir berganti shift di terminal Point of Sale tanpa harus logout akun email.
             </div>
+
+            <div className="p-2.5 rounded-lg border border-border bg-muted/40 text-xs flex items-center justify-between">
+              <span className="text-muted-foreground">Status PIN saat ini:</span>
+              <span className="font-mono font-bold text-foreground">
+                {selectedEmployeeForPin.pin ? "Terpasang (****)" : "Tanpa PIN"}
+              </span>
+            </div>
+
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Nomor PIN Baru (4 Digit - Kosongkan jika tanpa PIN)</label>
+              <label className="text-xs font-semibold text-foreground">
+                {selectedEmployeeForPin.pin
+                  ? "Ubah PIN Baru (4 Digit - Kosongkan jika ingin menghapus PIN)"
+                  : "Nomor PIN Baru (4 Digit - Opsional)"}
+              </label>
               <Input
                 type="password"
                 maxLength={4}
                 value={newPin}
                 onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ""))}
-                placeholder="Kosongkan jika ingin menghapus PIN"
+                placeholder={
+                  selectedEmployeeForPin.pin
+                    ? "Kosongkan lalu Simpan untuk menghapus PIN"
+                    : "Kosongkan jika tanpa PIN"
+                }
                 className="h-10 text-center tracking-widest font-mono text-lg font-bold"
               />
             </div>
