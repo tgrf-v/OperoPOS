@@ -10,6 +10,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DatePicker } from "./DatePicker"
+import { useAuth } from "@/contexts/AuthContext"
 
 export interface ChatterLogItem {
   id: string
@@ -39,6 +40,9 @@ export function DocumentChatter({
   onAddNote,
   currentUser = "Apoteker (Admin)",
 }: DocumentChatterProps) {
+  const { user } = useAuth()
+  const effectiveUser = user ? `${user.name} (${user.jobTitle})` : currentUser
+
   const [logs, setLogs] = React.useState<ChatterLogItem[]>(initialLogs)
   const [activeTab, setActiveTab] = React.useState<"none" | "note" | "activity">("note")
   const [noteText, setNoteText] = React.useState("")
@@ -56,7 +60,7 @@ export function DocumentChatter({
 
     const newLog: ChatterLogItem = {
       id: `note-${Date.now()}`,
-      author: currentUser,
+      author: effectiveUser,
       timestamp: "Baru saja",
       dateGroup: "Hari ini",
       type: "note",
@@ -74,13 +78,14 @@ export function DocumentChatter({
 
     const newLog: ChatterLogItem = {
       id: `act-${Date.now()}`,
-      author: currentUser,
+      author: effectiveUser,
       timestamp: "Baru saja",
       dateGroup: "Hari ini",
       type: "activity",
       title: "Aktivitas Dijadwalkan",
       content: `${activityText.trim()} ${activityDate ? `(Tenggat: ${activityDate})` : ""}`,
     }
+
 
     setLogs([newLog, ...logs])
     setActivityText("")

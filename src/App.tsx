@@ -3,6 +3,7 @@ import { SidebarProvider } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { AppSidebar, type PageId } from "@/components/layout/AppSidebar"
 import { AppHeader } from "@/components/layout/AppHeader"
+import { AuthProvider, useAuth } from "@/contexts/AuthContext"
 import {
   DashboardModule,
   PosModule,
@@ -14,6 +15,7 @@ import {
   EmployeesModule,
   SettingsModule,
   DesignSystemModule,
+  LoginPage,
 } from "@/components/modules"
 import {
   posService,
@@ -23,9 +25,19 @@ import {
   purchasesService,
   invoicingService,
   inventoryService,
+  type AuthUser,
 } from "@/services"
 
-export function App() {
+const roleDefaultLandingPages: Record<AuthUser["role"], PageId> = {
+  admin: "dashboard",
+  pharmacist: "dashboard",
+  cashier: "pos",
+  warehouse: "inventory",
+}
+
+function AppContent() {
+  const { user, isAuthenticated, canAccessPage } = useAuth()
+
   const [activePage, setActivePage] = React.useState<PageId>(() => {
     const hash = window.location.hash.replace("#", "") as PageId
     const validPages: PageId[] = [
@@ -49,58 +61,82 @@ export function App() {
     window.location.hash = page
   }, [])
 
+  // Auto-redirect jika halaman yang dipilih tidak boleh diakses oleh peranan user
+  React.useEffect(() => {
+    if (user && !canAccessPage(activePage)) {
+      const fallbackPage = roleDefaultLandingPages[user.role] || "pos"
+      setActivePage(fallbackPage)
+      window.location.hash = fallbackPage
+    }
+  }, [user, activePage, canAccessPage])
+
   // Expose untuk automated browser testing
   React.useEffect(() => {
-    (window as unknown as { __setActivePage?: (p: PageId) => void }).__setActivePage = setActivePage
+    ;(window as unknown as { __setActivePage?: (p: PageId) => void }).__setActivePage = setActivePage
   }, [setActivePage])
 
-  // Prefetch cache awal di background agar navigasi sidebar instan (0ms)
+  // Prefetch cache awal di background agar navigasi instan (0ms) saat login
   React.useEffect(() => {
-    posService.getRegisters()
-    productsService.getProducts()
-    contactsService.getContacts()
-    employeesService.getEmployees()
-    purchasesService.getPurchaseOrders()
-    invoicingService.getInvoices()
-    inventoryService.getStockReceipts()
-  }, [])
+    if (isAuthenticated) {
+      posService.getRegisters()
+      productsService.getProducts()
+      contactsService.getContacts()
+      employeesService.getEmployees()
+      purchasesService.getPurchaseOrders()
+      invoicingService.getInvoices()
+      inventoryService.getStockReceipts()
+    }
+  }, [isAuthenticated])
+
+  // Jika belum login, tampilkan layar login bersih
+  if (!isAuthenticated) {
+    return <LoginPage />
+  }
 
   return (
-    <TooltipProvider>
-      <SidebarProvider defaultOpen={true}>
-        <div className="min-h-screen w-full flex bg-background text-foreground font-sans">
-          {/* Collapsible shadcn Sidebar */}
-          <AppSidebar
+    <SidebarProvider defaultOpen={true}>
+      <div className="min-h-screen w-full flex bg-background text-foreground font-sans">
+        {/* Collapsible shadcn Sidebar dengan filter RBAC */}
+        <AppSidebar
+          activePage={activePage}
+          onSelectPage={handleSelectPage}
+        />
+
+        {/* Main Content Viewport */}
+        <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+          <AppHeader
             activePage={activePage}
             onSelectPage={handleSelectPage}
           />
 
-          {/* Main Content Viewport */}
-          <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-            <AppHeader
-              activePage={activePage}
-              onSelectPage={handleSelectPage}
-            />
-
-            <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-slate-100/70 dark:bg-muted/10">
-              <div className="max-w-7xl mx-auto w-full">
-                {activePage === "dashboard" && (
-                  <DashboardModule onNavigate={setActivePage} />
-                )}
-                {activePage === "pos" && <PosModule />}
-                {activePage === "products" && <ProductsModule />}
-                {activePage === "contacts" && <ContactsModule />}
-                {activePage === "purchasing" && <PurchasingModule />}
-                {activePage === "inventory" && <InventoryModule />}
-                {activePage === "invoicing" && <InvoicingModule />}
-                {activePage === "employees" && <EmployeesModule />}
-                {activePage === "settings" && <SettingsModule />}
-                {activePage === "design-system" && <DesignSystemModule />}
-              </div>
-            </main>
-          </div>
+          <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-slate-100/70 dark:bg-muted/10">
+            <div className="max-w-7xl mx-auto w-full">
+              {activePage === "dashboard" && (
+                <DashboardModule onNavigate={setActivePage} />
+              )}
+              {activePage === "pos" && <PosModule />}
+              {activePage === "products" && <ProductsModule />}
+              {activePage === "contacts" && <ContactsModule />}
+              {activePage === "purchasing" && <PurchasingModule />}
+              {activePage === "inventory" && <InventoryModule />}
+              {activePage === "invoicing" && <InvoicingModule />}
+              {activePage === "employees" && <EmployeesModule />}
+              {activePage === "settings" && <SettingsModule />}
+              {activePage === "design-system" && <DesignSystemModule />}
+            </div>
+          </main>
         </div>
-      </SidebarProvider>
+      </div>
+    </SidebarProvider>
+  )
+}
+
+export function App() {
+  return (
+    <TooltipProvider>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
     </TooltipProvider>
   )
 }
