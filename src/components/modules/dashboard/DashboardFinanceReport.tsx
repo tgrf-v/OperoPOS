@@ -294,15 +294,17 @@ export function DashboardFinanceReport({ onNavigate }: DashboardFinanceReportPro
                           variant={
                             inv.status === "paid"
                               ? "success"
-                              : inv.status === "posted"
+                              : inv.status === "partial"
                               ? "warning"
                               : "neutral"
                           }
                         >
                           {inv.status === "paid"
                             ? "Lunas"
+                            : inv.status === "partial"
+                            ? "Belum Lunas"
                             : inv.status === "posted"
-                            ? "Menunggu"
+                            ? "Tervalidasi"
                             : "Draf"}
                         </StatusBadge>
                       </td>

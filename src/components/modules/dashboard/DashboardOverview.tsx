@@ -268,7 +268,13 @@ export function DashboardOverview({ timeRange, onNavigate }: DashboardOverviewPr
                         }
                         className="text-[10px] px-1.5 py-0"
                       >
-                        {inv.status === "paid" ? "Lunas" : inv.status === "partial" ? "Parsial" : "Posted"}
+                        {inv.status === "paid"
+                          ? "Lunas"
+                          : inv.status === "partial"
+                          ? "Belum Lunas"
+                          : inv.status === "posted"
+                          ? "Tervalidasi"
+                          : "Draf"}
                       </StatusBadge>
                     </div>
                   </div>
