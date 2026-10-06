@@ -12,6 +12,7 @@ import {
   InventoryModule,
   InvoicingModule,
   EmployeesModule,
+  SettingsModule,
   DesignSystemModule,
 } from "@/components/modules"
 import {
@@ -25,7 +26,28 @@ import {
 } from "@/services"
 
 export function App() {
-  const [activePage, setActivePage] = React.useState<PageId>("dashboard")
+  const [activePage, setActivePage] = React.useState<PageId>(() => {
+    const hash = window.location.hash.replace("#", "") as PageId
+    const validPages: PageId[] = [
+      "dashboard",
+      "pos",
+      "products",
+      "contacts",
+      "purchasing",
+      "inventory",
+      "invoicing",
+      "employees",
+      "settings",
+      "design-system",
+    ]
+    return validPages.includes(hash) ? hash : "dashboard"
+  })
+
+  // Sinkronisasi hash saat navigasi
+  const handleSelectPage = React.useCallback((page: PageId) => {
+    setActivePage(page)
+    window.location.hash = page
+  }, [])
 
   // Expose untuk automated browser testing
   React.useEffect(() => {
@@ -50,13 +72,14 @@ export function App() {
           {/* Collapsible shadcn Sidebar */}
           <AppSidebar
             activePage={activePage}
-            onSelectPage={setActivePage}
+            onSelectPage={handleSelectPage}
           />
 
           {/* Main Content Viewport */}
           <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
             <AppHeader
               activePage={activePage}
+              onSelectPage={handleSelectPage}
             />
 
             <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-slate-100/70 dark:bg-muted/10">
@@ -71,6 +94,7 @@ export function App() {
                 {activePage === "inventory" && <InventoryModule />}
                 {activePage === "invoicing" && <InvoicingModule />}
                 {activePage === "employees" && <EmployeesModule />}
+                {activePage === "settings" && <SettingsModule />}
                 {activePage === "design-system" && <DesignSystemModule />}
               </div>
             </main>

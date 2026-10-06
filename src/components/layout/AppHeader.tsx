@@ -5,6 +5,7 @@ import type { PageId } from "./AppSidebar"
 
 interface AppHeaderProps {
   activePage: PageId
+  onSelectPage?: (page: PageId) => void
 }
 
 const pageTitles: Record<PageId, { title: string }> = {
@@ -16,10 +17,11 @@ const pageTitles: Record<PageId, { title: string }> = {
   inventory: { title: "Persediaan" },
   invoicing: { title: "Penagihan" },
   employees: { title: "Karyawan" },
+  settings: { title: "Pengaturan Sistem" },
   "design-system": { title: "Design System Showcase & AST" },
 }
 
-export function AppHeader({ activePage }: AppHeaderProps) {
+export function AppHeader({ activePage, onSelectPage }: AppHeaderProps) {
   const current = pageTitles[activePage] || { title: "OperoPOS" }
 
   return (
@@ -40,7 +42,12 @@ export function AppHeader({ activePage }: AppHeaderProps) {
           <Bell className="size-4" />
           <span className="sr-only">Notifikasi</span>
         </Button>
-        <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => onSelectPage?.("settings")}
+          className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
+        >
           <Settings className="size-4" />
           <span className="sr-only">Pengaturan</span>
         </Button>

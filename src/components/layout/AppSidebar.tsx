@@ -7,6 +7,7 @@ import {
   Boxes,
   Receipt,
   UserCheck,
+  Settings,
 } from "lucide-react"
 import {
   Sidebar,
@@ -31,6 +32,7 @@ export type PageId =
   | "inventory"
   | "invoicing"
   | "employees"
+  | "settings"
   | "design-system"
 
 interface NavItem {
@@ -86,6 +88,11 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
       id: "employees" as PageId,
       title: "Karyawan",
       icon: UserCheck,
+    },
+    {
+      id: "settings" as PageId,
+      title: "Pengaturan",
+      icon: Settings,
     },
   ]
 
