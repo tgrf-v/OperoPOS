@@ -2,11 +2,9 @@ import * as React from "react"
 import {
   ArrowUpRight,
   ArrowDownRight,
-  ShoppingCart,
   Inbox,
 } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { StatusBadge } from "@/components/common"
+import { Card, CardContent, CardTitle } from "@/components/ui/card"
 import { posService } from "@/services"
 import type { PageId } from "@/components/layout/AppSidebar"
 
@@ -24,28 +22,24 @@ type PosSubView = "orders" | "sessions" | "responsibles" | "products"
 
 export function DashboardPosReport({
   periodFilter = "90d",
-  sessionFilter = "all",
-  posTerminalFilter = "all",
+  sessionFilter: _sessionFilter = "all",
+  posTerminalFilter: _posTerminalFilter = "all",
   responsibleFilter = "all",
   productFilter = "all",
   onNavigate: _onNavigate,
 }: DashboardPosReportProps) {
   const [activeSubView, setActiveSubView] = React.useState<PosSubView>("orders")
   const [transactions, setTransactions] = React.useState<any[]>([])
-  const [isLoading, setIsLoading] = React.useState(true)
 
   // Ambil transaksi kasir riil dari posService / Supabase
   React.useEffect(() => {
     async function loadData() {
-      setIsLoading(true)
       try {
         const data = await posService.getTransactions()
         setTransactions(data || [])
       } catch (err) {
         console.warn("Gagal memuat transaksi dashboard POS:", err)
         setTransactions([])
-      } finally {
-        setIsLoading(false)
       }
     }
     loadData()

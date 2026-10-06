@@ -4,9 +4,7 @@ import {
   AlertTriangle,
   RotateCcw,
   ArrowRight,
-  Plus,
   Inbox,
-  Truck,
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -24,11 +22,9 @@ interface DashboardInventoryReportProps {
 export function DashboardInventoryReport({ timeRange: _timeRange, onNavigate }: DashboardInventoryReportProps) {
   const [products, setProducts] = React.useState<Product[]>([])
   const [orders, setOrders] = React.useState<PurchaseOrder[]>([])
-  const [isLoading, setIsLoading] = React.useState(true)
 
   React.useEffect(() => {
     async function fetchData() {
-      setIsLoading(true)
       try {
         const [prodData, poData] = await Promise.all([
           productsService.getProducts(),
@@ -38,8 +34,6 @@ export function DashboardInventoryReport({ timeRange: _timeRange, onNavigate }: 
         if (poData) setOrders(poData)
       } catch (err) {
         console.warn("Gagal memuat persediaan dashboard:", err)
-      } finally {
-        setIsLoading(false)
       }
     }
     fetchData()

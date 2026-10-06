@@ -5,7 +5,6 @@ import {
   Pencil,
   Trash2,
   Lock,
-  Check,
   RotateCcw,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -342,7 +341,7 @@ export function RolesTab() {
               </label>
               <FormSelect
                 value={formDefaultPage}
-                onChange={(val) => setFormDefaultPage(val as PageId)}
+                onValueChange={(val: string) => setFormDefaultPage(val as PageId)}
                 options={pageOptions}
               />
             </div>

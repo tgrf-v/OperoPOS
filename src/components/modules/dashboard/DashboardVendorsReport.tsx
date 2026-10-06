@@ -24,11 +24,9 @@ export function DashboardVendorsReport({ timeRange: _timeRange, onNavigate }: Da
   const [contacts, setContacts] = React.useState<Contact[]>([])
   const [orders, setOrders] = React.useState<PurchaseOrder[]>([])
   const [invoices, setInvoices] = React.useState<Invoice[]>([])
-  const [isLoading, setIsLoading] = React.useState(true)
 
   React.useEffect(() => {
     async function loadData() {
-      setIsLoading(true)
       try {
         const [contactData, poData, invData] = await Promise.all([
           contactsService.getContacts(),
@@ -40,8 +38,6 @@ export function DashboardVendorsReport({ timeRange: _timeRange, onNavigate }: Da
         if (invData) setInvoices(invData)
       } catch (err) {
         console.warn("Gagal memuat data vendor dashboard:", err)
-      } finally {
-        setIsLoading(false)
       }
     }
     loadData()
@@ -108,7 +104,7 @@ export function DashboardVendorsReport({ timeRange: _timeRange, onNavigate }: Da
       const share = totalAllSpend > 0 ? Math.round((spend / totalAllSpend) * 100) : 0
       return {
         name: v.name,
-        category: v.company || "PBF Farmasi",
+        category: v.isCompany ? "PBF Farmasi" : "Vendor Umum",
         spend,
         share,
         ordersCount: vOrders.length,

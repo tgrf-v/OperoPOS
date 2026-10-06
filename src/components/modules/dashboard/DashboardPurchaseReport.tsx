@@ -21,19 +21,15 @@ interface DashboardPurchaseReportProps {
 
 export function DashboardPurchaseReport({ timeRange: _timeRange, onNavigate }: DashboardPurchaseReportProps) {
   const [orders, setOrders] = React.useState<PurchaseOrder[]>([])
-  const [isLoading, setIsLoading] = React.useState(true)
 
   React.useEffect(() => {
     async function fetchData() {
-      setIsLoading(true)
       try {
         const pos = await purchasesService.getPurchaseOrders()
         setOrders(pos || [])
       } catch (err) {
         console.warn("Gagal memuat PO dashboard purchasing:", err)
         setOrders([])
-      } finally {
-        setIsLoading(false)
       }
     }
     fetchData()

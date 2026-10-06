@@ -3,9 +3,7 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   ArrowRight,
-  Plus,
   Inbox,
-  FileText,
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -15,25 +13,21 @@ import type { Invoice } from "@/data/mockData"
 import type { PageId } from "@/components/layout/AppSidebar"
 
 interface DashboardFinanceReportProps {
-  timeRange: "today" | "week" | "month"
+  timeRange?: "today" | "week" | "month"
   onNavigate: (page: PageId) => void
 }
 
-export function DashboardFinanceReport({ timeRange, onNavigate }: DashboardFinanceReportProps) {
+export function DashboardFinanceReport({ onNavigate }: DashboardFinanceReportProps) {
   const [invoices, setInvoices] = React.useState<Invoice[]>([])
-  const [isLoading, setIsLoading] = React.useState(true)
 
   React.useEffect(() => {
     async function loadData() {
-      setIsLoading(true)
       try {
         const data = await invoicingService.getInvoices()
         setInvoices(data || [])
       } catch (err) {
         console.warn("Gagal memuat faktur dashboard finance:", err)
         setInvoices([])
-      } finally {
-        setIsLoading(false)
       }
     }
     loadData()

@@ -26,7 +26,6 @@ import {
   invoicingService,
   inventoryService,
   rolesService,
-  type AuthUser,
 } from "@/services"
 
 function AppContent() {
