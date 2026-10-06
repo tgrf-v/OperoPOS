@@ -5,12 +5,15 @@ import {
   RotateCcw,
   ArrowRight,
   Plus,
+  Inbox,
+  Truck,
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { StatusBadge } from "@/components/common"
-import type { Product } from "@/data/mockData"
+import type { Product, PurchaseOrder } from "@/data/mockData"
 import { productsService } from "@/services/productsService"
+import { purchasesService } from "@/services/purchasesService"
 import type { PageId } from "@/components/layout/AppSidebar"
 
 interface DashboardInventoryReportProps {
@@ -18,98 +21,129 @@ interface DashboardInventoryReportProps {
   onNavigate: (page: PageId) => void
 }
 
-export function DashboardInventoryReport({ timeRange, onNavigate }: DashboardInventoryReportProps) {
+export function DashboardInventoryReport({ timeRange: _timeRange, onNavigate }: DashboardInventoryReportProps) {
   const [products, setProducts] = React.useState<Product[]>([])
+  const [orders, setOrders] = React.useState<PurchaseOrder[]>([])
+  const [isLoading, setIsLoading] = React.useState(true)
 
   React.useEffect(() => {
-    async function fetchProducts() {
-      const data = await productsService.getProducts()
-      if (data && data.length > 0) setProducts(data)
+    async function fetchData() {
+      setIsLoading(true)
+      try {
+        const [prodData, poData] = await Promise.all([
+          productsService.getProducts(),
+          purchasesService.getPurchaseOrders(),
+        ])
+        if (prodData) setProducts(prodData)
+        if (poData) setOrders(poData)
+      } catch (err) {
+        console.warn("Gagal memuat persediaan dashboard:", err)
+      } finally {
+        setIsLoading(false)
+      }
     }
-    fetchProducts()
+    fetchData()
   }, [])
 
-  const criticalProducts = products.filter(
-    (p) => p.status === "low_stock" || p.status === "out_of_stock"
-  )
+  const formatRupiah = (val: number) =>
+    new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(val)
+
+  // Metrik Persediaan Riil
+  const totalStockUnits = React.useMemo(() => {
+    return products.reduce((acc, p) => acc + (p.stock || 0), 0)
+  }, [products])
+
+  const totalAssetValue = React.useMemo(() => {
+    return products.reduce(
+      (acc, p) => acc + (p.stock || 0) * (p.buyPrice || 0),
+      0
+    )
+  }, [products])
+
+  const criticalProducts = React.useMemo(() => {
+    return products.filter(
+      (p) => p.status === "low_stock" || p.status === "out_of_stock"
+    )
+  }, [products])
+
   const metrics = [
     {
       title: "Total Stok di Tangan (On Hand)",
-      value:
-        timeRange === "today"
-          ? "1.480 Unit"
-          : timeRange === "week"
-          ? "1.520 Unit"
-          : "1.650 Unit",
-      subtext: "Tersebar di rak apotek & gudang",
+      value: `${totalStockUnits.toLocaleString("id-ID")} Unit`,
+      subtext: `${products.length} SKU terdaftar di apotek`,
       icon: Boxes,
     },
     {
-      title: "Stok Direservasi (Reserved)",
-      value: "120 Unit",
-      subtext: "Dialokasikan untuk resep & pesanan",
+      title: "Stok Direservasi (Pesanan/Resep)",
+      value: "0 Unit",
+      subtext: "Dialokasikan untuk resep aktif",
       icon: RotateCcw,
     },
     {
       title: "Nilai Aset Persediaan Fisik",
-      value: "Rp 182.400.000",
-      subtext: "12 SKU aktif tercatat di rak",
+      value: formatRupiah(totalAssetValue),
+      subtext: "Total nilai modal beli stok",
       icon: Boxes,
     },
     {
       title: "Item Butuh Restock Segera",
-      value: "3 SKU",
-      subtext: "Di bawah batas stok minimum",
+      value: `${criticalProducts.length} SKU`,
+      subtext: "Stok menipis atau kosong",
       icon: AlertTriangle,
     },
   ]
 
-  const movementAnalysis = [
-    {
-      type: "Fast-Moving (Perputaran Cepat)",
-      desc: "Laku habis dalam < 14 hari kerja",
-      skuCount: 6,
-      percentage: 50,
-      badge: "Laris Tinggi",
-      color: "bg-emerald-600",
-      examples: "Paracetamol, Amoxicillin, Antasida, Sanmol",
-    },
-    {
-      type: "Slow-Moving (Perputaran Sedang)",
-      desc: "Laku dalam 15 - 60 hari kerja",
-      skuCount: 4,
-      percentage: 33,
-      badge: "Normal",
-      color: "bg-slate-700 dark:bg-slate-300",
-      examples: "Betadine 30ml, Cefixime 100mg, Ambroxol",
-    },
-    {
-      type: "Dead-Stock / Non-Moving",
-      desc: "Tidak ada transaksi > 90 hari (risiko ED)",
-      skuCount: 2,
-      percentage: 17,
-      badge: "Perlu Evaluasi",
-      color: "bg-amber-600",
-      examples: "Salep Khusus Kulit, Vitamin Impor",
-    },
-  ]
+  // Klasifikasi Perputaran Stok Riil dari Master Produk
+  const movementAnalysis = React.useMemo(() => {
+    if (products.length === 0) return []
 
-  const incomingShipments = [
-    {
-      poNo: "PO/2026/10/0045",
-      vendor: "PT Kimia Farma Trading & Distribution",
-      expectedDate: "03 Okt 2026",
-      itemsSummary: "Paracetamol 500mg (100 strip), Amoxicillin (50 strip)",
-      status: "Menunggu Truk",
-    },
-    {
-      poNo: "PO/2026/10/0042",
-      vendor: "PT Kalbe Farma Tbk",
-      expectedDate: "05 Okt 2026",
-      itemsSummary: "Sanmol Sirup 60ml (40 botol), Promag Tablet (80 strip)",
-      status: "Dalam Perjalanan",
-    },
-  ]
+    const fast = products.filter((p) => p.stock >= 50)
+    const slow = products.filter((p) => p.stock >= 10 && p.stock < 50)
+    const dead = products.filter((p) => p.stock < 10)
+
+    const total = products.length
+
+    return [
+      {
+        type: "Fast-Moving (Stok Melimpah)",
+        desc: "Ketersediaan stok prima (>= 50 unit)",
+        skuCount: fast.length,
+        percentage: Math.round((fast.length / total) * 100),
+        badge: "Stok Aman",
+        color: "bg-emerald-600",
+        examples: fast.slice(0, 3).map((p) => p.name).join(", ") || "-",
+      },
+      {
+        type: "Moderate-Moving (Stok Sedang)",
+        desc: "Ketersediaan normal (10 - 49 unit)",
+        skuCount: slow.length,
+        percentage: Math.round((slow.length / total) * 100),
+        badge: "Normal",
+        color: "bg-slate-700 dark:bg-slate-300",
+        examples: slow.slice(0, 3).map((p) => p.name).join(", ") || "-",
+      },
+      {
+        type: "Low-Stock / Reorder Alert",
+        desc: "Kritis (< 10 unit) butuh segera PO",
+        skuCount: dead.length,
+        percentage: Math.round((dead.length / total) * 100),
+        badge: "Perlu PO",
+        color: "bg-amber-600",
+        examples: dead.slice(0, 3).map((p) => p.name).join(", ") || "-",
+      },
+    ]
+  }, [products])
+
+  // Pengiriman Masuk Riil dari PO yang Belum Tiba Lengkap
+  const incomingShipments = React.useMemo(() => {
+    return orders
+      .filter((o) => o.receiptStatus === "pending" || o.receiptStatus === "partial")
+      .slice(0, 5)
+  }, [orders])
 
   return (
     <div className="flex flex-col gap-6">
@@ -145,32 +179,41 @@ export function DashboardInventoryReport({ timeRange, onNavigate }: DashboardInv
         {/* Drug Movement Classification */}
         <Card className="border-border">
           <CardHeader className="p-4 sm:p-5 border-b border-border/60">
-            <CardTitle className="text-sm font-semibold">Klasifikasi Kecepatan Perputaran Obat (ABC Analysis)</CardTitle>
+            <CardTitle className="text-sm font-semibold">
+              Distribusi Ketersediaan Stok Fisik (SKU Portfolio)
+            </CardTitle>
           </CardHeader>
           <CardContent className="p-4 sm:p-5 space-y-4">
-            {movementAnalysis.map((item, idx) => (
-              <div key={idx} className="space-y-1.5 p-3 rounded-md border border-border/60 bg-muted/10">
-                <div className="flex items-center justify-between text-xs">
-                  <div>
-                    <span className="font-semibold text-foreground">{item.type}</span>
-                    <span className="text-[11px] text-muted-foreground block">{item.desc}</span>
+            {movementAnalysis.length > 0 ? (
+              movementAnalysis.map((item, idx) => (
+                <div key={idx} className="space-y-1.5 p-3 rounded-md border border-border/60 bg-muted/10">
+                  <div className="flex items-center justify-between text-xs">
+                    <div>
+                      <span className="font-semibold text-foreground">{item.type}</span>
+                      <span className="text-[11px] text-muted-foreground block">{item.desc}</span>
+                    </div>
+                    <div className="text-right">
+                      <span className="font-mono font-semibold text-foreground">{item.skuCount} SKU</span>
+                      <span className="text-[11px] text-muted-foreground block">{item.percentage}% portofolio</span>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <span className="font-mono font-semibold text-foreground">{item.skuCount} SKU</span>
-                    <span className="text-[11px] text-muted-foreground block">{item.percentage}% portofolio</span>
+                  <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden my-1">
+                    <div
+                      className={`h-full ${item.color} rounded-full`}
+                      style={{ width: `${item.percentage}%` }}
+                    />
+                  </div>
+                  <div className="text-[10px] text-muted-foreground truncate">
+                    Sampel produk: <span className="text-foreground">{item.examples}</span>
                   </div>
                 </div>
-                <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden my-1">
-                  <div
-                    className={`h-full ${item.color} rounded-full`}
-                    style={{ width: `${item.percentage}%` }}
-                  />
-                </div>
-                <div className="text-[10px] text-muted-foreground truncate">
-                  Contoh produk: <span className="text-foreground">{item.examples}</span>
-                </div>
+              ))
+            ) : (
+              <div className="py-8 text-center text-xs text-muted-foreground">
+                <Inbox className="size-6 mx-auto mb-1 text-muted-foreground/60" />
+                Belum ada data katalog obat yang terdaftar di sistem.
               </div>
-            ))}
+            )}
           </CardContent>
         </Card>
 
@@ -178,125 +221,52 @@ export function DashboardInventoryReport({ timeRange, onNavigate }: DashboardInv
         <Card className="border-border">
           <CardHeader className="p-4 sm:p-5 border-b border-border/60">
             <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-sm font-semibold">Pengiriman Masuk PBF Terjadwal</CardTitle>
-              </div>
+              <CardTitle className="text-sm font-semibold">Pengiriman Masuk dari PBF</CardTitle>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => onNavigate("inventory")}
-                className="text-xs h-7 text-muted-foreground hover:text-foreground"
+                className="text-xs text-muted-foreground hover:text-foreground h-8 cursor-pointer"
               >
-                Penerimaan
+                Penerimaan Barang
+                <ArrowRight className="size-3.5 ml-1" />
               </Button>
             </div>
           </CardHeader>
-          <CardContent className="p-4 sm:p-5 space-y-3">
-            {incomingShipments.map((ship, idx) => (
-              <div key={idx} className="p-3 rounded-md border border-border/60 bg-muted/20 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono font-semibold text-foreground">{ship.poNo}</span>
-                  <StatusBadge variant="neutral" className="text-[10px]">
-                    {ship.status}
-                  </StatusBadge>
+          <CardContent className="p-3 space-y-2">
+            {incomingShipments.length > 0 ? (
+              incomingShipments.map((po, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center justify-between p-2.5 rounded-md border border-border/60 text-xs bg-muted/20"
+                >
+                  <div className="min-w-0 pr-2">
+                    <div className="font-mono font-semibold text-foreground text-[11px]">
+                      {po.orderNumber}
+                    </div>
+                    <div className="text-muted-foreground text-[11px] truncate">
+                      {po.vendorName}
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <StatusBadge variant={po.receiptStatus === "partial" ? "warning" : "neutral"}>
+                      {po.receiptStatus === "partial" ? "Sebagian Tiba" : "Menunggu Truk"}
+                    </StatusBadge>
+                    <div className="text-[10px] text-muted-foreground font-mono mt-0.5">
+                      Estimasi: {po.expectedArrival || "-"}
+                    </div>
+                  </div>
                 </div>
-                <div className="text-xs text-foreground font-medium">{ship.vendor}</div>
-                <div className="text-[11px] text-muted-foreground line-clamp-1">
-                  Item: {ship.itemsSummary}
-                </div>
-                <div className="text-[10px] text-muted-foreground font-mono pt-1 border-t border-border/40">
-                  Estimasi Tiba: {ship.expectedDate}
-                </div>
+              ))
+            ) : (
+              <div className="py-8 text-center text-xs text-muted-foreground">
+                <Inbox className="size-6 mx-auto mb-1 text-muted-foreground/60" />
+                Tidak ada pesanan barang yang sedang dalam perjalanan pengiriman.
               </div>
-            ))}
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onNavigate("purchasing")}
-              className="w-full text-xs h-8"
-            >
-              Lihat Seluruh Siklus PO & Penerimaan
-            </Button>
+            )}
           </CardContent>
         </Card>
       </div>
-
-      {/* Critical Reorder Point Table */}
-      <Card className="border-border">
-        <CardHeader className="p-4 sm:p-5 border-b border-border/60">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <CardTitle className="text-sm font-semibold">Rekomendasi Pemesanan Ulang (Reorder Point)</CardTitle>
-            </div>
-            <Button
-              size="sm"
-              onClick={() => onNavigate("purchasing")}
-              className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
-            >
-              <Plus className="size-3.5 mr-1.5" />
-              Buat Draf Pesanan (PO)
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="p-0 overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead className="bg-muted/40 border-b border-border text-muted-foreground font-medium">
-              <tr>
-                <th className="p-3 text-left">SKU</th>
-                <th className="p-3 text-left">Nama Obat / Produk Farmasi</th>
-                <th className="p-3 text-left">Kategori</th>
-                <th className="p-3 text-right">Stok Fisik</th>
-                <th className="p-3 text-right">Batas Min</th>
-                <th className="p-3 text-center">Status</th>
-                <th className="p-3 text-right">Aksi Tindakan</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/60">
-              {criticalProducts.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="p-6 text-center text-xs text-muted-foreground">
-                    Semua stok obat dalam kondisi aman di atas batas minimum.
-                  </td>
-                </tr>
-              ) : (
-                criticalProducts.map((p) => (
-                  <tr key={p.id} className="hover:bg-muted/20 transition-colors">
-                    <td className="p-3 font-mono text-muted-foreground">{p.sku}</td>
-                    <td className="p-3 font-medium text-foreground">{p.name}</td>
-                    <td className="p-3 text-muted-foreground">{p.category}</td>
-                    <td className="p-3 text-right font-mono font-bold text-red-600">
-                      {p.stock} {p.uom}
-                    </td>
-                    <td className="p-3 text-right font-mono text-muted-foreground">
-                      {p.minStock} {p.uom}
-                    </td>
-                    <td className="p-3 text-center">
-                      <StatusBadge
-                        variant={p.status === "low_stock" ? "warning" : "danger"}
-                        className="text-[10px]"
-                      >
-                        {p.status === "low_stock" ? "Stok Kritis" : "Habis"}
-                      </StatusBadge>
-                    </td>
-                    <td className="p-3 text-right">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onNavigate("purchasing")}
-                        className="h-6 text-[11px] text-foreground hover:bg-muted"
-                      >
-                        Order PBF
-                        <ArrowRight className="size-3 ml-1" />
-                      </Button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </CardContent>
-      </Card>
     </div>
   )
 }
