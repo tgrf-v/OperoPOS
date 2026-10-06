@@ -58,19 +58,20 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
   return (
     <div className="flex flex-col gap-6">
       {/* Dashboard Navigation Tabs Bar with Integrated Filter Bar */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b border-border pb-3">
-        {/* Navigation Tabs */}
-        <div className="flex items-center gap-1.5 shrink-0 overflow-x-auto no-scrollbar">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        {/* Navigation Tabs (Underline Style Tanpa Pembatas Tebal) */}
+        <div className="flex items-center gap-5 shrink-0 overflow-x-auto no-scrollbar pt-1">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id
             return (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-3.5 py-1.5 text-xs rounded-md font-medium transition-colors shrink-0 select-none ${
+                className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
                   isActive
-                    ? "bg-foreground text-background font-semibold shadow-xs"
-                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                    ? "border-emerald-600 text-foreground font-semibold"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {tab.label}
