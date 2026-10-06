@@ -100,9 +100,9 @@ export function DocumentChatter({
   }, [logs])
 
   return (
-    <div className="w-full flex flex-col bg-background border border-border rounded-xl overflow-hidden shadow-2xs">
+    <div className="w-full flex flex-col bg-card border border-border rounded-xl overflow-hidden shadow-2xs">
       {/* 1. Header Toolbar Chatter ala Odoo */}
-      <div className="px-3.5 py-2.5 bg-muted/40 border-b border-border flex items-center justify-between gap-2 flex-wrap">
+      <div className="px-3.5 py-2.5 bg-card border-b border-border flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-1.5">
           <Button
             type="button"
