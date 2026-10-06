@@ -262,10 +262,10 @@ export function InvoicingModule() {
       minSize: 100,
       cell: ({ row }) => {
         const s = row.getValue("status") as string
-        if (s === "paid") return <StatusBadge variant="success">Lunas (Paid)</StatusBadge>
-        if (s === "partial") return <StatusBadge variant="warning">Parsial</StatusBadge>
-        if (s === "posted") return <StatusBadge variant="neutral">Posted</StatusBadge>
-        return <StatusBadge variant="neutral">Draft</StatusBadge>
+        if (s === "paid") return <StatusBadge variant="success">Lunas</StatusBadge>
+        if (s === "partial") return <StatusBadge variant="warning">Belum Lunas</StatusBadge>
+        if (s === "posted") return <StatusBadge variant="neutral">Tervalidasi</StatusBadge>
+        return <StatusBadge variant="neutral">Draf</StatusBadge>
       },
     },
     {

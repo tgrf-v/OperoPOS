@@ -392,9 +392,9 @@ export function InvoiceFormModal({
 
             {/* Status Pipeline ala Odoo di sisi kanan statusbar */}
             <div className="flex items-center gap-1.5 font-mono text-xs">
-              <span className="px-2.5 py-1 rounded bg-muted font-medium text-foreground">Draft</span>
+              <span className="px-2.5 py-1 rounded bg-muted font-medium text-foreground">Draf</span>
               <span className="text-muted-foreground">→</span>
-              <span className="px-2.5 py-1 rounded border border-border text-muted-foreground font-medium">Terekam (Posted)</span>
+              <span className="px-2.5 py-1 rounded border border-border text-muted-foreground font-medium">Tervalidasi</span>
             </div>
           </div>
 
@@ -536,7 +536,7 @@ export function InvoiceFormModal({
               className="text-xs h-8 bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-xs"
             >
               <Check className="size-3.5 mr-1" />
-              Konfirmasi (Posted)
+              Konfirmasi (Tervalidasi)
             </Button>
           </div>
         </div>
