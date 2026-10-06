@@ -266,7 +266,7 @@ export function DashboardFinanceReport({ onNavigate }: DashboardFinanceReportPro
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-muted/50 border-b border-border text-muted-foreground font-semibold">
+              <thead className="bg-transparent border-b border-border text-muted-foreground font-semibold">
                 <tr>
                   <th className="p-3">Nomor Faktur</th>
                   <th className="p-3">Mitra / Pelanggan</th>

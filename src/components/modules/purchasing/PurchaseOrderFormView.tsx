@@ -662,7 +662,7 @@ export function PurchaseOrderFormView({
               <div className="space-y-3">
                 <div className="border border-border rounded-lg overflow-x-auto">
                   <table className="w-full text-xs">
-                    <thead className="bg-muted/50 border-b border-border text-muted-foreground font-medium">
+                    <thead className="bg-transparent border-b border-border text-muted-foreground font-medium">
                       <tr>
                         <th className="p-2.5 text-left min-w-[200px]">Produk Obat</th>
                         <th className="p-2.5 text-right w-20">Kuantitas</th>

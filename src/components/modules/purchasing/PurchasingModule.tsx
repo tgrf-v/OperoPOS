@@ -565,7 +565,7 @@ export function PurchasingModule() {
             {/* Line Items Table with 3-Way Matching Matrix */}
             <div className="border border-border rounded-md overflow-hidden">
               <table className="w-full text-xs">
-                <thead className="bg-muted/60 border-b border-border text-muted-foreground font-medium">
+                <thead className="bg-transparent border-b border-border text-muted-foreground font-medium">
                   <tr>
                     <th className="p-2 text-left">Nama Produk Obat</th>
                     <th className="p-2 text-right">Dipesan</th>
@@ -670,7 +670,7 @@ export function PurchasingModule() {
 
             <div className="border border-border rounded-md overflow-hidden">
               <table className="w-full text-xs">
-                <thead className="bg-muted/50 border-b border-border text-muted-foreground font-medium">
+                <thead className="bg-transparent border-b border-border text-muted-foreground font-medium">
                   <tr>
                     <th className="p-2.5 text-left min-w-[220px]">Produk Obat</th>
                     <th className="p-2.5 text-center w-24">Jumlah</th>

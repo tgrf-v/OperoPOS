@@ -614,7 +614,7 @@ export function DashboardPosReport({
           <div className="rounded-lg border border-border bg-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-muted/50 border-b border-border text-muted-foreground font-semibold">
+                <thead className="bg-transparent border-b border-border text-muted-foreground font-semibold">
                   <tr>
                     <th className="p-3">No. Order</th>
                     <th className="p-3">Tanggal</th>
@@ -661,7 +661,7 @@ export function DashboardPosReport({
           <div className="rounded-lg border border-border bg-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-muted/50 border-b border-border text-muted-foreground font-semibold">
+                <thead className="bg-transparent border-b border-border text-muted-foreground font-semibold">
                   <tr>
                     <th className="p-3">Nama Kasir</th>
                     <th className="p-3">Jabatan</th>
@@ -714,7 +714,7 @@ export function DashboardPosReport({
           <div className="rounded-lg border border-border bg-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-muted/50 border-b border-border text-muted-foreground font-semibold">
+                <thead className="bg-transparent border-b border-border text-muted-foreground font-semibold">
                   <tr>
                     <th className="p-3">Nama Produk Obat</th>
                     <th className="p-3">Kategori</th>
