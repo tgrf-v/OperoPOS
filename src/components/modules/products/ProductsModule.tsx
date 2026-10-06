@@ -7,10 +7,17 @@ import {
   Pencil,
   Trash2,
   MoreVertical,
+  RotateCcw,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+} from "@/components/ui/select"
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -483,33 +490,47 @@ export function ProductsModule() {
           </h2>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
+          {/* Dropdown Filter Kategori Ringkas (Pola Terintegrasi seperti di Dashboard) */}
+          <Select
+            value={selectedCategory}
+            onValueChange={(val) => setSelectedCategory(val ?? "Semua Kategori")}
+          >
+            <SelectTrigger className="h-8 text-xs bg-white dark:bg-card border-border min-w-[190px]">
+              <span className="font-medium text-foreground">
+                Kategori: {selectedCategory}
+              </span>
+            </SelectTrigger>
+            <SelectContent className="z-[80]">
+              {initialCategories.map((cat) => (
+                <SelectItem key={cat} value={cat} className="text-xs">
+                  {cat}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {selectedCategory !== "Semua Kategori" && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setSelectedCategory("Semua Kategori")}
+              className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+              title="Reset Kategori"
+            >
+              <RotateCcw className="size-3.5" />
+            </Button>
+          )}
+
           <Button
             size="sm"
             onClick={handleOpenAddDrawer}
-            className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
+            className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs cursor-pointer"
           >
             <Plus className="size-3.5 mr-1.5" />
             Tambah Produk Baru
           </Button>
         </div>
-      </div>
-
-      {/* Category Pills Bar */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-        {initialCategories.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setSelectedCategory(cat)}
-            className={`px-3 py-1 text-xs rounded-full border transition-colors whitespace-nowrap ${
-              selectedCategory === cat
-                ? "bg-foreground text-background border-foreground font-semibold"
-                : "bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted/40"
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
       </div>
 
       {/* Main Odoo-Style Resizable Data Table */}
