@@ -53,6 +53,32 @@ export function PurchasingTab({ data, onChange }: PurchasingTabProps) {
               className="bg-white dark:bg-card"
             />
           </div>
+
+          <div className="flex items-center justify-between py-2 border-t border-border/50">
+            <div className="space-y-0.5 pr-4">
+              <label className="text-sm font-medium text-foreground">Cetak Kalimat Terbilang pada Faktur Tagihan</label>
+              <p className="text-xs text-muted-foreground">
+                Menuliskan nominal total pembayaran secara otomatis dalam bentuk kalimat huruf rupiah resmi pada dokumen faktur tagihan.
+              </p>
+            </div>
+            <Switch
+              checked={data.displayAmountInWords}
+              onCheckedChange={(val) => onChange("displayAmountInWords", val)}
+            />
+          </div>
+
+          <div className="flex items-center justify-between py-2 border-t border-border/50">
+            <div className="space-y-0.5 pr-4">
+              <label className="text-sm font-medium text-foreground">Pembayaran Tagihan Massal Sekaligus (Batch Payment)</label>
+              <p className="text-xs text-muted-foreground">
+                Mengizinkan konfirmasi pelunasan beberapa faktur dari distributor PBF yang sama dalam satu kali pencatatan kas atau bank.
+              </p>
+            </div>
+            <Switch
+              checked={data.batchVendorPayments}
+              onCheckedChange={(val) => onChange("batchVendorPayments", val)}
+            />
+          </div>
         </CardContent>
       </Card>
 

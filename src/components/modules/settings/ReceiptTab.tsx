@@ -54,6 +54,19 @@ export function ReceiptTab({ data, companyName, onChange }: ReceiptTabProps) {
                 onCheckedChange={(val) => onChange("showLogo", val)}
               />
             </div>
+
+            <div className="flex items-center justify-between py-2 border-t border-border/50">
+              <div className="space-y-0.5 pr-4">
+                <label className="text-sm font-medium text-foreground">Otomatis Cetak Struk Setelah Pembayaran Sukses</label>
+                <p className="text-xs text-muted-foreground">
+                  Langsung mengirimkan perintah cetak ke mesin printer thermal kasir tanpa menampilkan jendela pop-up konfirmasi cetak.
+                </p>
+              </div>
+              <Switch
+                checked={data.autoPrintReceipt}
+                onCheckedChange={(val) => onChange("autoPrintReceipt", val)}
+              />
+            </div>
           </CardContent>
         </Card>
 

@@ -43,7 +43,10 @@ export function SettingsModule() {
   const [saveSuccess, setSaveSuccess] = React.useState(false)
 
   // Handler update tiap bagian
-  const updateCompany = (field: keyof PharmacySettings["company"], value: string) => {
+  const updateCompany = <K extends keyof PharmacySettings["company"]>(
+    field: K,
+    value: PharmacySettings["company"][K]
+  ) => {
     setSettings((prev) => ({
       ...prev,
       company: { ...prev.company, [field]: value },

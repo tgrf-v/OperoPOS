@@ -20,6 +20,7 @@ export interface PharmacySettings {
     email: string
     npwp: string
     logoUrl?: string
+    allowExcelImportExport: boolean
   }
 
   // 2. Kasir & POS
@@ -32,6 +33,9 @@ export interface PharmacySettings {
     cashClosingMaxDifference: number
     cashClosingAction: "manager_pin" | "warning_only" | "block_close"
     restrictPriceModification: boolean
+    fastPaymentButtons: boolean
+    showProductImages: boolean
+    restrictiveAuditTrail: boolean
     cashJournalAccount: string
     bankJournalAccount: string
   }
@@ -43,6 +47,7 @@ export interface PharmacySettings {
     footerText: string
     paperSize: "58mm" | "80mm"
     showLogo: boolean
+    autoPrintReceipt: boolean
   }
 
   // 4. Persediaan & Gudang
@@ -69,6 +74,8 @@ export interface PharmacySettings {
     defaultSalesTaxRate: number
     defaultPurchaseTaxRate: number
     taxIncludedInPrice: boolean
+    displayAmountInWords: boolean
+    batchVendorPayments: boolean
   }
 }
 
@@ -85,6 +92,7 @@ export const defaultSettings: PharmacySettings = {
     phone: "0812-3456-7890",
     email: "operopos.apotek@gmail.com",
     npwp: "84.219.458.2-005.000",
+    allowExcelImportExport: true,
   },
   pos: {
     multiCashier: true,
@@ -95,6 +103,9 @@ export const defaultSettings: PharmacySettings = {
     cashClosingMaxDifference: 10000,
     cashClosingAction: "manager_pin",
     restrictPriceModification: true,
+    fastPaymentButtons: true,
+    showProductImages: false,
+    restrictiveAuditTrail: true,
     cashJournalAccount: "Kas Laci Utama (IDR)",
     bankJournalAccount: "Bank BCA Operasional (EDC)",
   },
@@ -104,6 +115,7 @@ export const defaultSettings: PharmacySettings = {
     footerText: "Obat yang dibeli tidak dapat ditukar/dikembalikan kecuali cacat produksi.\nTerima kasih, semoga lekas sembuh!",
     paperSize: "80mm",
     showLogo: true,
+    autoPrintReceipt: false,
   },
   inventory: {
     trackBatchLot: true,
@@ -131,6 +143,8 @@ export const defaultSettings: PharmacySettings = {
     defaultSalesTaxRate: 11,
     defaultPurchaseTaxRate: 11,
     taxIncludedInPrice: true,
+    displayAmountInWords: true,
+    batchVendorPayments: true,
   },
 }
 

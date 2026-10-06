@@ -1,12 +1,16 @@
-import { Building2, FileText, Phone, Mail, MapPin, UserCheck } from "lucide-react"
+import { Building2, FileText, Phone, Mail, MapPin, UserCheck, FileSpreadsheet } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { Switch } from "@/components/ui/switch"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import type { PharmacySettings } from "@/services"
 
 interface CompanyTabProps {
   data: PharmacySettings["company"]
-  onChange: (field: keyof PharmacySettings["company"], value: string) => void
+  onChange: <K extends keyof PharmacySettings["company"]>(
+    field: K,
+    value: PharmacySettings["company"][K]
+  ) => void
 }
 
 export function CompanyTab({ data, onChange }: CompanyTabProps) {
@@ -174,6 +178,30 @@ export function CompanyTab({ data, onChange }: CompanyTabProps) {
                 />
               </div>
             </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Impor & Ekspor Data Master */}
+      <Card className="border-border bg-card">
+        <CardHeader className="pb-4">
+          <CardTitle className="text-base font-semibold flex items-center gap-2">
+            <FileSpreadsheet className="size-4 text-emerald-600" />
+            Alat Impor & Ekspor Data Master
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between py-2">
+            <div className="space-y-0.5 pr-4">
+              <label className="text-sm font-medium text-foreground">Izinkan Akses Impor & Ekspor Format Excel</label>
+              <p className="text-xs text-muted-foreground">
+                Menampilkan fasilitas unggah dan unduh berkas spreadsheet massal untuk data master obat dan kontak supplier di seluruh modul terkait.
+              </p>
+            </div>
+            <Switch
+              checked={data.allowExcelImportExport}
+              onCheckedChange={(val) => onChange("allowExcelImportExport", val)}
+            />
           </div>
         </CardContent>
       </Card>

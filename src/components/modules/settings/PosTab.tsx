@@ -1,4 +1,4 @@
-import { Users, Coins, ShieldAlert, Lock, Landmark } from "lucide-react"
+import { Users, Coins, ShieldAlert, Lock, Landmark, Zap } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -13,6 +13,43 @@ interface PosTabProps {
 export function PosTab({ data, onChange }: PosTabProps) {
   return (
     <div className="space-y-6">
+      {/* Tampilan & Efisiensi Transaksi Kasir */}
+      <Card className="border-border bg-card">
+        <CardHeader className="pb-4">
+          <CardTitle className="text-base font-semibold flex items-center gap-2">
+            <Zap className="size-4 text-emerald-600" />
+            Tampilan & Kecepatan Layanan Kasir
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between py-2 border-b border-border/50">
+            <div className="space-y-0.5 pr-4">
+              <label className="text-sm font-medium text-foreground">Tombol Pembayaran Cepat (Fast Payment)</label>
+              <p className="text-xs text-muted-foreground">
+                Menampilkan tombol pintasan pecahan uang pas di layar kasir untuk memproses transaksi sekali klik tanpa membuka dialog pembayaran.
+              </p>
+            </div>
+            <Switch
+              checked={data.fastPaymentButtons}
+              onCheckedChange={(val) => onChange("fastPaymentButtons", val)}
+            />
+          </div>
+
+          <div className="flex items-center justify-between py-2">
+            <div className="space-y-0.5 pr-4">
+              <label className="text-sm font-medium text-foreground">Sertakan Gambar Produk di Layar Kasir</label>
+              <p className="text-xs text-muted-foreground">
+                Menampilkan thumbnail gambar obat pada kartu katalog produk di layar kasir. Nonaktifkan jika ingin tampilan berbasis teks yang lebih padat dan ringan.
+              </p>
+            </div>
+            <Switch
+              checked={data.showProductImages}
+              onCheckedChange={(val) => onChange("showProductImages", val)}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Multi-Kasir & Keamanan PIN */}
       <Card className="border-border bg-card">
         <CardHeader className="pb-4">
@@ -156,7 +193,7 @@ export function PosTab({ data, onChange }: PosTabProps) {
         <CardHeader className="pb-4">
           <CardTitle className="text-base font-semibold flex items-center gap-2">
             <Lock className="size-4 text-emerald-600" />
-            Kontrol Harga & Buku Kas
+            Kontrol Harga, Audit Trail & Buku Kas
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -170,6 +207,19 @@ export function PosTab({ data, onChange }: PosTabProps) {
             <Switch
               checked={data.restrictPriceModification}
               onCheckedChange={(val) => onChange("restrictPriceModification", val)}
+            />
+          </div>
+
+          <div className="flex items-center justify-between py-2 border-b border-border/50">
+            <div className="space-y-0.5 pr-4">
+              <label className="text-sm font-medium text-foreground">Kunci Jejak Transaksi Permanen (Audit Trail Ketat)</label>
+              <p className="text-xs text-muted-foreground">
+                Mencegah penghapusan transaksi penjualan kasir yang sudah selesai. Koreksi data wajib melalui nota retur resmi.
+              </p>
+            </div>
+            <Switch
+              checked={data.restrictiveAuditTrail}
+              onCheckedChange={(val) => onChange("restrictiveAuditTrail", val)}
             />
           </div>
 
