@@ -464,7 +464,14 @@ export function PurchasingModule() {
           setViewMode("list")
           setEditingOrder(null)
         }}
-        onSave={(savedPo) => {
+        onSave={async (savedPo) => {
+          if (savedPo.id && !savedPo.id.startsWith("po-")) {
+            await purchasesService.updatePurchaseOrder(savedPo.id, {
+              expectedArrival: savedPo.expectedArrival,
+              totalAmount: savedPo.totalAmount,
+              status: savedPo.status,
+            })
+          }
           setOrders((prev) => {
             const exists = prev.some((o) => o.id === savedPo.id)
             if (exists) return prev.map((o) => (o.id === savedPo.id ? savedPo : o))

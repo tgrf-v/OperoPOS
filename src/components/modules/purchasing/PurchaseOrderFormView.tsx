@@ -12,6 +12,7 @@ import {
   Star,
   Check,
   ShoppingCart,
+  Lock,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -90,6 +91,11 @@ export function PurchaseOrderFormView({
   const [status, setStatus] = React.useState<"draft" | "sent" | "po_confirmed" | "done" | "cancelled">(
     order?.status || "draft"
   )
+  const isLocked =
+    status === "po_confirmed" ||
+    status === "done" ||
+    order?.receiptStatus === "received" ||
+    order?.billingStatus === "billed"
   const [activeTab, setActiveTab] = React.useState<"products" | "other">("products")
   const [emailNotice, setEmailNotice] = React.useState(false)
 
@@ -347,8 +353,11 @@ export function PurchaseOrderFormView({
             {/* Stage 1: RFQ / PPW */}
             <button
               type="button"
-              onClick={() => setStatus("draft")}
-              className={`relative h-8 px-4 text-xs font-semibold flex items-center justify-center cursor-pointer transition-all ${
+              disabled={isLocked}
+              onClick={() => !isLocked && setStatus("draft")}
+              className={`relative h-8 px-4 text-xs font-semibold flex items-center justify-center transition-all ${
+                isLocked ? "cursor-default" : "cursor-pointer"
+              } ${
                 status === "draft"
                   ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 z-30 shadow-xs"
                   : "bg-muted text-muted-foreground hover:bg-muted/80 z-10"
@@ -363,8 +372,11 @@ export function PurchaseOrderFormView({
             {/* Stage 2: Sent */}
             <button
               type="button"
-              onClick={() => setStatus("sent")}
-              className={`relative -ml-2.5 h-8 pl-5 pr-4 text-xs font-semibold flex items-center justify-center cursor-pointer transition-all ${
+              disabled={isLocked}
+              onClick={() => !isLocked && setStatus("sent")}
+              className={`relative -ml-2.5 h-8 pl-5 pr-4 text-xs font-semibold flex items-center justify-center transition-all ${
+                isLocked ? "cursor-default" : "cursor-pointer"
+              } ${
                 status === "sent"
                   ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 z-30 shadow-xs"
                   : "bg-muted text-muted-foreground hover:bg-muted/80 z-20"
@@ -379,8 +391,11 @@ export function PurchaseOrderFormView({
             {/* Stage 3: Confirmed PO */}
             <button
               type="button"
+              disabled={isLocked}
               onClick={() => setStatus("po_confirmed")}
-              className={`relative -ml-2.5 h-8 pl-5 pr-4 text-xs font-semibold flex items-center justify-center cursor-pointer transition-all ${
+              className={`relative -ml-2.5 h-8 pl-5 pr-4 text-xs font-semibold flex items-center justify-center transition-all ${
+                isLocked ? "cursor-default" : "cursor-pointer"
+              } ${
                 status === "po_confirmed" || status === "done"
                   ? "bg-emerald-600 text-white z-30 font-bold shadow-xs"
                   : "bg-muted text-muted-foreground hover:bg-muted/80 z-10"
@@ -411,7 +426,7 @@ export function PurchaseOrderFormView({
             )}
 
             {/* Tombol Konfirmasi PO (Jika masih draf) */}
-            {status !== "po_confirmed" && status !== "done" && (
+            {!isLocked && (
               <Button
                 type="button"
                 size="sm"
@@ -424,16 +439,18 @@ export function PurchaseOrderFormView({
             )}
 
             {/* Tombol Kirim Email */}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleSendEmail}
-              className="h-8 text-xs font-medium cursor-pointer"
-            >
-              <Send className="size-3.5 mr-1.5" />
-              <span>Kirim Melalui Email</span>
-            </Button>
+            {!isLocked && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleSendEmail}
+                className="h-8 text-xs font-medium cursor-pointer"
+              >
+                <Send className="size-3.5 mr-1.5" />
+                <span>Kirim Melalui Email</span>
+              </Button>
+            )}
 
             {/* Tombol Cetak Dokumen */}
             <Button
@@ -448,7 +465,7 @@ export function PurchaseOrderFormView({
             </Button>
 
             {/* Tombol Batal */}
-            {status !== "cancelled" && (
+            {!isLocked && status !== "cancelled" && (
               <Button
                 type="button"
                 variant="ghost"
@@ -462,17 +479,26 @@ export function PurchaseOrderFormView({
             )}
           </div>
 
-          {/* Tombol Simpan Perubahan */}
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleSaveDocument}
-              className="h-8 px-4 text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 cursor-pointer shadow-xs"
-            >
-              <span>Simpan Dokumen</span>
-            </Button>
-          </div>
+          {/* Tombol Simpan Perubahan (Hanya jika belum locked / masih draft) */}
+          {!isLocked ? (
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                onClick={handleSaveDocument}
+                className="h-8 px-4 text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 cursor-pointer shadow-xs"
+              >
+                <span>Simpan Dokumen</span>
+              </Button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <span className="px-2.5 py-1 rounded bg-muted border border-border text-[11px] font-mono font-medium text-foreground flex items-center gap-1.5">
+                <Lock className="size-3 text-muted-foreground" />
+                <span>Dokumen Terkunci (Locked)</span>
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Notifikasi feedback email */}
@@ -562,27 +588,39 @@ export function PurchaseOrderFormView({
                 <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1">
                   Pemasok (PBF / Distributor)
                 </label>
-                <FormSelect
-                  value={vendorId}
-                  onValueChange={setVendorId}
-                  options={vendors.map((v) => ({
-                    value: v.id,
-                    label: v.name,
-                  }))}
-                  placeholder="Pilih Pemasok Obat..."
-                />
+                {isLocked ? (
+                  <p className="font-sans font-semibold text-xs text-foreground py-1">
+                    {currentVendor?.name || "Pemasok PBF"}
+                  </p>
+                ) : (
+                  <FormSelect
+                    value={vendorId}
+                    onValueChange={setVendorId}
+                    options={vendors.map((v) => ({
+                      value: v.id,
+                      label: v.name,
+                    }))}
+                    placeholder="Pilih Pemasok Obat..."
+                  />
+                )}
               </div>
 
               <div>
                 <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1">
                   Referensi Pemasok
                 </label>
-                <Input
-                  value={vendorRef}
-                  onChange={(e) => setVendorRef(e.target.value)}
-                  placeholder="Misal: REF-PV-2026-99"
-                  className="h-8 text-xs font-mono"
-                />
+                {isLocked ? (
+                  <p className="font-mono text-xs text-foreground py-1">
+                    {vendorRef || "-"}
+                  </p>
+                ) : (
+                  <Input
+                    value={vendorRef}
+                    onChange={(e) => setVendorRef(e.target.value)}
+                    placeholder="Misal: REF-PV-2026-99"
+                    className="h-8 text-xs font-mono"
+                  />
+                )}
               </div>
 
               <div>
@@ -601,22 +639,34 @@ export function PurchaseOrderFormView({
                 <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1">
                   Tanggal Konfirmasi Order
                 </label>
-                <DatePicker
-                  value={orderDate}
-                  onChange={setOrderDate}
-                  className="h-8 text-xs"
-                />
+                {isLocked ? (
+                  <p className="font-mono text-xs text-foreground py-1">
+                    {orderDate}
+                  </p>
+                ) : (
+                  <DatePicker
+                    value={orderDate}
+                    onChange={setOrderDate}
+                    className="h-8 text-xs"
+                  />
+                )}
               </div>
 
               <div>
                 <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1">
                   Kedatangan Diharapkan
                 </label>
-                <DatePicker
-                  value={expectedArrival}
-                  onChange={setExpectedArrival}
-                  className="h-8 text-xs"
-                />
+                {isLocked ? (
+                  <p className="font-mono text-xs text-foreground py-1">
+                    {expectedArrival}
+                  </p>
+                ) : (
+                  <DatePicker
+                    value={expectedArrival}
+                    onChange={setExpectedArrival}
+                    className="h-8 text-xs"
+                  />
+                )}
               </div>
 
               <div>
@@ -678,28 +728,40 @@ export function PurchaseOrderFormView({
                     <tbody className="divide-y divide-border/50 font-mono">
                       {lines.map((line, idx) => (
                         <tr key={line.id} className="hover:bg-muted/20 transition-colors">
-                          {/* Nama Produk Dropdown */}
+                          {/* Nama Produk */}
                           <td className="p-2 font-sans">
-                            <FormSelect
-                              value={line.productId}
-                              onValueChange={(val) => handleUpdateLine(idx, "productId", val)}
-                              options={products.map((p) => ({
-                                value: p.id,
-                                label: p.name,
-                              }))}
-                              className="h-7 text-xs"
-                            />
+                            {isLocked ? (
+                              <span className="font-medium text-foreground text-xs block truncate max-w-[220px]">
+                                {line.productName}
+                              </span>
+                            ) : (
+                              <FormSelect
+                                value={line.productId}
+                                onValueChange={(val) => handleUpdateLine(idx, "productId", val)}
+                                options={products.map((p) => ({
+                                  value: p.id,
+                                  label: p.name,
+                                }))}
+                                className="h-7 text-xs"
+                              />
+                            )}
                           </td>
 
                           {/* Kuantitas */}
                           <td className="p-2 text-right">
-                            <Input
-                              type="number"
-                              min="1"
-                              value={line.quantity}
-                              onChange={(e) => handleUpdateLine(idx, "quantity", e.target.value)}
-                              className="h-7 text-xs text-right font-mono p-1"
-                            />
+                            {isLocked ? (
+                              <span className="font-mono text-xs text-foreground block">
+                                {line.quantity}
+                              </span>
+                            ) : (
+                              <Input
+                                type="number"
+                                min="1"
+                                value={line.quantity}
+                                onChange={(e) => handleUpdateLine(idx, "quantity", e.target.value)}
+                                className="h-7 text-xs text-right font-mono p-1"
+                              />
+                            )}
                           </td>
 
                           {/* Diterima */}
@@ -732,23 +794,35 @@ export function PurchaseOrderFormView({
 
                           {/* Satuan UoM */}
                           <td className="p-2 font-sans min-w-[105px]">
-                            <FormSelect
-                              value={line.uom}
-                              onValueChange={(val) => handleUpdateLine(idx, "uom", val)}
-                              options={UOM_OPTIONS}
-                              className="h-7 text-xs w-full"
-                            />
+                            {isLocked ? (
+                              <span className="text-muted-foreground text-xs block">
+                                {line.uom}
+                              </span>
+                            ) : (
+                              <FormSelect
+                                value={line.uom}
+                                onValueChange={(val) => handleUpdateLine(idx, "uom", val)}
+                                options={UOM_OPTIONS}
+                                className="h-7 text-xs w-full"
+                              />
+                            )}
                           </td>
 
                           {/* Harga Satuan Beli */}
                           <td className="p-2 text-right min-w-[120px]">
-                            <Input
-                              type="number"
-                              min="0"
-                              value={line.unitPrice}
-                              onChange={(e) => handleUpdateLine(idx, "unitPrice", e.target.value)}
-                              className="h-7 text-xs text-right font-mono px-2 w-full"
-                            />
+                            {isLocked ? (
+                              <span className="font-mono text-xs text-foreground block">
+                                Rp {line.unitPrice.toLocaleString("id-ID")}
+                              </span>
+                            ) : (
+                              <Input
+                                type="number"
+                                min="0"
+                                value={line.unitPrice}
+                                onChange={(e) => handleUpdateLine(idx, "unitPrice", e.target.value)}
+                                className="h-7 text-xs text-right font-mono px-2 w-full"
+                              />
+                            )}
                           </td>
 
                           {/* Pajak Pill Badge */}
@@ -765,15 +839,17 @@ export function PurchaseOrderFormView({
 
                           {/* Hapus Baris */}
                           <td className="p-2 text-center">
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveLine(idx)}
-                              disabled={lines.length <= 1}
-                              className="text-muted-foreground hover:text-destructive disabled:opacity-30 cursor-pointer transition-colors p-1"
-                              title="Hapus baris obat"
-                            >
-                              <Trash2 className="size-3.5" />
-                            </button>
+                            {!isLocked && (
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveLine(idx)}
+                                disabled={lines.length <= 1}
+                                className="text-muted-foreground hover:text-destructive disabled:opacity-30 cursor-pointer transition-colors p-1"
+                                title="Hapus baris obat"
+                              >
+                                <Trash2 className="size-3.5" />
+                              </button>
+                            )}
                           </td>
                         </tr>
                       ))}
@@ -781,30 +857,32 @@ export function PurchaseOrderFormView({
                   </table>
                 </div>
 
-                {/* Tombol Aksi Bawah Tabel Odoo */}
-                <div className="flex items-center gap-2 pt-1 text-xs">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleAddLine}
-                    className="h-7 text-xs font-semibold cursor-pointer border-dashed border-border hover:bg-muted"
-                  >
-                    <Plus className="size-3 mr-1 text-emerald-600" />
-                    <span>Tambahkan baris</span>
-                  </Button>
+                {/* Tombol Aksi Bawah Tabel Odoo (Hanya jika belum locked) */}
+                {!isLocked && (
+                  <div className="flex items-center gap-2 pt-1 text-xs">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleAddLine}
+                      className="h-7 text-xs font-semibold cursor-pointer border-dashed border-border hover:bg-muted"
+                    >
+                      <Plus className="size-3 mr-1 text-emerald-600" />
+                      <span>Tambahkan baris</span>
+                    </Button>
 
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleAddLine}
-                    className="h-7 text-xs font-semibold cursor-pointer text-muted-foreground hover:text-foreground"
-                  >
-                    <ShoppingCart className="size-3 mr-1" />
-                    <span>Katalog Produk</span>
-                  </Button>
-                </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleAddLine}
+                      className="h-7 text-xs font-semibold cursor-pointer text-muted-foreground hover:text-foreground"
+                    >
+                      <ShoppingCart className="size-3 mr-1" />
+                      <span>Katalog Produk</span>
+                    </Button>
+                  </div>
+                )}
 
                 {/* Kalkulasi Total (Untaxed, PPN, Grand Total) */}
                 <div className="flex justify-end pt-4 border-t border-border/70">

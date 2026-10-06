@@ -141,4 +141,35 @@ export const purchasesService = {
     memoryCache.invalidate("purchase_orders")
     return true
   },
+
+  // Perbarui dokumen PO di Supabase
+  async updatePurchaseOrder(
+    id: string | number,
+    updates: {
+      expectedArrival?: string
+      totalAmount?: number
+      status?: string
+    }
+  ): Promise<boolean> {
+    const numId = Number(id)
+    if (isNaN(numId)) return false
+
+    const payload: Record<string, any> = {}
+    if (updates.expectedArrival !== undefined) payload.perkiraan_tiba = updates.expectedArrival
+    if (updates.totalAmount !== undefined) payload.total_nominal = updates.totalAmount
+    if (updates.status !== undefined) payload.status_persetujuan = updates.status
+
+    const { error } = await supabase
+      .from("pesanan_pembelian")
+      .update(payload as any)
+      .eq("id", numId)
+
+    if (error) {
+      console.error("Gagal memperbarui PO di Supabase:", error.message)
+      return false
+    }
+
+    memoryCache.invalidate("purchase_orders")
+    return true
+  },
 }
