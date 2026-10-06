@@ -92,3 +92,12 @@ Setiap AI yang bekerja pada codebase ini **WAJIB** mematuhi aturan berikut tanpa
    - **Dilarang keras melakukan `git push`** ke remote repository dalam kondisi apa pun.
 3. **Penyampaian Respon:**
    - Setelah selesai mengedit kode, berikan penjelasan singkat dan jelas dengan bahasa Indonesia yang santai, lugas, dan mudah dipahami.
+
+---
+
+## 5. Workflow Rules: Membawa Jendela Antigravity ke Depan
+
+Whenever you finish generating code, fixing bugs, or completing a requested task:
+1. Always execute `powershell -ExecutionPolicy Bypass -File ./focus-antigravity.ps1` in the terminal as the very last step.
+2. Only after executing that script, submit your final completion response.
+
