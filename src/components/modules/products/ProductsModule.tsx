@@ -643,12 +643,9 @@ export function ProductsModule() {
                 <label className="text-xs font-semibold text-foreground">
                   Modal &times; PPN 11% (Rp)
                 </label>
-                <Input
-                  type="number"
-                  value={newBuyPriceWithPpn}
-                  readOnly
-                  className="text-xs h-9 font-mono bg-muted/40 cursor-default"
-                />
+                <p className="text-xs font-mono font-semibold text-foreground py-2">
+                  Rp {newBuyPriceWithPpn.toLocaleString("id-ID")}
+                </p>
                 <p className="text-[10px] text-muted-foreground">
                   Dihitung otomatis: Modal &times; 1,11
                 </p>
@@ -656,7 +653,7 @@ export function ProductsModule() {
             </div>
 
             {/* Margin Non-Resep & Harga Jual Satuan */}
-            <div className="p-3 rounded-lg border border-border bg-slate-50 dark:bg-muted/20 space-y-2.5">
+            <div className="p-3 rounded-lg border border-border bg-card space-y-2.5">
               <div className="text-xs font-semibold text-foreground flex items-center justify-between">
                 <span>Penjualan Tanpa Resep (Obat Bebas / OTC)</span>
                 <span className="text-[10px] text-muted-foreground">Standar apotek &gt; 25%</span>
@@ -689,10 +686,10 @@ export function ProductsModule() {
             </div>
 
             {/* Margin Resep & Harga Resep */}
-            <div className="p-3 rounded-lg border border-emerald-600/30 bg-emerald-50/30 dark:bg-emerald-950/20 space-y-2.5">
-              <div className="text-xs font-semibold text-emerald-900 dark:text-emerald-200 flex items-center justify-between">
+            <div className="p-3 rounded-lg border border-border bg-card space-y-2.5">
+              <div className="text-xs font-semibold text-foreground flex items-center justify-between">
                 <span>Penjualan Dengan Resep Dokter</span>
-                <span className="text-[10px] text-emerald-700 dark:text-emerald-400">Standar apotek 25%</span>
+                <span className="text-[10px] text-muted-foreground">Standar apotek 25%</span>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
@@ -715,7 +712,7 @@ export function ProductsModule() {
                     type="number"
                     value={newPrescriptionPrice}
                     onChange={(e) => handlePrescriptionPriceChange(Number(e.target.value))}
-                    className="text-xs h-8 font-mono font-semibold text-emerald-700 dark:text-emerald-300"
+                    className="text-xs h-8 font-mono font-semibold"
                   />
                 </div>
               </div>
