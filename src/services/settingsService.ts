@@ -81,17 +81,17 @@ export interface PharmacySettings {
 
 export const defaultSettings: PharmacySettings = {
   company: {
-    name: "Apotek Opero Sehat",
-    legalName: "PT Opero Medika Nusantara",
-    licenseNumberSIA: "SIA.503/442.1/045/DPMPTSP/2024",
-    pharmacistSIPA: "SIPA.19940812/STRA-ITB/2021/2144",
-    pharmacistName: "Administrator",
-    address: "Jl. Pemuda No. 88, RT 02 / RW 05, Rawamangun",
-    city: "Jakarta Timur",
-    postalCode: "13220",
-    phone: "0812-3456-7890",
-    email: "operopos.apotek@gmail.com",
-    npwp: "84.219.458.2-005.000",
+    name: "",
+    legalName: "",
+    licenseNumberSIA: "",
+    pharmacistSIPA: "",
+    pharmacistName: "",
+    address: "",
+    city: "",
+    postalCode: "",
+    phone: "",
+    email: "",
+    npwp: "",
     allowExcelImportExport: true,
   },
   pos: {
@@ -106,8 +106,8 @@ export const defaultSettings: PharmacySettings = {
     fastPaymentButtons: true,
     showProductImages: false,
     restrictiveAuditTrail: true,
-    cashJournalAccount: "Kas Laci Utama (IDR)",
-    bankJournalAccount: "Bank BCA Operasional (EDC)",
+    cashJournalAccount: "",
+    bankJournalAccount: "",
   },
   receipt: {
     headerLine: "APOTEK OPERO SEHAT",
@@ -127,12 +127,7 @@ export const defaultSettings: PharmacySettings = {
     printBatchOnDeliverySlip: true,
     dateFormat: "DD/MM/YYYY",
     enableMultiUom: true,
-    storageLocations: [
-      { id: "loc-1", name: "Etalase Depan", zone: "OTC & Vitamin Bebas", temperature: "Suhu Ruang (<25°C)" },
-      { id: "loc-2", name: "Rak Obat Keras A-Z", zone: "Resep Farmasi", temperature: "Suhu Ruang (<25°C)" },
-      { id: "loc-3", name: "Kulkas Chiller Medis", zone: "Vaksin & Insulin", temperature: "Dingin (2°C - 8°C)" },
-      { id: "loc-4", name: "Lemari Narkotika & Psikotropika", zone: "Kunci Ganda Khusus", temperature: "Suhu Ruang Terkendali" },
-    ],
+    storageLocations: [],
   },
   purchasing: {
     threeWayMatching: true,
@@ -148,7 +143,7 @@ export const defaultSettings: PharmacySettings = {
   },
 }
 
-const STORAGE_KEY = "operopos_pharmacy_settings_v1"
+const STORAGE_KEY = "operopos_pharmacy_settings_v2"
 
 type Listener = (settings: PharmacySettings) => void
 const listeners = new Set<Listener>()
