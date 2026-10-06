@@ -28,7 +28,7 @@ export function CompanyTab({ data, onChange }: CompanyTabProps) {
                 value={data.name}
                 onChange={(e) => onChange("name", e.target.value)}
                 placeholder="Contoh: Apotek Opero Sehat"
-                className="bg-background text-sm"
+                className="bg-white dark:bg-card text-sm"
               />
             </div>
 
@@ -38,7 +38,7 @@ export function CompanyTab({ data, onChange }: CompanyTabProps) {
                 value={data.legalName}
                 onChange={(e) => onChange("legalName", e.target.value)}
                 placeholder="Contoh: PT Opero Medika Nusantara"
-                className="bg-background text-sm"
+                className="bg-white dark:bg-card text-sm"
               />
             </div>
           </div>
@@ -52,7 +52,7 @@ export function CompanyTab({ data, onChange }: CompanyTabProps) {
                   value={data.licenseNumberSIA}
                   onChange={(e) => onChange("licenseNumberSIA", e.target.value)}
                   placeholder="SIA.503/442.1/..."
-                  className="pl-9 bg-background text-sm font-mono"
+                  className="pl-9 bg-white dark:bg-card text-sm font-mono"
                 />
               </div>
             </div>
@@ -63,7 +63,7 @@ export function CompanyTab({ data, onChange }: CompanyTabProps) {
                 value={data.npwp}
                 onChange={(e) => onChange("npwp", e.target.value)}
                 placeholder="84.219.458.2-005.000"
-                className="bg-background text-sm font-mono"
+                className="bg-white dark:bg-card text-sm font-mono"
               />
             </div>
           </div>
@@ -86,7 +86,7 @@ export function CompanyTab({ data, onChange }: CompanyTabProps) {
                 value={data.pharmacistName}
                 onChange={(e) => onChange("pharmacistName", e.target.value)}
                 placeholder="apt. Nama Apoteker, S.Farm"
-                className="bg-background text-sm"
+                className="bg-white dark:bg-card text-sm"
               />
             </div>
 
@@ -98,7 +98,7 @@ export function CompanyTab({ data, onChange }: CompanyTabProps) {
                   value={data.pharmacistSIPA}
                   onChange={(e) => onChange("pharmacistSIPA", e.target.value)}
                   placeholder="SIPA.19940812/STRA-..."
-                  className="pl-9 bg-background text-sm font-mono"
+                  className="pl-9 bg-white dark:bg-card text-sm font-mono"
                 />
               </div>
             </div>
@@ -122,7 +122,7 @@ export function CompanyTab({ data, onChange }: CompanyTabProps) {
               onChange={(e) => onChange("address", e.target.value)}
               placeholder="Jalan, RT/RW, Kelurahan, Kecamatan"
               rows={2}
-              className="bg-background text-sm resize-none"
+              className="bg-white dark:bg-card text-sm resize-none"
             />
           </div>
 
@@ -133,7 +133,7 @@ export function CompanyTab({ data, onChange }: CompanyTabProps) {
                 value={data.city}
                 onChange={(e) => onChange("city", e.target.value)}
                 placeholder="Jakarta Timur"
-                className="bg-background text-sm"
+                className="bg-white dark:bg-card text-sm"
               />
             </div>
 
@@ -143,7 +143,7 @@ export function CompanyTab({ data, onChange }: CompanyTabProps) {
                 value={data.postalCode}
                 onChange={(e) => onChange("postalCode", e.target.value)}
                 placeholder="13220"
-                className="bg-background text-sm font-mono"
+                className="bg-white dark:bg-card text-sm font-mono"
               />
             </div>
           </div>
@@ -157,7 +157,7 @@ export function CompanyTab({ data, onChange }: CompanyTabProps) {
                   value={data.phone}
                   onChange={(e) => onChange("phone", e.target.value)}
                   placeholder="0812-3456-7890"
-                  className="pl-9 bg-background text-sm"
+                  className="pl-9 bg-white dark:bg-card text-sm"
                 />
               </div>
             </div>
@@ -170,7 +170,7 @@ export function CompanyTab({ data, onChange }: CompanyTabProps) {
                   value={data.email}
                   onChange={(e) => onChange("email", e.target.value)}
                   placeholder="apotek@email.com"
-                  className="pl-9 bg-background text-sm"
+                  className="pl-9 bg-white dark:bg-card text-sm"
                 />
               </div>
             </div>

@@ -3,13 +3,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { FormSelect } from "@/components/common"
 import type { PharmacySettings } from "@/services"
 
 interface ReceiptTabProps {
@@ -36,20 +30,16 @@ export function ReceiptTab({ data, companyName, onChange }: ReceiptTabProps) {
           <CardContent className="space-y-4">
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-foreground">Ukuran Lebar Kertas Printer</label>
-              <Select
+              <FormSelect
                 value={data.paperSize}
-                onValueChange={(val) => {
-                  if (val) onChange("paperSize", val as "58mm" | "80mm")
-                }}
-              >
-                <SelectTrigger className="bg-background">
-                  <SelectValue placeholder="Pilih ukuran kertas" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="80mm">80mm (Standar Kasir Desktop POS)</SelectItem>
-                  <SelectItem value="58mm">58mm (Printer Portabel / Mini Thermal)</SelectItem>
-                </SelectContent>
-              </Select>
+                onValueChange={(val) => onChange("paperSize", val as "58mm" | "80mm")}
+                options={[
+                  { value: "80mm", label: "80mm (Standar Kasir POS)" },
+                  { value: "58mm", label: "58mm (Printer Mini / Portabel)" },
+                ]}
+                placeholder="Pilih ukuran kertas"
+                className="bg-white dark:bg-card"
+              />
             </div>
 
             <div className="flex items-center justify-between py-2 border-t border-border/50">
@@ -81,7 +71,7 @@ export function ReceiptTab({ data, companyName, onChange }: ReceiptTabProps) {
                 value={data.headerLine}
                 onChange={(e) => onChange("headerLine", e.target.value)}
                 placeholder="APOTEK OPERO SEHAT"
-                className="bg-background text-sm font-semibold uppercase"
+                className="bg-white dark:bg-card text-sm font-semibold uppercase"
               />
             </div>
 
@@ -94,7 +84,7 @@ export function ReceiptTab({ data, companyName, onChange }: ReceiptTabProps) {
                 onChange={(e) => onChange("headerText", e.target.value)}
                 placeholder="Jl. Pemuda No. 88, Rawamangun&#10;SIA: 503/...&#10;SIPA: apt. ..."
                 rows={4}
-                className="bg-background text-sm font-mono resize-none leading-relaxed"
+                className="bg-white dark:bg-card text-sm font-mono resize-none leading-relaxed"
               />
             </div>
 
@@ -107,7 +97,7 @@ export function ReceiptTab({ data, companyName, onChange }: ReceiptTabProps) {
                 onChange={(e) => onChange("footerText", e.target.value)}
                 placeholder="Obat yang dibeli tidak dapat ditukar/dikembalikan...&#10;Terima kasih, semoga lekas sembuh!"
                 rows={3}
-                className="bg-background text-sm font-mono resize-none leading-relaxed"
+                className="bg-white dark:bg-card text-sm font-mono resize-none leading-relaxed"
               />
             </div>
           </CardContent>
@@ -123,7 +113,7 @@ export function ReceiptTab({ data, companyName, onChange }: ReceiptTabProps) {
               Pratinjau Kertas Struk Thermal ({data.paperSize})
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-4 flex justify-center bg-slate-100/80 dark:bg-muted/20">
+          <CardContent className="p-4 flex justify-center bg-white dark:bg-card border-t border-border/60">
             <div
               className={`w-full max-w-[340px] bg-white text-slate-900 shadow-sm border border-slate-300 p-4 font-mono text-xs rounded-sm space-y-3 leading-tight ${
                 data.paperSize === "58mm" ? "max-w-[260px] text-[11px]" : ""

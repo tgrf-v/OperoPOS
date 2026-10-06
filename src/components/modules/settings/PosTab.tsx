@@ -2,13 +2,7 @@ import { Users, Coins, ShieldAlert, Lock, Landmark } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { FormSelect } from "@/components/common"
 import type { PharmacySettings } from "@/services"
 
 interface PosTabProps {
@@ -82,40 +76,34 @@ export function PosTab({ data, onChange }: PosTabProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-foreground">Pecahan Pembulatan Terkecil</label>
-                <Select
+                <FormSelect
                   value={String(data.cashRoundingUnit)}
-                  onValueChange={(val) => {
-                    if (val) onChange("cashRoundingUnit", Number(val))
-                  }}
-                >
-                  <SelectTrigger className="bg-background">
-                    <SelectValue placeholder="Pilih pecahan" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="100">Rp 100 (Kelipatan Ratusan)</SelectItem>
-                    <SelectItem value="500">Rp 500 (Kelipatan Lima Ratus)</SelectItem>
-                    <SelectItem value="1000">Rp 1.000 (Kelipatan Ribuan)</SelectItem>
-                  </SelectContent>
-                </Select>
+                  onValueChange={(val) => onChange("cashRoundingUnit", Number(val))}
+                  options={[
+                    { value: "100", label: "Rp 100" },
+                    { value: "500", label: "Rp 500" },
+                    { value: "1000", label: "Rp 1.000" },
+                  ]}
+                  placeholder="Pilih pecahan"
+                  className="bg-white dark:bg-card"
+                />
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-foreground">Metode Pembulatan</label>
-                <Select
+                <FormSelect
                   value={data.cashRoundingMethod}
-                  onValueChange={(val) => {
-                    if (val) onChange("cashRoundingMethod", val as "up" | "down" | "half_up")
-                  }}
-                >
-                  <SelectTrigger className="bg-background">
-                    <SelectValue placeholder="Pilih metode" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="half_up">Pecahan Terdekat (Half-Up)</SelectItem>
-                    <SelectItem value="down">Selalu ke Bawah (Floor)</SelectItem>
-                    <SelectItem value="up">Selalu ke Atas (Ceil)</SelectItem>
-                  </SelectContent>
-                </Select>
+                  onValueChange={(val) =>
+                    onChange("cashRoundingMethod", val as "up" | "down" | "half_up")
+                  }
+                  options={[
+                    { value: "half_up", label: "Pecahan Terdekat" },
+                    { value: "down", label: "Selalu ke Bawah" },
+                    { value: "up", label: "Selalu ke Atas" },
+                  ]}
+                  placeholder="Pilih metode"
+                  className="bg-white dark:bg-card"
+                />
               </div>
             </div>
           )}
@@ -139,27 +127,25 @@ export function PosTab({ data, onChange }: PosTabProps) {
                 value={data.cashClosingMaxDifference}
                 onChange={(e) => onChange("cashClosingMaxDifference", Number(e.target.value) || 0)}
                 placeholder="10000"
-                className="bg-background text-sm font-mono"
+                className="bg-white dark:bg-card text-sm font-mono"
               />
             </div>
 
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-foreground">Tindakan Jika Selisih Melebihi Toleransi</label>
-              <Select
+              <FormSelect
                 value={data.cashClosingAction}
-                onValueChange={(val) => {
-                  if (val) onChange("cashClosingAction", val as "manager_pin" | "warning_only" | "block_close")
-                }}
-              >
-                <SelectTrigger className="bg-background">
-                  <SelectValue placeholder="Pilih tindakan" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="manager_pin">Opsi A: Wajib Otorisasi PIN Apoteker (Disarankan)</SelectItem>
-                  <SelectItem value="warning_only">Opsi B: Catat Selisih & Lanjutkan Otomatis</SelectItem>
-                  <SelectItem value="block_close">Opsi C: Kunci Total Sesi Kasir</SelectItem>
-                </SelectContent>
-              </Select>
+                onValueChange={(val) =>
+                  onChange("cashClosingAction", val as "manager_pin" | "warning_only" | "block_close")
+                }
+                options={[
+                  { value: "manager_pin", label: "Wajib PIN Apoteker" },
+                  { value: "warning_only", label: "Catat Selisih & Lanjutkan" },
+                  { value: "block_close", label: "Kunci Sesi Kasir" },
+                ]}
+                placeholder="Pilih tindakan"
+                className="bg-white dark:bg-card"
+              />
             </div>
           </div>
         </CardContent>
@@ -196,7 +182,7 @@ export function PosTab({ data, onChange }: PosTabProps) {
                   value={data.cashJournalAccount}
                   onChange={(e) => onChange("cashJournalAccount", e.target.value)}
                   placeholder="Kas Laci Utama (IDR)"
-                  className="pl-9 bg-background text-sm"
+                  className="pl-9 bg-white dark:bg-card text-sm"
                 />
               </div>
             </div>
@@ -209,7 +195,7 @@ export function PosTab({ data, onChange }: PosTabProps) {
                   value={data.bankJournalAccount}
                   onChange={(e) => onChange("bankJournalAccount", e.target.value)}
                   placeholder="Bank BCA Operasional (EDC)"
-                  className="pl-9 bg-background text-sm"
+                  className="pl-9 bg-white dark:bg-card text-sm"
                 />
               </div>
             </div>

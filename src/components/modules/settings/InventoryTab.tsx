@@ -4,13 +4,7 @@ import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { FormSelect } from "@/components/common"
 import type { PharmacySettings, StorageLocation } from "@/services"
 
 interface InventoryTabProps {
@@ -73,38 +67,34 @@ export function InventoryTab({ data, onChange }: InventoryTabProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-foreground">Strategi Pengeluaran Obat di Kasir</label>
-              <Select
+              <FormSelect
                 value={data.lotRemovalStrategy}
-                onValueChange={(val) => {
-                  if (val) onChange("lotRemovalStrategy", val as "fefo" | "fifo")
-                }}
-              >
-                <SelectTrigger className="bg-background">
-                  <SelectValue placeholder="Pilih strategi" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="fefo">FEFO - First Expired First Out (Rekomendasi Farmasi)</SelectItem>
-                  <SelectItem value="fifo">FIFO - First In First Out</SelectItem>
-                </SelectContent>
-              </Select>
+                onValueChange={(val) =>
+                  onChange("lotRemovalStrategy", val as "fefo" | "fifo")
+                }
+                options={[
+                  { value: "fefo", label: "Kedaluwarsa Terdekat (FEFO)" },
+                  { value: "fifo", label: "Masuk Pertama Keluar Pertama (FIFO)" },
+                ]}
+                placeholder="Pilih strategi"
+                className="bg-white dark:bg-card"
+              />
             </div>
 
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-foreground">Format Tanggal Kedaluwarsa di Dokumen</label>
-              <Select
+              <FormSelect
                 value={data.dateFormat}
-                onValueChange={(val) => {
-                  if (val) onChange("dateFormat", val as "DD/MM/YYYY" | "MM/YYYY")
-                }}
-              >
-                <SelectTrigger className="bg-background">
-                  <SelectValue placeholder="Format tanggal" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="DD/MM/YYYY">DD/MM/YYYY (Hari/Bulan/Tahun)</SelectItem>
-                  <SelectItem value="MM/YYYY">MM/YYYY (Bulan/Tahun)</SelectItem>
-                </SelectContent>
-              </Select>
+                onValueChange={(val) =>
+                  onChange("dateFormat", val as "DD/MM/YYYY" | "MM/YYYY")
+                }
+                options={[
+                  { value: "DD/MM/YYYY", label: "Hari/Bulan/Tahun (DD/MM/YYYY)" },
+                  { value: "MM/YYYY", label: "Bulan/Tahun (MM/YYYY)" },
+                ]}
+                placeholder="Format tanggal"
+                className="bg-white dark:bg-card"
+              />
             </div>
           </div>
         </CardContent>
@@ -140,7 +130,7 @@ export function InventoryTab({ data, onChange }: InventoryTabProps) {
                   type="number"
                   value={data.expiryAlertDays}
                   onChange={(e) => onChange("expiryAlertDays", Number(e.target.value) || 0)}
-                  className="bg-background text-sm font-mono w-28"
+                  className="bg-white dark:bg-card text-sm font-mono w-28"
                 />
                 <span className="text-xs text-muted-foreground">hari sebelum expired</span>
               </div>
@@ -153,7 +143,7 @@ export function InventoryTab({ data, onChange }: InventoryTabProps) {
                   type="number"
                   value={data.expiryRemovalDays}
                   onChange={(e) => onChange("expiryRemovalDays", Number(e.target.value) || 0)}
-                  className="bg-background text-sm font-mono w-28"
+                  className="bg-white dark:bg-card text-sm font-mono w-28"
                 />
                 <span className="text-xs text-muted-foreground">hari sebelum expired</span>
               </div>
@@ -221,7 +211,7 @@ export function InventoryTab({ data, onChange }: InventoryTabProps) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="divide-y divide-border/60 border border-border/60 rounded-md overflow-hidden bg-background">
+          <div className="divide-y divide-border/60 border border-border/60 rounded-md overflow-hidden bg-white dark:bg-card">
             {data.storageLocations.map((loc) => (
               <div key={loc.id} className="p-3 flex items-center justify-between">
                 <div>
@@ -248,31 +238,27 @@ export function InventoryTab({ data, onChange }: InventoryTabProps) {
               value={newLocationName}
               onChange={(e) => setNewLocationName(e.target.value)}
               placeholder="Nama Rak / Lemari"
-              className="bg-background text-sm"
+              className="bg-white dark:bg-card text-sm"
             />
             <Input
               value={newLocationZone}
               onChange={(e) => setNewLocationZone(e.target.value)}
               placeholder="Zona / Kategori Obat"
-              className="bg-background text-sm"
+              className="bg-white dark:bg-card text-sm"
             />
             <div className="flex gap-2">
-              <Select
+              <FormSelect
                 value={newLocationTemp}
-                onValueChange={(val) => {
-                  if (val) setNewLocationTemp(val)
-                }}
-              >
-                <SelectTrigger className="bg-background flex-1">
-                  <SelectValue placeholder="Suhu" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Suhu Ruang (<25°C)">Suhu Ruang (&lt;25°C)</SelectItem>
-                  <SelectItem value="Dingin (2°C - 8°C)">Dingin (2°C - 8°C)</SelectItem>
-                  <SelectItem value="Sejuk (8°C - 15°C)">Sejuk (8°C - 15°C)</SelectItem>
-                  <SelectItem value="Suhu Ruang Terkendali">Suhu Ruang Terkendali</SelectItem>
-                </SelectContent>
-              </Select>
+                onValueChange={setNewLocationTemp}
+                options={[
+                  { value: "Suhu Ruang (<25°C)", label: "Suhu Ruang (<25°C)" },
+                  { value: "Dingin (2°C - 8°C)", label: "Dingin (2°C - 8°C)" },
+                  { value: "Sejuk (8°C - 15°C)", label: "Sejuk (8°C - 15°C)" },
+                  { value: "Suhu Ruang Terkendali", label: "Suhu Ruang Terkendali" },
+                ]}
+                placeholder="Suhu"
+                className="bg-white dark:bg-card flex-1"
+              />
               <Button
                 type="button"
                 onClick={handleAddLocation}

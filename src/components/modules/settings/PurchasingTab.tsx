@@ -2,13 +2,7 @@ import { Lock, Percent, CheckSquare } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { FormSelect } from "@/components/common"
 import type { PharmacySettings } from "@/services"
 
 interface PurchasingTabProps {
@@ -46,24 +40,18 @@ export function PurchasingTab({ data, onChange }: PurchasingTabProps) {
 
           <div className="space-y-1.5 pt-2">
             <label className="text-xs font-medium text-foreground">Dasar Pembuatan Tagihan Faktur PBF</label>
-            <Select
+            <FormSelect
               value={data.vendorBillControlPolicy}
-              onValueChange={(val) => {
-                if (val) onChange("vendorBillControlPolicy", val as "received_quantities" | "ordered_quantities")
-              }}
-            >
-              <SelectTrigger className="bg-background">
-                <SelectValue placeholder="Pilih kebijakan kontrol" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="received_quantities">
-                  Berdasarkan Kuantitas Diterima (Received Quantities - 3-Way Match)
-                </SelectItem>
-                <SelectItem value="ordered_quantities">
-                  Berdasarkan Kuantitas Dipesan (Ordered Quantities)
-                </SelectItem>
-              </SelectContent>
-            </Select>
+              onValueChange={(val) =>
+                onChange("vendorBillControlPolicy", val as "received_quantities" | "ordered_quantities")
+              }
+              options={[
+                { value: "received_quantities", label: "Berdasarkan Kuantitas Diterima" },
+                { value: "ordered_quantities", label: "Berdasarkan Kuantitas Dipesan" },
+              ]}
+              placeholder="Pilih kebijakan kontrol"
+              className="bg-white dark:bg-card"
+            />
           </div>
         </CardContent>
       </Card>
@@ -111,7 +99,7 @@ export function PurchasingTab({ data, onChange }: PurchasingTabProps) {
                 value={data.poApprovalLimit}
                 onChange={(e) => onChange("poApprovalLimit", Number(e.target.value) || 0)}
                 placeholder="5000000"
-                className="bg-background text-sm font-mono w-full sm:w-72"
+                className="bg-white dark:bg-card text-sm font-mono w-full sm:w-72"
               />
               <p className="text-[11px] text-muted-foreground">
                 Pesanan di atas nilai ini akan masuk ke status &quot;Menunggu Persetujuan&quot; (To Approve).
@@ -138,7 +126,7 @@ export function PurchasingTab({ data, onChange }: PurchasingTabProps) {
                   type="number"
                   value={data.defaultSalesTaxRate}
                   onChange={(e) => onChange("defaultSalesTaxRate", Number(e.target.value) || 0)}
-                  className="bg-background text-sm font-mono w-28"
+                  className="bg-white dark:bg-card text-sm font-mono w-28"
                 />
                 <span className="text-xs text-muted-foreground">% (Standar Indonesia PPN 11%)</span>
               </div>
@@ -151,7 +139,7 @@ export function PurchasingTab({ data, onChange }: PurchasingTabProps) {
                   type="number"
                   value={data.defaultPurchaseTaxRate}
                   onChange={(e) => onChange("defaultPurchaseTaxRate", Number(e.target.value) || 0)}
-                  className="bg-background text-sm font-mono w-28"
+                  className="bg-white dark:bg-card text-sm font-mono w-28"
                 />
                 <span className="text-xs text-muted-foreground">% (PPN Masukan 11%)</span>
               </div>
