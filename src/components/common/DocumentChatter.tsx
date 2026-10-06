@@ -9,6 +9,7 @@ import {
   ArrowRight,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { DatePicker } from "./DatePicker"
 
 export interface ChatterLogItem {
   id: string
@@ -150,7 +151,7 @@ export function DocumentChatter({
             onChange={(e) => setNoteText(e.target.value)}
             placeholder="Tulis catatan internal atau memo apotek untuk dokumen ini..."
             rows={2}
-            className="w-full text-xs rounded-md border border-border bg-background p-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-emerald-600 resize-none font-sans"
+            className="w-full text-xs rounded-md border border-border bg-card p-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-emerald-600 resize-none font-sans"
           />
           <div className="flex items-center justify-end gap-2">
             <Button
@@ -184,14 +185,13 @@ export function DocumentChatter({
             value={activityText}
             onChange={(e) => setActivityText(e.target.value)}
             placeholder="Rencana aktivitas (misal: Follow up faktur ke PBF)..."
-            className="w-full text-xs rounded-md border border-border bg-background p-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-emerald-600 font-sans"
+            className="w-full text-xs rounded-md border border-border bg-card p-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-emerald-600 font-sans"
           />
           <div className="flex items-center justify-between gap-2">
-            <input
-              type="date"
+            <DatePicker
               value={activityDate}
-              onChange={(e) => setActivityDate(e.target.value)}
-              className="text-xs rounded border border-border bg-background px-2 py-1 text-foreground font-mono"
+              onChange={setActivityDate}
+              className="h-7 text-xs w-36"
             />
             <div className="flex items-center gap-2">
               <Button

@@ -98,8 +98,8 @@ export function CreatableTaxSelect({
       <PopoverTrigger
         disabled={disabled}
         className={cn(
-          "inline-flex items-center justify-between gap-1.5 px-2 py-1 h-8 rounded-md border border-input bg-background text-xs font-mono transition-colors",
-          "hover:bg-muted/30 focus:outline-none focus:ring-1 focus:ring-ring text-left min-w-[90px] w-full cursor-pointer",
+          "inline-flex items-center justify-between gap-1.5 px-2 py-1 h-8 rounded-md border border-input bg-card text-xs font-mono transition-colors",
+          "hover:bg-muted/20 focus:outline-none focus:ring-1 focus:ring-ring text-left min-w-[90px] w-full cursor-pointer",
           disabled && "opacity-50 cursor-not-allowed",
           className
         )}
@@ -117,7 +117,7 @@ export function CreatableTaxSelect({
         align="start"
         side="bottom"
         sideOffset={4}
-        className="w-56 p-2 rounded-lg border border-border bg-background shadow-md z-50 text-xs"
+        className="w-56 p-2 rounded-lg border border-border bg-popover text-popover-foreground shadow-md z-50 text-xs"
       >
         {/* Input untuk mengetik persentase pajak baru */}
         <div className="relative mb-2">

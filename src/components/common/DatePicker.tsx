@@ -143,7 +143,7 @@ export function DatePicker({
             type="button"
             disabled={disabled}
             className={cn(
-              "h-9 px-3 rounded-md border border-border bg-background text-xs font-mono text-foreground flex items-center justify-between gap-2 hover:bg-muted/30 focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50 transition-colors w-full",
+              "h-9 px-3 rounded-md border border-border bg-card text-xs font-mono text-foreground flex items-center justify-between gap-2 hover:bg-muted/20 focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50 transition-colors w-full",
               !parsedValue && "text-muted-foreground font-sans",
               className
             )}

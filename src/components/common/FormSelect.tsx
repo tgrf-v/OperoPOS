@@ -111,7 +111,7 @@ export function FormSelect({
           <div
             {...props}
             className={cn(
-              "group relative flex items-center w-full h-9 rounded-md border border-input bg-background px-2.5 text-xs shadow-xs transition-colors cursor-text",
+              "group relative flex items-center w-full h-9 rounded-md border border-input bg-card px-2.5 text-xs shadow-xs transition-colors cursor-text",
               "focus-within:border-ring focus-within:ring-1 focus-within:ring-ring",
               disabled && "opacity-50 cursor-not-allowed bg-muted/40",
               className

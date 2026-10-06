@@ -29,7 +29,7 @@ export function SearchInput({
         onChange={onChange}
         placeholder={placeholder}
         className={cn(
-          "pl-8 h-9 text-xs bg-background border-border text-foreground",
+          "pl-8 h-9 text-xs bg-card border-border text-foreground",
           hasValue && onClear && "pr-8",
           className
         )}
