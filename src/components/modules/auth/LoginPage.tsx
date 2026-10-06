@@ -37,8 +37,8 @@ export function LoginPage() {
         <div className="bg-white dark:bg-card border border-border shadow-xl rounded-2xl p-6 sm:p-8 space-y-6">
           {/* Logo & Brand Header */}
           <div className="flex flex-col items-center text-center space-y-2">
-            <div className="size-12 shrink-0 flex items-center justify-center rounded-xl bg-slate-900 p-2">
-              <OperoIcon size={36} topColor="#cbd5e1" />
+            <div className="size-12 shrink-0 flex items-center justify-center rounded-xl bg-white dark:bg-card border border-border shadow-xs p-2">
+              <OperoIcon size={36} topColor="#475569" />
             </div>
             <div className="font-bold text-2xl tracking-tight leading-none flex items-center gap-0.5">
               <span className="text-foreground">Opero</span>
@@ -61,12 +61,12 @@ export function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-foreground">
-                Email Kantor atau Kode Karyawan
+                Email
               </label>
               <div className="relative">
                 <Mail className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
-                  type="text"
+                  type="email"
                   placeholder="contoh: nurul.aini@operopos.id"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
@@ -79,13 +79,13 @@ export function LoginPage() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-foreground">
-                Kata Sandi atau PIN Kasir
+                Kata Sandi
               </label>
               <div className="relative">
                 <Lock className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
                   type={showPassword ? "text" : "password"}
-                  placeholder="Masukkan kata sandi atau PIN"
+                  placeholder="Masukkan kata sandi"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="pl-9 pr-9 h-10 text-xs bg-white dark:bg-card"
@@ -95,6 +95,7 @@ export function LoginPage() {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                  title={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
                 >
                   {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
@@ -110,11 +111,6 @@ export function LoginPage() {
               {isLoading ? "Memverifikasi..." : "Masuk Sistem"}
             </Button>
           </form>
-        </div>
-
-        {/* Footer info */}
-        <div className="mt-4 text-center text-xs text-muted-foreground">
-          Sistem POS & Manajemen Operasional Apotek Terpadu
         </div>
       </div>
     </div>

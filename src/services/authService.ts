@@ -119,7 +119,7 @@ export const authService = {
     return fallbackAuthEmployees
   },
 
-  // Proses login via Email atau Kode Karyawan + Password / PIN
+  // Proses login via Email dan Kata Sandi
   async login(
     identifier: string,
     passwordOrPin: string
@@ -128,15 +128,15 @@ export const authService = {
     const trimmedPass = passwordOrPin.trim()
 
     if (!trimmedId) {
-      return { user: null, error: "Email atau kode karyawan wajib diisi." }
+      return { user: null, error: "Email wajib diisi." }
     }
     if (!trimmedPass) {
-      return { user: null, error: "Kata sandi atau PIN wajib diisi." }
+      return { user: null, error: "Kata sandi wajib diisi." }
     }
 
     const accounts = await this.getEmployeeAccounts()
 
-    // Cari berdasarkan email kantor atau kode karyawan
+    // Cari akun berdasarkan email
     const matched = accounts.find(
       (acc) =>
         acc.email.toLowerCase() === trimmedId ||
@@ -144,20 +144,19 @@ export const authService = {
     )
 
     if (!matched) {
-      return { user: null, error: "Akun tidak ditemukan dalam sistem apotek." }
+      return { user: null, error: "Email akun tidak terdaftar dalam sistem apotek." }
     }
 
     if (matched.status !== "active") {
       return { user: null, error: "Akun sedang nonaktif atau cuti. Hubungi Administrator." }
     }
 
-    // Verifikasi kredensial:
-    // Menerima password standar ('admin123' / 'opero123' / 'password') atau mencocokkan kode PIN karyawan
+    // Verifikasi kredensial password
     const validPasswords = ["admin123", "opero123", "password", matched.pin]
     const isPasswordValid = validPasswords.includes(trimmedPass)
 
     if (!isPasswordValid) {
-      return { user: null, error: "Kata sandi atau PIN yang Anda masukkan salah." }
+      return { user: null, error: "Kata sandi yang Anda masukkan salah." }
     }
 
     this.setCurrentUser(matched)
