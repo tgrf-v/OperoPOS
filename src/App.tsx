@@ -25,15 +25,9 @@ import {
   purchasesService,
   invoicingService,
   inventoryService,
+  rolesService,
   type AuthUser,
 } from "@/services"
-
-const roleDefaultLandingPages: Record<AuthUser["role"], PageId> = {
-  admin: "dashboard",
-  pharmacist: "dashboard",
-  cashier: "pos",
-  warehouse: "inventory",
-}
 
 function AppContent() {
   const { user, isAuthenticated, canAccessPage } = useAuth()
@@ -64,7 +58,7 @@ function AppContent() {
   // Auto-redirect jika halaman yang dipilih tidak boleh diakses oleh peranan user
   React.useEffect(() => {
     if (user && !canAccessPage(activePage)) {
-      const fallbackPage = roleDefaultLandingPages[user.role] || "pos"
+      const fallbackPage = rolesService.getRoleDefaultPage(user.role) || "pos"
       setActivePage(fallbackPage)
       window.location.hash = fallbackPage
     }

@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Bell, Settings, LogOut, User as UserIcon } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
+import { rolesService } from "@/services"
 import type { PageId } from "./AppSidebar"
 
 interface AppHeaderProps {
@@ -35,6 +36,14 @@ export function AppHeader({ activePage, onSelectPage }: AppHeaderProps) {
   const current = pageTitles[activePage] || { title: "OperoPOS" }
 
   const getRoleBadge = (role?: string) => {
+    if (!role) return { label: "Staff", bg: "bg-slate-200 text-slate-800" }
+    const customRole = rolesService.getRole(role)
+    if (customRole) {
+      if (customRole.id === "admin") {
+        return { label: "Admin", bg: "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900" }
+      }
+      return { label: customRole.name, bg: "bg-emerald-600 text-white" }
+    }
     switch (role) {
       case "admin":
         return { label: "Admin", bg: "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900" }

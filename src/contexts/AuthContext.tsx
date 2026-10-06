@@ -1,5 +1,5 @@
 import * as React from "react"
-import { authService, type AuthUser } from "@/services"
+import { authService, rolesService, type AuthUser } from "@/services"
 import type { PageId } from "@/components/layout/AppSidebar"
 
 interface AuthContextType {
@@ -11,48 +11,22 @@ interface AuthContextType {
   logout: () => void
   switchCashier: (pin: string) => Promise<{ success: boolean; error?: string }>
   canAccessPage: (pageId: PageId) => boolean
-  hasRole: (...roles: Array<"admin" | "pharmacist" | "cashier" | "warehouse">) => boolean
+  hasRole: (...roles: string[]) => boolean
 }
 
 const AuthContext = React.createContext<AuthContextType | undefined>(undefined)
 
-const roleAllowedPages: Record<AuthUser["role"], PageId[]> = {
-  admin: [
-    "dashboard",
-    "pos",
-    "products",
-    "contacts",
-    "purchasing",
-    "inventory",
-    "invoicing",
-    "employees",
-    "settings",
-    "design-system",
-  ],
-  pharmacist: [
-    "dashboard",
-    "pos",
-    "products",
-    "contacts",
-    "purchasing",
-    "inventory",
-    "invoicing",
-  ],
-  cashier: [
-    "pos",
-    "products",
-  ],
-  warehouse: [
-    "inventory",
-    "purchasing",
-    "products",
-    "contacts",
-  ],
-}
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = React.useState<AuthUser | null>(() => authService.getCurrentUser())
   const [isLoading, setIsLoading] = React.useState(false)
+  const [rolesVersion, setRolesVersion] = React.useState(0)
+
+  // Pantau pembaruan hak akses peran secara real-time
+  React.useEffect(() => {
+    return rolesService.subscribe(() => {
+      setRolesVersion((v) => v + 1)
+    })
+  }, [])
 
   const login = React.useCallback(
     async (identifier: string, passwordOrPin: string) => {
@@ -95,14 +69,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const canAccessPage = React.useCallback(
     (pageId: PageId): boolean => {
       if (!user) return false
-      const allowed = roleAllowedPages[user.role] || []
+      const allowed = rolesService.getRoleAllowedPages(user.role)
       return allowed.includes(pageId)
     },
-    [user]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [user, rolesVersion]
   )
 
   const hasRole = React.useCallback(
-    (...roles: Array<"admin" | "pharmacist" | "cashier" | "warehouse">): boolean => {
+    (...roles: string[]): boolean => {
       if (!user) return false
       return roles.includes(user.role)
     },
