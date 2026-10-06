@@ -22,7 +22,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
-import { FormSelect } from "@/components/common"
+import { FormSelect, DatePicker } from "@/components/common"
 import type { Employee } from "@/data/mockData"
 import type { ExtendedEmployee } from "./types"
 
@@ -454,10 +454,9 @@ export function EmployeeFormPage({
                   <Clock className="size-3.5 text-muted-foreground" />
                   Tanggal Mulai Bekerja
                 </label>
-                <Input
-                  type="date"
+                <DatePicker
                   value={joinDate}
-                  onChange={(e) => setJoinDate(e.target.value)}
+                  onChange={setJoinDate}
                   className="h-9 text-xs"
                 />
               </div>
