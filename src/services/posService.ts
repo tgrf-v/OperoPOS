@@ -172,6 +172,30 @@ export const posService = {
 
     memoryCache.invalidate("pos_registers")
     memoryCache.invalidate("products")
+    memoryCache.invalidate("pos_transactions")
     return true
+  },
+
+  // Ambil data transaksi penjualan kasir (riil dari Supabase)
+  async getTransactions(): Promise<any[]> {
+    const cached = memoryCache.get<any[]>("pos_transactions")
+    if (cached) return cached
+
+    const { data, error } = await supabase
+      .from("transaksi_kasir")
+      .select(`
+        *,
+        baris_transaksi_kasir (*)
+      `)
+      .order("dibuat_pada", { ascending: false })
+
+    if (error) {
+      console.warn("Gagal mengambil data transaksi kasir dari Supabase:", error.message)
+      return []
+    }
+
+    const result = data || []
+    memoryCache.set("pos_transactions", result)
+    return result
   },
 }
