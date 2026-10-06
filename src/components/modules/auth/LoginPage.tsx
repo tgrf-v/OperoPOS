@@ -37,14 +37,12 @@ export function LoginPage() {
         <div className="bg-white dark:bg-card border border-border shadow-xl rounded-2xl p-6 sm:p-8 space-y-6">
           {/* Logo & Brand Header */}
           <div className="flex flex-col items-center text-center space-y-2">
-            <div className="size-12 shrink-0 flex items-center justify-center rounded-xl bg-white dark:bg-card border border-border shadow-xs p-2">
-              <OperoIcon size={36} topColor="#475569" />
-            </div>
+            <OperoIcon size={42} topColor="#334155" />
             <div className="font-bold text-2xl tracking-tight leading-none flex items-center gap-0.5">
               <span className="text-foreground">Opero</span>
               <span className="text-emerald-600 dark:text-emerald-500">POS</span>
             </div>
-            <h1 className="text-base font-semibold text-foreground pt-1">
+            <h1 className="text-base font-semibold text-foreground pt-0.5">
               Masuk ke OperoPOS
             </h1>
           </div>
