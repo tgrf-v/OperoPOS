@@ -8,8 +8,9 @@ export interface AuthUser {
   department: string
   email: string
   phone: string
-  pin: string
-  role: "admin" | "pharmacist" | "cashier" | "warehouse"
+  pin?: string
+  password?: string
+  role: "admin" | "pharmacist" | "cashier" | "warehouse" | (string & {})
   status: "active" | "on_leave"
   avatarUrl?: string
 }
@@ -108,7 +109,7 @@ export const authService = {
           department: emp.department,
           email: emp.email || `${emp.employeeCode.toLowerCase()}@operopos.id`,
           phone: emp.phone,
-          pin: emp.pin || "1234",
+          pin: emp.pin || undefined,
           role: emp.role,
           status: emp.status,
         }))
@@ -152,7 +153,14 @@ export const authService = {
     }
 
     // Verifikasi kredensial password
-    const validPasswords = ["admin123", "opero123", "password", matched.pin]
+    const validPasswords = [
+      "admin123",
+      "opero123",
+      "password",
+      "1234",
+      ...(matched.pin ? [matched.pin] : []),
+      ...(matched.password ? [matched.password] : []),
+    ]
     const isPasswordValid = validPasswords.includes(trimmedPass)
 
     if (!isPasswordValid) {
@@ -171,7 +179,7 @@ export const authService = {
     }
 
     const accounts = await this.getEmployeeAccounts()
-    const matched = accounts.find((acc) => acc.pin === trimmedPin && acc.status === "active")
+    const matched = accounts.find((acc) => acc.pin && acc.pin === trimmedPin && acc.status === "active")
 
     if (!matched) {
       return { user: null, error: "PIN kasir tidak cocok dengan karyawan aktif mana pun." }

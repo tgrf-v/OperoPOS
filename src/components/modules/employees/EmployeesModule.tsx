@@ -57,14 +57,16 @@ export function EmployeesModule() {
   const [newPin, setNewPin] = React.useState("")
 
   const handleUpdatePin = () => {
-    if (!selectedEmployeeForPin || newPin.length !== 4) {
-      alert("PIN harus berupa 4 digit angka!")
+    if (!selectedEmployeeForPin) return
+    const trimmed = newPin.trim()
+    if (trimmed && trimmed.length !== 4) {
+      alert("Jika diisi, PIN harus berupa 4 digit angka!")
       return
     }
 
     setEmployees((prev) =>
       prev.map((emp) =>
-        emp.id === selectedEmployeeForPin.id ? { ...emp, pin: newPin } : emp
+        emp.id === selectedEmployeeForPin.id ? { ...emp, pin: trimmed || undefined } : emp
       )
     )
     setIsPinModalOpen(false)
@@ -205,7 +207,7 @@ export function EmployeesModule() {
           className="h-6 px-2 text-[11px] font-mono flex items-center gap-1 border-dashed"
         >
           <KeyRound className="size-3 text-muted-foreground" />
-          <span>**** ({row.getValue("pin") ? "Aktif" : "Kosong"})</span>
+          <span>{row.getValue("pin") ? "**** (Aktif)" : "Tanpa PIN"}</span>
         </Button>
       ),
     },
@@ -340,7 +342,7 @@ export function EmployeesModule() {
                 <h4 className="font-semibold text-xs text-foreground mt-2">{sub.name}</h4>
                 <p className="text-[11px] text-muted-foreground">{sub.jobTitle}</p>
                 <div className="mt-2 pt-2 border-t border-border/40 text-[10px] text-muted-foreground font-mono">
-                  PIN Kasir: ****
+                  PIN Kasir: {sub.pin ? "****" : "Tanpa PIN"}
                 </div>
               </div>
             ))}
@@ -355,7 +357,7 @@ export function EmployeesModule() {
           onOpenChange={setIsPinModalOpen}
           title="Pengaturan PIN Akses Kasir POS"
           description={`Karyawan: ${selectedEmployeeForPin.name} (${selectedEmployeeForPin.jobTitle})`}
-          confirmLabel="Simpan PIN Baru"
+          confirmLabel="Simpan PIN"
           onConfirm={handleUpdatePin}
         >
           <div className="space-y-3">
@@ -363,13 +365,13 @@ export function EmployeesModule() {
               PIN kasir 4-digit digunakan untuk verifikasi cepat saat kasir berganti shift di terminal Point of Sale tanpa harus logout akun email.
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Nomor PIN Baru (4 Digit Angka) *</label>
+              <label className="text-xs font-semibold text-foreground">Nomor PIN Baru (4 Digit - Kosongkan jika tanpa PIN)</label>
               <Input
                 type="password"
                 maxLength={4}
                 value={newPin}
                 onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ""))}
-                placeholder="Contoh: 1234"
+                placeholder="Kosongkan jika ingin menghapus PIN"
                 className="h-10 text-center tracking-widest font-mono text-lg font-bold"
               />
             </div>

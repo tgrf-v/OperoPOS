@@ -31,7 +31,7 @@ export const employeesService = {
       managerId: row.atasan_langsung_id ? String(row.atasan_langsung_id) : undefined,
       email: row.email_kantor || "",
       phone: row.nomor_telepon || "",
-      pin: row.kode_pin_kasir || "1234",
+      pin: row.kode_pin_kasir || undefined,
       role: (row.peran as Employee["role"]) || "cashier",
       status: (row.status as Employee["status"]) || "active",
     }))
@@ -47,7 +47,7 @@ export const employeesService = {
       nama_karyawan: employee.name,
       email_kantor: employee.email,
       nomor_telepon: employee.phone,
-      kode_pin_kasir: employee.pin,
+      kode_pin_kasir: employee.pin || null,
       peran: employee.role,
       status: employee.status,
     })

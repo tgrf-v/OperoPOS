@@ -71,7 +71,7 @@ export function EmployeeFormPage({
   const [role, setRole] = React.useState<"admin" | "pharmacist" | "cashier" | "warehouse">(
     employee?.role || "pharmacist"
   )
-  const [pin, setPin] = React.useState(employee?.pin || "1234")
+  const [pin, setPin] = React.useState(employee?.pin || "")
   const [showPin, setShowPin] = React.useState(false)
   const [status, setStatus] = React.useState<"active" | "on_leave">(
     employee?.status || "active"
@@ -170,7 +170,7 @@ export function EmployeeFormPage({
       managerName: managerId === "none" ? undefined : selectedManager?.name,
       email: email || `${name.toLowerCase().replace(/[^a-z0-9]/g, ".")}@operopos.id`,
       phone: phone || "0812-xxxx-xxxx",
-      pin,
+      pin: pin.trim() ? pin.trim() : undefined,
       role,
       status,
       photo,
@@ -483,7 +483,7 @@ export function EmployeeFormPage({
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                   <KeyRound className="size-3.5 text-muted-foreground" />
-                  PIN Otorisasi Kasir (4 Digit) *
+                  PIN Otorisasi Kasir (Opsional - 4 Digit)
                 </label>
                 <div className="relative">
                   <Input
@@ -491,7 +491,7 @@ export function EmployeeFormPage({
                     maxLength={4}
                     value={pin}
                     onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-                    placeholder="1234"
+                    placeholder="Kosongkan jika tanpa PIN"
                     className="h-9 text-xs font-mono tracking-widest font-bold pr-9"
                   />
                   <button
