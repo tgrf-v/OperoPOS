@@ -1,3 +1,4 @@
+import * as React from "react"
 import {
   LayoutDashboard,
   ShoppingCart,
@@ -21,6 +22,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { OperoIcon } from "@/components/common"
+import { useAuth } from "@/contexts/AuthContext"
 import { cn } from "@/lib/utils"
 
 export type PageId =
@@ -48,7 +50,9 @@ interface AppSidebarProps {
 }
 
 export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
-  const navItems: NavItem[] = [
+  const { user, canAccessPage } = useAuth()
+
+  const allNavItems: NavItem[] = [
     {
       id: "dashboard" as PageId,
       title: "Dashboard",
@@ -95,6 +99,21 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
       icon: Settings,
     },
   ]
+
+  // Filter menu sesuai peranan (RBAC)
+  const navItems = React.useMemo(() => {
+    return allNavItems.filter((item) => canAccessPage(item.id))
+  }, [allNavItems, canAccessPage])
+
+  // Hitung inisial nama user
+  const userInitials = React.useMemo(() => {
+    if (!user?.name) return "OP"
+    const parts = user.name.replace(/^(apt\.|dr\.|drg\.)\s*/i, "").trim().split(/\s+/)
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase()
+    }
+    return parts[0].slice(0, 2).toUpperCase()
+  }, [user?.name])
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
@@ -162,17 +181,21 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
-              tooltip="apt. Nurul Aini (Apoteker Pengelola)"
+              tooltip={`${user?.name || "Karyawan"} (${user?.jobTitle || "Staff"})`}
               className="hover:bg-sidebar-accent/60 transition-colors cursor-default"
             >
               <div className="size-8 shrink-0 flex items-center justify-center">
                 <div className="size-7 rounded-full bg-sidebar-accent border border-slate-700 flex items-center justify-center text-[10px] font-semibold text-emerald-400">
-                  NA
+                  {userInitials}
                 </div>
               </div>
               <div className="grid flex-1 text-left leading-tight">
-                <span className="text-xs font-semibold text-slate-200 truncate">apt. Nurul Aini</span>
-                <span className="text-[10px] text-slate-400 truncate">Apoteker Pengelola</span>
+                <span className="text-xs font-semibold text-slate-200 truncate">
+                  {user?.name || "Karyawan Opero"}
+                </span>
+                <span className="text-[10px] text-slate-400 truncate">
+                  {user?.jobTitle || user?.department || "Staff Apotek"}
+                </span>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -181,3 +204,4 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
     </Sidebar>
   )
 }
+
