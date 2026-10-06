@@ -1,10 +1,7 @@
 import * as React from "react"
 import type { ColumnDef } from "@tanstack/react-table"
 import {
-  Boxes,
-  Truck,
   Check,
-  ClipboardList,
   PackageCheck,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -373,38 +370,35 @@ export function InventoryModule() {
         <button
           type="button"
           onClick={() => setActiveTab("stock")}
-          className={`pb-1.5 text-xs font-medium transition-colors flex items-center gap-1.5 shrink-0 select-none cursor-pointer border-b-2 ${
+          className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
             activeTab === "stock"
-              ? "border-emerald-600 text-foreground font-semibold"
+               ? "border-emerald-600 text-foreground font-semibold"
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
-          <Boxes className="size-3.5" />
-          <span>Saldo Stok Fisik ({products.length})</span>
+          Saldo Stok Fisik ({products.length})
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("receipts")}
-          className={`pb-1.5 text-xs font-medium transition-colors flex items-center gap-1.5 shrink-0 select-none cursor-pointer border-b-2 ${
+          className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
             activeTab === "receipts"
               ? "border-emerald-600 text-foreground font-semibold"
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
-          <Truck className="size-3.5" />
-          <span>Penerimaan Barang / Surat Jalan ({receipts.length})</span>
+          Penerimaan Barang / Surat Jalan ({receipts.length})
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("opname")}
-          className={`pb-1.5 text-xs font-medium transition-colors flex items-center gap-1.5 shrink-0 select-none cursor-pointer border-b-2 ${
+          className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
             activeTab === "opname"
               ? "border-emerald-600 text-foreground font-semibold"
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
-          <ClipboardList className="size-3.5" />
-          <span>Stock Opname & Audit Fisik</span>
+          Stock Opname & Audit Fisik
         </button>
       </div>
 
@@ -456,7 +450,7 @@ export function InventoryModule() {
 
           <div className="bg-card border border-border rounded-lg overflow-hidden shadow-xs">
             <table className="w-full text-xs">
-              <thead className="bg-muted/60 border-b border-border text-muted-foreground font-medium">
+              <thead className="bg-transparent border-b border-border text-muted-foreground font-medium">
                 <tr>
                   <th className="p-3 text-left">SKU</th>
                   <th className="p-3 text-left">Nama Obat</th>
@@ -525,7 +519,7 @@ export function InventoryModule() {
 
             <div className="border border-border rounded-md overflow-hidden">
               <table className="w-full text-xs">
-                <thead className="bg-muted/50 border-b border-border text-muted-foreground font-medium">
+                <thead className="bg-transparent border-b border-border text-muted-foreground font-medium">
                   <tr>
                     <th className="p-2.5 text-left min-w-[200px]">Nama Obat</th>
                     <th className="p-2.5 text-center w-24">Kebutuhan</th>

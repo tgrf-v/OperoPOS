@@ -4,8 +4,6 @@ import {
   Plus,
   ArrowUpDown,
   KeyRound,
-  GitFork,
-  Users,
   ShieldCheck,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -285,26 +283,24 @@ export function EmployeesModule() {
         <button
           type="button"
           onClick={() => setViewMode("list")}
-          className={`pb-1.5 text-xs font-medium transition-colors flex items-center gap-1.5 shrink-0 select-none cursor-pointer border-b-2 ${
+          className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
             viewMode === "list"
               ? "border-emerald-600 text-foreground font-semibold"
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
-          <Users className="size-3.5" />
-          <span>Daftar Karyawan ({employees.length})</span>
+          Daftar Karyawan ({employees.length})
         </button>
         <button
           type="button"
           onClick={() => setViewMode("org-chart")}
-          className={`pb-1.5 text-xs font-medium transition-colors flex items-center gap-1.5 shrink-0 select-none cursor-pointer border-b-2 ${
+          className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
             viewMode === "org-chart"
               ? "border-emerald-600 text-foreground font-semibold"
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
-          <GitFork className="size-3.5" />
-          <span>Bagan Organisasi (Org Chart)</span>
+          Bagan Organisasi (Org Chart)
         </button>
       </div>
 
