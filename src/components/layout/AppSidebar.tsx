@@ -21,8 +21,16 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu"
+import { LogOut, ChevronsUpDown } from "lucide-react"
 import { OperoIcon } from "@/components/common"
 import { useAuth } from "@/contexts/AuthContext"
+import { rolesService } from "@/services"
 import { cn } from "@/lib/utils"
 
 export type PageId =
@@ -50,7 +58,7 @@ interface AppSidebarProps {
 }
 
 export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
-  const { user, canAccessPage } = useAuth()
+  const { user, canAccessPage, logout } = useAuth()
 
   const allNavItems: NavItem[] = [
     {
@@ -114,6 +122,30 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
     }
     return parts[0].slice(0, 2).toUpperCase()
   }, [user?.name])
+
+  const roleBadge = React.useMemo(() => {
+    const role = user?.role
+    if (!role) return { label: "Staff", bg: "bg-slate-800 text-slate-300 border-slate-700" }
+    const customRole = rolesService.getRole(role)
+    if (customRole) {
+      if (customRole.id === "admin") {
+        return { label: "Admin", bg: "bg-slate-800 text-slate-200 border-slate-700" }
+      }
+      return { label: customRole.name, bg: "bg-emerald-950/70 text-emerald-300 border-emerald-800/80" }
+    }
+    switch (role) {
+      case "admin":
+        return { label: "Admin", bg: "bg-slate-800 text-slate-200 border-slate-700" }
+      case "pharmacist":
+        return { label: "Apoteker", bg: "bg-emerald-950/70 text-emerald-300 border-emerald-800/80" }
+      case "cashier":
+        return { label: "Kasir", bg: "bg-sky-950/70 text-sky-300 border-sky-800/80" }
+      case "warehouse":
+        return { label: "Gudang", bg: "bg-amber-950/70 text-amber-300 border-amber-800/80" }
+      default:
+        return { label: "Staff", bg: "bg-slate-800 text-slate-300 border-slate-700" }
+    }
+  }, [user?.role])
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
@@ -179,25 +211,68 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
       <SidebarFooter className="border-t border-sidebar-border/80 h-14 p-2 justify-center bg-sidebar">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              size="lg"
-              tooltip={`${user?.name || "Karyawan"} (${user?.jobTitle || "Staff"})`}
-              className="hover:bg-sidebar-accent/60 transition-colors cursor-default"
-            >
-              <div className="size-8 shrink-0 flex items-center justify-center">
-                <div className="size-7 rounded-full bg-sidebar-accent border border-slate-700 flex items-center justify-center text-[10px] font-semibold text-emerald-400">
-                  {userInitials}
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <SidebarMenuButton
+                    size="lg"
+                    tooltip={`${user?.name || "Karyawan"} (${roleBadge.label})`}
+                    className="hover:bg-sidebar-accent/60 transition-colors cursor-pointer data-[state=open]:bg-sidebar-accent"
+                  >
+                    <div className="size-8 shrink-0 flex items-center justify-center">
+                      <div className="size-7 rounded-full bg-sidebar-accent border border-slate-700 flex items-center justify-center text-[10px] font-semibold text-emerald-400">
+                        {userInitials}
+                      </div>
+                    </div>
+                    <div className="grid flex-1 text-left leading-tight min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-xs font-semibold text-slate-200 truncate">
+                          {user?.name || "Karyawan Opero"}
+                        </span>
+                        <span className={cn("text-[9px] px-1 py-0.5 rounded border font-semibold shrink-0 leading-none", roleBadge.bg)}>
+                          {roleBadge.label}
+                        </span>
+                      </div>
+                      <span className="text-[10px] text-slate-400 truncate">
+                        {user?.email || user?.jobTitle || "Staff Apotek"}
+                      </span>
+                    </div>
+                    <ChevronsUpDown className="ml-auto size-3.5 text-slate-400 group-data-[collapsible=icon]:hidden shrink-0" />
+                  </SidebarMenuButton>
+                }
+              />
+              <DropdownMenuContent
+                side="top"
+                align="start"
+                sideOffset={8}
+                className="w-56 p-1.5 z-50 bg-popover text-popover-foreground shadow-md border border-border"
+              >
+                <div className="p-2 border-b border-border/80">
+                  <div className="text-xs font-semibold text-foreground truncate">
+                    {user?.name || "Karyawan"}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground truncate">
+                    {user?.email || "admin@gmail.com"}
+                  </div>
+                  <div className="mt-1 flex items-center gap-1.5">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border font-semibold text-foreground">
+                      {roleBadge.label}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground truncate">
+                      {user?.jobTitle || "Staff"}
+                    </span>
+                  </div>
                 </div>
-              </div>
-              <div className="grid flex-1 text-left leading-tight">
-                <span className="text-xs font-semibold text-slate-200 truncate">
-                  {user?.name || "Karyawan Opero"}
-                </span>
-                <span className="text-[10px] text-slate-400 truncate">
-                  {user?.jobTitle || user?.department || "Staff Apotek"}
-                </span>
-              </div>
-            </SidebarMenuButton>
+
+                <DropdownMenuItem
+                  onClick={logout}
+                  className="text-xs text-rose-600 focus:text-rose-600 focus:bg-rose-50 dark:focus:bg-rose-950/30 cursor-pointer flex items-center gap-2 py-1.5 mt-1"
+                >
+                  <LogOut className="size-3.5 text-rose-600" />
+                  Keluar (Logout)
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
