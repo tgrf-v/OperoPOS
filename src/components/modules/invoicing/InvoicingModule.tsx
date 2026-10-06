@@ -339,34 +339,37 @@ export function InvoicingModule() {
         </div>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex items-center gap-1.5 border-b border-border pb-2">
+      {/* Filter Tabs (Underline Tab Style Tanpa Pembatas Tebal) */}
+      <div className="flex items-center gap-5 pt-0.5">
         <button
+          type="button"
           onClick={() => setInvoiceType("all")}
-          className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+          className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
             invoiceType === "all"
-              ? "bg-foreground text-background font-semibold"
-              : "text-muted-foreground hover:bg-muted"
+              ? "border-emerald-600 text-foreground font-semibold"
+              : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
           Semua Dokumen ({invoices.length})
         </button>
         <button
+          type="button"
           onClick={() => setInvoiceType("customer")}
-          className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+          className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
             invoiceType === "customer"
-              ? "bg-foreground text-background font-semibold"
-              : "text-muted-foreground hover:bg-muted"
+              ? "border-emerald-600 text-foreground font-semibold"
+              : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
           Faktur Pelanggan ({invoices.filter((i) => i.type === "customer_invoice").length})
         </button>
         <button
+          type="button"
           onClick={() => setInvoiceType("vendor")}
-          className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+          className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
             invoiceType === "vendor"
-              ? "bg-foreground text-background font-semibold"
-              : "text-muted-foreground hover:bg-muted"
+              ? "border-emerald-600 text-foreground font-semibold"
+              : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
           Tagihan Pemasok PBF ({invoices.filter((i) => i.type === "vendor_bill").length})

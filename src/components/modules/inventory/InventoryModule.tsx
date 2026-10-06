@@ -368,36 +368,39 @@ export function InventoryModule() {
         </div>
       </div>
 
-      {/* Tabs Bar */}
-      <div className="flex items-center gap-1.5 border-b border-border pb-2">
+      {/* Tabs Bar (Underline Tab Style Tanpa Pembatas Tebal) */}
+      <div className="flex items-center gap-5 pt-0.5">
         <button
+          type="button"
           onClick={() => setActiveTab("stock")}
-          className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors flex items-center gap-1.5 ${
+          className={`pb-1.5 text-xs font-medium transition-colors flex items-center gap-1.5 shrink-0 select-none cursor-pointer border-b-2 ${
             activeTab === "stock"
-              ? "bg-foreground text-background font-semibold"
-              : "text-muted-foreground hover:bg-muted"
+              ? "border-emerald-600 text-foreground font-semibold"
+              : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
           <Boxes className="size-3.5" />
           <span>Saldo Stok Fisik ({products.length})</span>
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab("receipts")}
-          className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors flex items-center gap-1.5 ${
+          className={`pb-1.5 text-xs font-medium transition-colors flex items-center gap-1.5 shrink-0 select-none cursor-pointer border-b-2 ${
             activeTab === "receipts"
-              ? "bg-foreground text-background font-semibold"
-              : "text-muted-foreground hover:bg-muted"
+              ? "border-emerald-600 text-foreground font-semibold"
+              : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
           <Truck className="size-3.5" />
           <span>Penerimaan Barang / Surat Jalan ({receipts.length})</span>
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab("opname")}
-          className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors flex items-center gap-1.5 ${
+          className={`pb-1.5 text-xs font-medium transition-colors flex items-center gap-1.5 shrink-0 select-none cursor-pointer border-b-2 ${
             activeTab === "opname"
-              ? "bg-foreground text-background font-semibold"
-              : "text-muted-foreground hover:bg-muted"
+              ? "border-emerald-600 text-foreground font-semibold"
+              : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
           <ClipboardList className="size-3.5" />

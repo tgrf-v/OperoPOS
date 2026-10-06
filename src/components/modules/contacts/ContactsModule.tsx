@@ -248,34 +248,37 @@ export function ContactsModule() {
         </div>
       </div>
 
-      {/* Role Filter Tabs */}
-      <div className="flex items-center gap-1.5 border-b border-border pb-2">
+      {/* Role Filter Tabs (Underline Tab Style Tanpa Pembatas Tebal) */}
+      <div className="flex items-center gap-5 pt-0.5">
         <button
+          type="button"
           onClick={() => setRoleFilter("all")}
-          className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+          className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
             roleFilter === "all"
-              ? "bg-foreground text-background font-semibold"
-              : "text-muted-foreground hover:bg-muted"
+              ? "border-emerald-600 text-foreground font-semibold"
+              : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
           Semua Rekanan ({contacts.length})
         </button>
         <button
+          type="button"
           onClick={() => setRoleFilter("vendor")}
-          className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+          className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
             roleFilter === "vendor"
-              ? "bg-foreground text-background font-semibold"
-              : "text-muted-foreground hover:bg-muted"
+              ? "border-emerald-600 text-foreground font-semibold"
+              : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
           Pemasok / PBF ({contacts.filter((c) => c.role === "vendor" || c.role === "both").length})
         </button>
         <button
+          type="button"
           onClick={() => setRoleFilter("customer")}
-          className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
+          className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
             roleFilter === "customer"
-              ? "bg-foreground text-background font-semibold"
-              : "text-muted-foreground hover:bg-muted"
+              ? "border-emerald-600 text-foreground font-semibold"
+              : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
           Pelanggan & Faskes ({contacts.filter((c) => c.role === "customer" || c.role === "both").length})
