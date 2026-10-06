@@ -1,0 +1,401 @@
+# OperoPOS - Dokumentasi Lengkap Fitur, Pengaturan & Arsitektur Ekosistem
+
+Dokumen ini adalah ringkasan teknis dan fungsional komprehensif (*Single Source of Truth*) mengenai seluruh modul, fitur, pengaturan, basis data, serta keterhubungan (*inter-relationships*) dalam aplikasi **OperoPOS** (Sistem POS & Manajemen Operasional Apotek Terpadu).
+
+---
+
+## 1. Identitas & Fondasi Arsitektur Sistem
+
+- **Nama Aplikasi:** OperoPOS (Sistem POS & Manajemen Operasional Apotek Terpadu)
+- **Tech Stack Utama:**
+  - **Framework & Runtime:** React 19, TypeScript, Vite.
+  - **Styling:** Tailwind CSS v4.
+  - **Komponen Interaktif:** Base UI (`@base-ui/react`) dipadukan dengan standar shadcn/ui.
+  - **Iconography:** Lucide React (resmi, tanpa emoji di seluruh sistem).
+  - **Database & Types:** PostgreSQL via Supabase Schema (`src/types/database.types.ts`).
+- **Prinsip & Batasan Desain (Design Guardrails):**
+  - **Monochromatic Basis:** Putih, Slate 50-950, dan Hitam sebagai warna latar, kartu, border, dan tipografi dasar.
+  - **OperoPOS Emerald Green (`#059669` / `emerald-600`):** Digunakan khusus untuk aksi utama transaksi, tombol Pembayaran, indikator sukses/aktif, dan chart performa.
+  - **Warna Solid Murni:** Tanpa warna gradasi (*no gradients*) pada background, border, maupun teks.
+  - **Tanpa Emoji:** Dilarang keras menggunakan emoji di seluruh antarmuka, label, dan konten. Selalu gunakan icon resmi Lucide.
+  - **Standar Judul Bersih:** Tanpa subtitle/keterangan di bawah judul kartu/halaman, dan tanpa badge di atas judul section.
+  - **Komponen Interaktif Standar:** Tanpa elemen HTML native interaktif (seperti select default browser atau input date picker bawaan browser).
+
+---
+
+## 2. Modul-Modul Aplikasi & Rincian Fitur
+
+### A. Modul Dashboard & Intelijen Bisnis (`src/components/modules/dashboard/`)
+Pusat analitik operasional dan performa bisnis apotek.
+
+1. **Navigasi Tab Operasional Header:**
+   - Terintegrasi langsung dengan 5 sub-modul laporan Odoo:
+     - `Point of Sale` (aktif default)
+     - `Penagihan`
+     - `Pembelian`
+     - `Pemasok`
+     - `Persediaan di Tangan`
+2. **Baris Filter Header Terpadu (`DashboardPosFilterBar.tsx`):**
+   - **Filter Periode di Luar:** Dropdown cepat berlabel jelas (`Periode: 90 Hari`, `30 Hari`, `14 Hari`, `7 Hari`, `Hari Ini`, `6 Bulan`, `Tahun Ini`).
+   - **Popover Filter Terpadu:** Tombol `Filter` dengan icon Lucide `<SlidersHorizontal />` yang mengelompokkan filter sekunder:
+     - Sesi Kasir (`Semua Sesi`, `POS/00375`, dll.)
+     - Terminal POS (`Semua POS`, `Shop Kasir Utama`, `Shop Kasir Resep`)
+     - Kasir / Penanggung Jawab (`Semua Kasir`, `Budi Santoso`, `Siti Rahayu`, `Ahmad Fauzi`)
+     - Produk Obat (`Semua Produk`, `Paracetamol`, `Amoxicillin`, dll.)
+   - **Indikator Filter Aktif:** Tombol Filter otomatis menampilkan counter jika aktif (misal: `Filter (2)`) dengan highlight aksen emerald solid.
+   - **Chip Filter Aktif (Dismissible):** Menampilkan chip filter kecil yang aktif di bawahnya (misal: `Kasir: Budi Santoso [X]`) lengkap dengan tombol `Hapus Semua`. Jika semua bernilai default ("Semua"), chip tidak tampil agar ruang tetap hemat dan rapi.
+   - **Tombol Reset Global:** Tombol icon `<RotateCcw />` untuk mengembalikan seluruh filter ke kondisi semula.
+3. **Kartu Metrik KPI Utama:**
+   - Total Omzet Penjualan (Rp)
+   - Rata-rata Nilai Transaksi / AOV (Rp)
+   - Jumlah Transaksi Berhasil
+   - Total Margin Laba Kotor Penjualan (%)
+4. **Grafik Laporan Seimbang (Split 50/50 Grid):**
+   - **Sisi Kiri (50%):** Grafik Batang Vertikal (*Vertical Bar Chart*) riwayat omzet 6 bulan. Bulan berjalan diberi penanda visual garis putus-putus (*dashed border*), warna emerald solid, dan label teks `(Bulan Berjalan)` tepat di atas nilainya.
+   - **Sisi Kanan (50%):** Donut Chart metode pembayaran yang proporsional dan terpusat di tengah, menampilkan total omzet di bagian lubang tengah tanpa tumpukan kotak list yang memakan ruang.
+5. **Tabel Ringkasan Sesi & Transaksi Terkini:**
+   - Menampilkan status sesi kasir terakhir (nomor sesi, kasir, waktu buka, total penjualan, status buka/tutup).
+   - Tabel transaksi kasir real-time dengan status pembayaran dan metode bayar.
+6. **Aksi Cepat (Quick Shortcuts):**
+   - Buka Kasir POS, Buat Pesanan Pembelian, Terima Barang Masuk, Catat Faktur Baru.
+
+---
+
+### B. Modul Point of Sale (POS) / Kasir Apotek (`src/components/modules/pos/`)
+Antarmuka kasir cepat berstandar farmasi yang ramah sentuh (*touchscreen-friendly*).
+
+1. **Dashboard Terminal Kasir (`PosDashboard.tsx`):**
+   - Daftar terminal kasir aktif (Shop Utama, Shop Resep).
+   - Status sesi: `Buka` (aktif berjalan) atau `Tutup`.
+   - Informasi kas modal awal, total omzet sesi berjalan, dan kasir bertugas.
+   - Sparkline tren ritme penjualan per jam (`PosSalesSparkline.tsx`).
+   - Modal Buka Sesi (`OpenSessionModal.tsx`): input kas modal pembukaan kasir.
+   - Modal Tutup Sesi (`CloseSessionModal.tsx`): input kas fisik aktual di laci kasir, penghitungan selisih kas otomatis, dan rekonsiliasi kas.
+   - Modal Tambah Register Baru (`NewRegisterModal.tsx`).
+2. **Top Bar POS (`PosTopBar.tsx`):**
+   - Navigasi Tab Kiri: `Daftar` (katalog obat) & `Order` (daftar antrean transaksi dengan counter).
+   - Antrean Multi-Pesanan: Kasir dapat membuka beberapa nomor transaksi sekaligus (`#1`, `#2`, `#3`) menggunakan tombol `+` antrean baru tanpa membatalkan transaksi yang sedang berjalan.
+   - Navigasi Kanan: Input pencarian obat cepat (`Cari produk...`), icon barcode scanner, avatar kasir bertugas, dan menu sesi untuk tutup kasir atau kembali ke dashboard.
+3. **Panel Keranjang & Keypad Kasir (`PosOrderPane.tsx`):**
+   - **Selector Jenis Pembelian Obat:**
+     - Toggle switch: `Tanpa Resep (Reguler)` vs `Dengan Resep`.
+     - Saat mode `Dengan Resep` aktif, sistem otomatis menerapkan markup margin resep farmasi (+25%) ke harga jual obat.
+   - **Daftar Baris Keranjang:**
+     - Menampilkan nama obat, kuantitas, satuan UoM, harga satuan aktif, badge resep jika berlaku, subtotal, dan tombol hapus baris.
+   - **Ringkasan Nilai Tagihan:**
+     - Menampilkan Subtotal, Pajak PPN (11%), dan **Total Tagihan Raksasa** dengan font monospaced tebal warna hijau emerald (`text-3xl font-mono font-bold text-emerald-600`).
+   - **Aksi Cepat Keranjang:**
+     - Tombol `Pilih Pelanggan` (`CustomerSelectModal.tsx`): menghubungkan transaksi dengan data pasien/member.
+     - Tombol `Catatan Pesanan` (`OrderNoteModal.tsx`): mencatat nomor resep, instruksi dokter, atau aturan minum obat khusus.
+   - **Keypad Angka Kasir (Numpad) 4x4:**
+     - Tombol angka 1-9, 0, koma (`,`), `+/-`, dan `Backspace` berukuran tinggi `h-12` (48px) ramah sentuh.
+     - Tombol mode: `Jml` (kuantitas), `%` (diskon persen baris), `Harga` (ubah unit price).
+   - **Tombol Utama Pembayaran:**
+     - Tombol hijau emerald solid berukuran besar di bawah numpad (`h-12 font-bold text-base`).
+4. **Katalog Produk Obat Kasir (`PosProductCatalog.tsx`):**
+   - Baris tab kategori obat di atas (Semua, Obat Bebas, Obat Keras, Obat Bebas Terbatas, Alat Kesehatan, Suplemen, Sirup & Suspensi).
+   - Grid kartu obat tanpa gambar (estetika medis profesional berbasis nama generik/paten dan barcode).
+   - Tiap kartu obat menampilkan: Nama obat kapital, SKU, badge stok fisik real-time dengan satuan UoM, harga jual aktif (dinamis berganti otomatis saat mode resep diaktifkan), serta tombol tambah ke keranjang.
+5. **Modal Pembayaran Transaksi (`PosPaymentModal.tsx`):**
+   - **Tahap 1: Input Pembayaran:**
+     - Pilihan metode bayar: **Tunai** dan **Kartu (Debit / EDC)**.
+     - Tombol cepat pecahan uang tunai (Uang Pas, Rp 50.000, Rp 100.000, Rp 200.000, dll.).
+     - Input nominal uang diterima berukuran jumbo (`h-16`, font mono besar).
+     - Kotak display kembalian / kurang bayar berukuran besar.
+     - Tombol validasi transaksi.
+   - **Tahap 2: Transaksi Lunas & Struk Kasir:**
+     - Konfirmasi transaksi berhasil lunas.
+     - Pratinjau langsung struk thermal kasir asli (`PosThermalReceipt.tsx`).
+     - Form input kirim struk via email pelanggan.
+     - Tombol cetak struk (memicu `@media print`), kirim struk, dan tombol lanjut untuk transaksi berikutnya.
+6. **Struk Thermal Apotek Standar Vmedis (`PosThermalReceipt.tsx`):**
+   - Format standar kertas roll printer kasir 80mm dan 58mm.
+   - Header apotek resmi: Nama Apotek, Alamat, No Telepon, No. SIA & No. SIPA Apoteker Penanggung Jawab.
+   - Informasi transaksi: No Faktur (`PJ...`), Tanggal & Jam, Kasir bertugas, Nama Pelanggan.
+   - **Aturan Rincian Obat Khusus Apotek:**
+     - Transaksi **Tanpa Resep (Reguler):** Menampilkan rincian obat lengkap (nama obat, satuan UoM, info expired date `ED`, kuantitas x harga).
+     - Transaksi **Dengan Resep:** Nama obat disamarkan sesuai privasi medis menjadi `RESEP 1 ;R/`, `RESEP 2 ;R/`, dst.
+   - Subtotal, Pajak PPN (11%), Total Tagihan.
+   - **Ejaan Terbilang Otomatis Bahasa Indonesia** (contoh: *"Seratus Enam Puluh Ribu Rupiah"* via utility `terbilang.ts`).
+   - Rincian metode pembayaran, uang diterima, dan nominal kembalian.
+   - Footer apotek: *"Terima kasih Sudah Berbelanja"* dan *"Semoga lekas sembuh"*.
+
+---
+
+### C. Modul Produk & Katalog Farmasi (`src/components/modules/products/`)
+Manajemen master data obat, suplemen, dan perbekalan kesehatan apotek.
+
+1. **Daftar Katalog Obat:**
+   - Kolom data: SKU, Barcode BPOM, Nama Obat, Kategori Medis, Satuan Sediaan (UoM), Lokasi Rak Gudang, Jumlah Stok Fisik, Harga Beli Dasar, Harga Jual Reguler, Harga Jual Resep, dan Persentase Margin Laba.
+   - Filter cepat: Berdasarkan Kategori Obat dan Status Ketersediaan Stok (Semua, Stok Rendah, Stok Habis).
+   - Pencarian instan berdasarkan nama obat, SKU, barcode, atau zat aktif.
+2. **Side Drawer Detail Produk (`SideDrawer.tsx`):**
+   - Drawer samping untuk inspeksi dan edit data obat tanpa meninggalkan halaman.
+   - Informasi medis: Nomor Izin Edar (NIE BPOM), Produsen Farmasi, Komposisi Zat Aktif, Golongan Obat (Bebas, Keras, Narkotika, Psikotropika), dan Aturan Penyimpanan Suhu.
+   - Riwayat Mutasi Stok (pergerakan masuk/keluar barang).
+   - Pengaturan batas reorder point (stok minimum peringatan pesan ulang).
+3. **Ekspor & Impor Excel:**
+   - Dukungan unduh template master data obat dan impor data massal via Excel.
+
+---
+
+### D. Modul Pengadaan & Pembelian PBF (`src/components/modules/purchasing/`)
+Manajemen pengadaan obat dari Pedagang Besar Farmasi (PBF).
+
+1. **Daftar Pesanan Pembelian (Purchase Orders):**
+   - Nomor PO (`PO/2024/...`), PBF Pemasok, Tanggal Pemesanan, Tanggal Estimasi Datang, Total Nilai Pembelian.
+   - Alur Status Dokumen PO: `Draft` (RFQ) -> `Sent` (Terkirim ke PBF) -> `PO Confirmed` (Pesanan Dikonfirmasi) -> `Done` (Selesai).
+2. **Sistem 3-Way Matching Standar Enterprise / Odoo:**
+   - Memastikan sinkronisasi 3 dokumen pengadaan:
+     - Dokumen Pesanan Pembelian (Purchase Order)
+     - Dokumen Penerimaan Barang (Goods Receipt / Surat Jalan)
+     - Dokumen Faktur Tagihan PBF (Vendor Bill)
+   - Status Penerimaan Barang (*Receipt Status*): `Pending` (Belum Diterima), `Partial` (Diterima Sebagian), `Received` (Lengkap).
+   - Status Penagihan (*Billing Status*): `No Bill` (Belum Ada Tagihan), `Partial` (Ditagih Sebagian), `Billed` (Sudah Ditagih).
+3. **Form Detail PO (`PurchaseOrderFormView.tsx`):**
+   - Baris Produk: Nama Obat, Kuantitas Dipesan, Kuantitas Diterima, Kuantitas Ditagih, Satuan UoM, Harga Beli Satuan, Pajak PPN (11%), dan Subtotal.
+   - Tombol Aksi Cepat:
+     - `Terima Produk`: Membuat dokumen penerimaan surat jalan barang masuk di modul Persediaan.
+     - `Buat Tagihan`: Membuat dokumen Vendor Bill di modul Penagihan.
+4. **Document Chatter (`DocumentChatter.tsx`):**
+   - Catatan internal, riwayat perubahan status dokumen, dan log korespondensi dengan PBF.
+
+---
+
+### E. Modul Persediaan Gudang & Mutasi Stok (`src/components/modules/inventory/`)
+Manajemen tata letak gudang, penerimaan kiriman obat dari PBF, dan audit fisik rak obat.
+
+1. **Tab 1: Stok di Tangan (On Hand Stock):**
+   - Monitoring stok fisik obat di seluruh lokasi penyimpanan apotek (Etalase Depan, Rak Obat Keras, Chiller Dingin, Lemari Narkotika).
+   - Kolom: SKU, Nama Produk, Kategori, Lokasi Rak, Stok Sistem, Satuan UoM, Nilai Persediaan Rupiah.
+   - Filter stok kritis dan obat yang mendekati masa kedaluwarsa (ED).
+2. **Tab 2: Penerimaan Barang Masuk (Goods Receipt / Surat Jalan):**
+   - Verifikasi fisik kiriman obat yang datang dari kurir PBF berdasarkan nomor PO.
+   - Pencocokan jumlah permintaan (`demandQty`) dengan jumlah fisik yang diterima (`doneQty`).
+   - Input nomor Batch/Lot dan Tanggal Kedaluwarsa (Expired Date) obat masuk.
+   - Validasi penerimaan otomatis menambah saldo stok fisik produk dan memperbarui status 3-Way Matching pada PO.
+3. **Tab 3: Stock Opname (Penyesuaian Fisik / Audit Stok):**
+   - Sensus fisik obat berkala di rak apotek.
+   - Tabel perbandingan: Stok Sistem vs Stok Fisik Riil.
+   - Kalkulasi otomatis selisih jumlah dan nilai rupiah selisih.
+   - Pencatatan alasan selisih (rusak, pecah, selisih hitung, expired).
+   - Validasi penyesuaian untuk langsung merekonsiliasi kartu stok sistem.
+
+---
+
+### F. Modul Penagihan & Keuangan (`src/components/modules/invoicing/`)
+Manajemen piutang penjualan dan utang pembelian apotek.
+
+1. **Dua Arah Dokumen Faktur:**
+   - **Faktur Tagihan Pelanggan (Customer Invoices):** Tagihan untuk klinik rekanan atau transaksi non-tunai.
+   - **Tagihan Pemasok PBF (Vendor Bills):** Tagihan tempo dari supplier PBF atas pesanan pembelian.
+2. **Siklus Status Faktur:**
+   - `Draft` -> `Posted` (Tervalidasi / Terbit) -> `Paid` (Lunas) / `Partial` (Dibayar Sebagian) / `Cancelled`.
+3. **Form Faktur Odoo-Style (`InvoiceFormModal.tsx` & `OdooLinesTable.tsx`):**
+   - Tambah baris produk obat, kuantitas, harga, tarif pajak PPN (11%), diskon, dan kalkulasi subtotal.
+   - Katalog produk terpadu (`ProductCatalogView.tsx`).
+4. **Registrasi Pembayaran:**
+   - Catat pelunasan via Kas Tunai atau Bank Transfer.
+   - Pelacakan sisa utang vendor dan piutang pelanggan secara otomatis.
+
+---
+
+### G. Modul Kontak Mitra Bisnis (`src/components/modules/contacts/`)
+Buku direktori rekanan apotek terintegrasi.
+
+1. **Kategori Kontak:**
+   - **Pemasok / PBF (Pedagang Besar Farmasi):** Data supplier obat, nomor izin CDOB, NPWP, syarat pembayaran tempo (TOP 30 hari).
+   - **Pelanggan / Pasien:** Data identitas pasien, riwayat alergi obat, nomor telepon/WhatsApp, alamat.
+   - **Dokter Perujuk:** Nama dokter spesialis/umum, nomor SIP Dokter, klinik/RS tempat praktik.
+   - **Klinik Rekanan:** Instansi atau faskes mitra yang bekerja sama dengan apotek.
+2. **Fitur:** Pencarian mitra, filter kategori mitra, profil kontak, dan riwayat transaksi terkait.
+
+---
+
+### H. Modul Karyawan & Keamanan SDM (`src/components/modules/employees/`)
+Manajemen staf apotek dan otorisasi keamanan POS.
+
+1. **Daftar & Profil Karyawan:**
+   - Daftar staf apotek: Apoteker Penanggung Jawab (APA), Tenaga Teknis Kefarmasian (TTK / Asisten Apoteker), Kasir, Bagian Gudang.
+   - Data profil: Nama, Kode Karyawan, Departemen, Jabatan, Atasan Langsung, Email, Nomor Telepon, Status Kerja.
+2. **Otorisasi & Keamanan POS:**
+   - **PIN Kasir (6 digit):** Digunakan untuk login dan membuka sesi kasir POS.
+   - **PIN Manajer / Apoteker:** Digunakan untuk otorisasi pembatalan (*void*) transaksi kasir dan otorisasi selisih kas penutupan yang melebihi batas toleransi.
+
+---
+
+### I. Modul Pengaturan Terpadu (`src/components/modules/settings/`)
+Pusat kendali konfigurasi operasional, kebijakan farmasi, dan aturan sistem.
+
+Tersedia dalam 5 tab pengaturan utama:
+
+#### 1. Profil & Legalitas Apotek (`CompanyTab.tsx`)
+- **Nama Apotek:** Nama dagang apotek (contoh: *Apotek Opero Sehat*).
+- **Nama Badan Hukum:** Nama PT / badan hukum resmi (contoh: *PT Opero Medika Nusantara*).
+- **Nomor Izin Apotek (SIA):** Nomor SIA resmi dari DPMPTSP.
+- **Nomor SIPA Apoteker:** Nomor Surat Izin Praktik Apoteker Penanggung Jawab.
+- **Nama Apoteker Penanggung Jawab:** Nama lengkap beserta gelar (contoh: *apt. Nurul Aini, S.Farm*).
+- **Alamat, Kota, Kode Pos, Nomor Telepon, Email, dan NPWP Perusahaan.**
+- **Izin Ekspor & Impor Excel:** Toggle izin akses fitur ekspor-impor data ke format Excel.
+
+#### 2. Kasir & POS (`PosTab.tsx`)
+- **Multi-Kasir per Sesi:** Mengizinkan beberapa kasir bergantian menggunakan satu terminal POS.
+- **Wajib PIN Manajer untuk Void / Pembatalan:** Kasir wajib meminta input PIN Manajer/Apoteker saat ingin membatalkan transaksi atau item keranjang.
+- **Pembulatan Uang Kembalian Kasir:**
+  - Unit Pembulatan: Rp 100, Rp 500, atau Rp 1.000.
+  - Metode Pembulatan: Ke Atas, Ke Bawah, atau Nilai Terdekat (*Half-Up*).
+- **Batas Maksimal Toleransi Selisih Kas Penutupan:** Batas nominal toleransi ketidakcocokan kas fisik vs sistem (default: Rp 10.000).
+- **Tindakan Jika Selisih Melebihi Toleransi:**
+  - Wajib PIN Manajer untuk melanjutkan penutupan sesi.
+  - Hanya Peringatan.
+  - Blokir Penutupan Kasir.
+- **Batasi Perubahan Harga di Kasir:** Melarang kasir merubah harga jual obat di kasir tanpa izin.
+- **Tombol Pembayaran Cepat (Quick Cash):** Menampilkan tombol pecahan uang pas (Rp 50.000, Rp 100.000, dll.) pada modal pembayaran.
+- **Sertakan Gambar di Kasir:** Toggle opsi menampilkan foto obat pada katalog kasir (default: nonaktif untuk menjaga kecepatan dan estetika ringkas).
+- **Jejak Audit Kasir Ketat (Audit Trail):** Merekam riwayat seluruh aksi kasir secara mendalam untuk keamanan keuangan.
+- **Akun Jurnal Kas & Bank:** Pemetaan akun jurnal akuntansi untuk laci kas tunai dan EDC bank BCA.
+
+#### 3. Struk Kasir Thermal (`ReceiptTab.tsx`)
+- **Header Baris Utama & Teks Header Lengkap:** Format teks nama apotek, alamat, telepon, serta nomor SIA & SIPA di bagian atas struk.
+- **Teks Footer Struk:** Kebijakan retur obat dan pesan kesembuhan (*"Semoga lekas sembuh"*).
+- **Ukuran Lebar Kertas Struk:** Pilihan standar printer thermal `80mm` (standar apotek) atau `58mm` (mini printer mobile).
+- **Tampilkan Logo Apotek:** Opsi menampilkan logo monokrom apotek pada struk.
+- **Cetak Otomatis:** Opsi memicu dialog cetak printer secara otomatis begitu transaksi lunas diselesaikan.
+
+#### 4. Persediaan & Gudang Farmasi (`InventoryTab.tsx`)
+- **Lacak Nomor Batch / Lot:** Wajib pencatatan nomor batch obat dari pabrik.
+- **Strategi Pengeluaran Obat:**
+  - **FEFO (First Expired, First Out):** Mengeluarkan obat dengan masa kedaluwarsa terdekat lebih dulu (standar wajib BPOM).
+  - **FIFO (First In, First Out):** Mengeluarkan obat yang pertama kali masuk gudang lebih dulu.
+- **Lacak Tanggal Kedaluwarsa (Expired Date):** Monitoring aktif masa berlaku obat.
+- **Periode Peringatan Kedaluwarsa:** Jumlah hari sebelum ED untuk memunculkan peringatan (default: 90 hari).
+- **Batas Waktu Karantina / Penarikan Obat:** Jumlah hari sebelum ED di mana obat wajib ditarik dari rak penjualan ke area karantina (default: 30 hari).
+- **Blokir Penjualan Obat Kedaluwarsa:** Sistem otomatis memblokir obat yang sudah lewat tanggal kedaluwarsa agar tidak bisa di-scan atau dijual di kasir POS.
+- **Cetak No. Batch di Surat Jalan:** Menampilkan nomor batch pada slip serah terima obat.
+- **Format Tanggal Kedaluwarsa:** Pilihan tampilan format `DD/MM/YYYY` atau `MM/YYYY`.
+- **Aktifkan Multi-Satuan (Multi-UoM):** Mendukung konversi satuan bertingkat (contoh: 1 Box = 10 Strip = 100 Tablet).
+- **Manajemen Lokasi Rak & Suhu Penyimpanan:**
+  - Etalase Depan (Suhu Ruang <25°C, OTC & Vitamin Bebas)
+  - Rak Obat Keras A-Z (Suhu Ruang <25°C, Resep Farmasi)
+  - Kulkas Chiller Medis (Suhu Dingin 2°C - 8°C, Vaksin, Serum & Insulin)
+  - Lemari Narkotika & Psikotropika (Kunci Ganda Khusus, Suhu Terkendali)
+
+#### 5. Pembelian & Perpajakan (`PurchasingTab.tsx`)
+- **Sistem 3-Way Matching:** Mengaktifkan validasi pencocokan PO vs Penerimaan Barang vs Tagihan PBF.
+- **Kebijakan Kontrol Tagihan Pemasok:**
+  - Berdasarkan Jumlah Diterima (*Received Quantities*): Tagihan hanya bisa diterbitkan untuk barang yang sudah lolos penerimaan fisik gudang.
+  - Berdasarkan Jumlah Dipesan (*Ordered Quantities*): Tagihan dapat diterbitkan langsung sesuai jumlah pesanan PO.
+- **Kunci PO yang Sudah Dikonfirmasi:** Mencegah perubahan data pada pesanan pembelian yang telah disetujui.
+- **Wajib Persetujuan Manajer untuk PO Bernilai Besar:** Mewajibkan persetujuan pimpinan untuk pengadaan bernilai tinggi.
+- **Batas Nominal Persetujuan PO:** Ambang batas nominal rupiah yang mewajibkan approval (default: Rp 5.000.000).
+- **Tarif PPN Penjualan Default:** 11%.
+- **Tarif PPN Pembelian Default:** 11%.
+- **Harga Jual Sudah Termasuk Pajak:** Toggle apakah harga katalog sudah *tax-inclusive* atau *tax-exclusive*.
+- **Tampilkan Ejaan Terbilang:** Mencantumkan kalimat ejaan rupiah otomatis pada dokumen transaksi.
+- **Pembayaran Pemasok Massal (Batch Payments):** Mengizinkan pembayaran beberapa tagihan PBF sekaligus dalam satu transaksi transfer.
+
+---
+
+### J. Modul Sistem Desain (`src/components/modules/design-system/`)
+Halaman panduan dan katalog visual komponen UI untuk memastikan kepatuhan desain seluruh sistem terhadap prinsip *Clean Monochromatic*, tombol emerald solid, font monospaced angka, dan Base UI.
+
+---
+
+## 3. Komponen Reusable Global (`src/components/common/`)
+
+Sistem menerapkan arsitektur komponen modular yang dapat digunakan lintas halaman:
+1. `ActionModal.tsx`: Dialog konfirmasi aksi penting dengan tombol primer emerald/destructive dan sekunder.
+2. `AlertBanner.tsx`: Banner pemberitahuan solid (bukan gradasi) dengan icon status.
+3. `CreatableTaxSelect.tsx`: Dropdown pemilihan tarif pajak dengan dukungan input tarif baru dinamis.
+4. `DataTable.tsx`: Tabel data enterprise dengan pagination, pencarian, dan sorting.
+5. `DatePicker.tsx`: Komponen pemilih tanggal Base UI (pengganti input date native browser).
+6. `DocumentChatter.tsx`: Kolom log percakapan, catatan internal dokumen, dan tracking aktivitas Odoo-style.
+7. `FeatureCard.tsx`: Kartu ringkasan metrik statistik dengan indikator tren.
+8. `FormSelect.tsx`: Dropdown select seragam Base UI berlatar putih bersih (pengganti tag `<select>` native).
+9. `KeyValueRow.tsx`: Baris informasi pasangan label dan nilai (clean read-only text, tanpa border input abu-abu).
+10. `MarkdownRenderer.tsx`: Renderer teks markdown yang aman dan konsisten.
+11. `OperoLogo.tsx` & `OperoIcon`: Logo resmi OperoPOS vektor dengan warna slate dan emerald.
+12. `OrderItemRow.tsx`: Baris item transaksi kasir dan pesanan.
+13. `SearchInput.tsx`: Input pencarian seragam dengan icon kaca pembesar dan tombol reset.
+14. `SideDrawer.tsx`: Panel geser samping untuk melihat atau mengedit detail record tanpa berpindah halaman.
+15. `StatusBadge.tsx`: Badge status berwarna solid (emerald untuk lunas/aktif, amber untuk pending, slate untuk draft, rose untuk dibatalkan).
+
+---
+
+## 4. Ekosistem & Alur Keterhubungan Antar Modul (Inter-Relationships)
+
+OperoPOS dirancang sebagai satu kesatuan ekosistem bisnis farmasi tertutup (*closed-loop ERP & POS*), di mana setiap modul saling memberi makan (*feeding data*) dan memengaruhi modul lainnya:
+
+```
++-----------------------------------------------------------------------------------+
+|                            PENGATURAN SISTEM (SETTINGS)                           |
+|  - Profil Apotek & SIA/SIPA    - Pembulatan Kas & Toleransi Sesi POS              |
+|  - Kebijakan FEFO & ED Alert   - Aturan 3-Way Matching & Pajak PPN 11%            |
++-----------------------------------------------------------------------------------+
+                                         |
+                                         v
++------------------------+      +------------------------+      +-------------------+
+|   KONTAK (CONTACTS)    | ---> |    PRODUK (PRODUCTS)   | <--- |  KARYAWAN (HR)    |
+| - PBF Pemasok Farmasi  |      | - Master Data Obat     |      | - Apoteker (APA)  |
+| - Pasien / Pelanggan   |      | - Satuan UoM & Rak     |      | - Kasir (PIN POS) |
+| - Dokter Perujuk       |      | - Harga Beli / Reguler |      | - Bagian Gudang   |
++------------------------+      | - Margin Resep (+25%)  |      +-------------------+
+            |                   +------------------------+                |
+            |                               |                             |
+            v                               v                             v
++------------------------+      +------------------------+      +-------------------+
+| PEMBELIAN (PURCHASING) |      |   PERSEDIAAN GUDANG    |      |  KASIR & TERMINAL |
+| - PO Pengadaan Obat    | ---> | - Penerimaan Barang    |      |       (POS)       |
+| - 3-Way Matching       |      | - Kartu Stok Fisik     |      | - Buka/Tutup Sesi |
+|                        |      | - Audit Stock Opname   |      | - Keranjang & Resep|
++------------------------+      +------------------------+      | - Struk Kasir     |
+            |                               ^                   +-------------------+
+            |                               |                             |
+            v                               v                             v
++--------------------------------------------------------+      +-------------------+
+|                  PENAGIHAN (INVOICING)                 |      |   DASHBOARD POS   |
+| - Tagihan PBF (Vendor Bills)                           | ---> |   & LAPORAN       |
+| - Faktur Pelanggan (Customer Invoices)                 |      | - Omzet 6 Bulan   |
+| - Pelunasan Pembayaran Bank / Kas Tunai                |      | - Donut Chart Met.|
++--------------------------------------------------------+      | - Sesi & Transaksi|
+                                                                +-------------------+
+```
+
+### Rincian Keterhubungan Kunci:
+
+1. **Pengaturan (Settings) sebagai Sumber Kebenaran Operasional:**
+   - **Legalitas & Struk Kasir:** Header struk thermal di kasir POS secara otomatis mengambil nama apotek, alamat, telepon, serta nomor izin SIA & SIPA dari Tab Profil Pengaturan.
+   - **Perpajakan Transaksi:** Tarif PPN (11%) pada kasir POS, pesanan pembelian (PO), dan faktur penagihan terhubung langsung ke Tab Pengaturan Pembelian & Pajak.
+   - **Keamanan Kasir:** Batas toleransi selisih penutupan kas laci dan kewajiban otorisasi PIN Manajer saat void transaksi diatur melalui Tab Pengaturan POS.
+   - **Pengendalian Obat Kedaluwarsa:** Peringatan kedaluwarsa 90 hari dan karantina 30 hari di gudang mengacu pada konfigurasi Tab Pengaturan Persediaan.
+
+2. **Segitiga Pengadaan & Pembelian (Purchasing -> Inventory -> Invoicing):**
+   - **Tahap 1 (PO):** Apotek menerbitkan Pesanan Pembelian (PO) ke PBF Pemasok yang dipilih dari modul Kontak.
+   - **Tahap 2 (Barang Masuk):** Saat barang tiba, modul Inventory memverifikasi surat jalan fisik. Kuantitas yang diterima (`doneQty`), nomor Batch, dan Expired Date diinput. Status penerimaan pada PO otomatis berubah menjadi `Received`, dan stok fisik produk di master produk bertambah.
+   - **Tahap 3 (Vendor Bill):** Bagian keuangan mencatat tagihan PBF di modul Penagihan. Mekanisme **3-Way Matching** memastikan nilai tagihan cocok dengan jumlah yang benar-benar diterima gudang. Pembayaran dicatat lunas via kas/bank.
+
+3. **Siklus Kasir POS ke Gudang & Keuangan (POS -> Inventory -> Dashboard):**
+   - **Sesi Kasir & Keamanan:** Kasir membuka sesi dengan input modal awal. Otentikasi dan izin pembatalan dilindungi oleh PIN Karyawan.
+   - **Transaksi Reguler vs Resep:** Saat obat dipilih di kasir, sistem membaca stok produk real-time. Jika toggle "Dengan Resep" aktif, formula harga otomatis menambahkan margin resep 25%.
+   - **Pengurangan Stok Otomatis:** Saat transaksi diselesaikan dan struk thermal dicetak, stok fisik obat pada modul Produk dan Gudang langsung terpotong secara instan.
+   - **Rekonsiliasi Kas:** Pada penutupan sesi kasir, kas aktual dihitung dan dicocokkan dengan catatan sistem.
+   - **Agregasi Dashboard:** Semua transaksi POS, perputaran metode pembayaran (Tunai vs Kartu), rata-rata nilai belanja (AOV), dan sesi kasir langsung diagregasikan ke grafik 6 bulan dan kartu KPI pada modul **Dashboard**.
+
+---
+
+## 5. Ringkasan Skema Basis Data Relasional (`database.types.ts`)
+
+Aplikasi terhubung ke basis data PostgreSQL terstruktur dengan tabel-tabel utama:
+1. `produk`: Katalog obat, SKU, barcode BPOM, harga beli, harga reguler, harga resep, stok fisik, UoM, kategori ID, lokasi rak.
+2. `kategori_produk`: Klasifikasi obat (Obat Bebas, Obat Keras, Bebas Terbatas, Alkes, Suplemen, Herbal).
+3. `sesi_kasir`: Sesi buka/tutup kasir, modal awal, kas penutupan aktual, selisih kas, kasir bertugas, status.
+4. `transaksi_kasir` & `baris_transaksi_kasir`: Header dan baris transaksi kasir POS, nomor faktur, mode resep, PPN, total, metode bayar.
+5. `pesanan_pembelian` & `baris_pesanan_pembelian`: Dokumen PO, supplier ID, tanggal, status PO, status penerimaan, status penagihan.
+6. `surat_jalan_stok` & `mutasi_barang`: Dokumen penerimaan barang dari PBF, mutasi pergerakan masuk/keluar stok obat.
+7. `penyesuaian_stok` & `baris_penyesuaian_stok`: Dokumen stock opname fisik rak, stok sistem vs fisik, selisih, dan alasan.
+8. `faktur_tagihan` & `baris_faktur`: Faktur piutang pelanggan dan tagihan utang pemasok PBF.
+9. `pembayaran`: Transaksi pelunasan faktur/bill via kas tunai atau rekening bank.
+10. `kontak_rekanan`: Direktori mitra (PBF, Pasien/Pelanggan, Dokter Perujuk, Klinik).
+11. `karyawan`, `departemen`, `jabatan_kerja`: Master SDM apotek, penugasan, dan PIN keamanan kasir/manajer.
+12. `lokasi_gudang`: Daftar lokasi rak dan zona suhu penyimpanan obat.
+13. `pengaturan_kasir`: Konfigurasi terminal dan register POS.
