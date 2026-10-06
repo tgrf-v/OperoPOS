@@ -5,36 +5,20 @@ import {
   Eye,
   EyeOff,
   LogIn,
-  ShieldCheck,
   AlertCircle,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { OperoIcon } from "@/components/common"
 import { useAuth } from "@/contexts/AuthContext"
-import { authService, fallbackAuthEmployees, type AuthUser } from "@/services"
 
 export function LoginPage() {
-  const { login, loginAsDemoUser, isLoading } = useAuth()
+  const { login, isLoading } = useAuth()
 
   const [identifier, setIdentifier] = React.useState("")
   const [password, setPassword] = React.useState("")
   const [showPassword, setShowPassword] = React.useState(false)
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null)
-  const [demoAccounts, setDemoAccounts] = React.useState<AuthUser[]>(fallbackAuthEmployees)
-
-  // Muat akun karyawan dari Supabase atau fallback
-  React.useEffect(() => {
-    let isMounted = true
-    authService.getEmployeeAccounts().then((accounts) => {
-      if (isMounted && accounts.length > 0) {
-        setDemoAccounts(accounts)
-      }
-    })
-    return () => {
-      isMounted = false
-    }
-  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -46,46 +30,9 @@ export function LoginPage() {
     }
   }
 
-  const handlePickDemo = (account: AuthUser) => {
-    setErrorMsg(null)
-    setIdentifier(account.email)
-    setPassword(account.pin)
-    loginAsDemoUser(account)
-  }
-
-  const getRoleBadgeColor = (role: AuthUser["role"]) => {
-    switch (role) {
-      case "admin":
-        return "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
-      case "pharmacist":
-        return "bg-emerald-600 text-white"
-      case "cashier":
-        return "bg-sky-600 text-white"
-      case "warehouse":
-        return "bg-amber-600 text-white"
-      default:
-        return "bg-slate-200 text-slate-800"
-    }
-  }
-
-  const getRoleLabel = (role: AuthUser["role"]) => {
-    switch (role) {
-      case "admin":
-        return "Administrator"
-      case "pharmacist":
-        return "Apoteker"
-      case "cashier":
-        return "Kasir"
-      case "warehouse":
-        return "Gudang"
-      default:
-        return role
-    }
-  }
-
   return (
     <div className="min-h-screen w-full flex flex-col justify-center items-center p-4 sm:p-6 bg-slate-100/80 dark:bg-background">
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-sm">
         {/* Main Login Card */}
         <div className="bg-white dark:bg-card border border-border shadow-xl rounded-2xl p-6 sm:p-8 space-y-6">
           {/* Logo & Brand Header */}
@@ -163,47 +110,6 @@ export function LoginPage() {
               {isLoading ? "Memverifikasi..." : "Masuk Sistem"}
             </Button>
           </form>
-
-          {/* Quick Demo Accounts Helper */}
-          <div className="pt-2 border-t border-border/80 space-y-2.5">
-            <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck className="size-3.5 text-emerald-600" />
-                Pilih Akun Demo (1-Klik Masuk)
-              </span>
-              <span className="text-[11px] text-muted-foreground">Password: PIN / opero123</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {demoAccounts.map((acc) => (
-                <button
-                  key={acc.id}
-                  type="button"
-                  onClick={() => handlePickDemo(acc)}
-                  className="flex flex-col text-left p-2.5 rounded-lg border border-border/80 hover:border-emerald-600/60 bg-slate-50/70 hover:bg-emerald-50/30 dark:bg-muted/30 dark:hover:bg-muted/60 transition-all cursor-pointer group"
-                >
-                  <div className="flex items-center justify-between gap-1 w-full mb-1">
-                    <span className="text-xs font-semibold text-foreground truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
-                      {acc.name}
-                    </span>
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded font-semibold shrink-0 ${getRoleBadgeColor(
-                        acc.role
-                      )}`}
-                    >
-                      {getRoleLabel(acc.role)}
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-muted-foreground truncate">
-                    {acc.email}
-                  </div>
-                  <div className="text-[10px] text-muted-foreground/80 mt-0.5">
-                    PIN: <span className="font-mono font-medium text-foreground">{acc.pin}</span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
 
         {/* Footer info */}
