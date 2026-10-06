@@ -1,10 +1,11 @@
 import * as React from "react"
+import type { ColumnDef } from "@tanstack/react-table"
 import {
   ArrowUpRight,
   ArrowDownRight,
-  Inbox,
 } from "lucide-react"
 import { Card, CardContent, CardTitle } from "@/components/ui/card"
+import { DataTable } from "@/components/common"
 import { posService } from "@/services"
 import type { PageId } from "@/components/layout/AppSidebar"
 
@@ -261,7 +262,7 @@ export function DashboardPosReport({
           strokeDashoffset: 0,
         },
         {
-          name: "Non-Tunai (EDC / QRIS)",
+          name: "Non-Tunai (EDC)",
           share: cardShare,
           amount: formatShort(cardAmount),
           color: "#334155",
@@ -327,6 +328,164 @@ export function DashboardPosReport({
       }))
       .sort((a, b) => b.qtySold - a.qtySold)
   }, [finalFilteredTrx])
+
+  const orderColumns: ColumnDef<any>[] = React.useMemo(
+    () => [
+      {
+        accessorKey: "id",
+        header: "No. Order",
+        cell: ({ row }) => (
+          <span className="font-mono font-semibold text-foreground text-xs">
+            {row.getValue("id")}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "date",
+        header: "Tanggal",
+        cell: ({ row }) => (
+          <span className="text-muted-foreground text-xs">{row.getValue("date")}</span>
+        ),
+      },
+      {
+        accessorKey: "customer",
+        header: "Pelanggan",
+        cell: ({ row }) => (
+          <span className="text-foreground font-medium text-xs">{row.getValue("customer")}</span>
+        ),
+      },
+      {
+        accessorKey: "responsible",
+        header: "Kasir",
+        cell: ({ row }) => (
+          <span className="text-foreground text-xs">{row.getValue("responsible")}</span>
+        ),
+      },
+      {
+        accessorKey: "total",
+        header: () => <div className="text-right w-full font-medium">Total Transaksi</div>,
+        cell: ({ row }) => {
+          const val = Number(row.getValue("total")) || 0
+          return (
+            <div className="text-right font-mono font-bold text-xs text-foreground">
+              {new Intl.NumberFormat("id-ID", {
+                style: "currency",
+                currency: "IDR",
+                maximumFractionDigits: 0,
+              }).format(val)}
+            </div>
+          )
+        },
+      },
+    ],
+    []
+  )
+
+  const responsibleColumns: ColumnDef<any>[] = React.useMemo(
+    () => [
+      {
+        accessorKey: "name",
+        header: "Nama Kasir",
+        cell: ({ row }) => (
+          <span className="font-semibold text-foreground text-xs">{row.getValue("name")}</span>
+        ),
+      },
+      {
+        accessorKey: "role",
+        header: "Jabatan",
+        cell: ({ row }) => (
+          <span className="text-muted-foreground text-xs">{row.getValue("role")}</span>
+        ),
+      },
+      {
+        accessorKey: "ordersCount",
+        header: () => <div className="text-right w-full font-medium">Jumlah Transaksi</div>,
+        cell: ({ row }) => (
+          <div className="text-right font-mono font-bold text-xs text-foreground">
+            {row.getValue("ordersCount")}
+          </div>
+        ),
+      },
+      {
+        accessorKey: "totalSales",
+        header: () => <div className="text-right w-full font-medium">Total Omzet Penjualan</div>,
+        cell: ({ row }) => {
+          const val = Number(row.getValue("totalSales")) || 0
+          return (
+            <div className="text-right font-mono font-bold text-xs text-foreground">
+              {new Intl.NumberFormat("id-ID", {
+                style: "currency",
+                currency: "IDR",
+                maximumFractionDigits: 0,
+              }).format(val)}
+            </div>
+          )
+        },
+      },
+      {
+        accessorKey: "avgOrder",
+        header: () => <div className="text-right w-full font-medium">Rata-rata Order</div>,
+        cell: ({ row }) => {
+          const val = Number(row.getValue("avgOrder")) || 0
+          return (
+            <div className="text-right font-mono text-xs text-muted-foreground">
+              {new Intl.NumberFormat("id-ID", {
+                style: "currency",
+                currency: "IDR",
+                maximumFractionDigits: 0,
+              }).format(val)}
+            </div>
+          )
+        },
+      },
+    ],
+    []
+  )
+
+  const productColumns: ColumnDef<any>[] = React.useMemo(
+    () => [
+      {
+        accessorKey: "name",
+        header: "Nama Produk Obat",
+        cell: ({ row }) => (
+          <span className="font-semibold text-foreground text-xs">{row.getValue("name")}</span>
+        ),
+      },
+      {
+        accessorKey: "category",
+        header: "Kategori",
+        cell: ({ row }) => (
+          <span className="text-muted-foreground text-xs">{row.getValue("category")}</span>
+        ),
+      },
+      {
+        accessorKey: "qtySold",
+        header: () => <div className="text-right w-full font-medium">Total Terjual</div>,
+        cell: ({ row }) => (
+          <div className="text-right font-mono font-bold text-xs text-foreground">
+            {row.getValue("qtySold")} Unit
+          </div>
+        ),
+      },
+      {
+        accessorKey: "totalRevenue",
+        header: () => <div className="text-right w-full font-medium">Kontribusi Omzet</div>,
+        cell: ({ row }) => {
+          const val = Number(row.getValue("totalRevenue")) || 0
+          return (
+            <div className="text-right font-mono font-bold text-xs text-foreground">
+              {new Intl.NumberFormat("id-ID", {
+                style: "currency",
+                currency: "IDR",
+                maximumFractionDigits: 0,
+              }).format(val)}
+            </div>
+          )
+        },
+      },
+    ],
+    []
+  )
 
   return (
     <div className="flex flex-col gap-6">
@@ -611,146 +770,40 @@ export function DashboardPosReport({
 
         {/* Sub-view: Daftar Pesanan */}
         {activeSubView === "orders" && (
-          <div className="rounded-lg border border-border bg-card overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-transparent border-b border-border text-muted-foreground font-semibold">
-                  <tr>
-                    <th className="p-3">No. Order</th>
-                    <th className="p-3">Tanggal</th>
-                    <th className="p-3">Pelanggan</th>
-                    <th className="p-3">Kasir</th>
-                    <th className="p-3 text-right">Total Transaksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
-                  {realOrders.length > 0 ? (
-                    realOrders.map((ord, idx) => (
-                      <tr key={idx} className="hover:bg-muted/20">
-                        <td className="p-3 font-mono font-semibold text-foreground">
-                          {ord.id}
-                        </td>
-                        <td className="p-3 text-muted-foreground">{ord.date}</td>
-                        <td className="p-3 text-foreground font-medium">{ord.customer}</td>
-                        <td className="p-3 text-foreground">{ord.responsible}</td>
-                        <td className="p-3 text-right font-mono font-bold text-foreground">
-                          {new Intl.NumberFormat("id-ID", {
-                            style: "currency",
-                            currency: "IDR",
-                            maximumFractionDigits: 0,
-                          }).format(ord.total)}
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={5} className="p-8 text-center text-muted-foreground">
-                        <Inbox className="size-6 mx-auto mb-1 text-muted-foreground/60" />
-                        Belum ada riwayat pesanan kasir pada filter periode ini.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+          <div className="bg-card border border-border rounded-lg p-3.5 shadow-xs">
+            <DataTable
+              columns={orderColumns}
+              data={realOrders}
+              searchKey="id"
+              searchPlaceholder="Cari nomor order..."
+              defaultPageSize={10}
+            />
           </div>
         )}
 
         {/* Sub-view: Kasir Bertugas */}
         {activeSubView === "responsibles" && (
-          <div className="rounded-lg border border-border bg-card overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-transparent border-b border-border text-muted-foreground font-semibold">
-                  <tr>
-                    <th className="p-3">Nama Kasir</th>
-                    <th className="p-3">Jabatan</th>
-                    <th className="p-3 text-right">Jumlah Transaksi</th>
-                    <th className="p-3 text-right">Total Omzet Penjualan</th>
-                    <th className="p-3 text-right">Rata-rata Order</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
-                  {realResponsibles.length > 0 ? (
-                    realResponsibles.map((resp, idx) => (
-                      <tr key={idx} className="hover:bg-muted/20">
-                        <td className="p-3 font-semibold text-foreground">{resp.name}</td>
-                        <td className="p-3 text-muted-foreground">{resp.role}</td>
-                        <td className="p-3 text-right font-mono font-bold text-foreground">
-                          {resp.ordersCount}
-                        </td>
-                        <td className="p-3 text-right font-mono font-bold text-foreground">
-                          {new Intl.NumberFormat("id-ID", {
-                            style: "currency",
-                            currency: "IDR",
-                            maximumFractionDigits: 0,
-                          }).format(resp.totalSales)}
-                        </td>
-                        <td className="p-3 text-right font-mono text-muted-foreground">
-                          {new Intl.NumberFormat("id-ID", {
-                            style: "currency",
-                            currency: "IDR",
-                            maximumFractionDigits: 0,
-                          }).format(resp.avgOrder)}
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={5} className="p-8 text-center text-muted-foreground">
-                        <Inbox className="size-6 mx-auto mb-1 text-muted-foreground/60" />
-                        Belum ada data aktivitas kasir pada periode ini.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+          <div className="bg-card border border-border rounded-lg p-3.5 shadow-xs">
+            <DataTable
+              columns={responsibleColumns}
+              data={realResponsibles}
+              searchKey="name"
+              searchPlaceholder="Cari nama kasir..."
+              defaultPageSize={10}
+            />
           </div>
         )}
 
         {/* Sub-view: Produk Terlaris */}
         {activeSubView === "products" && (
-          <div className="rounded-lg border border-border bg-card overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-transparent border-b border-border text-muted-foreground font-semibold">
-                  <tr>
-                    <th className="p-3">Nama Produk Obat</th>
-                    <th className="p-3">Kategori</th>
-                    <th className="p-3 text-right">Total Terjual</th>
-                    <th className="p-3 text-right">Kontribusi Omzet</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
-                  {realProducts.length > 0 ? (
-                    realProducts.map((p, idx) => (
-                      <tr key={idx} className="hover:bg-muted/20">
-                        <td className="p-3 font-semibold text-foreground">{p.name}</td>
-                        <td className="p-3 text-muted-foreground">{p.category}</td>
-                        <td className="p-3 text-right font-mono font-bold text-foreground">
-                          {p.qtySold} Unit
-                        </td>
-                        <td className="p-3 text-right font-mono font-bold text-foreground">
-                          {new Intl.NumberFormat("id-ID", {
-                            style: "currency",
-                            currency: "IDR",
-                            maximumFractionDigits: 0,
-                          }).format(p.totalRevenue)}
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={4} className="p-8 text-center text-muted-foreground">
-                        <Inbox className="size-6 mx-auto mb-1 text-muted-foreground/60" />
-                        Belum ada penjualan obat pada periode ini.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+          <div className="bg-card border border-border rounded-lg p-3.5 shadow-xs">
+            <DataTable
+              columns={productColumns}
+              data={realProducts}
+              searchKey="name"
+              searchPlaceholder="Cari nama produk obat..."
+              defaultPageSize={10}
+            />
           </div>
         )}
       </div>
