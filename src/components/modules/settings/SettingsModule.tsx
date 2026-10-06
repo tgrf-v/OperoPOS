@@ -5,6 +5,7 @@ import {
   ReceiptText,
   Boxes,
   Truck,
+  ShieldCheck,
   Save,
   RotateCcw,
   Check,
@@ -16,9 +17,10 @@ import { PosTab } from "./PosTab"
 import { ReceiptTab } from "./ReceiptTab"
 import { InventoryTab } from "./InventoryTab"
 import { PurchasingTab } from "./PurchasingTab"
+import { RolesTab } from "./RolesTab"
 import { cn } from "@/lib/utils"
 
-type TabKey = "company" | "pos" | "receipt" | "inventory" | "purchasing"
+type TabKey = "company" | "pos" | "receipt" | "inventory" | "purchasing" | "roles"
 
 interface TabOption {
   key: TabKey
@@ -32,6 +34,7 @@ const tabs: TabOption[] = [
   { key: "receipt", label: "Struk Thermal", icon: ReceiptText },
   { key: "inventory", label: "Persediaan & Obat", icon: Boxes },
   { key: "purchasing", label: "Pembelian & Pajak", icon: Truck },
+  { key: "roles", label: "Hak Akses & Peran", icon: ShieldCheck },
 ]
 
 export function SettingsModule() {
@@ -132,39 +135,41 @@ export function SettingsModule() {
           </h2>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          {saveSuccess && (
-            <div className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 rounded-md border border-emerald-200 dark:border-emerald-800">
-              <Check className="size-3.5" />
-              <span>Pengaturan berhasil disimpan</span>
-            </div>
-          )}
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleReset}
-            className="text-xs h-9 text-muted-foreground hover:text-foreground"
-          >
-            <RotateCcw className="size-3.5 mr-1.5" />
-            Reset Default
-          </Button>
-
-          <Button
-            size="sm"
-            onClick={handleSave}
-            disabled={!hasChanges && !saveSuccess}
-            className={cn(
-              "text-xs h-9 transition-colors text-white font-medium",
-              hasChanges
-                ? "bg-emerald-600 hover:bg-emerald-700"
-                : "bg-slate-700 hover:bg-slate-800 opacity-90"
+        {activeTab !== "roles" && (
+          <div className="flex items-center gap-2.5">
+            {saveSuccess && (
+              <div className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 rounded-md border border-emerald-200 dark:border-emerald-800">
+                <Check className="size-3.5" />
+                <span>Pengaturan berhasil disimpan</span>
+              </div>
             )}
-          >
-            <Save className="size-3.5 mr-1.5" />
-            Simpan Perubahan
-          </Button>
-        </div>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleReset}
+              className="text-xs h-9 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <RotateCcw className="size-3.5 mr-1.5" />
+              Reset Default
+            </Button>
+
+            <Button
+              size="sm"
+              onClick={handleSave}
+              disabled={!hasChanges && !saveSuccess}
+              className={cn(
+                "text-xs h-9 transition-colors text-white font-medium cursor-pointer",
+                hasChanges
+                  ? "bg-emerald-600 hover:bg-emerald-700"
+                  : "bg-slate-700 hover:bg-slate-800 opacity-90"
+              )}
+            >
+              <Save className="size-3.5 mr-1.5" />
+              Simpan Perubahan
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Navigasi Tab Horizontal Bersih */}
@@ -210,6 +215,7 @@ export function SettingsModule() {
         {activeTab === "purchasing" && (
           <PurchasingTab data={settings.purchasing} onChange={updatePurchasing} />
         )}
+        {activeTab === "roles" && <RolesTab />}
       </div>
     </div>
   )
