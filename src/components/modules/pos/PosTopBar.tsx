@@ -10,6 +10,7 @@ import {
   User,
 } from "lucide-react"
 import type { PosOrder, PosRegister } from "./types"
+import { useAuth } from "@/contexts/AuthContext"
 
 interface PosTopBarProps {
   register: PosRegister
@@ -56,10 +57,15 @@ export function PosTopBar({
     }
   }, [isMenuOpen])
 
-  const cashierInitial = register.responsibleName
-    .split(" ")
-    .map((n) => n[0])
-    .filter(Boolean)[0] || "A"
+  const { user } = useAuth()
+  const effectiveCashier = user?.name || register.responsibleName
+
+  const cashierInitial = React.useMemo(() => {
+    const clean = effectiveCashier.replace(/^(apt\.|dr\.|drg\.)\s*/i, "").trim()
+    const parts = clean.split(/\s+/)
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase()
+    return clean.slice(0, 2).toUpperCase() || "A"
+  }, [effectiveCashier])
 
   return (
     <header className="h-12 border-b border-border bg-card px-3 flex items-center justify-between gap-2.5 shrink-0 select-none relative z-50">
@@ -174,7 +180,7 @@ export function PosTopBar({
         {/* Cashier avatar */}
         <div
           className="size-9 rounded-lg bg-slate-700 text-white flex items-center justify-center text-xs sm:text-sm font-bold shrink-0"
-          title={`Kasir: ${register.responsibleName}`}
+          title={`Kasir: ${effectiveCashier}`}
         >
           {cashierInitial}
         </div>
@@ -207,7 +213,7 @@ export function PosTopBar({
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
                   <User className="size-3.5" />
-                  <span className="truncate">{register.responsibleName}</span>
+                  <span className="truncate">{effectiveCashier}</span>
                 </div>
               </div>
 

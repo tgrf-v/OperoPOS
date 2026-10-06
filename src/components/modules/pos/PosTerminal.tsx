@@ -10,6 +10,7 @@ import type { PosRegister, PosOrder, OrderItem, PricingMode } from "./types"
 import type { Product } from "@/data/mockData"
 import { posService } from "@/services/posService"
 import { productsService } from "@/services/productsService"
+import { useAuth } from "@/contexts/AuthContext"
 
 interface PosTerminalProps {
   register: PosRegister
@@ -22,6 +23,9 @@ export function PosTerminal({
   onBackToDashboard,
   onCloseSession,
 }: PosTerminalProps) {
+  const { user } = useAuth()
+  const currentCashierName = user?.name || register.responsibleName
+
   // Navigation View: "daftar" (katalog & penjualan) atau "orders" (daftar pesanan aktif)
   const [activeViewMode, setActiveViewMode] = React.useState<"daftar" | "orders">("daftar")
 
@@ -403,9 +407,10 @@ export function PosTerminal({
         items={activeOrder.items}
         subtotal={subtotal}
         tax={ppn}
-        cashierName={register.responsibleName}
+        cashierName={currentCashierName}
         registerName={register.name}
       />
     </div>
   )
 }
+
