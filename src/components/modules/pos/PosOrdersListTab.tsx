@@ -1,8 +1,9 @@
 import * as React from "react"
-import { Search, Receipt } from "lucide-react"
+import type { ColumnDef } from "@tanstack/react-table"
+import { Receipt, ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { StatusBadge, ActionModal } from "@/components/common"
+import { Checkbox } from "@/components/ui/checkbox"
+import { DataTable, StatusBadge, ActionModal } from "@/components/common"
 import { PosThermalReceipt } from "./PosThermalReceipt"
 import { settingsService } from "@/services/settingsService"
 
@@ -21,13 +22,14 @@ export interface OrderRowData {
   itemsCount: number
 }
 
-const MOCK_ORDERS_DATA: OrderRowData[] = [
+// 52 data transaksi riwayat nota order kasir yang realistis
+const GENERATED_ORDERS_DATA: OrderRowData[] = [
   {
     id: "ord-1",
-    orderNumber: "POS-1002",
-    receiptNumber: "POS/20261007-1002",
+    orderNumber: "POS-1052",
+    receiptNumber: "POS/20261007-1052",
     sessionId: "POS/2026/10/00376",
-    createdAt: "07/10/2026 16:42",
+    createdAt: "07/10/2026 17:45",
     cashierName: "Siti Rahma (Kasir Shift 2)",
     customerName: "Bpk. Hendra Gunawan",
     pricingMode: "non_resep",
@@ -38,10 +40,10 @@ const MOCK_ORDERS_DATA: OrderRowData[] = [
   },
   {
     id: "ord-2",
-    orderNumber: "POS-1001",
-    receiptNumber: "POS/20261007-1001",
+    orderNumber: "POS-1051",
+    receiptNumber: "POS/20261007-1051",
     sessionId: "POS/2026/10/00376",
-    createdAt: "07/10/2026 16:15",
+    createdAt: "07/10/2026 17:30",
     cashierName: "Siti Rahma (Kasir Shift 2)",
     customerName: "Pelanggan Umum",
     pricingMode: "non_resep",
@@ -52,10 +54,10 @@ const MOCK_ORDERS_DATA: OrderRowData[] = [
   },
   {
     id: "ord-3",
-    orderNumber: "POS-1000",
-    receiptNumber: "POS/20261007-1000",
+    orderNumber: "POS-1050",
+    receiptNumber: "POS/20261007-1050",
     sessionId: "POS/2026/10/00376",
-    createdAt: "07/10/2026 15:55",
+    createdAt: "07/10/2026 17:15",
     cashierName: "Siti Rahma (Kasir Shift 2)",
     customerName: "Halodoc - dr. Rina (HD-9821)",
     pricingMode: "resep",
@@ -66,11 +68,11 @@ const MOCK_ORDERS_DATA: OrderRowData[] = [
   },
   {
     id: "ord-4",
-    orderNumber: "POS-0999",
-    receiptNumber: "POS/20261007-0999",
-    sessionId: "POS/2026/10/00375",
-    createdAt: "07/10/2026 14:20",
-    cashierName: "Apoteker Budi S.",
+    orderNumber: "POS-1049",
+    receiptNumber: "POS/20261007-1049",
+    sessionId: "POS/2026/10/00376",
+    createdAt: "07/10/2026 16:55",
+    cashierName: "Siti Rahma (Kasir Shift 2)",
     customerName: "Ibu Ratna Susanti",
     pricingMode: "resep",
     paymentMethod: "Transfer Bank (BCA)",
@@ -80,11 +82,11 @@ const MOCK_ORDERS_DATA: OrderRowData[] = [
   },
   {
     id: "ord-5",
-    orderNumber: "POS-0998",
-    receiptNumber: "POS/20261007-0998",
-    sessionId: "POS/2026/10/00375",
-    createdAt: "07/10/2026 13:10",
-    cashierName: "Apoteker Budi S.",
+    orderNumber: "POS-1048",
+    receiptNumber: "POS/20261007-1048",
+    sessionId: "POS/2026/10/00376",
+    createdAt: "07/10/2026 16:40",
+    cashierName: "Siti Rahma (Kasir Shift 2)",
     customerName: "Bu Doctor - dr. Kevin (BD-442)",
     pricingMode: "non_resep",
     paymentMethod: "Bu Doctor Telemedicine",
@@ -94,51 +96,834 @@ const MOCK_ORDERS_DATA: OrderRowData[] = [
   },
   {
     id: "ord-6",
-    orderNumber: "POS-0997",
-    receiptNumber: "POS/20261007-0997",
-    sessionId: "POS/2026/10/00375",
-    createdAt: "07/10/2026 11:35",
-    cashierName: "Apoteker Budi S.",
-    customerName: "Bu Apotek - Customer #812",
+    orderNumber: "POS-1047",
+    receiptNumber: "POS/20261007-1047",
+    sessionId: "POS/2026/10/00376",
+    createdAt: "07/10/2026 16:20",
+    cashierName: "Siti Rahma (Kasir Shift 2)",
+    customerName: "Bu Apotek - Cust #812",
     pricingMode: "non_resep",
     paymentMethod: "Bu Apotek Order",
     totalAmount: 95000,
     status: "paid",
     itemsCount: 1,
   },
+  {
+    id: "ord-7",
+    orderNumber: "POS-1046",
+    receiptNumber: "POS/20261007-1046",
+    sessionId: "POS/2026/10/00376",
+    createdAt: "07/10/2026 16:05",
+    cashierName: "Siti Rahma (Kasir Shift 2)",
+    customerName: "Ahmad Fauzi",
+    pricingMode: "non_resep",
+    paymentMethod: "QRIS Apotek",
+    totalAmount: 64000,
+    status: "paid",
+    itemsCount: 2,
+  },
+  {
+    id: "ord-8",
+    orderNumber: "POS-1045",
+    receiptNumber: "POS/20261007-1045",
+    sessionId: "POS/2026/10/00376",
+    createdAt: "07/10/2026 15:50",
+    cashierName: "Siti Rahma (Kasir Shift 2)",
+    customerName: "dr. Wahyu Pratama",
+    pricingMode: "resep",
+    paymentMethod: "Tunai (Cash)",
+    totalAmount: 310000,
+    status: "paid",
+    itemsCount: 4,
+  },
+  {
+    id: "ord-9",
+    orderNumber: "POS-1044",
+    receiptNumber: "POS/20261007-1044",
+    sessionId: "POS/2026/10/00376",
+    createdAt: "07/10/2026 15:40",
+    cashierName: "Siti Rahma (Kasir Shift 2)",
+    customerName: "Nurul Hidayati",
+    pricingMode: "non_resep",
+    paymentMethod: "QRIS Apotek",
+    totalAmount: 78000,
+    status: "paid",
+    itemsCount: 2,
+  },
+  {
+    id: "ord-10",
+    orderNumber: "POS-1043",
+    receiptNumber: "POS/20261007-1043",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 15:20",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Klinik Pratama Sehat",
+    pricingMode: "non_resep",
+    paymentMethod: "Transfer Bank (BCA)",
+    totalAmount: 1250000,
+    status: "paid",
+    itemsCount: 12,
+  },
+  {
+    id: "ord-11",
+    orderNumber: "POS-1042",
+    receiptNumber: "POS/20261007-1042",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 15:05",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Dedi Irawan",
+    pricingMode: "non_resep",
+    paymentMethod: "Tunai (Cash)",
+    totalAmount: 42000,
+    status: "paid",
+    itemsCount: 1,
+  },
+  {
+    id: "ord-12",
+    orderNumber: "POS-1041",
+    receiptNumber: "POS/20261007-1041",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 14:48",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Halodoc - dr. Anton (HD-9801)",
+    pricingMode: "resep",
+    paymentMethod: "Halodoc Merchant",
+    totalAmount: 185000,
+    status: "paid",
+    itemsCount: 3,
+  },
+  {
+    id: "ord-13",
+    orderNumber: "POS-1040",
+    receiptNumber: "POS/20261007-1040",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 14:30",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Pelanggan Umum",
+    pricingMode: "non_resep",
+    paymentMethod: "Tunai (Cash)",
+    totalAmount: 55000,
+    status: "paid",
+    itemsCount: 2,
+  },
+  {
+    id: "ord-14",
+    orderNumber: "POS-1039",
+    receiptNumber: "POS/20261007-1039",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 14:10",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Ibu Maya Anggraini",
+    pricingMode: "resep",
+    paymentMethod: "QRIS Apotek",
+    totalAmount: 260000,
+    status: "paid",
+    itemsCount: 4,
+  },
+  {
+    id: "ord-15",
+    orderNumber: "POS-1038",
+    receiptNumber: "POS/20261007-1038",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 13:50",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Bu Doctor - dr. Linda (BD-398)",
+    pricingMode: "non_resep",
+    paymentMethod: "Bu Doctor Telemedicine",
+    totalAmount: 135000,
+    status: "paid",
+    itemsCount: 2,
+  },
+  {
+    id: "ord-16",
+    orderNumber: "POS-1037",
+    receiptNumber: "POS/20261007-1037",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 13:30",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Rudi Hartono",
+    pricingMode: "non_resep",
+    paymentMethod: "Tunai (Cash)",
+    totalAmount: 28000,
+    status: "paid",
+    itemsCount: 1,
+  },
+  {
+    id: "ord-17",
+    orderNumber: "POS-1036",
+    receiptNumber: "POS/20261007-1036",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 13:15",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Siti Maryam",
+    pricingMode: "resep",
+    paymentMethod: "QRIS Apotek",
+    totalAmount: 345000,
+    status: "paid",
+    itemsCount: 5,
+  },
+  {
+    id: "ord-18",
+    orderNumber: "POS-1035",
+    receiptNumber: "POS/20261007-1035",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 12:55",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Bu Apotek - Cust #772",
+    pricingMode: "non_resep",
+    paymentMethod: "Bu Apotek Order",
+    totalAmount: 110000,
+    status: "paid",
+    itemsCount: 2,
+  },
+  {
+    id: "ord-19",
+    orderNumber: "POS-1034",
+    receiptNumber: "POS/20261007-1034",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 12:40",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Pelanggan Umum",
+    pricingMode: "non_resep",
+    paymentMethod: "Tunai (Cash)",
+    totalAmount: 90000,
+    status: "paid",
+    itemsCount: 3,
+  },
+  {
+    id: "ord-20",
+    orderNumber: "POS-1033",
+    receiptNumber: "POS/20261007-1033",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 12:20",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Halodoc - dr. Bima (HD-9774)",
+    pricingMode: "resep",
+    paymentMethod: "Halodoc Merchant",
+    totalAmount: 275000,
+    status: "paid",
+    itemsCount: 4,
+  },
+  {
+    id: "ord-21",
+    orderNumber: "POS-1032",
+    receiptNumber: "POS/20261007-1032",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 11:58",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Bambang Pamungkas",
+    pricingMode: "non_resep",
+    paymentMethod: "Transfer Bank (BCA)",
+    totalAmount: 520000,
+    status: "paid",
+    itemsCount: 6,
+  },
+  {
+    id: "ord-22",
+    orderNumber: "POS-1031",
+    receiptNumber: "POS/20261007-1031",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 11:42",
+    cashierName: "Apoteker Budi S.",
+    customerName: "dr. Farhan Malik",
+    pricingMode: "non_resep",
+    paymentMethod: "QRIS Apotek",
+    totalAmount: 88000,
+    status: "paid",
+    itemsCount: 2,
+  },
+  {
+    id: "ord-23",
+    orderNumber: "POS-1030",
+    receiptNumber: "POS/20261007-1030",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 11:20",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Pelanggan Umum",
+    pricingMode: "non_resep",
+    paymentMethod: "Tunai (Cash)",
+    totalAmount: 35000,
+    status: "paid",
+    itemsCount: 1,
+  },
+  {
+    id: "ord-24",
+    orderNumber: "POS-1029",
+    receiptNumber: "POS/20261007-1029",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 10:55",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Bu Doctor - dr. Sari (BD-361)",
+    pricingMode: "resep",
+    paymentMethod: "Bu Doctor Telemedicine",
+    totalAmount: 195000,
+    status: "paid",
+    itemsCount: 3,
+  },
+  {
+    id: "ord-25",
+    orderNumber: "POS-1028",
+    receiptNumber: "POS/20261007-1028",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 10:35",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Ibu Kartika Sari",
+    pricingMode: "resep",
+    paymentMethod: "QRIS Apotek",
+    totalAmount: 410000,
+    status: "paid",
+    itemsCount: 5,
+  },
+  {
+    id: "ord-26",
+    orderNumber: "POS-1027",
+    receiptNumber: "POS/20261007-1027",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 10:15",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Taufik Hidayat",
+    pricingMode: "non_resep",
+    paymentMethod: "Tunai (Cash)",
+    totalAmount: 48000,
+    status: "paid",
+    itemsCount: 2,
+  },
+  {
+    id: "ord-27",
+    orderNumber: "POS-1026",
+    receiptNumber: "POS/20261007-1026",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 09:50",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Halodoc - dr. Wisnu (HD-9730)",
+    pricingMode: "non_resep",
+    paymentMethod: "Halodoc Merchant",
+    totalAmount: 160000,
+    status: "paid",
+    itemsCount: 2,
+  },
+  {
+    id: "ord-28",
+    orderNumber: "POS-1025",
+    receiptNumber: "POS/20261007-1025",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 09:30",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Pelanggan Umum",
+    pricingMode: "non_resep",
+    paymentMethod: "Tunai (Cash)",
+    totalAmount: 62000,
+    status: "paid",
+    itemsCount: 2,
+  },
+  {
+    id: "ord-29",
+    orderNumber: "POS-1024",
+    receiptNumber: "POS/20261007-1024",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 09:10",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Endang Sulastri",
+    pricingMode: "resep",
+    paymentMethod: "QRIS Apotek",
+    totalAmount: 325000,
+    status: "paid",
+    itemsCount: 4,
+  },
+  {
+    id: "ord-30",
+    orderNumber: "POS-1023",
+    receiptNumber: "POS/20261007-1023",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 08:45",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Bu Apotek - Cust #710",
+    pricingMode: "non_resep",
+    paymentMethod: "Bu Apotek Order",
+    totalAmount: 85000,
+    status: "paid",
+    itemsCount: 1,
+  },
+  {
+    id: "ord-31",
+    orderNumber: "POS-1022",
+    receiptNumber: "POS/20261007-1022",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 08:30",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Pelanggan Umum",
+    pricingMode: "non_resep",
+    paymentMethod: "Tunai (Cash)",
+    totalAmount: 40000,
+    status: "paid",
+    itemsCount: 1,
+  },
+  {
+    id: "ord-32",
+    orderNumber: "POS-1021",
+    receiptNumber: "POS/20261007-1021",
+    sessionId: "POS/2026/10/00375",
+    createdAt: "07/10/2026 08:15",
+    cashierName: "Apoteker Budi S.",
+    customerName: "Bpk. Kusuma Wardana",
+    pricingMode: "non_resep",
+    paymentMethod: "Transfer Bank (BCA)",
+    totalAmount: 380000,
+    status: "paid",
+    itemsCount: 4,
+  },
+  {
+    id: "ord-33",
+    orderNumber: "POS-1020",
+    receiptNumber: "POS/20261006-1020",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 20:45",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "Rian Pratama",
+    pricingMode: "non_resep",
+    paymentMethod: "QRIS Apotek",
+    totalAmount: 95000,
+    status: "paid",
+    itemsCount: 2,
+  },
+  {
+    id: "ord-34",
+    orderNumber: "POS-1019",
+    receiptNumber: "POS/20261006-1019",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 20:25",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "Ibu Dian Permata",
+    pricingMode: "resep",
+    paymentMethod: "Transfer Bank (BCA)",
+    totalAmount: 640000,
+    status: "paid",
+    itemsCount: 7,
+  },
+  {
+    id: "ord-35",
+    orderNumber: "POS-1018",
+    receiptNumber: "POS/20261006-1018",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 20:00",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "Pelanggan Umum",
+    pricingMode: "non_resep",
+    paymentMethod: "Tunai (Cash)",
+    totalAmount: 52000,
+    status: "paid",
+    itemsCount: 2,
+  },
+  {
+    id: "ord-36",
+    orderNumber: "POS-1017",
+    receiptNumber: "POS/20261006-1017",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 19:35",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "Halodoc - dr. Surya (HD-9689)",
+    pricingMode: "resep",
+    paymentMethod: "Halodoc Merchant",
+    totalAmount: 310000,
+    status: "paid",
+    itemsCount: 4,
+  },
+  {
+    id: "ord-37",
+    orderNumber: "POS-1016",
+    receiptNumber: "POS/20261006-1016",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 19:15",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "Bu Doctor - dr. Maya (BD-320)",
+    pricingMode: "non_resep",
+    paymentMethod: "Bu Doctor Telemedicine",
+    totalAmount: 175000,
+    status: "paid",
+    itemsCount: 3,
+  },
+  {
+    id: "ord-38",
+    orderNumber: "POS-1015",
+    receiptNumber: "POS/20261006-1015",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 18:50",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "Fajar Nugraha",
+    pricingMode: "non_resep",
+    paymentMethod: "QRIS Apotek",
+    totalAmount: 120000,
+    status: "paid",
+    itemsCount: 3,
+  },
+  {
+    id: "ord-39",
+    orderNumber: "POS-1014",
+    receiptNumber: "POS/20261006-1014",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 18:25",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "Pelanggan Umum",
+    pricingMode: "non_resep",
+    paymentMethod: "Tunai (Cash)",
+    totalAmount: 30000,
+    status: "paid",
+    itemsCount: 1,
+  },
+  {
+    id: "ord-40",
+    orderNumber: "POS-1013",
+    receiptNumber: "POS/20261006-1013",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 18:05",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "drg. Anita Wijaya",
+    pricingMode: "resep",
+    paymentMethod: "Transfer Bank (BCA)",
+    totalAmount: 480000,
+    status: "paid",
+    itemsCount: 5,
+  },
+  {
+    id: "ord-41",
+    orderNumber: "POS-1012",
+    receiptNumber: "POS/20261006-1012",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 17:40",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "Bu Apotek - Cust #655",
+    pricingMode: "non_resep",
+    paymentMethod: "Bu Apotek Order",
+    totalAmount: 92000,
+    status: "paid",
+    itemsCount: 2,
+  },
+  {
+    id: "ord-42",
+    orderNumber: "POS-1011",
+    receiptNumber: "POS/20261006-1011",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 17:15",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "Pelanggan Umum",
+    pricingMode: "non_resep",
+    paymentMethod: "Tunai (Cash)",
+    totalAmount: 45000,
+    status: "paid",
+    itemsCount: 1,
+  },
+  {
+    id: "ord-43",
+    orderNumber: "POS-1010",
+    receiptNumber: "POS/20261006-1010",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 16:50",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "Halodoc - dr. Doni (HD-9620)",
+    pricingMode: "resep",
+    paymentMethod: "Halodoc Merchant",
+    totalAmount: 240000,
+    status: "paid",
+    itemsCount: 3,
+  },
+  {
+    id: "ord-44",
+    orderNumber: "POS-1009",
+    receiptNumber: "POS/20261006-1009",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 16:30",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "Bpk. Sukirman",
+    pricingMode: "non_resep",
+    paymentMethod: "Tunai (Cash)",
+    totalAmount: 76000,
+    status: "paid",
+    itemsCount: 2,
+  },
+  {
+    id: "ord-45",
+    orderNumber: "POS-1008",
+    receiptNumber: "POS/20261006-1008",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 16:05",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "Ibu Laksmi Dewi",
+    pricingMode: "resep",
+    paymentMethod: "QRIS Apotek",
+    totalAmount: 385000,
+    status: "paid",
+    itemsCount: 4,
+  },
+  {
+    id: "ord-46",
+    orderNumber: "POS-1007",
+    receiptNumber: "POS/20261006-1007",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 15:40",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "Bu Doctor - dr. Agus (BD-299)",
+    pricingMode: "non_resep",
+    paymentMethod: "Bu Doctor Telemedicine",
+    totalAmount: 140000,
+    status: "paid",
+    itemsCount: 2,
+  },
+  {
+    id: "ord-47",
+    orderNumber: "POS-1006",
+    receiptNumber: "POS/20261006-1006",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 15:15",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "Pelanggan Umum",
+    pricingMode: "non_resep",
+    paymentMethod: "Tunai (Cash)",
+    totalAmount: 25000,
+    status: "paid",
+    itemsCount: 1,
+  },
+  {
+    id: "ord-48",
+    orderNumber: "POS-1005",
+    receiptNumber: "POS/20261006-1005",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 14:50",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "dr. Teguh Wicaksono",
+    pricingMode: "non_resep",
+    paymentMethod: "Transfer Bank (BCA)",
+    totalAmount: 890000,
+    status: "paid",
+    itemsCount: 8,
+  },
+  {
+    id: "ord-49",
+    orderNumber: "POS-1004",
+    receiptNumber: "POS/20261006-1004",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 14:20",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "Ibu Farida Hanum",
+    pricingMode: "resep",
+    paymentMethod: "QRIS Apotek",
+    totalAmount: 295000,
+    status: "paid",
+    itemsCount: 3,
+  },
+  {
+    id: "ord-50",
+    orderNumber: "POS-1003",
+    receiptNumber: "POS/20261006-1003",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 13:55",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "Bu Apotek - Cust #612",
+    pricingMode: "non_resep",
+    paymentMethod: "Bu Apotek Order",
+    totalAmount: 115000,
+    status: "paid",
+    itemsCount: 2,
+  },
+  {
+    id: "ord-51",
+    orderNumber: "POS-1002",
+    receiptNumber: "POS/20261006-1002",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 13:30",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "Pelanggan Umum",
+    pricingMode: "non_resep",
+    paymentMethod: "Tunai (Cash)",
+    totalAmount: 38000,
+    status: "paid",
+    itemsCount: 1,
+  },
+  {
+    id: "ord-52",
+    orderNumber: "POS-1001",
+    receiptNumber: "POS/20261006-1001",
+    sessionId: "POS/2026/10/00374",
+    createdAt: "06/10/2026 13:00",
+    cashierName: "apt. Dewi Sartika",
+    customerName: "Halodoc - dr. Eka (HD-9580)",
+    pricingMode: "resep",
+    paymentMethod: "Halodoc Merchant",
+    totalAmount: 210000,
+    status: "paid",
+    itemsCount: 3,
+  },
 ]
 
 export function PosOrdersListTab() {
-  const [searchQuery, setSearchQuery] = React.useState("")
-  const [selectedMethod, setSelectedMethod] = React.useState<string>("all")
+  const [orders] = React.useState<OrderRowData[]>(GENERATED_ORDERS_DATA)
   const [selectedOrder, setSelectedOrder] = React.useState<OrderRowData | null>(null)
   const [receiptModalOpen, setReceiptModalOpen] = React.useState(false)
 
   const settings = settingsService.getSettings()
-
-  const filteredOrders = MOCK_ORDERS_DATA.filter((ord) => {
-    const matchesSearch =
-      ord.orderNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      ord.receiptNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      ord.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      ord.cashierName.toLowerCase().includes(searchQuery.toLowerCase())
-
-    const matchesMethod =
-      selectedMethod === "all" || ord.paymentMethod.toLowerCase().includes(selectedMethod.toLowerCase())
-
-    return matchesSearch && matchesMethod
-  })
-
-  const totalOmzet = filteredOrders.reduce((sum, o) => sum + o.totalAmount, 0)
 
   const handleOpenReceipt = (order: OrderRowData) => {
     setSelectedOrder(order)
     setReceiptModalOpen(true)
   }
 
+  const columns = React.useMemo<ColumnDef<OrderRowData>[]>(
+    () => [
+      {
+        id: "select",
+        header: ({ table }) => (
+          <Checkbox
+            checked={table.getIsAllPageRowsSelected()}
+            indeterminate={table.getIsSomePageRowsSelected()}
+            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+            aria-label="Pilih semua baris"
+            className="translate-y-[2px]"
+          />
+        ),
+        cell: ({ row }) => (
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(value) => row.toggleSelected(!!value)}
+            aria-label="Pilih baris"
+            className="translate-y-[2px]"
+          />
+        ),
+        enableSorting: false,
+        enableHiding: false,
+        size: 40,
+      },
+      {
+        accessorKey: "orderNumber",
+        header: ({ column }) => (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="-ml-3 h-8 text-xs font-semibold text-foreground hover:bg-transparent cursor-pointer"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          >
+            Referensi Order
+            <ArrowUpDown className="ml-1.5 size-3 text-muted-foreground" />
+          </Button>
+        ),
+        cell: ({ row }) => (
+          <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+            {row.original.orderNumber}
+          </span>
+        ),
+        size: 130,
+      },
+      {
+        accessorKey: "sessionId",
+        header: "Sesi Kasir",
+        cell: ({ row }) => (
+          <span className="font-mono text-xs text-muted-foreground">
+            {row.original.sessionId}
+          </span>
+        ),
+        size: 140,
+      },
+      {
+        accessorKey: "createdAt",
+        header: "Tanggal & Jam",
+        cell: ({ row }) => (
+          <span className="font-mono text-xs text-muted-foreground">
+            {row.original.createdAt}
+          </span>
+        ),
+        size: 130,
+      },
+      {
+        accessorKey: "cashierName",
+        header: "Kasir",
+        cell: ({ row }) => (
+          <span className="text-xs font-medium text-foreground">
+            {row.original.cashierName}
+          </span>
+        ),
+        size: 160,
+      },
+      {
+        accessorKey: "customerName",
+        header: "Pelanggan",
+        cell: ({ row }) => (
+          <span className="text-xs text-foreground truncate block max-w-[200px]" title={row.original.customerName}>
+            {row.original.customerName}
+          </span>
+        ),
+        size: 180,
+      },
+      {
+        accessorKey: "paymentMethod",
+        header: "Metode Bayar",
+        cell: ({ row }) => (
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border border-border bg-muted/60 text-foreground">
+            {row.original.paymentMethod}
+          </span>
+        ),
+        size: 140,
+      },
+      {
+        accessorKey: "totalAmount",
+        header: ({ column }) => (
+          <div className="text-right">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="-mr-3 h-8 text-xs font-semibold text-foreground hover:bg-transparent cursor-pointer"
+              onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            >
+              Total Transaksi
+              <ArrowUpDown className="ml-1.5 size-3 text-muted-foreground" />
+            </Button>
+          </div>
+        ),
+        cell: ({ row }) => (
+          <div className="text-right font-mono font-bold text-foreground">
+            Rp {row.original.totalAmount.toLocaleString("id-ID")}
+          </div>
+        ),
+        size: 140,
+      },
+      {
+        accessorKey: "status",
+        header: "Status",
+        cell: () => (
+          <div className="text-center">
+            <StatusBadge variant="success">Lunas</StatusBadge>
+          </div>
+        ),
+        size: 90,
+      },
+      {
+        id: "actions",
+        header: "Aksi",
+        cell: ({ row }) => (
+          <div className="text-center">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => handleOpenReceipt(row.original)}
+              className="h-7 w-7 p-0 cursor-pointer"
+              title="Lihat & Cetak Ulang Struk"
+            >
+              <Receipt className="size-3.5 text-foreground" />
+            </Button>
+          </div>
+        ),
+        size: 60,
+      },
+    ],
+    []
+  )
+
+  const totalOmzet = React.useMemo(
+    () => orders.reduce((sum, o) => sum + o.totalAmount, 0),
+    [orders]
+  )
+
   return (
     <div className="space-y-4">
-      {/* Header Toolbar */}
+      {/* Header Toolbar & Ringkasan */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
           <h2 className="text-lg font-bold text-foreground">
@@ -146,136 +931,35 @@ export function PosOrdersListTab() {
           </h2>
         </div>
 
-        {/* Total Omzet Terfilter */}
-        <div className="flex items-center gap-3">
-          <div className="text-right">
-            <span className="text-[10px] text-muted-foreground uppercase font-semibold block">
-              Total Nilai Order
-            </span>
-            <span className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400">
-              Rp {totalOmzet.toLocaleString("id-ID")}
-            </span>
-          </div>
+        <div className="text-right">
+          <span className="text-[10px] text-muted-foreground uppercase font-semibold block">
+            Total Nilai Transaksi ({orders.length} Order)
+          </span>
+          <span className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400">
+            Rp {totalOmzet.toLocaleString("id-ID")}
+          </span>
         </div>
       </div>
 
-      {/* Filter & Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="relative w-full sm:w-72">
-          <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari no. order, kasir, pelanggan..."
-            className="pl-9 h-9 text-xs"
-          />
-        </div>
-
-        <div className="flex items-center gap-1.5 p-1 rounded-lg border border-border bg-card self-start sm:self-auto overflow-x-auto text-xs">
-          {[
-            { id: "all", label: "Semua Metode" },
-            { id: "qris", label: "QRIS" },
-            { id: "tunai", label: "Tunai" },
-            { id: "transfer", label: "Transfer" },
-            { id: "halodoc", label: "Halodoc" },
-            { id: "bu doctor", label: "Bu Doctor" },
-            { id: "bu apotek", label: "Bu Apotek" },
-          ].map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => setSelectedMethod(m.id)}
-              className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
-                selectedMethod === m.id
-                  ? "bg-foreground text-background font-semibold shadow-xs"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
-              }`}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
+      {/* Main Reusable DataTable dengan Resizable Column */}
+      <div className="bg-card border border-border rounded-lg p-4 shadow-xs">
+        <DataTable
+          columns={columns}
+          data={orders}
+          searchKey="orderNumber"
+          searchPlaceholder="Cari nomor order atau referensi..."
+          defaultPageSize={20}
+        />
       </div>
 
-      {/* Tabel Order Odoo */}
-      <div className="border border-border rounded-lg overflow-hidden bg-background">
-        <table className="w-full text-xs">
-          <thead className="bg-muted/40 border-b border-border text-muted-foreground font-semibold select-none">
-            <tr>
-              <th className="py-2.5 px-3 text-left">Referensi Order</th>
-              <th className="py-2.5 px-3 text-left">Sesi Kasir</th>
-              <th className="py-2.5 px-3 text-left">Tanggal & Jam</th>
-              <th className="py-2.5 px-3 text-left">Kasir</th>
-              <th className="py-2.5 px-3 text-left">Pelanggan</th>
-              <th className="py-2.5 px-3 text-left">Metode Bayar</th>
-              <th className="py-2.5 px-3 text-right">Total Transaksi</th>
-              <th className="py-2.5 px-3 text-center">Status</th>
-              <th className="py-2.5 px-2 text-center w-16">Aksi</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/50">
-            {filteredOrders.length === 0 ? (
-              <tr>
-                <td colSpan={9} className="py-8 text-center text-muted-foreground">
-                  Tidak ada order kasir yang sesuai kriteria pencarian.
-                </td>
-              </tr>
-            ) : (
-              filteredOrders.map((ord) => (
-                <tr key={ord.id} className="hover:bg-muted/20 transition-colors">
-                  <td className="py-2.5 px-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-                    {ord.orderNumber}
-                  </td>
-                  <td className="py-2.5 px-3 font-mono text-muted-foreground">
-                    {ord.sessionId}
-                  </td>
-                  <td className="py-2.5 px-3 font-mono text-muted-foreground">
-                    {ord.createdAt}
-                  </td>
-                  <td className="py-2.5 px-3 font-medium text-foreground">
-                    {ord.cashierName}
-                  </td>
-                  <td className="py-2.5 px-3 text-foreground truncate max-w-[180px]">
-                    {ord.customerName}
-                  </td>
-                  <td className="py-2.5 px-3">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border border-border bg-muted text-foreground">
-                      {ord.paymentMethod}
-                    </span>
-                  </td>
-                  <td className="py-2.5 px-3 text-right font-mono font-bold text-foreground">
-                    Rp {ord.totalAmount.toLocaleString("id-ID")}
-                  </td>
-                  <td className="py-2.5 px-3 text-center">
-                    <StatusBadge variant="success">Lunas</StatusBadge>
-                  </td>
-                  <td className="py-2.5 px-2 text-center">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleOpenReceipt(ord)}
-                      className="h-7 w-7 p-0 cursor-pointer"
-                      title="Lihat & Cetak Ulang Struk"
-                    >
-                      <Receipt className="size-3.5 text-foreground" />
-                    </Button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Modal Detail Struk Kasir */}
+      {/* Modal Preview Struk Kasir */}
       {selectedOrder && (
         <ActionModal
           open={receiptModalOpen}
           onOpenChange={setReceiptModalOpen}
           title={`Struk Kasir: ${selectedOrder.orderNumber}`}
-          description={`Pelanggan: ${selectedOrder.customerName} • Kasir: ${selectedOrder.cashierName}`}
-          confirmLabel="Cetak Struk"
+          description={`Diterbitkan oleh ${selectedOrder.cashierName} • ${selectedOrder.createdAt}`}
+          confirmLabel="Cetak Struk Thermal"
           onConfirm={() => window.print()}
         >
           <div className="flex justify-center p-2 bg-neutral-100 dark:bg-neutral-900 rounded-lg">

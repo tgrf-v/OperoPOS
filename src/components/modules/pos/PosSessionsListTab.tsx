@@ -1,15 +1,14 @@
 import * as React from "react"
-import { Search, FileText } from "lucide-react"
-import { Input } from "@/components/ui/input"
+import type { ColumnDef } from "@tanstack/react-table"
+import { FileText, ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { StatusBadge, ActionModal, KeyValueRow } from "@/components/common"
+import { Checkbox } from "@/components/ui/checkbox"
+import { DataTable, StatusBadge, ActionModal, KeyValueRow } from "@/components/common"
 import { posService } from "@/services/posService"
 import type { PosSession } from "./types"
 
 export function PosSessionsListTab() {
   const [sessions, setSessions] = React.useState<PosSession[]>([])
-  const [searchQuery, setSearchQuery] = React.useState("")
-  const [statusFilter, setStatusFilter] = React.useState<"all" | "opened" | "closed">("all")
   const [selectedSession, setSelectedSession] = React.useState<PosSession | null>(null)
   const [isDetailOpen, setIsDetailOpen] = React.useState(false)
 
@@ -21,20 +20,199 @@ export function PosSessionsListTab() {
     loadSessions()
   }, [])
 
-  const filteredSessions = sessions.filter((sess) => {
-    const matchesSearch =
-      sess.sessionNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      sess.responsibleName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      sess.registerName.toLowerCase().includes(searchQuery.toLowerCase())
-
-    const matchesStatus = statusFilter === "all" || sess.status === statusFilter
-    return matchesSearch && matchesStatus
-  })
-
   const handleOpenDetail = (sess: PosSession) => {
     setSelectedSession(sess)
     setIsDetailOpen(true)
   }
+
+  const columns = React.useMemo<ColumnDef<PosSession>[]>(
+    () => [
+      {
+        id: "select",
+        header: ({ table }) => (
+          <Checkbox
+            checked={table.getIsAllPageRowsSelected()}
+            indeterminate={table.getIsSomePageRowsSelected()}
+            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+            aria-label="Pilih semua baris"
+            className="translate-y-[2px]"
+          />
+        ),
+        cell: ({ row }) => (
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(value) => row.toggleSelected(!!value)}
+            aria-label="Pilih baris"
+            className="translate-y-[2px]"
+          />
+        ),
+        enableSorting: false,
+        enableHiding: false,
+        size: 40,
+      },
+      {
+        accessorKey: "sessionNumber",
+        header: ({ column }) => (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="-ml-3 h-8 text-xs font-semibold text-foreground hover:bg-transparent cursor-pointer"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          >
+            Referensi Sesi
+            <ArrowUpDown className="ml-1.5 size-3 text-muted-foreground" />
+          </Button>
+        ),
+        cell: ({ row }) => (
+          <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+            {row.original.sessionNumber}
+          </span>
+        ),
+        size: 140,
+      },
+      {
+        accessorKey: "registerName",
+        header: "POS / Register",
+        cell: ({ row }) => (
+          <span className="text-xs font-medium text-foreground">
+            {row.original.registerName}
+          </span>
+        ),
+        size: 160,
+      },
+      {
+        accessorKey: "responsibleName",
+        header: "Kasir Penanggung Jawab",
+        cell: ({ row }) => (
+          <span className="text-xs text-foreground">
+            {row.original.responsibleName}
+          </span>
+        ),
+        size: 170,
+      },
+      {
+        accessorKey: "openingDate",
+        header: "Waktu Pembukaan",
+        cell: ({ row }) => (
+          <span className="font-mono text-xs text-muted-foreground">
+            {row.original.openingDate}
+          </span>
+        ),
+        size: 130,
+      },
+      {
+        accessorKey: "closingDate",
+        header: "Waktu Penutupan",
+        cell: ({ row }) => (
+          <span className="font-mono text-xs text-muted-foreground">
+            {row.original.closingDate || "-"}
+          </span>
+        ),
+        size: 130,
+      },
+      {
+        accessorKey: "openingBalance",
+        header: () => <div className="text-right">Modal Kas</div>,
+        cell: ({ row }) => (
+          <div className="text-right font-mono text-muted-foreground">
+            Rp {row.original.openingBalance.toLocaleString("id-ID")}
+          </div>
+        ),
+        size: 120,
+      },
+      {
+        accessorKey: "totalSales",
+        header: ({ column }) => (
+          <div className="text-right">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="-mr-3 h-8 text-xs font-semibold text-foreground hover:bg-transparent cursor-pointer"
+              onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            >
+              Total Omzet
+              <ArrowUpDown className="ml-1.5 size-3 text-muted-foreground" />
+            </Button>
+          </div>
+        ),
+        cell: ({ row }) => (
+          <div className="text-right font-mono font-bold text-foreground">
+            Rp {row.original.totalSales.toLocaleString("id-ID")}
+          </div>
+        ),
+        size: 130,
+      },
+      {
+        accessorKey: "difference",
+        header: () => <div className="text-right">Selisih Kas</div>,
+        cell: ({ row }) => {
+          const diff = row.original.difference
+          if (row.original.status === "opened") {
+            return <div className="text-right font-mono text-xs text-muted-foreground">-</div>
+          }
+          if (diff === 0 || diff === undefined) {
+            return (
+              <div className="text-right font-mono font-medium text-emerald-600 dark:text-emerald-400">
+                Pas (Rp 0)
+              </div>
+            )
+          }
+          if (diff < 0) {
+            return (
+              <div className="text-right font-mono font-medium text-destructive">
+                -Rp {Math.abs(diff).toLocaleString("id-ID")}
+              </div>
+            )
+          }
+          return (
+            <div className="text-right font-mono font-medium text-blue-600 dark:text-blue-400">
+              +Rp {diff.toLocaleString("id-ID")}
+            </div>
+          )
+        },
+        size: 120,
+      },
+      {
+        accessorKey: "status",
+        header: () => <div className="text-center">Status</div>,
+        cell: ({ row }) => (
+          <div className="text-center">
+            {row.original.status === "opened" ? (
+              <StatusBadge variant="success">Aktif Berjalan</StatusBadge>
+            ) : (
+              <StatusBadge variant="neutral">Selesai Ditutup</StatusBadge>
+            )}
+          </div>
+        ),
+        size: 110,
+      },
+      {
+        id: "actions",
+        header: () => <div className="text-center">Aksi</div>,
+        cell: ({ row }) => (
+          <div className="text-center">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => handleOpenDetail(row.original)}
+              className="h-7 w-7 p-0 cursor-pointer"
+              title="Lihat Detail Rekonsiliasi Sesi"
+            >
+              <FileText className="size-3.5 text-foreground" />
+            </Button>
+          </div>
+        ),
+        size: 60,
+      },
+    ],
+    []
+  )
+
+  const countOpened = React.useMemo(
+    () => sessions.filter((s) => s.status === "opened").length,
+    [sessions]
+  )
 
   return (
     <div className="space-y-4">
@@ -47,155 +225,25 @@ export function PosSessionsListTab() {
         </div>
 
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span>Total Sesi: <strong className="text-foreground">{sessions.length}</strong></span>
+          <span>
+            Total Sesi: <strong className="text-foreground">{sessions.length}</strong>
+          </span>
           <span>•</span>
-          <span>Aktif: <strong className="text-emerald-600">{sessions.filter((s) => s.status === "opened").length}</strong></span>
+          <span>
+            Aktif Berjalan: <strong className="text-emerald-600">{countOpened}</strong>
+          </span>
         </div>
       </div>
 
-      {/* Filter & Search */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="relative w-full sm:w-72">
-          <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari nomor sesi, kasir, terminal..."
-            className="pl-9 h-9 text-xs"
-          />
-        </div>
-
-        <div className="flex items-center gap-1.5 p-1 rounded-lg border border-border bg-card self-start sm:self-auto text-xs">
-          <button
-            type="button"
-            onClick={() => setStatusFilter("all")}
-            className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
-              statusFilter === "all"
-                ? "bg-foreground text-background font-semibold shadow-xs"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted"
-            }`}
-          >
-            Semua ({sessions.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter("opened")}
-            className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
-              statusFilter === "opened"
-                ? "bg-foreground text-background font-semibold shadow-xs"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted"
-            }`}
-          >
-            Sedang Berjalan ({sessions.filter((s) => s.status === "opened").length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter("closed")}
-            className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
-              statusFilter === "closed"
-                ? "bg-foreground text-background font-semibold shadow-xs"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted"
-            }`}
-          >
-            Ditutup ({sessions.filter((s) => s.status === "closed").length})
-          </button>
-        </div>
-      </div>
-
-      {/* Tabel Sesi Odoo */}
-      <div className="border border-border rounded-lg overflow-hidden bg-background">
-        <table className="w-full text-xs">
-          <thead className="bg-muted/40 border-b border-border text-muted-foreground font-semibold select-none">
-            <tr>
-              <th className="py-2.5 px-3 text-left">Nomor Sesi</th>
-              <th className="py-2.5 px-3 text-left">Terminal Kasir</th>
-              <th className="py-2.5 px-3 text-left">Kasir Pembuka</th>
-              <th className="py-2.5 px-3 text-left">Waktu Buka</th>
-              <th className="py-2.5 px-3 text-right">Modal Awal</th>
-              <th className="py-2.5 px-3 text-left">Waktu Tutup</th>
-              <th className="py-2.5 px-3 text-right">Total Omzet Shift</th>
-              <th className="py-2.5 px-3 text-right">Kas Akhir Fisik</th>
-              <th className="py-2.5 px-3 text-center">Selisih Kas</th>
-              <th className="py-2.5 px-3 text-center">Status</th>
-              <th className="py-2.5 px-2 text-center w-14">Aksi</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/50">
-            {filteredSessions.length === 0 ? (
-              <tr>
-                <td colSpan={11} className="py-8 text-center text-muted-foreground">
-                  Tidak ada data sesi kasir yang ditemukan.
-                </td>
-              </tr>
-            ) : (
-              filteredSessions.map((sess) => {
-                const diff = sess.difference ?? 0
-                return (
-                  <tr key={sess.id} className="hover:bg-muted/20 transition-colors">
-                    <td className="py-2.5 px-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-                      {sess.sessionNumber}
-                    </td>
-                    <td className="py-2.5 px-3 font-medium text-foreground">
-                      {sess.registerName}
-                    </td>
-                    <td className="py-2.5 px-3 text-foreground">
-                      {sess.responsibleName}
-                    </td>
-                    <td className="py-2.5 px-3 font-mono text-muted-foreground">
-                      {sess.openingDate}
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-foreground">
-                      Rp {sess.openingBalance.toLocaleString("id-ID")}
-                    </td>
-                    <td className="py-2.5 px-3 font-mono text-muted-foreground">
-                      {sess.closingDate || "-"}
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-bold text-foreground">
-                      Rp {sess.totalSales.toLocaleString("id-ID")}
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-foreground">
-                      {sess.closingBalance !== undefined
-                        ? `Rp ${sess.closingBalance.toLocaleString("id-ID")}`
-                        : "-"}
-                    </td>
-                    <td className="py-2.5 px-3 text-center font-mono">
-                      {sess.status === "closed" ? (
-                        diff === 0 ? (
-                          <span className="text-emerald-600 font-bold">Pas (Rp 0)</span>
-                        ) : diff > 0 ? (
-                          <span className="text-emerald-600 font-bold">+Rp {diff.toLocaleString("id-ID")}</span>
-                        ) : (
-                          <span className="text-destructive font-bold">-Rp {Math.abs(diff).toLocaleString("id-ID")}</span>
-                        )
-                      ) : (
-                        <span className="text-muted-foreground">-</span>
-                      )}
-                    </td>
-                    <td className="py-2.5 px-3 text-center">
-                      {sess.status === "opened" ? (
-                        <StatusBadge variant="success">Sedang Berjalan</StatusBadge>
-                      ) : (
-                        <StatusBadge variant="neutral">Ditutup</StatusBadge>
-                      )}
-                    </td>
-                    <td className="py-2.5 px-2 text-center">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleOpenDetail(sess)}
-                        className="h-7 w-7 p-0 cursor-pointer"
-                        title="Lihat Detail Rekonsiliasi Sesi"
-                      >
-                        <FileText className="size-3.5 text-foreground" />
-                      </Button>
-                    </td>
-                  </tr>
-                )
-              })
-            )}
-          </tbody>
-        </table>
+      {/* Main Reusable DataTable dengan Resizable Column */}
+      <div className="bg-card border border-border rounded-lg p-4 shadow-xs">
+        <DataTable
+          columns={columns}
+          data={sessions}
+          searchKey="sessionNumber"
+          searchPlaceholder="Cari nomor sesi atau kasir..."
+          defaultPageSize={20}
+        />
       </div>
 
       {/* Modal Detail Rekap Sesi / Z-Report */}
@@ -210,20 +258,50 @@ export function PosSessionsListTab() {
         >
           <div className="space-y-4 text-xs font-mono">
             <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
-              <KeyValueRow label="Status Sesi" value={selectedSession.status === "opened" ? "SEDANG BERJALAN" : "DITUTUP & DIBUKUKAN"} />
+              <KeyValueRow
+                label="Status Sesi"
+                value={
+                  selectedSession.status === "opened"
+                    ? "SEDANG BERJALAN"
+                    : "DITUTUP & DIBUKUKAN"
+                }
+              />
               <KeyValueRow label="Waktu Pembukaan" value={selectedSession.openingDate} />
-              <KeyValueRow label="Waktu Penutupan" value={selectedSession.closingDate || "Masih Aktif"} />
-              <KeyValueRow label="Kasir Penanggung Jawab" value={selectedSession.responsibleName} />
+              <KeyValueRow
+                label="Waktu Penutupan"
+                value={selectedSession.closingDate || "Masih Aktif"}
+              />
+              <KeyValueRow
+                label="Kasir Penanggung Jawab"
+                value={selectedSession.responsibleName}
+              />
             </div>
 
             <div className="p-3 rounded-lg border border-border bg-card space-y-2">
               <div className="text-[11px] font-bold text-foreground border-b border-border pb-1">
                 Rekapitulasi Penjualan & Kas Shift
               </div>
-              <KeyValueRow label="Saldo Modal Awal (Cash Float)" value={`Rp ${selectedSession.openingBalance.toLocaleString("id-ID")}`} isMono />
-              <KeyValueRow label="Total Penjualan Tunai" value={`Rp ${selectedSession.cashSales.toLocaleString("id-ID")}`} isMono />
-              <KeyValueRow label="Total Penjualan Non-Tunai (QRIS/Transfer/Platform)" value={`Rp ${selectedSession.nonCashSales.toLocaleString("id-ID")}`} isMono />
-              <KeyValueRow label="TOTAL OMZET SESI" value={`Rp ${selectedSession.totalSales.toLocaleString("id-ID")}`} isTotal isMono />
+              <KeyValueRow
+                label="Saldo Modal Awal (Cash Float)"
+                value={`Rp ${selectedSession.openingBalance.toLocaleString("id-ID")}`}
+                isMono
+              />
+              <KeyValueRow
+                label="Total Penjualan Tunai"
+                value={`Rp ${selectedSession.cashSales.toLocaleString("id-ID")}`}
+                isMono
+              />
+              <KeyValueRow
+                label="Total Penjualan Non-Tunai (QRIS/Transfer/Platform)"
+                value={`Rp ${selectedSession.nonCashSales.toLocaleString("id-ID")}`}
+                isMono
+              />
+              <KeyValueRow
+                label="TOTAL OMZET SESI"
+                value={`Rp ${selectedSession.totalSales.toLocaleString("id-ID")}`}
+                isTotal
+                isMono
+              />
             </div>
 
             {selectedSession.status === "closed" && (
@@ -233,12 +311,18 @@ export function PosSessionsListTab() {
                 </div>
                 <KeyValueRow
                   label="Kas Teoretis Sistem (Modal + Tunai)"
-                  value={`Rp ${(selectedSession.openingBalance + selectedSession.cashSales).toLocaleString("id-ID")}`}
+                  value={`Rp ${(
+                    selectedSession.openingBalance + selectedSession.cashSales
+                  ).toLocaleString("id-ID")}`}
                   isMono
                 />
                 <KeyValueRow
                   label="Uang Kas Fisik Penutupan"
-                  value={selectedSession.closingBalance !== undefined ? `Rp ${selectedSession.closingBalance.toLocaleString("id-ID")}` : "-"}
+                  value={
+                    selectedSession.closingBalance !== undefined
+                      ? `Rp ${selectedSession.closingBalance.toLocaleString("id-ID")}`
+                      : "-"
+                  }
                   isMono
                 />
                 <KeyValueRow
@@ -248,7 +332,9 @@ export function PosSessionsListTab() {
                       ? "Pas (Rp 0)"
                       : selectedSession.difference && selectedSession.difference > 0
                       ? `Lebih: +Rp ${selectedSession.difference.toLocaleString("id-ID")}`
-                      : `Kurang: -Rp ${Math.abs(selectedSession.difference || 0).toLocaleString("id-ID")}`
+                      : `Kurang: -Rp ${Math.abs(
+                          selectedSession.difference || 0
+                        ).toLocaleString("id-ID")}`
                   }
                   isTotal
                   isMono

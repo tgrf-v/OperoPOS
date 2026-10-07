@@ -3,134 +3,138 @@ import type { PosRegister, PosOrder, PosSession, PosPaymentRecord, PaymentMethod
 import { productsService } from "./productsService"
 import { memoryCache } from "./cache"
 
-const INITIAL_SESSIONS: PosSession[] = [
-  {
-    id: "sess-00375",
-    sessionNumber: "POS/2026/10/00375",
-    registerId: "1",
-    registerName: "Shop Utama (Lantai 1)",
-    responsibleName: "Apoteker Budi S.",
-    openingDate: "07/10/2026 08:00",
-    openingBalance: 200000,
-    closingDate: "07/10/2026 15:30",
-    closingBalance: 1450000,
-    cashSales: 1250000,
-    nonCashSales: 1840000,
-    totalSales: 3090000,
-    difference: 0,
-    ordersCount: 24,
-    status: "closed",
-    notes: "Shift 1 selesai. Uang kas fisik sesuai dengan sistem (Pas Rp 0).",
-  },
-  {
-    id: "sess-00376",
-    sessionNumber: "POS/2026/10/00376",
-    registerId: "1",
-    registerName: "Shop Utama (Lantai 1)",
-    responsibleName: "Siti Rahma (Kasir Shift 2)",
-    openingDate: "07/10/2026 15:35",
-    openingBalance: 200000,
-    cashSales: 450000,
-    nonCashSales: 780000,
-    totalSales: 1230000,
-    ordersCount: 11,
-    status: "opened",
-    notes: "Shift 2 sedang berjalan.",
-  },
-  {
-    id: "sess-00374",
-    sessionNumber: "POS/2026/10/00374",
-    registerId: "2",
-    registerName: "Shop Resep & VIP",
-    responsibleName: "apt. Dewi Sartika",
-    openingDate: "06/10/2026 09:00",
-    openingBalance: 300000,
-    closingDate: "06/10/2026 21:00",
-    closingBalance: 2750000,
-    cashSales: 2450000,
-    nonCashSales: 4120000,
-    totalSales: 6570000,
-    difference: 0,
-    ordersCount: 38,
-    status: "closed",
-    notes: "Shift malam selesai. Setoran kas malam telah dimasukkan ke brankas.",
-  },
-]
+function generateInitialSessions(): PosSession[] {
+  const cashiers = [
+    { name: "Apoteker Budi S.", regId: "1", regName: "Shop Utama (Lantai 1)" },
+    { name: "Siti Rahma (Kasir Shift 2)", regId: "1", regName: "Shop Utama (Lantai 1)" },
+    { name: "apt. Dewi Sartika", regId: "2", regName: "Shop Resep & VIP" },
+    { name: "Rian Pratama (Kasir Malam)", regId: "2", regName: "Shop Resep & VIP" },
+    { name: "Nadia Putri (Asisten Apoteker)", regId: "1", regName: "Shop Utama (Lantai 1)" },
+  ]
+  const list: PosSession[] = [
+    {
+      id: "sess-00376",
+      sessionNumber: "POS/2026/10/00376",
+      registerId: "1",
+      registerName: "Shop Utama (Lantai 1)",
+      responsibleName: "Siti Rahma (Kasir Shift 2)",
+      openingDate: "07/10/2026 15:35",
+      openingBalance: 200000,
+      cashSales: 450000,
+      nonCashSales: 780000,
+      totalSales: 1230000,
+      ordersCount: 11,
+      status: "opened",
+      notes: "Shift 2 sedang berjalan.",
+    },
+    {
+      id: "sess-00375",
+      sessionNumber: "POS/2026/10/00375",
+      registerId: "1",
+      registerName: "Shop Utama (Lantai 1)",
+      responsibleName: "Apoteker Budi S.",
+      openingDate: "07/10/2026 08:00",
+      openingBalance: 200000,
+      closingDate: "07/10/2026 15:30",
+      closingBalance: 1450000,
+      cashSales: 1250000,
+      nonCashSales: 1840000,
+      totalSales: 3090000,
+      difference: 0,
+      ordersCount: 24,
+      status: "closed",
+      notes: "Shift 1 selesai. Uang kas fisik sesuai dengan sistem (Pas Rp 0).",
+    },
+  ]
 
-const INITIAL_PAYMENTS: PosPaymentRecord[] = [
-  {
-    id: "pay-101",
-    paymentDate: "07/10/2026 16:42",
-    orderNumber: "POS-1002",
-    receiptNumber: "POS/20261007-1002",
-    method: "qris",
-    methodLabel: "QRIS Apotek",
-    amount: 145000,
-    cashierName: "Siti Rahma (Kasir Shift 2)",
-    sessionId: "sess-00376",
-    status: "completed",
-  },
-  {
-    id: "pay-102",
-    paymentDate: "07/10/2026 16:15",
-    orderNumber: "POS-1001",
-    receiptNumber: "POS/20261007-1001",
-    method: "cash",
-    methodLabel: "Tunai (Laci Kas)",
-    amount: 85000,
-    cashierName: "Siti Rahma (Kasir Shift 2)",
-    sessionId: "sess-00376",
-    status: "completed",
-  },
-  {
-    id: "pay-103",
-    paymentDate: "07/10/2026 15:55",
-    orderNumber: "POS-1000",
-    receiptNumber: "POS/20261007-1000",
-    method: "halodoc",
-    methodLabel: "Halodoc Merchant",
-    amount: 220000,
-    cashierName: "Siti Rahma (Kasir Shift 2)",
-    sessionId: "sess-00376",
-    status: "completed",
-  },
-  {
-    id: "pay-104",
-    paymentDate: "07/10/2026 14:20",
-    orderNumber: "POS-0999",
-    receiptNumber: "POS/20261007-0999",
-    method: "transfer",
-    methodLabel: "Transfer Bank (BCA)",
-    amount: 450000,
-    cashierName: "Apoteker Budi S.",
-    sessionId: "sess-00375",
-    status: "completed",
-  },
-  {
-    id: "pay-105",
-    paymentDate: "07/10/2026 13:10",
-    orderNumber: "POS-0998",
-    receiptNumber: "POS/20261007-0998",
-    method: "bu_doctor",
-    methodLabel: "Bu Doctor Telemedicine",
-    amount: 180000,
-    cashierName: "Apoteker Budi S.",
-    sessionId: "sess-00375",
-    status: "completed",
-  },
-  {
-    id: "pay-106",
-    paymentDate: "07/10/2026 11:35",
-    orderNumber: "POS-0997",
-    receiptNumber: "POS/20261007-0997",
-    method: "bu_apotek",
-    methodLabel: "Bu Apotek Order",
-    amount: 95000,
-    cashierName: "Apoteker Budi S.",
-    sessionId: "sess-00375",
-    status: "completed",
-  },
-]
+  for (let i = 2; i < 52; i++) {
+    const num = 375 - (i - 1)
+    const cashier = cashiers[i % cashiers.length]
+    const day = Math.max(1, 7 - Math.floor(i / 2))
+    const month = day <= 0 ? 9 : 10
+    const displayDay = day <= 0 ? 30 + day : day
+    const dayStr = String(displayDay).padStart(2, "0")
+    const monthStr = String(month).padStart(2, "0")
+    const isMorning = i % 2 === 0
+    const openTime = isMorning ? "08:00" : "15:30"
+    const closeTime = isMorning ? "15:30" : "22:00"
+    const openBal = cashier.regId === "2" ? 300000 : 200000
+    const cash = 800000 + ((i * 47000) % 1500000)
+    const nonCash = 1200000 + ((i * 83000) % 2500000)
+    const total = cash + nonCash
+    const diff = i % 7 === 0 ? -5000 : 0
+    const closeBal = openBal + cash + diff
+
+    list.push({
+      id: `sess-${String(num).padStart(5, "0")}`,
+      sessionNumber: `POS/2026/${monthStr}/${String(num).padStart(5, "0")}`,
+      registerId: cashier.regId,
+      registerName: cashier.regName,
+      responsibleName: cashier.name,
+      openingDate: `${dayStr}/${monthStr}/2026 ${openTime}`,
+      openingBalance: openBal,
+      closingDate: `${dayStr}/${monthStr}/2026 ${closeTime}`,
+      closingBalance: closeBal,
+      cashSales: cash,
+      nonCashSales: nonCash,
+      totalSales: total,
+      difference: diff,
+      ordersCount: 15 + ((i * 3) % 25),
+      status: "closed",
+      notes: diff === 0 ? "Rekonsiliasi kas pas (Rp 0)." : `Selisih kas: Rp ${diff.toLocaleString("id-ID")}`,
+    })
+  }
+
+  return list
+}
+
+function generateInitialPayments(): PosPaymentRecord[] {
+  const methods: { type: PaymentMethodType; label: string }[] = [
+    { type: "qris", label: "QRIS Apotek" },
+    { type: "cash", label: "Tunai (Laci Kas)" },
+    { type: "transfer", label: "Transfer Bank (BCA)" },
+    { type: "halodoc", label: "Halodoc Merchant" },
+    { type: "bu_doctor", label: "Bu Doctor Telemedicine" },
+    { type: "bu_apotek", label: "Bu Apotek Order" },
+  ]
+  const cashiers = [
+    "Siti Rahma (Kasir Shift 2)",
+    "Apoteker Budi S.",
+    "apt. Dewi Sartika",
+    "Rian Pratama (Kasir Malam)",
+    "Nadia Putri (Asisten Apoteker)",
+  ]
+  const list: PosPaymentRecord[] = []
+
+  for (let i = 0; i < 55; i++) {
+    const orderNum = 1052 - i
+    const method = methods[i % methods.length]
+    const cashier = cashiers[i % cashiers.length]
+    const day = Math.max(1, 7 - Math.floor(i / 8))
+    const dayStr = String(day).padStart(2, "0")
+    const hour = String(19 - (i % 11)).padStart(2, "0")
+    const minute = String((i * 7) % 60).padStart(2, "0")
+    const amount = 35000 + ((i * 29000) % 450000)
+
+    list.push({
+      id: `pay-${152 - i}`,
+      paymentDate: `${dayStr}/10/2026 ${hour}:${minute}`,
+      orderNumber: `POS-${orderNum}`,
+      receiptNumber: `POS/202610${dayStr}-${orderNum}`,
+      method: method.type,
+      methodLabel: method.label,
+      amount,
+      cashierName: cashier,
+      sessionId: `sess-${String(376 - Math.floor(i / 10)).padStart(5, "0")}`,
+      status: "completed",
+    })
+  }
+
+  return list
+}
+
+const INITIAL_SESSIONS: PosSession[] = generateInitialSessions()
+const INITIAL_PAYMENTS: PosPaymentRecord[] = generateInitialPayments()
 
 export const posService = {
   // Ambil data register kasir dari Supabase (dengan in-memory caching)
@@ -326,7 +330,7 @@ export const posService = {
       const stored = localStorage.getItem("opero_pos_sessions")
       if (stored) {
         const parsed = JSON.parse(stored)
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed) && parsed.length >= INITIAL_SESSIONS.length) {
           memoryCache.set("pos_sessions", parsed)
           return parsed
         }
@@ -346,7 +350,7 @@ export const posService = {
       const stored = localStorage.getItem("opero_pos_payments")
       if (stored) {
         const parsed = JSON.parse(stored)
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed) && parsed.length >= INITIAL_PAYMENTS.length) {
           memoryCache.set("pos_payments", parsed)
           return parsed
         }

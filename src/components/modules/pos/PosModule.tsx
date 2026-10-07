@@ -1,5 +1,4 @@
 import * as React from "react"
-import { LayoutDashboard, Receipt, Clock, CreditCard } from "lucide-react"
 import { PosDashboard } from "./PosDashboard"
 import { PosTerminal } from "./PosTerminal"
 import { PosOrdersListTab } from "./PosOrdersListTab"
@@ -145,77 +144,52 @@ export function PosModule() {
 
   return (
     <div className="w-full space-y-5">
-      {/* Odoo POS Sub-Navbar (Dashboard, Order, Sesi, Pembayaran) */}
-      <div className="flex items-center gap-1.5 p-1 rounded-xl border border-border bg-card w-fit">
-        <button
-          type="button"
-          onClick={() => setBackendTab("dashboard")}
-          className={`h-9 px-3.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
-            backendTab === "dashboard"
-              ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 shadow-xs"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted"
-          }`}
-        >
-          <LayoutDashboard className="size-4" />
-          <span>Dashboard</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setBackendTab("orders")}
-          className={`h-9 px-3.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
-            backendTab === "orders"
-              ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 shadow-xs"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted"
-          }`}
-        >
-          <Receipt className="size-4" />
-          <span>Order</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setBackendTab("sessions")}
-          className={`h-9 px-3.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
-            backendTab === "sessions"
-              ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 shadow-xs"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted"
-          }`}
-        >
-          <Clock className="size-4" />
-          <span>Sesi</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setBackendTab("payments")}
-          className={`h-9 px-3.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
-            backendTab === "payments"
-              ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 shadow-xs"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted"
-          }`}
-        >
-          <CreditCard className="size-4" />
-          <span>Pembayaran</span>
-        </button>
+      {/* POS Navigation Tabs (Clean Underline Style persis Dashboard) */}
+      <div className="flex items-center gap-6 shrink-0 overflow-x-auto no-scrollbar border-b border-border">
+        {(
+          [
+            { id: "dashboard", label: "Dashboard" },
+            { id: "orders", label: "Order" },
+            { id: "sessions", label: "Sesi" },
+            { id: "payments", label: "Pembayaran" },
+          ] as const
+        ).map((tab) => {
+          const isActive = backendTab === tab.id
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setBackendTab(tab.id)}
+              className={`pb-2.5 text-xs transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
+                isActive
+                  ? "border-emerald-600 text-foreground font-semibold"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {tab.label}
+            </button>
+          )
+        })}
       </div>
 
       {/* Konten Berdasarkan Tab Aktif */}
-      {backendTab === "dashboard" && (
-        <PosDashboard
-          registers={registers}
-          onAddRegister={handleAddRegister}
-          onOpenSession={handleOpenSession}
-          onContinueSelling={handleContinueSelling}
-          onCloseSession={handleCloseSession}
-        />
-      )}
+      <div key={backendTab} className="animate-in fade-in-0 duration-200">
+        {backendTab === "dashboard" && (
+          <PosDashboard
+            registers={registers}
+            onAddRegister={handleAddRegister}
+            onOpenSession={handleOpenSession}
+            onContinueSelling={handleContinueSelling}
+            onCloseSession={handleCloseSession}
+          />
+        )}
 
-      {backendTab === "orders" && <PosOrdersListTab />}
+        {backendTab === "orders" && <PosOrdersListTab />}
 
-      {backendTab === "sessions" && <PosSessionsListTab />}
+        {backendTab === "sessions" && <PosSessionsListTab />}
 
-      {backendTab === "payments" && <PosPaymentsListTab />}
+        {backendTab === "payments" && <PosPaymentsListTab />}
+      </div>
     </div>
   )
 }
