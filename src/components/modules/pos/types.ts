@@ -23,8 +23,30 @@ export interface PosRegister {
 }
 
 
+export type PaymentMethodType =
+  | "cash"
+  | "qris"
+  | "transfer"
+  | "halodoc"
+  | "bu_doctor"
+  | "bu_apotek"
+
+export interface PosPaymentRecord {
+  id: string
+  paymentDate: string
+  orderNumber: string
+  receiptNumber: string
+  method: PaymentMethodType
+  methodLabel: string
+  amount: number
+  cashierName: string
+  sessionId?: string
+  status: "completed" | "reversed"
+}
+
 export interface PosSession {
   id: string
+  sessionNumber: string
   registerId: string
   registerName: string
   responsibleName: string
@@ -32,8 +54,13 @@ export interface PosSession {
   openingBalance: number
   closingDate?: string
   closingBalance?: number
+  cashSales: number
+  nonCashSales: number
   totalSales: number
+  difference?: number
+  ordersCount: number
   status: "opened" | "closed"
+  notes?: string
 }
 
 export interface OrderItem {
@@ -54,5 +81,10 @@ export interface PosOrder {
   note?: string
   items: OrderItem[]
   selectedItemIndex?: number
+  totalAmount?: number
+  paymentMethod?: PaymentMethodType
+  status?: "draft" | "paid" | "cancelled"
+  cashierName?: string
+  sessionId?: string
 }
 
