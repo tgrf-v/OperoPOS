@@ -371,7 +371,7 @@ export function PurchaseOrderFormView({
           </div>
 
           {/* Status Pipeline Tracker Kanan (Odoo Arrow Chevron Statusbar) */}
-          <div className="flex items-center overflow-x-auto self-start lg:self-auto py-0.5">
+          <div className="flex items-center overflow-x-auto self-start lg:self-auto py-0.5 border border-border bg-background rounded-md p-0.5">
             {/* Stage 1: RFQ / PPW */}
             <button
               type="button"
@@ -382,7 +382,7 @@ export function PurchaseOrderFormView({
               } ${
                 status === "draft"
                   ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 z-30 shadow-xs"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80 z-10"
+                  : "bg-transparent text-muted-foreground hover:bg-muted/10 z-10"
               }`}
               style={{
                 clipPath: "polygon(0% 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 0% 100%)",
@@ -401,7 +401,7 @@ export function PurchaseOrderFormView({
               } ${
                 status === "sent"
                   ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 z-30 shadow-xs"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80 z-20"
+                  : "bg-transparent text-muted-foreground hover:bg-muted/10 z-20"
               }`}
               style={{
                 clipPath: "polygon(0% 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 0% 100%, 10px 50%)",
@@ -420,7 +420,7 @@ export function PurchaseOrderFormView({
               } ${
                 status === "po_confirmed" || status === "done"
                   ? "bg-emerald-600 text-white z-30 font-bold shadow-xs"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80 z-10"
+                  : "bg-transparent text-muted-foreground hover:bg-muted/10 z-10"
               }`}
               style={{
                 clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 10px 50%)",

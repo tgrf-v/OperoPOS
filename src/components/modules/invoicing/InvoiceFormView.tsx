@@ -411,7 +411,7 @@ export function InvoiceFormView({
           </div>
 
           {/* Chevron Alur Tahapan Odoo (Draft -> Posted -> Paid) */}
-          <div className="inline-flex items-center self-start lg:self-auto rounded-md overflow-hidden border border-border bg-muted/40 p-0.5 select-none">
+          <div className="inline-flex items-center self-start lg:self-auto rounded-md overflow-hidden border border-border bg-background p-0.5 select-none">
             {/* Stage 1: Draf */}
             <button
               type="button"
@@ -421,7 +421,7 @@ export function InvoiceFormView({
               } ${
                 status === "draft"
                   ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 z-30 shadow-xs font-bold"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80 z-10"
+                  : "bg-transparent text-muted-foreground hover:bg-muted/10 z-10"
               }`}
               style={{
                 clipPath: "polygon(0% 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 0% 100%)",
@@ -439,7 +439,7 @@ export function InvoiceFormView({
               } ${
                 status === "posted"
                   ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 z-30 shadow-xs font-bold"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80 z-20"
+                  : "bg-transparent text-muted-foreground hover:bg-muted/10 z-20"
               }`}
               style={{
                 clipPath: "polygon(0% 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 0% 100%, 10px 50%)",
@@ -455,7 +455,7 @@ export function InvoiceFormView({
               className={`relative -ml-2.5 h-8 pl-5 pr-4 text-xs font-semibold flex items-center justify-center transition-all ${
                 status === "paid"
                   ? "bg-emerald-600 text-white z-30 font-bold shadow-xs cursor-default"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80 z-10 cursor-pointer"
+                  : "bg-transparent text-muted-foreground hover:bg-muted/10 z-10 cursor-pointer"
               }`}
               style={{
                 clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 10px 50%)",
@@ -573,7 +573,7 @@ export function InvoiceFormView({
 
                 {/* Toggle Tipe Dokumen: Faktur Pelanggan vs Tagihan PBF */}
                 {!isLocked && (
-                  <div className="inline-flex rounded-lg border border-border p-0.5 bg-muted/30">
+                  <div className="inline-flex rounded-lg border border-border p-0.5 bg-card">
                     <button
                       type="button"
                       onClick={() => setDocType("vendor_bill")}
@@ -603,7 +603,7 @@ export function InvoiceFormView({
               {/* Smart Buttons Odoo di Kanan Atas */}
               <div className="flex items-center gap-2 self-start">
                 {/* Status Lunas / Belum Lunas */}
-                <div className="border border-border rounded-lg px-3 py-1.5 bg-muted/20 text-right">
+                <div className="border border-border rounded-lg px-3 py-1.5 bg-card text-right">
                   <div className="text-[10px] text-muted-foreground font-semibold uppercase">
                     Status Pembayaran
                   </div>
@@ -618,7 +618,7 @@ export function InvoiceFormView({
 
                 {/* Tautan PO Terkait jika ada */}
                 {defaultPoReference && (
-                  <div className="border border-border rounded-lg px-3 py-1.5 bg-muted/20 text-left">
+                  <div className="border border-border rounded-lg px-3 py-1.5 bg-card text-left">
                     <div className="text-[10px] text-muted-foreground font-semibold uppercase">
                       Pesanan Pembelian
                     </div>
@@ -859,7 +859,7 @@ export function InvoiceFormView({
         }}
       >
         <div className="space-y-4">
-          <div className="p-3 rounded-md border border-border bg-muted/20 text-xs space-y-1.5">
+          <div className="p-3 rounded-md border border-border bg-card text-xs space-y-1.5">
             <KeyValueRow
               label="Total Faktur"
               value={`Rp ${grandTotal.toLocaleString("id-ID")}`}
