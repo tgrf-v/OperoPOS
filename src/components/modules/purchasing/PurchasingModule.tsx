@@ -460,42 +460,44 @@ export function PurchasingModule() {
 
   if (viewMode === "form") {
     return (
-      <PurchaseOrderFormView
-        order={editingOrder}
-        vendors={vendors}
-        products={products}
-        onBack={() => {
-          setViewMode("list")
-          setEditingOrder(null)
-        }}
-        onSave={async (savedPo) => {
-          if (savedPo.id && !savedPo.id.startsWith("po-")) {
-            await purchasesService.updatePurchaseOrder(savedPo.id, {
-              expectedArrival: savedPo.expectedArrival,
-              totalAmount: savedPo.totalAmount,
-              status: savedPo.status,
+      <div key="form" className="animate-in fade-in-0 duration-200 ease-out">
+        <PurchaseOrderFormView
+          order={editingOrder}
+          vendors={vendors}
+          products={products}
+          onBack={() => {
+            setViewMode("list")
+            setEditingOrder(null)
+          }}
+          onSave={async (savedPo) => {
+            if (savedPo.id && !savedPo.id.startsWith("po-")) {
+              await purchasesService.updatePurchaseOrder(savedPo.id, {
+                expectedArrival: savedPo.expectedArrival,
+                totalAmount: savedPo.totalAmount,
+                status: savedPo.status,
+              })
+            }
+            setOrders((prev) => {
+              const exists = prev.some((o) => o.id === savedPo.id)
+              if (exists) return prev.map((o) => (o.id === savedPo.id ? savedPo : o))
+              return [savedPo, ...prev]
             })
-          }
-          setOrders((prev) => {
-            const exists = prev.some((o) => o.id === savedPo.id)
-            if (exists) return prev.map((o) => (o.id === savedPo.id ? savedPo : o))
-            return [savedPo, ...prev]
-          })
-          setEditingOrder(savedPo)
-        }}
-        onCreateBill={handleCreateBillFromPo}
-        onConfirmPo={(confirmedPo) => {
-          const updated = { ...confirmedPo, status: "po_confirmed" as const }
-          setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)))
-          setEditingOrder(updated)
-          purchasesService.updateBillingStatus(updated.id, updated.billingStatus)
-        }}
-      />
+            setEditingOrder(savedPo)
+          }}
+          onCreateBill={handleCreateBillFromPo}
+          onConfirmPo={(confirmedPo) => {
+            const updated = { ...confirmedPo, status: "po_confirmed" as const }
+            setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)))
+            setEditingOrder(updated)
+            purchasesService.updateBillingStatus(updated.id, updated.billingStatus)
+          }}
+        />
+      </div>
     )
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div key={viewMode} className="flex flex-col gap-5 animate-in fade-in-0 duration-200 ease-out">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

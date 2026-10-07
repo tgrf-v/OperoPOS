@@ -99,32 +99,34 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
       </div>
 
       {/* Render Active Dashboard Sub-View */}
-      {activeTab === "pos" && (
-        <DashboardPosReport
-          periodFilter={periodFilter}
-          sessionFilter={sessionFilter}
-          posTerminalFilter={posTerminalFilter}
-          responsibleFilter={responsibleFilter}
-          productFilter={productFilter}
-          onNavigate={onNavigate}
-        />
-      )}
+      <div key={activeTab} className="animate-in fade-in-0 duration-200 ease-out">
+        {activeTab === "pos" && (
+          <DashboardPosReport
+            periodFilter={periodFilter}
+            sessionFilter={sessionFilter}
+            posTerminalFilter={posTerminalFilter}
+            responsibleFilter={responsibleFilter}
+            productFilter={productFilter}
+            onNavigate={onNavigate}
+          />
+        )}
 
-      {activeTab === "invoicing" && (
-        <DashboardFinanceReport timeRange={timeRange} onNavigate={onNavigate} />
-      )}
+        {activeTab === "invoicing" && (
+          <DashboardFinanceReport timeRange={timeRange} onNavigate={onNavigate} />
+        )}
 
-      {activeTab === "purchase" && (
-        <DashboardPurchaseReport timeRange={timeRange} onNavigate={onNavigate} />
-      )}
+        {activeTab === "purchase" && (
+          <DashboardPurchaseReport timeRange={timeRange} onNavigate={onNavigate} />
+        )}
 
-      {activeTab === "vendors" && (
-        <DashboardVendorsReport timeRange={timeRange} onNavigate={onNavigate} />
-      )}
+        {activeTab === "vendors" && (
+          <DashboardVendorsReport timeRange={timeRange} onNavigate={onNavigate} />
+        )}
 
-      {activeTab === "inventory" && (
-        <DashboardInventoryReport timeRange={timeRange} onNavigate={onNavigate} />
-      )}
+        {activeTab === "inventory" && (
+          <DashboardInventoryReport timeRange={timeRange} onNavigate={onNavigate} />
+        )}
+      </div>
     </div>
   )
 }

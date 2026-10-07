@@ -406,101 +406,104 @@ export function InventoryModule() {
         </button>
       </div>
 
-      {/* Tab 1: Saldo Stok Fisik */}
-      {activeTab === "stock" && (
-        <div className="bg-card border border-border rounded-lg p-4 shadow-xs">
-          <DataTable
-            columns={stockColumns}
-            data={products}
-            searchKey="name"
-            searchPlaceholder="Cari nama produk obat di gudang..."
-            isLoading={isLoading}
-          />
-        </div>
-      )}
-
-      {/* Tab 2: Penerimaan Barang (Incoming Receipts) */}
-      {activeTab === "receipts" && (
-        <div className="flex flex-col gap-4">
+      {/* Active Tab View Container with subtle entrance transition */}
+      <div key={activeTab} className="animate-in fade-in-0 duration-200 ease-out">
+        {/* Tab 1: Saldo Stok Fisik */}
+        {activeTab === "stock" && (
           <div className="bg-card border border-border rounded-lg p-4 shadow-xs">
             <DataTable
-              columns={receiptColumns}
-              data={receipts}
-              searchKey="vendorName"
-              searchPlaceholder="Cari pemasok atau nomor surat jalan..."
+              columns={stockColumns}
+              data={products}
+              searchKey="name"
+              searchPlaceholder="Cari nama produk obat di gudang..."
               isLoading={isLoading}
             />
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Tab 3: Stock Opname & Audit */}
-      {activeTab === "opname" && (
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between p-3.5 rounded-lg border border-border bg-card">
-            <div>
-              <h3 className="text-xs font-semibold text-foreground">Audit Fisik Rak Apotek (Stock Opname)</h3>
-              <p className="text-[11px] text-muted-foreground mt-0.5">
-                Masukkan jumlah riil yang dihitung di rak. Selisih akan otomatis dihitung dan dibukukan ke jurnal penyesuaian.
-              </p>
+        {/* Tab 2: Penerimaan Barang (Incoming Receipts) */}
+        {activeTab === "receipts" && (
+          <div className="flex flex-col gap-4">
+            <div className="bg-card border border-border rounded-lg p-4 shadow-xs">
+              <DataTable
+                columns={receiptColumns}
+                data={receipts}
+                searchKey="vendorName"
+                searchPlaceholder="Cari pemasok atau nomor surat jalan..."
+                isLoading={isLoading}
+              />
             </div>
-            <Button
-              size="sm"
-              onClick={handleApplyAdjustment}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8"
-            >
-              <Check className="size-3.5 mr-1.5" />
-              Terapkan Penyesuaian Saldo
-            </Button>
           </div>
+        )}
 
-          <div className="bg-card border border-border rounded-lg overflow-hidden shadow-xs">
-            <table className="w-full text-xs">
-              <thead className="bg-transparent border-b border-border text-muted-foreground font-medium">
-                <tr>
-                  <th className="p-3 text-left">SKU</th>
-                  <th className="p-3 text-left">Nama Obat</th>
-                  <th className="p-3 text-left">Lokasi Rak</th>
-                  <th className="p-3 text-right">Stok Sistem (On-Hand)</th>
-                  <th className="p-3 text-right">Hitungan Fisik (Counted)</th>
-                  <th className="p-3 text-right">Selisih (Difference)</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/40 font-mono">
-                {adjustments.map((item) => (
-                  <tr key={item.id} className="hover:bg-muted/20">
-                    <td className="p-3 font-semibold text-foreground">{item.sku}</td>
-                    <td className="p-3 font-sans font-medium text-foreground">{item.productName}</td>
-                    <td className="p-3 text-muted-foreground">{item.location}</td>
-                    <td className="p-3 text-right font-bold text-foreground">
-                      {item.onHandQty} {item.uom}
-                    </td>
-                    <td className="p-3 text-right">
-                      <Input
-                        type="number"
-                        value={item.countedQty}
-                        onChange={(e) => handleCountChange(item.id, Number(e.target.value))}
-                        className="w-24 h-7 text-right font-mono text-xs ml-auto inline-block"
-                      />
-                    </td>
-                    <td
-                      className={`p-3 text-right font-bold ${
-                        item.difference === 0
-                          ? "text-muted-foreground"
-                          : item.difference < 0
-                          ? "text-red-600"
-                          : "text-emerald-600"
-                      }`}
-                    >
-                      {item.difference > 0 ? `+${item.difference}` : item.difference} {item.uom}
-                    </td>
+        {/* Tab 3: Stock Opname & Audit */}
+        {activeTab === "opname" && (
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between p-3.5 rounded-lg border border-border bg-card">
+              <div>
+                <h3 className="text-xs font-semibold text-foreground">Audit Fisik Rak Apotek (Stock Opname)</h3>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  Masukkan jumlah riil yang dihitung di rak. Selisih akan otomatis dihitung dan dibukukan ke jurnal penyesuaian.
+                </p>
+              </div>
+              <Button
+                size="sm"
+                onClick={handleApplyAdjustment}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8"
+              >
+                <Check className="size-3.5 mr-1.5" />
+                Terapkan Penyesuaian Saldo
+              </Button>
+            </div>
+
+            <div className="bg-card border border-border rounded-lg overflow-hidden shadow-xs">
+              <table className="w-full text-xs">
+                <thead className="bg-transparent border-b border-border text-muted-foreground font-medium">
+                  <tr>
+                    <th className="p-3 text-left">SKU</th>
+                    <th className="p-3 text-left">Nama Obat</th>
+                    <th className="p-3 text-left">Lokasi Rak</th>
+                    <th className="p-3 text-right">Stok Sistem (On-Hand)</th>
+                    <th className="p-3 text-right">Hitungan Fisik (Counted)</th>
+                    <th className="p-3 text-right">Selisih (Difference)</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-border/40 font-mono">
+                  {adjustments.map((item) => (
+                    <tr key={item.id} className="hover:bg-muted/20">
+                      <td className="p-3 font-semibold text-foreground">{item.sku}</td>
+                      <td className="p-3 font-sans font-medium text-foreground">{item.productName}</td>
+                      <td className="p-3 text-muted-foreground">{item.location}</td>
+                      <td className="p-3 text-right font-bold text-foreground">
+                        {item.onHandQty} {item.uom}
+                      </td>
+                      <td className="p-3 text-right">
+                        <Input
+                          type="number"
+                          value={item.countedQty}
+                          onChange={(e) => handleCountChange(item.id, Number(e.target.value))}
+                          className="w-24 h-7 text-right font-mono text-xs ml-auto inline-block"
+                        />
+                      </td>
+                      <td
+                        className={`p-3 text-right font-bold ${
+                          item.difference === 0
+                            ? "text-muted-foreground"
+                            : item.difference < 0
+                            ? "text-red-600"
+                            : "text-emerald-600"
+                        }`}
+                      >
+                        {item.difference > 0 ? `+${item.difference}` : item.difference} {item.uom}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Validate Receipt Modal */}
       {selectedReceipt && (

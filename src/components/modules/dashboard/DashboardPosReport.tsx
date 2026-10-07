@@ -768,44 +768,44 @@ export function DashboardPosReport({
           ))}
         </div>
 
-        {/* Sub-view: Daftar Pesanan */}
-        {activeSubView === "orders" && (
-          <div className="bg-card border border-border rounded-lg p-3.5 shadow-xs">
-            <DataTable
-              columns={orderColumns}
-              data={realOrders}
-              searchKey="id"
-              searchPlaceholder="Cari nomor order..."
-              defaultPageSize={10}
-            />
-          </div>
-        )}
+        {/* Active Sub-view Container with subtle entrance transition */}
+        <div key={activeSubView} className="animate-in fade-in-0 duration-200 ease-out">
+          {activeSubView === "orders" && (
+            <div className="bg-card border border-border rounded-lg p-3.5 shadow-xs">
+              <DataTable
+                columns={orderColumns}
+                data={realOrders}
+                searchKey="id"
+                searchPlaceholder="Cari nomor order..."
+                defaultPageSize={10}
+              />
+            </div>
+          )}
 
-        {/* Sub-view: Kasir Bertugas */}
-        {activeSubView === "responsibles" && (
-          <div className="bg-card border border-border rounded-lg p-3.5 shadow-xs">
-            <DataTable
-              columns={responsibleColumns}
-              data={realResponsibles}
-              searchKey="name"
-              searchPlaceholder="Cari nama kasir..."
-              defaultPageSize={10}
-            />
-          </div>
-        )}
+          {activeSubView === "responsibles" && (
+            <div className="bg-card border border-border rounded-lg p-3.5 shadow-xs">
+              <DataTable
+                columns={responsibleColumns}
+                data={realResponsibles}
+                searchKey="name"
+                searchPlaceholder="Cari nama kasir..."
+                defaultPageSize={10}
+              />
+            </div>
+          )}
 
-        {/* Sub-view: Produk Terlaris */}
-        {activeSubView === "products" && (
-          <div className="bg-card border border-border rounded-lg p-3.5 shadow-xs">
-            <DataTable
-              columns={productColumns}
-              data={realProducts}
-              searchKey="name"
-              searchPlaceholder="Cari nama produk obat..."
-              defaultPageSize={10}
-            />
-          </div>
-        )}
+          {activeSubView === "products" && (
+            <div className="bg-card border border-border rounded-lg p-3.5 shadow-xs">
+              <DataTable
+                columns={productColumns}
+                data={realProducts}
+                searchKey="name"
+                searchPlaceholder="Cari nama produk obat..."
+                defaultPageSize={10}
+              />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

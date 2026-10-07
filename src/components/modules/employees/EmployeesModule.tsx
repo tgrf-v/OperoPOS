@@ -390,8 +390,10 @@ export function EmployeesModule() {
         </button>
       </div>
 
-      {/* View 1: List View Table */}
-      {viewMode === "list" && (
+      {/* Active View Mode Container with subtle entrance transition */}
+      <div key={viewMode} className="animate-in fade-in-0 duration-200 ease-out">
+        {/* View 1: List View Table */}
+        {viewMode === "list" && (
         <div className="bg-card border border-border rounded-lg p-4 shadow-xs">
           <DataTable
             columns={columns}
@@ -450,6 +452,7 @@ export function EmployeesModule() {
           </div>
         </div>
       ))}
+      </div>
 
       {/* Quick PIN Change Modal */}
       {selectedEmployeeForPin && (
