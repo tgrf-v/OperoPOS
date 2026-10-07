@@ -7,11 +7,8 @@ import {
   XCircle,
   Truck,
   Receipt,
-  Plus,
-  Trash2,
   Star,
   Check,
-  ShoppingCart,
   Lock,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -19,6 +16,8 @@ import { Input } from "@/components/ui/input"
 import { FormSelect, DatePicker, DocumentChatter, type ChatterLogItem } from "@/components/common"
 import type { PurchaseOrder, Contact, Product } from "@/data/mockData"
 import { settingsService } from "@/services/settingsService"
+import { PurchaseOrderLinesTable } from "./PurchaseOrderLinesTable"
+import { PurchaseOrderPrintDocument } from "./PurchaseOrderPrintDocument"
 
 interface PurchaseOrderFormViewProps {
   order: PurchaseOrder | null
@@ -42,20 +41,6 @@ interface FormLineItem {
   taxRate: number
   subtotal: number
 }
-
-const UOM_OPTIONS = [
-  { value: "Strip", label: "Strip" },
-  { value: "Box", label: "Box" },
-  { value: "Botol", label: "Botol" },
-  { value: "Tablet", label: "Tablet" },
-  { value: "Kapsul", label: "Kapsul" },
-  { value: "Tube", label: "Tube" },
-  { value: "Sachet", label: "Sachet" },
-  { value: "Fls", label: "Fls (Flask)" },
-  { value: "Vial", label: "Vial" },
-  { value: "Ampul", label: "Ampul" },
-  { value: "Pcs", label: "Pcs" },
-]
 
 const normalizeDate = (d?: string) => {
   if (!d) return new Date().toISOString().slice(0, 10)
@@ -343,10 +328,27 @@ export function PurchaseOrderFormView({
   const displayOrderNumber = order?.orderNumber || "PO/2026/10/DRAFT"
 
   return (
-    <div className="space-y-4">
-      {/* =========================================================
-          1. HEADER KONTROL ATAS DOKUMEN (ODOO FORM VIEW TOPBAR)
-          ========================================================= */}
+    <>
+      {/* Lembar Cetak Dokumen Resmi Surat Pesanan A4 Odoo Farmasi (Hanya aktif saat Window Print) */}
+      <PurchaseOrderPrintDocument
+        order={order}
+        orderNumber={displayOrderNumber}
+        orderDate={orderDate}
+        expectedArrival={expectedArrival}
+        vendor={currentVendor}
+        vendorRef={vendorRef}
+        lines={lines}
+        subtotalBeforeTax={subtotalBeforeTax}
+        taxAmount={taxAmount}
+        grandTotal={grandTotal}
+        taxRate={defaultPurchaseTaxRate}
+      />
+
+      {/* Tampilan Form Interaktif Web (Sembunyikan saat mencetak) */}
+      <div className="space-y-4 print:hidden">
+        {/* =========================================================
+            1. HEADER KONTROL ATAS DOKUMEN (ODOO FORM VIEW TOPBAR)
+            ========================================================= */}
       <div className="bg-card border border-border rounded-xl p-3 sm:p-4 shadow-2xs space-y-3">
         {/* Baris 1: Breadcrumb Navigasi & Tombol Aksi Dokumen */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-border">
@@ -730,179 +732,21 @@ export function PurchaseOrderFormView({
             {/* KONTEN TAB 1: TABEL PRODUK OBAT */}
             {activeTab === "products" && (
               <div className="space-y-3">
-                <div className="border border-border rounded-lg overflow-x-auto">
-                  <table className="w-full text-xs">
-                    <thead className="bg-transparent border-b border-border text-muted-foreground font-medium">
-                      <tr>
-                        <th className="p-2.5 text-left min-w-[200px]">Produk Obat</th>
-                        <th className="p-2.5 text-right w-20">Kuantitas</th>
-                        <th className="p-2.5 text-right w-16">Diterima</th>
-                        <th className="p-2.5 text-right w-16">Ditagih</th>
-                        <th className="p-2.5 text-left min-w-[105px]">Satuan</th>
-                        <th className="p-2.5 text-right min-w-[120px]">Harga Beli</th>
-                        <th className="p-2.5 text-center w-20">Pajak</th>
-                        <th className="p-2.5 text-right min-w-[130px]">Subtotal</th>
-                        <th className="p-2.5 w-10 text-center"></th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border/50 font-mono">
-                      {lines.map((line, idx) => (
-                        <tr key={line.id} className="hover:bg-muted/20 transition-colors">
-                          {/* Nama Produk */}
-                          <td className="p-2 font-sans">
-                            {isLocked ? (
-                              <span className="font-medium text-foreground text-xs block truncate max-w-[220px]">
-                                {line.productName}
-                              </span>
-                            ) : (
-                              <FormSelect
-                                value={line.productId}
-                                onValueChange={(val) => handleUpdateLine(idx, "productId", val)}
-                                options={products.map((p) => ({
-                                  value: p.id,
-                                  label: p.name,
-                                }))}
-                                className="h-7 text-xs"
-                              />
-                            )}
-                          </td>
-
-                          {/* Kuantitas */}
-                          <td className="p-2 text-right">
-                            {isLocked ? (
-                              <span className="font-mono text-xs text-foreground block">
-                                {line.quantity}
-                              </span>
-                            ) : (
-                              <Input
-                                type="number"
-                                min="1"
-                                value={line.quantity}
-                                onChange={(e) => handleUpdateLine(idx, "quantity", e.target.value)}
-                                className="h-7 text-xs text-right font-mono p-1"
-                              />
-                            )}
-                          </td>
-
-                          {/* Diterima */}
-                          <td className="p-2 text-right">
-                            {line.receivedQty > 0 ? (
-                              <span
-                                className={`inline-flex items-center justify-end px-2 py-0.5 rounded font-mono font-bold text-xs ${
-                                  line.receivedQty >= line.quantity
-                                    ? "bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-600/30"
-                                    : "bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-200 border border-amber-500/30"
-                                }`}
-                              >
-                                {line.receivedQty}
-                              </span>
-                            ) : (
-                              <span className="font-mono text-xs text-muted-foreground/60">0</span>
-                            )}
-                          </td>
-
-                          {/* Ditagih */}
-                          <td className="p-2 text-right">
-                            {line.billedQty > 0 ? (
-                              <span className="inline-flex items-center justify-end px-2 py-0.5 rounded font-mono font-bold text-xs bg-muted text-foreground border border-border">
-                                {line.billedQty}
-                              </span>
-                            ) : (
-                              <span className="font-mono text-xs text-muted-foreground/60">0</span>
-                            )}
-                          </td>
-
-                          {/* Satuan UoM */}
-                          <td className="p-2 font-sans min-w-[105px]">
-                            {isLocked ? (
-                              <span className="text-muted-foreground text-xs block">
-                                {line.uom}
-                              </span>
-                            ) : (
-                              <FormSelect
-                                value={line.uom}
-                                onValueChange={(val) => handleUpdateLine(idx, "uom", val)}
-                                options={UOM_OPTIONS}
-                                className="h-7 text-xs w-full"
-                              />
-                            )}
-                          </td>
-
-                          {/* Harga Satuan Beli */}
-                          <td className="p-2 text-right min-w-[120px]">
-                            {isLocked ? (
-                              <span className="font-mono text-xs text-foreground block">
-                                Rp {line.unitPrice.toLocaleString("id-ID")}
-                              </span>
-                            ) : (
-                              <Input
-                                type="number"
-                                min="0"
-                                value={line.unitPrice}
-                                onChange={(e) => handleUpdateLine(idx, "unitPrice", e.target.value)}
-                                className="h-7 text-xs text-right font-mono px-2 w-full"
-                              />
-                            )}
-                          </td>
-
-                          {/* Pajak Pill Badge */}
-                          <td className="p-2 text-center">
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-muted text-foreground border border-border">
-                              {line.taxRate ?? defaultPurchaseTaxRate}%
-                            </span>
-                          </td>
-
-                          {/* Subtotal */}
-                          <td className="p-2 text-right font-bold text-foreground">
-                            Rp {line.subtotal.toLocaleString("id-ID")}
-                          </td>
-
-                          {/* Hapus Baris */}
-                          <td className="p-2 text-center">
-                            {!isLocked && (
-                              <button
-                                type="button"
-                                onClick={() => handleRemoveLine(idx)}
-                                disabled={lines.length <= 1}
-                                className="text-muted-foreground hover:text-destructive disabled:opacity-30 cursor-pointer transition-colors p-1"
-                                title="Hapus baris obat"
-                              >
-                                <Trash2 className="size-3.5" />
-                              </button>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Tombol Aksi Bawah Tabel Odoo (Hanya jika belum locked) */}
-                {!isLocked && (
-                  <div className="flex items-center gap-2 pt-1 text-xs">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={handleAddLine}
-                      className="h-7 text-xs font-semibold cursor-pointer border-dashed border-border hover:bg-muted"
-                    >
-                      <Plus className="size-3 mr-1 text-emerald-600" />
-                      <span>Tambahkan baris</span>
-                    </Button>
-
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleAddLine}
-                      className="h-7 text-xs font-semibold cursor-pointer text-muted-foreground hover:text-foreground"
-                    >
-                      <ShoppingCart className="size-3 mr-1" />
-                      <span>Katalog Produk</span>
-                    </Button>
-                  </div>
-                )}
+                <PurchaseOrderLinesTable
+                  lines={lines}
+                  products={products}
+                  isLocked={isLocked}
+                  defaultTaxRate={defaultPurchaseTaxRate}
+                  showReceiptCols={
+                    status === "po_confirmed" ||
+                    status === "done" ||
+                    lines.some((l) => l.receivedQty > 0 || l.billedQty > 0)
+                  }
+                  onUpdateLine={handleUpdateLine}
+                  onRemoveLine={handleRemoveLine}
+                  onAddLine={handleAddLine}
+                  onOpenCatalog={handleAddLine}
+                />
 
                 {/* Kalkulasi Total (Untaxed, PPN, Grand Total) */}
                 <div className="flex justify-end pt-4 border-t border-border/70">
@@ -982,5 +826,6 @@ export function PurchaseOrderFormView({
         </div>
       </div>
     </div>
+    </>
   )
 }
