@@ -265,8 +265,9 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
                 </div>
 
                 <DropdownMenuItem
+                  variant="destructive"
                   onClick={logout}
-                  className="text-xs text-rose-400 hover:text-rose-300 focus:text-rose-300 focus:bg-sidebar-accent cursor-pointer flex items-center gap-2 py-1.5 mt-1 rounded-md"
+                  className="text-xs text-rose-400 hover:text-rose-300 focus:text-rose-300 focus:bg-sidebar-accent data-[variant=destructive]:text-rose-400 data-[variant=destructive]:focus:text-rose-300 data-[variant=destructive]:focus:bg-sidebar-accent cursor-pointer flex items-center gap-2 py-1.5 mt-1 rounded-md [&_svg]:text-rose-400 group-hover:[&_svg]:text-rose-300 group-focus:[&_svg]:text-rose-300"
                 >
                   <LogOut className="size-3.5 text-rose-400" />
                   Keluar (Logout)
