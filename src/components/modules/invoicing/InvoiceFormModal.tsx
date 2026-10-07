@@ -490,7 +490,7 @@ export function InvoiceFormModal({
               </p>
             </div>
 
-            <div className="bg-muted/30 p-3.5 rounded-lg border border-border/70 space-y-2 font-mono text-xs">
+            <div className="bg-card p-3.5 rounded-lg border border-border/70 space-y-2 font-mono text-xs">
               <div className="flex items-center justify-between text-muted-foreground">
                 <span>Jumlah Sebelum Pajak:</span>
                 <span>Rp {subtotalBeforeTax.toLocaleString("id-ID")}</span>

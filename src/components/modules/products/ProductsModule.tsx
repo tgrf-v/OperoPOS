@@ -818,7 +818,7 @@ export function ProductsModule() {
           confirmVariant="destructive"
           onConfirm={handleConfirmDelete}
         >
-          <div className="p-3 rounded-md border border-border bg-muted/20 text-xs text-muted-foreground space-y-1">
+          <div className="p-3 rounded-md border border-border bg-card text-xs text-muted-foreground space-y-1">
             <div className="font-semibold text-foreground">Detail Obat yang Akan Dihapus:</div>
             <div>Nama: <span className="font-medium text-foreground">{deleteCandidate.name}</span></div>
             <div>Kategori: <span className="font-medium text-foreground">{deleteCandidate.category}</span></div>

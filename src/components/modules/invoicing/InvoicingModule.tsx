@@ -459,7 +459,7 @@ export function InvoicingModule() {
           onConfirm={handleRegisterPayment}
         >
           <div className="space-y-4">
-            <div className="p-3 rounded-md border border-border bg-muted/20 text-xs space-y-1.5">
+            <div className="p-3 rounded-md border border-border bg-card text-xs space-y-1.5">
               <KeyValueRow
                 label="Total Tagihan"
                 value={`Rp ${selectedInvoice.totalAmount.toLocaleString("id-ID")}`}

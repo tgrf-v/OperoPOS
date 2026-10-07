@@ -545,7 +545,7 @@ export function PurchasingModule() {
         >
           <div className="space-y-4">
             {/* Smart Button Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2 rounded-md bg-muted/40 border border-border">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2 rounded-md bg-card border border-border">
               <div className="flex items-center gap-2">
                 <div className="flex items-center gap-1.5 text-xs text-foreground font-semibold px-2 py-1 rounded bg-background border border-border">
                   <Boxes className="size-3.5 text-emerald-600" />
