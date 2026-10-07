@@ -218,7 +218,7 @@ export function DashboardPurchaseReport({ timeRange: _timeRange, onNavigate }: D
                 orders.slice(0, 4).map((po) => (
                   <div
                     key={po.id}
-                    className="flex items-center justify-between p-2.5 rounded-md border border-border/60 text-xs bg-muted/20"
+                    className="flex items-center justify-between p-2.5 rounded-md border border-border/60 text-xs bg-card"
                   >
                     <div>
                       <div className="font-mono font-semibold text-foreground text-[11px]">

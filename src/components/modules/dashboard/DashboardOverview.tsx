@@ -244,7 +244,7 @@ export function DashboardOverview({ timeRange, onNavigate }: DashboardOverviewPr
                 invoices.slice(0, 5).map((inv) => (
                   <div
                     key={inv.id}
-                    className="flex items-center justify-between p-2 rounded-md border border-border/60 text-xs bg-muted/20"
+                    className="flex items-center justify-between p-2 rounded-md border border-border/60 text-xs bg-card"
                   >
                     <div>
                       <div className="font-mono font-semibold text-foreground text-[11px]">
