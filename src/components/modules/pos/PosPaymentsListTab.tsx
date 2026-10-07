@@ -27,54 +27,9 @@ export function PosPaymentsListTab() {
   }, [payments, methodFilter])
 
   // Hitung total per channel pembayaran
-  const totalCash = React.useMemo(
-    () => payments.filter((p) => p.method === "cash").reduce((s, p) => s + p.amount, 0),
-    [payments]
-  )
-  const totalQris = React.useMemo(
-    () => payments.filter((p) => p.method === "qris").reduce((s, p) => s + p.amount, 0),
-    [payments]
-  )
-  const totalTransfer = React.useMemo(
-    () => payments.filter((p) => p.method === "transfer").reduce((s, p) => s + p.amount, 0),
-    [payments]
-  )
-  const totalPlatforms = React.useMemo(
-    () =>
-      payments
-        .filter((p) => ["halodoc", "bu_doctor", "bu_apotek"].includes(p.method))
-        .reduce((s, p) => s + p.amount, 0),
-    [payments]
-  )
-  const grandTotalPayments = React.useMemo(
-    () => filteredPayments.reduce((s, p) => s + p.amount, 0),
-    [filteredPayments]
-  )
-
-  const getMethodBadge = (method: PaymentMethodType, label: string) => {
-    if (method === "cash") {
-      return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border border-border bg-muted/60 text-foreground">
-          {label}
-        </span>
-      )
-    }
-    if (method === "qris") {
-      return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border border-emerald-600/30 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
-          {label}
-        </span>
-      )
-    }
-    if (method === "transfer") {
-      return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border border-blue-500/30 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">
-          {label}
-        </span>
-      )
-    }
+  const getMethodBadge = (_method: PaymentMethodType, label: string) => {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border border-purple-500/30 bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300">
+      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium border border-border bg-muted/60 text-foreground">
         {label}
       </span>
     )
@@ -129,7 +84,7 @@ export function PosPaymentsListTab() {
         accessorKey: "orderNumber",
         header: "Nomor Order",
         cell: ({ row }) => (
-          <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+          <span className="font-mono text-xs font-semibold text-foreground">
             {row.original.orderNumber}
           </span>
         ),
@@ -179,7 +134,7 @@ export function PosPaymentsListTab() {
           </div>
         ),
         cell: ({ row }) => (
-          <div className="text-right font-mono font-bold text-foreground">
+          <div className="text-right font-mono font-semibold text-xs text-foreground pr-1">
             Rp {row.original.amount.toLocaleString("id-ID")}
           </div>
         ),
@@ -207,51 +162,6 @@ export function PosPaymentsListTab() {
           <h2 className="text-lg font-bold text-foreground">
             Buku Pembayaran POS (POS Payments)
           </h2>
-        </div>
-
-        <div className="text-right">
-          <span className="text-[10px] text-muted-foreground uppercase font-semibold block">
-            Total Pembayaran Terfilter ({filteredPayments.length} Transaksi)
-          </span>
-          <span className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400">
-            Rp {grandTotalPayments.toLocaleString("id-ID")}
-          </span>
-        </div>
-      </div>
-
-      {/* KPI 4 Kotak Ringkasan Metode Bayar */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-3 rounded-lg border border-border bg-card">
-          <div className="text-[10px] text-muted-foreground font-semibold uppercase">
-            Tunai (Laci Kas)
-          </div>
-          <div className="text-base font-bold font-mono text-foreground mt-0.5">
-            Rp {totalCash.toLocaleString("id-ID")}
-          </div>
-        </div>
-        <div className="p-3 rounded-lg border border-border bg-card">
-          <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold uppercase">
-            QRIS Apotek
-          </div>
-          <div className="text-base font-bold font-mono text-foreground mt-0.5">
-            Rp {totalQris.toLocaleString("id-ID")}
-          </div>
-        </div>
-        <div className="p-3 rounded-lg border border-border bg-card">
-          <div className="text-[10px] text-muted-foreground font-semibold uppercase">
-            Transfer Bank
-          </div>
-          <div className="text-base font-bold font-mono text-foreground mt-0.5">
-            Rp {totalTransfer.toLocaleString("id-ID")}
-          </div>
-        </div>
-        <div className="p-3 rounded-lg border border-border bg-card">
-          <div className="text-[10px] text-muted-foreground font-semibold uppercase">
-            Platform Online (Halodoc/Bu Doctor)
-          </div>
-          <div className="text-base font-bold font-mono text-foreground mt-0.5">
-            Rp {totalPlatforms.toLocaleString("id-ID")}
-          </div>
         </div>
       </div>
 

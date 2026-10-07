@@ -64,9 +64,13 @@ export function PosSessionsListTab() {
           </Button>
         ),
         cell: ({ row }) => (
-          <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+          <button
+            type="button"
+            onClick={() => handleOpenDetail(row.original)}
+            className="font-mono text-xs font-semibold text-foreground hover:text-emerald-600 hover:underline cursor-pointer text-left transition-colors"
+          >
             {row.original.sessionNumber}
-          </span>
+          </button>
         ),
         size: 140,
       },
@@ -114,7 +118,7 @@ export function PosSessionsListTab() {
         accessorKey: "openingBalance",
         header: () => <div className="text-right">Modal Kas</div>,
         cell: ({ row }) => (
-          <div className="text-right font-mono text-muted-foreground">
+          <div className="text-right font-mono text-muted-foreground text-xs pr-1">
             Rp {row.original.openingBalance.toLocaleString("id-ID")}
           </div>
         ),
@@ -136,7 +140,7 @@ export function PosSessionsListTab() {
           </div>
         ),
         cell: ({ row }) => (
-          <div className="text-right font-mono font-bold text-foreground">
+          <div className="text-right font-mono font-semibold text-xs text-foreground pr-1">
             Rp {row.original.totalSales.toLocaleString("id-ID")}
           </div>
         ),
@@ -152,20 +156,20 @@ export function PosSessionsListTab() {
           }
           if (diff === 0 || diff === undefined) {
             return (
-              <div className="text-right font-mono font-medium text-emerald-600 dark:text-emerald-400">
+              <div className="text-right font-mono text-xs text-muted-foreground pr-1">
                 Pas (Rp 0)
               </div>
             )
           }
           if (diff < 0) {
             return (
-              <div className="text-right font-mono font-medium text-destructive">
+              <div className="text-right font-mono text-xs font-medium text-destructive pr-1">
                 -Rp {Math.abs(diff).toLocaleString("id-ID")}
               </div>
             )
           }
           return (
-            <div className="text-right font-mono font-medium text-blue-600 dark:text-blue-400">
+            <div className="text-right font-mono text-xs font-medium text-foreground pr-1">
               +Rp {diff.toLocaleString("id-ID")}
             </div>
           )
@@ -226,11 +230,11 @@ export function PosSessionsListTab() {
 
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <span>
-            Total Sesi: <strong className="text-foreground">{sessions.length}</strong>
+            Total Sesi: <strong className="text-foreground font-semibold">{sessions.length}</strong>
           </span>
           <span>•</span>
           <span>
-            Aktif Berjalan: <strong className="text-emerald-600">{countOpened}</strong>
+            Aktif Berjalan: <strong className="text-foreground font-semibold">{countOpened}</strong>
           </span>
         </div>
       </div>

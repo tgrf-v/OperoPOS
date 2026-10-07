@@ -805,9 +805,13 @@ export function PosOrdersListTab() {
           </Button>
         ),
         cell: ({ row }) => (
-          <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+          <button
+            type="button"
+            onClick={() => handleOpenReceipt(row.original)}
+            className="font-mono text-xs font-semibold text-foreground hover:text-emerald-600 hover:underline cursor-pointer text-left transition-colors"
+          >
             {row.original.orderNumber}
-          </span>
+          </button>
         ),
         size: 130,
       },
@@ -877,7 +881,7 @@ export function PosOrdersListTab() {
           </div>
         ),
         cell: ({ row }) => (
-          <div className="text-right font-mono font-bold text-foreground">
+          <div className="text-right font-mono font-semibold text-xs text-foreground pr-1">
             Rp {row.original.totalAmount.toLocaleString("id-ID")}
           </div>
         ),
@@ -916,28 +920,14 @@ export function PosOrdersListTab() {
     []
   )
 
-  const totalOmzet = React.useMemo(
-    () => orders.reduce((sum, o) => sum + o.totalAmount, 0),
-    [orders]
-  )
-
   return (
     <div className="space-y-4">
-      {/* Header Toolbar & Ringkasan */}
+      {/* Header Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
           <h2 className="text-lg font-bold text-foreground">
             Daftar Order Penjualan Kasir (POS Orders)
           </h2>
-        </div>
-
-        <div className="text-right">
-          <span className="text-[10px] text-muted-foreground uppercase font-semibold block">
-            Total Nilai Transaksi ({orders.length} Order)
-          </span>
-          <span className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400">
-            Rp {totalOmzet.toLocaleString("id-ID")}
-          </span>
         </div>
       </div>
 
