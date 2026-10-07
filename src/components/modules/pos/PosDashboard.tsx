@@ -17,7 +17,12 @@ interface PosDashboardProps {
     responsibleName: string
   ) => void
   onContinueSelling: (register: PosRegister) => void
-  onCloseSession: (registerId: string, closingBalance: number) => void
+  onCloseSession: (
+    registerId: string,
+    closingBalance: number,
+    notes?: string,
+    shouldLogout?: boolean
+  ) => void
 }
 
 type FilterStatus = "all" | "opened" | "closed"
@@ -193,8 +198,8 @@ export function PosDashboard({
         open={Boolean(sessionToClose)}
         onOpenChange={(open) => !open && setSessionToClose(null)}
         register={sessionToClose}
-        onConfirmClose={(registerId, closingBalance) => {
-          onCloseSession(registerId, closingBalance)
+        onConfirmClose={(registerId, closingBalance, notes, shouldLogout) => {
+          onCloseSession(registerId, closingBalance, notes, shouldLogout)
           setSessionToClose(null)
         }}
       />
