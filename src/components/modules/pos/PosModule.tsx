@@ -186,7 +186,20 @@ export function PosModule() {
 
         {backendTab === "orders" && <PosOrdersListTab />}
 
-        {backendTab === "sessions" && <PosSessionsListTab />}
+        {backendTab === "sessions" && (
+          <PosSessionsListTab
+            onContinueSelling={(regId) => {
+              const reg = registers.find((r) => r.id === regId)
+              if (reg) handleContinueSelling(reg)
+            }}
+            onCloseSession={(regId) => {
+              const reg = registers.find((r) => r.id === regId)
+              if (reg) {
+                handleCloseSession(reg.id, reg.lastClosingBalance || 200000)
+              }
+            }}
+          />
+        )}
 
         {backendTab === "payments" && <PosPaymentsListTab />}
       </div>

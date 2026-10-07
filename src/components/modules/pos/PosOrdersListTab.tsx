@@ -23,7 +23,7 @@ export interface OrderRowData {
 }
 
 // 52 data transaksi riwayat nota order kasir yang realistis
-const GENERATED_ORDERS_DATA: OrderRowData[] = [
+export const GENERATED_ORDERS_DATA: OrderRowData[] = [
   {
     id: "ord-1",
     orderNumber: "POS-1052",
