@@ -15,6 +15,7 @@ import { contactsService } from "@/services/contactsService"
 
 export function ContactsModule() {
   const [contacts, setContacts] = React.useState<Contact[]>([])
+  const [isLoading, setIsLoading] = React.useState(true)
   const [roleFilter, setRoleFilter] = React.useState<"all" | "vendor" | "customer">("all")
   const [isModalOpen, setIsModalOpen] = React.useState(false)
 
@@ -22,12 +23,15 @@ export function ContactsModule() {
   React.useEffect(() => {
     async function loadContacts() {
       try {
+        setIsLoading(true)
         const data = await contactsService.getContacts()
         if (data && data.length > 0) {
           setContacts(data)
         }
       } catch (err) {
         console.error("Gagal memuat kontak dari Supabase:", err)
+      } finally {
+        setIsLoading(false)
       }
     }
     loadContacts()
@@ -292,6 +296,7 @@ export function ContactsModule() {
           data={filteredContacts}
           searchKey="name"
           searchPlaceholder="Cari nama rekanan, PBF, atau instansi..."
+          isLoading={isLoading}
         />
       </div>
 

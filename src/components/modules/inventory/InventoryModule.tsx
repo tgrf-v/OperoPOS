@@ -26,11 +26,13 @@ export function InventoryModule() {
   const [products, setProducts] = React.useState<Product[]>([])
   const [receipts, setReceipts] = React.useState<StockReceipt[]>([])
   const [adjustments, setAdjustments] = React.useState<StockAdjustmentItem[]>([])
+  const [isLoading, setIsLoading] = React.useState(true)
 
   // Muat data produk dan penerimaan dari Supabase (dengan in-memory caching)
   React.useEffect(() => {
     async function loadData() {
       try {
+        setIsLoading(true)
         const [prodList, receiptList] = await Promise.all([
           productsService.getProducts(),
           inventoryService.getStockReceipts(),
@@ -76,6 +78,8 @@ export function InventoryModule() {
         }
       } catch (err) {
         console.error("Gagal memuat data persediaan dari Supabase:", err)
+      } finally {
+        setIsLoading(false)
       }
     }
     loadData()
@@ -410,6 +414,7 @@ export function InventoryModule() {
             data={products}
             searchKey="name"
             searchPlaceholder="Cari nama produk obat di gudang..."
+            isLoading={isLoading}
           />
         </div>
       )}
@@ -423,6 +428,7 @@ export function InventoryModule() {
               data={receipts}
               searchKey="vendorName"
               searchPlaceholder="Cari pemasok atau nomor surat jalan..."
+              isLoading={isLoading}
             />
           </div>
         </div>

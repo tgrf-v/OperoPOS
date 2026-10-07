@@ -25,6 +25,7 @@ import { InvoiceFormModal } from "./InvoiceFormModal"
 
 export function InvoicingModule() {
   const [invoices, setInvoices] = React.useState<Invoice[]>([])
+  const [isLoading, setIsLoading] = React.useState(true)
   const [invoiceType, setInvoiceType] = React.useState<"all" | "customer" | "vendor">("all")
   const [selectedInvoice, setSelectedInvoice] = React.useState<Invoice | null>(null)
   const [isPaymentModalOpen, setIsPaymentModalOpen] = React.useState(false)
@@ -38,6 +39,7 @@ export function InvoicingModule() {
   React.useEffect(() => {
     async function loadData() {
       try {
+        setIsLoading(true)
         const [invData, contactData, prodData] = await Promise.all([
           invoicingService.getInvoices(),
           contactsService.getContacts(),
@@ -75,6 +77,8 @@ export function InvoicingModule() {
         if (prodData && prodData.length > 0) setProducts(prodData)
       } catch (err) {
         console.error("Gagal memuat data faktur:", err)
+      } finally {
+        setIsLoading(false)
       }
     }
     loadData()
@@ -383,6 +387,7 @@ export function InvoicingModule() {
           data={filteredInvoices}
           searchKey="partnerName"
           searchPlaceholder="Cari berdasarkan nama rekanan atau nomor faktur..."
+          isLoading={isLoading}
         />
       </div>
 

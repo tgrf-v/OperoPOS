@@ -35,6 +35,7 @@ import {
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
+  Loader2,
 } from "lucide-react"
 
 interface DataTableProps<TData, TValue> {
@@ -43,6 +44,7 @@ interface DataTableProps<TData, TValue> {
   searchKey?: string
   searchPlaceholder?: string
   defaultPageSize?: number
+  isLoading?: boolean
 }
 
 export function DataTable<TData, TValue>({
@@ -51,6 +53,7 @@ export function DataTable<TData, TValue>({
   searchKey,
   searchPlaceholder = "Cari data...",
   defaultPageSize = 20,
+  isLoading = false,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
@@ -152,7 +155,21 @@ export function DataTable<TData, TValue>({
               ))}
             </TableHeader>
             <TableBody>
-              {table.getRowModel().rows?.length ? (
+              {isLoading ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length}
+                    className="h-36 text-center text-muted-foreground"
+                  >
+                    <div className="flex flex-col items-center justify-center gap-2.5 py-6">
+                      <Loader2 className="size-5 animate-spin text-emerald-600" />
+                      <span className="text-xs font-medium text-muted-foreground tracking-tight">
+                        Memuat data...
+                      </span>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow
                     key={row.id}

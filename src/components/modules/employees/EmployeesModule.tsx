@@ -22,6 +22,7 @@ import { useAuth } from "@/contexts/AuthContext"
 export function EmployeesModule() {
   const { user, loginAsDemoUser } = useAuth()
   const [employees, setEmployees] = React.useState<ExtendedEmployee[]>([])
+  const [isLoading, setIsLoading] = React.useState(true)
   const [viewMode, setViewMode] = React.useState<"list" | "org-chart">("list")
   const [isFormOpen, setIsFormOpen] = React.useState(false)
   const [editingEmployee, setEditingEmployee] = React.useState<ExtendedEmployee | null>(null)
@@ -30,6 +31,7 @@ export function EmployeesModule() {
   React.useEffect(() => {
     async function loadEmployees() {
       try {
+        setIsLoading(true)
         const data = await employeesService.getEmployees()
         if (data && data.length > 0) {
           setEmployees(
@@ -47,6 +49,8 @@ export function EmployeesModule() {
         }
       } catch (err) {
         console.error("Gagal memuat karyawan dari Supabase:", err)
+      } finally {
+        setIsLoading(false)
       }
     }
     loadEmployees()
@@ -394,6 +398,7 @@ export function EmployeesModule() {
             data={employees}
             searchKey="name"
             searchPlaceholder="Cari nama staf atau jabatan..."
+            isLoading={isLoading}
           />
         </div>
       )}

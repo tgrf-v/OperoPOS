@@ -36,6 +36,7 @@ import { productsService } from "@/services/productsService"
 
 export function ProductsModule() {
   const [products, setProducts] = React.useState<Product[]>([])
+  const [isLoading, setIsLoading] = React.useState(true)
   const [selectedCategory, setSelectedCategory] = React.useState("Semua Kategori")
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false)
   const [editingProduct, setEditingProduct] = React.useState<Product | null>(null)
@@ -47,12 +48,15 @@ export function ProductsModule() {
   React.useEffect(() => {
     async function loadProducts() {
       try {
+        setIsLoading(true)
         const data = await productsService.getProducts()
         if (data && data.length > 0) {
           setProducts(data)
         }
       } catch (err) {
         console.error("Gagal memuat produk dari Supabase:", err)
+      } finally {
+        setIsLoading(false)
       }
     }
     loadProducts()
@@ -540,6 +544,7 @@ export function ProductsModule() {
           data={filteredProducts}
           searchKey="name"
           searchPlaceholder="Cari nama produk obat (contoh: Paracetamol)..."
+          isLoading={isLoading}
         />
       </div>
 

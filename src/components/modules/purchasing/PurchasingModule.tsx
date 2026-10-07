@@ -64,6 +64,7 @@ export function PurchasingModule() {
   const [isCreatingBill, setIsCreatingBill] = React.useState(false)
 
   // New PO form states (Multi-Item & Pajak PPN ala Odoo)
+  const [isLoading, setIsLoading] = React.useState(true)
   const [selectedVendorId, setSelectedVendorId] = React.useState("")
   const [poLines, setPoLines] = React.useState<PoFormLineItem[]>([])
   const [taxIncluded, setTaxIncluded] = React.useState(true)
@@ -72,6 +73,7 @@ export function PurchasingModule() {
   React.useEffect(() => {
     async function loadData() {
       try {
+        setIsLoading(true)
         const [poData, contactData, prodData] = await Promise.all([
           purchasesService.getPurchaseOrders(),
           contactsService.getContacts(),
@@ -165,6 +167,8 @@ export function PurchasingModule() {
         }
       } catch (err) {
         console.error("Gagal memuat PO dari Supabase:", err)
+      } finally {
+        setIsLoading(false)
       }
     }
     loadData()
@@ -523,6 +527,7 @@ export function PurchasingModule() {
           data={orders}
           searchKey="vendorName"
           searchPlaceholder="Cari berdasarkan nama pemasok PBF atau nomor PO..."
+          isLoading={isLoading}
         />
       </div>
 
