@@ -1,7 +1,11 @@
 import * as React from "react"
 import {
   Banknote,
-  CreditCard,
+  QrCode,
+  Building2,
+  Smartphone,
+  Stethoscope,
+  Pill,
   CheckCircle2,
   Check,
   ChevronLeft,
@@ -17,12 +21,13 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import type { OrderItem } from "./types"
+import type { OrderItem, PaymentMethodType } from "./types"
 import { PosThermalReceipt } from "./PosThermalReceipt"
 import { PosTransactionMotionGraphic } from "./PosTransactionMotionGraphic"
 import { settingsService } from "@/services/settingsService"
 
-export type PaymentMethod = "cash" | "card"
+export type PaymentMethod = PaymentMethodType
+export type { PaymentMethodType }
 
 interface PosPaymentModalProps {
   open: boolean
@@ -31,8 +36,8 @@ interface PosPaymentModalProps {
   customerName: string
   orderNumber: string
   pricingMode?: "non_resep" | "resep"
-  paymentMethod: PaymentMethod
-  onPaymentMethodChange: (method: PaymentMethod) => void
+  paymentMethod: PaymentMethodType
+  onPaymentMethodChange: (method: PaymentMethodType) => void
   cashTendered: number
   onCashTenderedChange: (val: number) => void
   onFinishTransaction: (receiptNumber?: string) => void
@@ -186,103 +191,244 @@ export function PosPaymentModal({
               </div>
             </div>
 
-            {/* Pilihan Metode Pembayaran: Tunai atau Kartu Saja */}
+            {/* Pilihan 6 Metode Pembayaran Apotek Terpadu */}
             <div className="space-y-1.5">
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-                Metode Pembayaran
+                Pilih Metode Pembayaran
               </span>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
                 {/* 1. Tunai */}
                 <button
                   type="button"
                   onClick={() => onPaymentMethodChange("cash")}
-                  className={`h-16 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
+                  className={`h-15 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
                     paymentMethod === "cash"
-                      ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900 font-bold shadow-sm"
+                      ? "border-emerald-600 bg-emerald-600 text-white font-bold shadow-xs"
                       : "border-border bg-card hover:bg-muted text-foreground font-medium"
                   }`}
                 >
                   <Banknote className="size-5" />
-                  <span className="text-sm sm:text-base font-bold">Tunai</span>
+                  <span className="text-xs font-bold">Tunai</span>
                 </button>
 
-                {/* 2. Kartu */}
+                {/* 2. QRIS */}
                 <button
                   type="button"
-                  onClick={() => onPaymentMethodChange("card")}
-                  className={`h-16 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
-                    paymentMethod === "card"
-                      ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900 font-bold shadow-sm"
+                  onClick={() => onPaymentMethodChange("qris")}
+                  className={`h-15 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
+                    paymentMethod === "qris"
+                      ? "border-emerald-600 bg-emerald-600 text-white font-bold shadow-xs"
                       : "border-border bg-card hover:bg-muted text-foreground font-medium"
                   }`}
                 >
-                  <CreditCard className="size-5" />
-                  <span className="text-sm sm:text-base font-bold">Kartu</span>
+                  <QrCode className="size-5" />
+                  <span className="text-xs font-bold">QRIS Apotek</span>
+                </button>
+
+                {/* 3. Transfer BCA */}
+                <button
+                  type="button"
+                  onClick={() => onPaymentMethodChange("transfer")}
+                  className={`h-15 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
+                    paymentMethod === "transfer"
+                      ? "border-emerald-600 bg-emerald-600 text-white font-bold shadow-xs"
+                      : "border-border bg-card hover:bg-muted text-foreground font-medium"
+                  }`}
+                >
+                  <Building2 className="size-5" />
+                  <span className="text-xs font-bold">Transfer BCA</span>
+                </button>
+
+                {/* 4. Halodoc */}
+                <button
+                  type="button"
+                  onClick={() => onPaymentMethodChange("halodoc")}
+                  className={`h-15 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
+                    paymentMethod === "halodoc"
+                      ? "border-emerald-600 bg-emerald-600 text-white font-bold shadow-xs"
+                      : "border-border bg-card hover:bg-muted text-foreground font-medium"
+                  }`}
+                >
+                  <Smartphone className="size-5" />
+                  <span className="text-xs font-bold">Halodoc</span>
+                </button>
+
+                {/* 5. Bu Doctor */}
+                <button
+                  type="button"
+                  onClick={() => onPaymentMethodChange("bu_doctor")}
+                  className={`h-15 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
+                    paymentMethod === "bu_doctor"
+                      ? "border-emerald-600 bg-emerald-600 text-white font-bold shadow-xs"
+                      : "border-border bg-card hover:bg-muted text-foreground font-medium"
+                  }`}
+                >
+                  <Stethoscope className="size-5" />
+                  <span className="text-xs font-bold">Bu Doctor</span>
+                </button>
+
+                {/* 6. Bu Apotek */}
+                <button
+                  type="button"
+                  onClick={() => onPaymentMethodChange("bu_apotek")}
+                  className={`h-15 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
+                    paymentMethod === "bu_apotek"
+                      ? "border-emerald-600 bg-emerald-600 text-white font-bold shadow-xs"
+                      : "border-border bg-card hover:bg-muted text-foreground font-medium"
+                  }`}
+                >
+                  <Pill className="size-5" />
+                  <span className="text-xs font-bold">Bu Apotek</span>
                 </button>
               </div>
             </div>
 
-            {/* Panel Konten Berdasarkan Metode Pembayaran */}
+            {/* Panel Konten Sesuai Metode Pembayaran Terpilih */}
             {paymentMethod === "cash" && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-                {/* Input Uang Diterima Kasir */}
-                <div className="p-4 rounded-xl border border-border bg-card space-y-1.5">
-                  <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-                    Uang Diterima
-                  </label>
-                  <div className="relative flex items-center">
-                    <span className="absolute left-3.5 text-2xl font-mono font-bold text-muted-foreground select-none">
-                      Rp
+              <div className="space-y-3 pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {/* Input Uang Diterima Kasir */}
+                  <div className="p-4 rounded-xl border border-border bg-card space-y-1.5">
+                    <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+                      Uang Diterima
+                    </label>
+                    <div className="relative flex items-center">
+                      <span className="absolute left-3.5 text-2xl font-mono font-bold text-muted-foreground select-none">
+                        Rp
+                      </span>
+                      <Input
+                        type="number"
+                        min={0}
+                        value={cashTendered === 0 ? "" : cashTendered}
+                        onChange={(e) => onCashTenderedChange(Number(e.target.value) || 0)}
+                        placeholder="0"
+                        className="h-16 pl-16 pr-4 text-3xl sm:text-4xl md:text-4xl font-mono font-bold text-right border-border [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                        autoFocus
+                      />
+                    </div>
+                  </div>
+
+                  {/* Angka Kembalian / Kurang Bayar */}
+                  <div
+                    className={`p-4 rounded-xl border flex flex-col justify-center space-y-1.5 ${
+                      isUnderpaid
+                        ? "border-destructive/40 bg-destructive/10 text-destructive"
+                        : "border-border bg-muted/20 text-foreground"
+                    }`}
+                  >
+                    <span className="text-xs font-semibold uppercase tracking-wider">
+                      {isUnderpaid ? "Uang Diterima Kurang" : "Kembalian"}
                     </span>
-                    <Input
-                      type="number"
-                      min={0}
-                      value={cashTendered === 0 ? "" : cashTendered}
-                      onChange={(e) => onCashTenderedChange(Number(e.target.value) || 0)}
-                      placeholder="0"
-                      className="h-16 pl-16 pr-4 text-3xl sm:text-4xl md:text-4xl font-mono font-bold text-right border-border [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                      autoFocus
-                    />
+                    <div className="text-3xl sm:text-4xl md:text-4xl font-mono font-bold">
+                      Rp{" "}
+                      {isUnderpaid
+                        ? underpaidAmount.toLocaleString("id-ID")
+                        : changeDue.toLocaleString("id-ID")}
+                    </div>
                   </div>
                 </div>
 
-                {/* Angka Kembalian / Kurang Bayar */}
-                <div
-                  className={`p-4 rounded-xl border flex flex-col justify-center space-y-1.5 ${
-                    isUnderpaid
-                      ? "border-destructive/40 bg-destructive/10 text-destructive"
-                      : "border-border bg-muted/20 text-foreground"
-                  }`}
-                >
-                  <span className="text-xs font-semibold uppercase tracking-wider">
-                    {isUnderpaid ? "Uang Diterima Kurang" : "Kembalian"}
+                {/* Tombol Pecahan Cepat Ramah Kasir */}
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <span className="text-[11px] font-semibold text-muted-foreground mr-1">
+                    Pilihan Cepat:
                   </span>
-                  <div className="text-3xl sm:text-4xl md:text-4xl font-mono font-bold">
-                    Rp{" "}
-                    {isUnderpaid
-                      ? underpaidAmount.toLocaleString("id-ID")
-                      : changeDue.toLocaleString("id-ID")}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onCashTenderedChange(total)}
+                    className="h-7 px-2.5 rounded-md text-xs font-medium border border-border bg-muted/40 hover:bg-muted text-foreground cursor-pointer transition-colors"
+                  >
+                    Uang Pas (Rp {total.toLocaleString("id-ID")})
+                  </button>
+                  {[50000, 100000, 200000].map((amt) => {
+                    if (amt >= total) {
+                      return (
+                        <button
+                          key={amt}
+                          type="button"
+                          onClick={() => onCashTenderedChange(amt)}
+                          className="h-7 px-2.5 rounded-md text-xs font-medium border border-border bg-card hover:bg-muted text-foreground cursor-pointer transition-colors"
+                        >
+                          Rp {amt.toLocaleString("id-ID")}
+                        </button>
+                      )
+                    }
+                    return null
+                  })}
                 </div>
               </div>
             )}
 
-            {paymentMethod === "card" && (
-              <div className="p-5 rounded-xl border border-border bg-muted/10 flex flex-col items-center justify-center text-center space-y-2.5">
-                <div className="size-14 rounded-full border border-border bg-card flex items-center justify-center shadow-2xs">
-                  <CreditCard className="size-7 text-foreground stroke-[1.5]" />
+            {paymentMethod === "qris" && (
+              <div className="p-5 rounded-xl border border-border bg-card flex flex-col items-center justify-center text-center space-y-2.5">
+                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Validasi Pembayaran QRIS Apotek
                 </div>
-                <div className="space-y-1">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Nominal Input Mesin EDC Bank
-                  </div>
-                  <div className="text-2xl sm:text-3xl font-mono font-bold text-foreground">
-                    Rp {total.toLocaleString("id-ID")}
-                  </div>
-                  <p className="text-xs text-muted-foreground max-w-sm pt-0.5">
-                    Gesek atau masukkan kartu debit/kredit pelanggan pada terminal EDC, lalu selesaikan transaksi.
-                  </p>
+                <div className="text-2xl sm:text-3xl font-mono font-bold text-foreground">
+                  Rp {total.toLocaleString("id-ID")}
                 </div>
+                <p className="text-xs text-muted-foreground max-w-md pt-0.5 leading-relaxed">
+                  Pelanggan memindai stiker QRIS Apotek statis di meja kasir. Setelah pelanggan memperlihatkan bukti transaksi atau notifikasi kasir berbunyi, klik tombol Selesaikan Transaksi untuk membukukan pembayaran.
+                </p>
+              </div>
+            )}
+
+            {paymentMethod === "transfer" && (
+              <div className="p-5 rounded-xl border border-border bg-card flex flex-col items-center justify-center text-center space-y-2.5">
+                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Transfer Bank BCA (Manual)
+                </div>
+                <div className="text-2xl sm:text-3xl font-mono font-bold text-foreground">
+                  Rp {total.toLocaleString("id-ID")}
+                </div>
+                <div className="text-xs font-semibold text-foreground bg-muted/40 px-3 py-1.5 rounded-lg border border-border">
+                  BCA 829-019-2819 a.n Apotek Opero Farma
+                </div>
+                <p className="text-xs text-muted-foreground max-w-md pt-0.5 leading-relaxed">
+                  Pastikan bukti transfer telah diperiksa pada m-banking kasir, lalu klik tombol Selesaikan Transaksi untuk membukukan pembayaran.
+                </p>
+              </div>
+            )}
+
+            {paymentMethod === "halodoc" && (
+              <div className="p-5 rounded-xl border border-border bg-card flex flex-col items-center justify-center text-center space-y-2.5">
+                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Konfirmasi Pembayaran Halodoc Merchant
+                </div>
+                <div className="text-2xl sm:text-3xl font-mono font-bold text-foreground">
+                  Rp {total.toLocaleString("id-ID")}
+                </div>
+                <p className="text-xs text-muted-foreground max-w-md pt-0.5 leading-relaxed">
+                  Transaksi dipotong dari saldo aplikasi mitra Halodoc Merchant. Pastikan pesanan resep/obat sudah terkonfirmasi di portal Halodoc, lalu klik Selesaikan Transaksi.
+                </p>
+              </div>
+            )}
+
+            {paymentMethod === "bu_doctor" && (
+              <div className="p-5 rounded-xl border border-border bg-card flex flex-col items-center justify-center text-center space-y-2.5">
+                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Konfirmasi Pembayaran Bu Doctor
+                </div>
+                <div className="text-2xl sm:text-3xl font-mono font-bold text-foreground">
+                  Rp {total.toLocaleString("id-ID")}
+                </div>
+                <p className="text-xs text-muted-foreground max-w-md pt-0.5 leading-relaxed">
+                  Transaksi konsultasi & resep online Bu Doctor Telemedicine. Pastikan verifikasi token resep valid, lalu klik Selesaikan Transaksi.
+                </p>
+              </div>
+            )}
+
+            {paymentMethod === "bu_apotek" && (
+              <div className="p-5 rounded-xl border border-border bg-card flex flex-col items-center justify-center text-center space-y-2.5">
+                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Konfirmasi Pembayaran Bu Apotek
+                </div>
+                <div className="text-2xl sm:text-3xl font-mono font-bold text-foreground">
+                  Rp {total.toLocaleString("id-ID")}
+                </div>
+                <p className="text-xs text-muted-foreground max-w-md pt-0.5 leading-relaxed">
+                  Transaksi pemesanan obat melalui aplikasi mitra Bu Apotek. Pastikan status order tervalidasi pada sistem apotek, lalu klik Selesaikan Transaksi.
+                </p>
               </div>
             )}
 

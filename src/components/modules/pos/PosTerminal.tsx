@@ -5,8 +5,9 @@ import { PosProductCatalog } from "./PosProductCatalog"
 import { PosOrdersScreen } from "./PosOrdersScreen"
 import { CustomerSelectModal } from "./CustomerSelectModal"
 import { OrderNoteModal } from "./OrderNoteModal"
-import { PosPaymentModal, type PaymentMethod } from "./PosPaymentModal"
-import type { PosRegister, PosOrder, OrderItem, PricingMode } from "./types"
+import { PosPaymentModal } from "./PosPaymentModal"
+import { CloseSessionModal } from "./CloseSessionModal"
+import type { PosRegister, PosOrder, OrderItem, PricingMode, PaymentMethodType } from "./types"
 import type { Product } from "@/data/mockData"
 import { posService } from "@/services/posService"
 import { productsService } from "@/services/productsService"
@@ -23,7 +24,7 @@ export function PosTerminal({
   onBackToDashboard,
   onCloseSession,
 }: PosTerminalProps) {
-  const { user } = useAuth()
+  const { user, logout } = useAuth()
   const currentCashierName = user?.name || register.responsibleName
 
   // Navigation View: "daftar" (katalog & penjualan) atau "orders" (daftar pesanan aktif)
@@ -71,9 +72,10 @@ export function PosTerminal({
   const [isCustomerModalOpen, setIsCustomerModalOpen] = React.useState(false)
   const [isNoteModalOpen, setIsNoteModalOpen] = React.useState(false)
   const [isPaymentOpen, setIsPaymentOpen] = React.useState(false)
+  const [isCloseSessionOpen, setIsCloseSessionOpen] = React.useState(false)
 
   // Payment states
-  const [paymentMethod, setPaymentMethod] = React.useState<PaymentMethod>("cash")
+  const [paymentMethod, setPaymentMethod] = React.useState<PaymentMethodType>("cash")
   const [cashTendered, setCashTendered] = React.useState<number>(50000)
 
   // Calculations for active order
@@ -292,10 +294,10 @@ export function PosTerminal({
           subtotal,
           tax: ppn,
           total,
-          cashTendered,
-          changeDue: Math.max(0, cashTendered - total),
+          cashTendered: paymentMethod === "cash" ? cashTendered : total,
+          changeDue: paymentMethod === "cash" ? Math.max(0, cashTendered - total) : 0,
           paymentMethod,
-          cashierName: register.responsibleName,
+          cashierName: currentCashierName,
         })
       } catch (err) {
         console.error("Error saving transaction to Supabase:", err)
@@ -303,6 +305,27 @@ export function PosTerminal({
     }
     setIsPaymentOpen(false)
     handleClearOrder()
+  }
+
+  // Confirm Close Session (Skenario A Shift)
+  const handleConfirmCloseSession = async (
+    registerId: string,
+    closingBalance: number,
+    notes?: string,
+    shouldLogout?: boolean
+  ) => {
+    try {
+      await posService.closeSession(registerId, closingBalance, notes)
+    } catch (err) {
+      console.error("Error closing session:", err)
+    }
+    setIsCloseSessionOpen(false)
+    onCloseSession(register)
+    if (shouldLogout) {
+      logout()
+    } else {
+      onBackToDashboard()
+    }
   }
 
   return (
@@ -319,7 +342,7 @@ export function PosTerminal({
         onSelectOrder={setActiveOrderId}
         onNewOrder={handleNewOrder}
         onBackToDashboard={onBackToDashboard}
-        onCloseSession={() => onCloseSession(register)}
+        onCloseSession={() => setIsCloseSessionOpen(true)}
       />
 
       {/* 2. Main Workspace: Berdasarkan Tab Aktif (Daftar Produk vs Daftar Order) */}
@@ -409,6 +432,14 @@ export function PosTerminal({
         tax={ppn}
         cashierName={currentCashierName}
         registerName={register.name}
+      />
+
+      {/* Modal Rekonsiliasi Tutup Sesi Shift (Skenario A) */}
+      <CloseSessionModal
+        open={isCloseSessionOpen}
+        onOpenChange={setIsCloseSessionOpen}
+        register={register}
+        onConfirmClose={handleConfirmCloseSession}
       />
     </div>
   )

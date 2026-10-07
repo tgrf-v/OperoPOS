@@ -1,4 +1,4 @@
-import type { OrderItem } from "./types"
+import type { OrderItem, PaymentMethodType } from "./types"
 import { terbilang } from "@/lib/terbilang"
 
 export interface PosThermalReceiptProps {
@@ -12,7 +12,7 @@ export interface PosThermalReceiptProps {
   subtotal: number
   tax: number
   total: number
-  paymentMethod: "cash" | "card"
+  paymentMethod: PaymentMethodType | string
   cashTendered: number
   changeDue: number
   pharmacyName?: string
@@ -177,7 +177,27 @@ export function PosThermalReceipt({
       <div className="space-y-0.5 text-[11px] pt-1">
         <div className="flex justify-between">
           <span className="font-bold">Pembayaran</span>
-          <span className="capitalize">: {paymentMethod === "cash" ? "Tunai" : "Kartu"}</span>
+          <span className="font-semibold">
+            :{" "}
+            {(() => {
+              switch (paymentMethod) {
+                case "cash":
+                  return "Tunai (Cash)"
+                case "qris":
+                  return "QRIS Apotek"
+                case "transfer":
+                  return "Transfer BCA"
+                case "halodoc":
+                  return "Halodoc Merchant"
+                case "bu_doctor":
+                  return "Bu Doctor"
+                case "bu_apotek":
+                  return "Bu Apotek"
+                default:
+                  return paymentMethod
+              }
+            })()}
+          </span>
         </div>
         {paymentMethod === "cash" ? (
           <>

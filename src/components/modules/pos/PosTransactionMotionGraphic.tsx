@@ -1,10 +1,11 @@
 import { Receipt } from "lucide-react"
+import type { PaymentMethodType } from "./types"
 
 interface PosTransactionMotionGraphicProps {
   total: number
   orderNumber: string
   customerName: string
-  paymentMethod: "cash" | "card"
+  paymentMethod: PaymentMethodType | string
   changeDue?: number
 }
 
@@ -224,7 +225,24 @@ export function PosTransactionMotionGraphic({
         <div className="flex justify-between items-center text-muted-foreground">
           <span>Metode:</span>
           <span className="font-semibold text-foreground">
-            {paymentMethod === "cash" ? "Tunai" : "Kartu Bank"}
+            {(() => {
+              switch (paymentMethod) {
+                case "cash":
+                  return "Tunai (Cash)"
+                case "qris":
+                  return "QRIS Apotek"
+                case "transfer":
+                  return "Transfer BCA"
+                case "halodoc":
+                  return "Halodoc Merchant"
+                case "bu_doctor":
+                  return "Bu Doctor"
+                case "bu_apotek":
+                  return "Bu Apotek"
+                default:
+                  return paymentMethod
+              }
+            })()}
           </span>
         </div>
         <div className="flex justify-between items-center text-muted-foreground">
