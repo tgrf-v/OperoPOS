@@ -65,6 +65,7 @@ export function SettingsModule() {
     setSettings((prev) => ({
       ...prev,
       company: { ...prev.company, [field]: value },
+      receipt: field === "logoUrl" ? { ...prev.receipt, logoUrl: value as string } : prev.receipt,
     }))
     setHasChanges(true)
     setSaveSuccess(false)
@@ -89,6 +90,7 @@ export function SettingsModule() {
     setSettings((prev) => ({
       ...prev,
       receipt: { ...prev.receipt, [field]: value },
+      company: field === "logoUrl" ? { ...prev.company, logoUrl: value as string } : prev.company,
     }))
     setHasChanges(true)
     setSaveSuccess(false)

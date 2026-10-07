@@ -1,7 +1,8 @@
-import { Building2, FileText, Phone, Mail, MapPin, UserCheck, FileSpreadsheet } from "lucide-react"
+import { Building2, FileText, Phone, Mail, MapPin, UserCheck, FileSpreadsheet, Upload, Trash2 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import type { PharmacySettings } from "@/services"
 
@@ -14,6 +15,25 @@ interface CompanyTabProps {
 }
 
 export function CompanyTab({ data, onChange }: CompanyTabProps) {
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    if (file.size > 2 * 1024 * 1024) {
+      alert("Ukuran berkas logo maksimal 2MB")
+      return
+    }
+
+    const reader = new FileReader()
+    reader.onload = (event) => {
+      const base64Url = event.target?.result as string
+      if (base64Url) {
+        onChange("logoUrl", base64Url)
+      }
+    }
+    reader.readAsDataURL(file)
+  }
+
   return (
     <div className="space-y-6">
       {/* Kartu Profil Legalitas Apotek */}
@@ -25,6 +45,64 @@ export function CompanyTab({ data, onChange }: CompanyTabProps) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          {/* Logo Apotek */}
+          <div className="p-3.5 rounded-lg border border-border bg-muted/20 space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <label className="text-xs font-semibold text-foreground">Logo Resmi Apotek</label>
+                <p className="text-[11px] text-muted-foreground">
+                  Format PNG, JPG, SVG, WebP (Maks. 2MB). Digunakan pada kop surat cetak PO, faktur, dan struk thermal.
+                </p>
+              </div>
+              {data.logoUrl && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onChange("logoUrl", "")}
+                  className="h-7 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/20 px-2 cursor-pointer"
+                >
+                  <Trash2 className="size-3.5 mr-1" />
+                  Hapus
+                </Button>
+              )}
+            </div>
+
+            {data.logoUrl ? (
+              <div className="flex items-center gap-3 p-2.5 rounded-md bg-white dark:bg-card border border-border">
+                <img
+                  src={data.logoUrl}
+                  alt="Logo Apotek"
+                  className="h-14 w-auto max-w-[140px] object-contain rounded border border-border/60 bg-white p-1"
+                />
+                <div className="space-y-1 text-xs">
+                  <span className="font-semibold text-foreground block">Logo Apotek Terpasang</span>
+                  <label className="text-[11px] text-emerald-600 hover:text-emerald-700 font-medium cursor-pointer inline-flex items-center gap-1">
+                    <Upload className="size-3" />
+                    Ganti Berkas Logo
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleLogoUpload}
+                    />
+                  </label>
+                </div>
+              </div>
+            ) : (
+              <label className="border border-dashed border-border rounded-lg p-4 flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:bg-muted/30 transition-colors bg-white dark:bg-card">
+                <Upload className="size-5 text-muted-foreground" />
+                <span className="text-xs font-semibold text-foreground">Pilih Berkas Logo Apotek</span>
+                <span className="text-[10px] text-muted-foreground">Klik untuk mengunggah gambar logo</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleLogoUpload}
+                />
+              </label>
+            )}
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-foreground">Nama Apotek (Merk Dagang)</label>

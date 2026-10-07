@@ -47,6 +47,7 @@ export interface PharmacySettings {
     footerText: string
     paperSize: "58mm" | "80mm"
     showLogo: boolean
+    logoUrl?: string
     autoPrintReceipt: boolean
   }
 

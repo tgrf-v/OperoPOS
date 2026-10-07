@@ -18,6 +18,8 @@ export interface PosThermalReceiptProps {
   pharmacyName?: string
   pharmacyAddress?: string
   pharmacyPhone?: string
+  logoUrl?: string
+  showLogo?: boolean
 }
 
 export function PosThermalReceipt({
@@ -36,6 +38,8 @@ export function PosThermalReceipt({
   pharmacyName = "OperoPOS Farma",
   pharmacyAddress = "Jalan Wonorejo Selatan I Kav 102",
   pharmacyPhone = "081245712002",
+  logoUrl,
+  showLogo = true,
 }: PosThermalReceiptProps) {
   // Format tanggal: DD-MM-YY HH:mm
   const now = new Date()
@@ -58,6 +62,17 @@ export function PosThermalReceipt({
         fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
       }}
     >
+      {/* 0. Logo Apotek Thermal */}
+      {showLogo && logoUrl && (
+        <div className="flex justify-center pb-2">
+          <img
+            src={logoUrl}
+            alt="Logo Apotek"
+            className="h-10 max-w-[130px] object-contain filter grayscale contrast-125"
+          />
+        </div>
+      )}
+
       {/* 1. Header Toko Apotek */}
       <div className="text-center space-y-0.5 pb-2">
         <div className="font-bold text-sm tracking-wide uppercase">{pharmacyName}</div>

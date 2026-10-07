@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input"
 import type { OrderItem } from "./types"
 import { PosThermalReceipt } from "./PosThermalReceipt"
 import { PosTransactionMotionGraphic } from "./PosTransactionMotionGraphic"
+import { settingsService } from "@/services/settingsService"
 
 export type PaymentMethod = "cash" | "card"
 
@@ -339,21 +340,30 @@ export function PosPaymentModal({
             {/* Preview Struk Thermal Kasir Apotek (Sesuai Standar Gambar 2) */}
             <div className="max-h-[360px] overflow-y-auto rounded-xl border border-border bg-neutral-100 dark:bg-neutral-900/40 p-2.5 sm:p-4 flex justify-center shadow-inner">
               <div className="bg-white text-black shadow-md rounded border border-neutral-300 w-full max-w-[340px]">
-                <PosThermalReceipt
-                  receiptNumber={receiptNumber}
-                  orderNumber={orderNumber}
-                  cashierName={cashierName}
-                  customerName={customerName}
-                  pricingMode={pricingMode}
-                  items={items}
-                  subtotal={subtotal}
-                  tax={tax}
-                  total={total}
-                  paymentMethod={paymentMethod}
-                  cashTendered={cashTendered}
-                  changeDue={changeDue}
-                  pharmacyName={registerName ? `${registerName} Farma` : "OperoPOS Farma"}
-                />
+                {(() => {
+                  const s = settingsService.getSettings()
+                  return (
+                    <PosThermalReceipt
+                      receiptNumber={receiptNumber}
+                      orderNumber={orderNumber}
+                      cashierName={cashierName}
+                      customerName={customerName}
+                      pricingMode={pricingMode}
+                      items={items}
+                      subtotal={subtotal}
+                      tax={tax}
+                      total={total}
+                      paymentMethod={paymentMethod}
+                      cashTendered={cashTendered}
+                      changeDue={changeDue}
+                      pharmacyName={s.receipt.headerLine || s.company.name || (registerName ? `${registerName} Farma` : "OperoPOS Farma")}
+                      pharmacyAddress={s.company.address || undefined}
+                      pharmacyPhone={s.company.phone || undefined}
+                      logoUrl={s.receipt.logoUrl || s.company.logoUrl}
+                      showLogo={s.receipt.showLogo}
+                    />
+                  )
+                })()}
               </div>
             </div>
 
