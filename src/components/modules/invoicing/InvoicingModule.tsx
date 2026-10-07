@@ -21,17 +21,18 @@ import { type Invoice, type Contact, type Product } from "@/data/mockData"
 import { invoicingService } from "@/services/invoicingService"
 import { contactsService } from "@/services/contactsService"
 import { productsService } from "@/services/productsService"
-import { InvoiceFormModal } from "./InvoiceFormModal"
+import { InvoiceFormView } from "./InvoiceFormView"
 
 export function InvoicingModule() {
   const [invoices, setInvoices] = React.useState<Invoice[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
   const [invoiceType, setInvoiceType] = React.useState<"all" | "customer" | "vendor">("all")
+  const [viewMode, setViewMode] = React.useState<"list" | "form">("list")
+  const [editingInvoice, setEditingInvoice] = React.useState<Invoice | null>(null)
   const [selectedInvoice, setSelectedInvoice] = React.useState<Invoice | null>(null)
   const [isPaymentModalOpen, setIsPaymentModalOpen] = React.useState(false)
   const [paymentAmount, setPaymentAmount] = React.useState<number>(0)
   const [paymentMethod, setPaymentMethod] = React.useState("BCA - 2063001122")
-  const [isInvoiceModalOpen, setIsInvoiceModalOpen] = React.useState(false)
   const [contacts, setContacts] = React.useState<Contact[]>([])
   const [products, setProducts] = React.useState<Product[]>([])
 
@@ -131,21 +132,50 @@ export function InvoicingModule() {
     setIsPaymentModalOpen(false)
   }
 
-  const handleCreateInvoice = async (invoiceData: any) => {
+  const handleSaveInvoice = async (invoiceData: any) => {
     const res = await invoicingService.createInvoice(invoiceData)
     const newInv: Invoice = {
-      id: res?.id || `inv-${Date.now()}`,
+      id: res?.id || editingInvoice?.id || `inv-${Date.now()}`,
       invoiceNumber: invoiceData.invoiceNumber,
       type: invoiceData.type,
       partnerName: invoiceData.partnerName,
       invoiceDate: invoiceData.invoiceDate,
       dueDate: invoiceData.dueDate,
       totalAmount: invoiceData.totalAmount,
-      paidAmount: 0,
+      paidAmount: editingInvoice ? editingInvoice.paidAmount : 0,
       status: invoiceData.status || "posted",
       threeWayMatched: invoiceData.threeWayMatched ?? false,
     }
-    setInvoices([newInv, ...invoices])
+    setInvoices((prev) => {
+      const idx = prev.findIndex((i) => i.id === newInv.id || i.invoiceNumber === newInv.invoiceNumber)
+      if (idx >= 0) {
+        const next = [...prev]
+        next[idx] = newInv
+        return next
+      }
+      return [newInv, ...prev]
+    })
+    setViewMode("list")
+    setEditingInvoice(null)
+  }
+
+  const handleRegisterPaymentForInvoice = async (invoiceId: string, amount: number, method: string) => {
+    await invoicingService.registerPayment(invoiceId, amount, method)
+    setInvoices((prev) =>
+      prev.map((inv) => {
+        if (inv.id === invoiceId) {
+          const newPaid = inv.paidAmount + amount
+          const newStatus = newPaid >= inv.totalAmount ? "paid" : "partial"
+          return {
+            ...inv,
+            paidAmount: newPaid,
+            status: newStatus,
+            paymentMethod: method,
+          }
+        }
+        return inv
+      })
+    )
   }
 
   const columns: ColumnDef<Invoice>[] = [
@@ -182,9 +212,17 @@ export function InvoicingModule() {
       size: 150,
       minSize: 120,
       cell: ({ row }) => (
-        <span className="font-mono text-xs font-semibold text-foreground">
+        <button
+          type="button"
+          onClick={() => {
+            setEditingInvoice(row.original)
+            setViewMode("form")
+          }}
+          className="font-mono text-xs font-semibold text-emerald-600 hover:text-emerald-700 hover:underline cursor-pointer text-left"
+          title="Buka lembar form faktur Odoo"
+        >
           {row.getValue("invoiceNumber")}
-        </span>
+        </button>
       ),
     },
     {
@@ -298,6 +336,22 @@ export function InvoicingModule() {
     },
   ]
 
+  if (viewMode === "form") {
+    return (
+      <InvoiceFormView
+        invoice={editingInvoice}
+        contacts={contacts}
+        products={products}
+        onBack={() => {
+          setViewMode("list")
+          setEditingInvoice(null)
+        }}
+        onSave={handleSaveInvoice}
+        onRegisterPayment={handleRegisterPaymentForInvoice}
+      />
+    )
+  }
+
   return (
     <div className="flex flex-col gap-5">
       {/* Header */}
@@ -311,8 +365,11 @@ export function InvoicingModule() {
         <div className="flex items-center gap-2">
           <Button
             size="sm"
-            onClick={() => setIsInvoiceModalOpen(true)}
-            className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-xs"
+            onClick={() => {
+              setEditingInvoice(null)
+              setViewMode("form")
+            }}
+            className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-xs cursor-pointer"
           >
             <Plus className="size-3.5 mr-1.5" />
             Buat Faktur / Tagihan
@@ -446,16 +503,6 @@ export function InvoicingModule() {
           </div>
         </ActionModal>
       )}
-
-      {/* Modal Form Faktur / Tagihan Bergaya Odoo */}
-      <InvoiceFormModal
-        isOpen={isInvoiceModalOpen}
-        onClose={() => setIsInvoiceModalOpen(false)}
-        onSave={handleCreateInvoice}
-        contacts={contacts}
-        products={products}
-        initialType={invoiceType === "customer" ? "customer_invoice" : "vendor_bill"}
-      />
     </div>
   )
 }
