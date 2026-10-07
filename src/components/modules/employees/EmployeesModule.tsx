@@ -416,7 +416,7 @@ export function EmployeesModule() {
             {/* Top Leader (APA) */}
             <div
               onClick={() => handleOpenEditForm(employees[0])}
-              className="p-4 rounded-lg border-2 border-foreground bg-muted/30 w-72 text-center shadow-xs cursor-pointer hover:bg-muted/50 transition-colors"
+              className="p-4 rounded-lg border-2 border-foreground bg-card w-72 text-center shadow-xs cursor-pointer hover:bg-muted/10 transition-colors"
             >
               <span className="font-mono text-[10px] text-muted-foreground px-2 py-0.5 rounded bg-background border border-border">
                 Pimpinan Apotek
@@ -437,9 +437,9 @@ export function EmployeesModule() {
               <div
                 key={sub.id}
                 onClick={() => handleOpenEditForm(sub)}
-                className="p-3.5 rounded-lg border border-border bg-muted/10 text-center hover:border-foreground/40 transition-colors cursor-pointer"
+                className="p-3.5 rounded-lg border border-border bg-card text-center hover:border-foreground/40 transition-colors cursor-pointer"
               >
-                <span className="font-mono text-[10px] text-muted-foreground px-2 py-0.5 rounded bg-card border border-border">
+                <span className="font-mono text-[10px] text-muted-foreground px-2 py-0.5 rounded bg-background border border-border">
                   {sub.department}
                 </span>
                 <h4 className="font-semibold text-xs text-foreground mt-2">{sub.name}</h4>
@@ -469,7 +469,7 @@ export function EmployeesModule() {
               PIN kasir 4-digit digunakan untuk verifikasi cepat saat kasir berganti shift di terminal Point of Sale tanpa harus logout akun email.
             </div>
 
-            <div className="p-2.5 rounded-lg border border-border bg-muted/40 text-xs flex items-center justify-between">
+            <div className="p-2.5 rounded-lg border border-border bg-card text-xs flex items-center justify-between">
               <span className="text-muted-foreground">Status PIN saat ini:</span>
               <span className="font-mono font-bold text-foreground">
                 {selectedEmployeeForPin.pin ? "Terpasang (****)" : "Tanpa PIN"}

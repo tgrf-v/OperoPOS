@@ -264,7 +264,7 @@ export function EmployeeFormPage({
             />
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="size-28 sm:size-32 rounded-lg bg-muted border border-border flex items-center justify-center relative overflow-hidden group cursor-pointer hover:border-foreground/40 transition-colors select-none"
+              className="size-28 sm:size-32 rounded-lg bg-card border border-dashed border-border flex items-center justify-center relative overflow-hidden group cursor-pointer hover:border-foreground/40 transition-colors select-none"
               title="Klik untuk memilih atau mengubah foto profil staf"
             >
               {photo ? (
