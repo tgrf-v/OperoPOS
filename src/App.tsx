@@ -128,7 +128,10 @@ function AppContent() {
           />
 
           <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-slate-100/70 dark:bg-muted/10">
-            <div className="max-w-7xl mx-auto w-full">
+            <div
+              key={activePage}
+              className="max-w-7xl mx-auto w-full animate-in fade-in-0 duration-200 ease-out"
+            >
               {activePage === "dashboard" && (
                 <DashboardModule onNavigate={setActivePage} />
               )}
