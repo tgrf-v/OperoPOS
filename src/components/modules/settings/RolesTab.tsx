@@ -375,7 +375,7 @@ export function RolesTab() {
               const allChecked = catModules.every((m) => formAllowedPages.includes(m.id))
 
               return (
-                <div key={cat} className="rounded-lg border border-border bg-muted/20 p-3 space-y-2">
+                <div key={cat} className="rounded-lg border border-border bg-card p-3 space-y-2 shadow-2xs">
                   <div className="flex items-center justify-between pb-1.5 border-b border-border/60">
                     <span className="text-xs font-bold text-foreground">
                       Kategori {cat}

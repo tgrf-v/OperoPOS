@@ -75,7 +75,7 @@ export function ReceiptTab({ data, companyName, onChange }: ReceiptTabProps) {
             </div>
 
             {data.showLogo && (
-              <div className="p-3.5 rounded-lg border border-border bg-muted/20 space-y-3">
+              <div className="space-y-2.5 pt-1">
                 <div className="flex items-center justify-between">
                   <div>
                     <label className="text-xs font-semibold text-foreground">Berkas Logo Apotek</label>
@@ -98,7 +98,7 @@ export function ReceiptTab({ data, companyName, onChange }: ReceiptTabProps) {
                 </div>
 
                 {data.logoUrl ? (
-                  <div className="flex items-center gap-3 p-2.5 rounded-md bg-white dark:bg-card border border-border">
+                  <div className="flex items-center gap-3 p-3 rounded-lg bg-card border border-border shadow-xs">
                     <img
                       src={data.logoUrl}
                       alt="Logo Apotek"
@@ -119,7 +119,7 @@ export function ReceiptTab({ data, companyName, onChange }: ReceiptTabProps) {
                     </div>
                   </div>
                 ) : (
-                  <label className="border border-dashed border-border rounded-lg p-4 flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:bg-muted/30 transition-colors bg-white dark:bg-card">
+                  <label className="border border-dashed border-border rounded-lg p-5 flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:border-emerald-600 transition-colors bg-card shadow-2xs">
                     <Upload className="size-5 text-muted-foreground" />
                     <span className="text-xs font-semibold text-foreground">Pilih Berkas Logo Apotek</span>
                     <span className="text-[10px] text-muted-foreground">Klik untuk mengunggah gambar logo dari perangkat</span>
