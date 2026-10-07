@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import type { PosOrder, PricingMode } from "./types"
+import { settingsService } from "@/services/settingsService"
 
 interface PosOrderPaneProps {
   order: PosOrder
@@ -51,13 +52,22 @@ export function PosOrderPane({
   const [numpadMode, setNumpadMode] = React.useState<NumpadMode>("qty")
   const currentPricingMode = order.pricingMode || "non_resep"
 
+  // Dynamic sales tax rate from settings
+  const taxRate = React.useMemo(() => {
+    try {
+      return settingsService.getSettings().purchasing?.defaultSalesTaxRate ?? 11
+    } catch {
+      return 11
+    }
+  }, [])
+
   // Calculations
   const subtotal = order.items.reduce((sum, item) => {
     const discountedPrice = item.unitPrice * (1 - item.discountPercent / 100)
     return sum + discountedPrice * item.qty
   }, 0)
 
-  const ppn = Math.round(subtotal * 0.11)
+  const ppn = Math.round(subtotal * (taxRate / 100))
   const total = subtotal + ppn
 
   const activeItem = order.items[selectedItemIndex]
@@ -226,7 +236,7 @@ export function PosOrderPane({
               {currentPricingMode === "resep" ? "Dengan Resep (25%)" : "Tanpa Resep (Reguler)"}
             </strong>
           </span>
-          <span>PPN (11%): Rp {ppn.toLocaleString("id-ID")}</span>
+          <span>PPN ({taxRate}%): Rp {ppn.toLocaleString("id-ID")}</span>
         </div>
         <div className="flex justify-between items-center pt-1.5 border-t border-border/40">
           <span className="text-sm sm:text-base font-bold text-foreground">Total Tagihan:</span>

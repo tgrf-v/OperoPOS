@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { FormSelect, DatePicker, DocumentChatter, type ChatterLogItem } from "@/components/common"
 import type { PurchaseOrder, Contact, Product } from "@/data/mockData"
+import { settingsService } from "@/services/settingsService"
 
 interface PurchaseOrderFormViewProps {
   order: PurchaseOrder | null
@@ -99,8 +100,24 @@ export function PurchaseOrderFormView({
   const [activeTab, setActiveTab] = React.useState<"products" | "other">("products")
   const [emailNotice, setEmailNotice] = React.useState(false)
 
+  // Dynamic default purchase tax rate from settings
+  const defaultPurchaseTaxRate = React.useMemo(() => {
+    try {
+      return settingsService.getSettings().purchasing?.defaultPurchaseTaxRate ?? 11
+    } catch {
+      return 11
+    }
+  }, [])
+
   // Line items
   const [lines, setLines] = React.useState<FormLineItem[]>(() => {
+    const initialTax = (() => {
+      try {
+        return settingsService.getSettings().purchasing?.defaultPurchaseTaxRate ?? 11
+      } catch {
+        return 11
+      }
+    })()
     if (order && order.items.length > 0) {
       return order.items.map((it) => {
         const matched = products.find((p) => p.id === it.productId || p.name === it.productName)
@@ -113,7 +130,7 @@ export function PurchaseOrderFormView({
           billedQty: it.billedQty,
           uom: it.uom,
           unitPrice: it.unitPrice,
-          taxRate: 11,
+          taxRate: initialTax,
           subtotal: it.subtotal,
         }
       })
@@ -129,7 +146,7 @@ export function PurchaseOrderFormView({
         billedQty: 0,
         uom: defaultProd?.uom || "Strip",
         unitPrice: defaultProd?.buyPrice || 4500,
-        taxRate: 11,
+        taxRate: initialTax,
         subtotal: 50 * (defaultProd?.buyPrice || 4500),
       },
     ]
@@ -196,7 +213,10 @@ export function PurchaseOrderFormView({
 
   // Kalkulasi total
   const subtotalBeforeTax = lines.reduce((sum, line) => sum + line.subtotal, 0)
-  const taxAmount = Math.round(subtotalBeforeTax * 0.11)
+  const taxAmount = lines.reduce(
+    (sum, line) => sum + Math.round(line.subtotal * ((line.taxRate ?? defaultPurchaseTaxRate) / 100)),
+    0
+  )
   const grandTotal = subtotalBeforeTax + taxAmount
 
   // Handle baris obat
@@ -211,7 +231,7 @@ export function PurchaseOrderFormView({
       billedQty: 0,
       uom: prod?.uom || "Strip",
       unitPrice: prod?.buyPrice || 10000,
-      taxRate: 11,
+      taxRate: defaultPurchaseTaxRate,
       subtotal: 10 * (prod?.buyPrice || 10000),
     }
     setLines([...lines, newLine])
@@ -828,7 +848,7 @@ export function PurchaseOrderFormView({
                           {/* Pajak Pill Badge */}
                           <td className="p-2 text-center">
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-muted text-foreground border border-border">
-                              11%
+                              {line.taxRate ?? defaultPurchaseTaxRate}%
                             </span>
                           </td>
 
@@ -894,7 +914,7 @@ export function PurchaseOrderFormView({
                       </span>
                     </div>
                     <div className="flex justify-between items-center text-muted-foreground">
-                      <span>Pajak Barang (PPN 11%):</span>
+                      <span>Pajak Barang (PPN {defaultPurchaseTaxRate}%):</span>
                       <span className="font-semibold text-foreground">
                         Rp {taxAmount.toLocaleString("id-ID")}
                       </span>

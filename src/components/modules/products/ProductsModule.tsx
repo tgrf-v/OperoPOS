@@ -33,6 +33,7 @@ import {
 } from "@/components/common"
 import { initialCategories, type Product } from "@/data/mockData"
 import { productsService } from "@/services/productsService"
+import { settingsService } from "@/services/settingsService"
 
 export function ProductsModule() {
   const [products, setProducts] = React.useState<Product[]>([])
@@ -69,13 +70,32 @@ export function ProductsModule() {
   const [newCategory, setNewCategory] = React.useState("Obat Bebas")
   const [newUom, setNewUom] = React.useState("Strip")
 
+  // Dynamic default purchase tax rate from settings
+  const purchaseTaxRate = React.useMemo(() => {
+    try {
+      return settingsService.getSettings().purchasing?.defaultPurchaseTaxRate ?? 11
+    } catch {
+      return 11
+    }
+  }, [])
+
   // Pricing & Margin calculation states
   const [newBuyPrice, setNewBuyPrice] = React.useState<number>(10000) // Modal
-  const [newBuyPriceWithPpn, setNewBuyPriceWithPpn] = React.useState<number>(11100) // Modal x PPN (11%)
+  const [newBuyPriceWithPpn, setNewBuyPriceWithPpn] = React.useState<number>(() =>
+    Math.round(10000 * (1 + (settingsService.getSettings().purchasing?.defaultPurchaseTaxRate ?? 11) / 100))
+  )
   const [newMarginPercent, setNewMarginPercent] = React.useState<number>(30) // Margin Non-Resep (%)
-  const [newSellPrice, setNewSellPrice] = React.useState<number>(14430) // Harga Jual Satuan (Non-Resep)
+  const [newSellPrice, setNewSellPrice] = React.useState<number>(() => {
+    const rate = settingsService.getSettings().purchasing?.defaultPurchaseTaxRate ?? 11
+    const ppn = Math.round(10000 * (1 + rate / 100))
+    return Math.round(ppn * 1.3)
+  })
   const [newMarginPrescriptionPercent, setNewMarginPrescriptionPercent] = React.useState<number>(25) // Margin Resep (%)
-  const [newPrescriptionPrice, setNewPrescriptionPrice] = React.useState<number>(13875) // Harga Resep
+  const [newPrescriptionPrice, setNewPrescriptionPrice] = React.useState<number>(() => {
+    const rate = settingsService.getSettings().purchasing?.defaultPurchaseTaxRate ?? 11
+    const ppn = Math.round(10000 * (1 + rate / 100))
+    return Math.round(ppn * 1.25)
+  })
 
   // Stock & Inventory
   const [newStock, setNewStock] = React.useState<number>(50)
@@ -84,7 +104,7 @@ export function ProductsModule() {
   // Handlers for reactive two-way calculations
   const handleBuyPriceChange = (modal: number) => {
     setNewBuyPrice(modal)
-    const modalPpn = Math.round(modal * 1.11)
+    const modalPpn = Math.round(modal * (1 + purchaseTaxRate / 100))
     setNewBuyPriceWithPpn(modalPpn)
 
     // Recalculate sell price based on current non-resep margin
@@ -135,12 +155,14 @@ export function ProductsModule() {
     setNewBarcode("")
     setNewCategory("Obat Bebas")
     setNewUom("Strip")
-    setNewBuyPrice(10000)
-    setNewBuyPriceWithPpn(11100)
+    const modal = 10000
+    const modalPpn = Math.round(modal * (1 + purchaseTaxRate / 100))
+    setNewBuyPrice(modal)
+    setNewBuyPriceWithPpn(modalPpn)
     setNewMarginPercent(30)
-    setNewSellPrice(14430)
+    setNewSellPrice(Math.round(modalPpn * 1.3))
     setNewMarginPrescriptionPercent(25)
-    setNewPrescriptionPrice(13875)
+    setNewPrescriptionPrice(Math.round(modalPpn * 1.25))
     setNewStock(50)
     setNewLocation("Rak A-01")
     setIsDrawerOpen(true)
@@ -154,11 +176,13 @@ export function ProductsModule() {
     setNewCategory(product.category)
     setNewUom(product.uom)
     setNewBuyPrice(product.buyPrice)
-    setNewBuyPriceWithPpn(product.buyPriceWithPpn || Math.round(product.buyPrice * 1.11))
+    const fallbackPpn = Math.round(product.buyPrice * (1 + purchaseTaxRate / 100))
+    const currentPpn = product.buyPriceWithPpn || fallbackPpn
+    setNewBuyPriceWithPpn(currentPpn)
     setNewMarginPercent(product.marginPercent ?? 30)
     setNewSellPrice(product.sellPrice)
     setNewMarginPrescriptionPercent(product.marginPrescriptionPercent ?? 25)
-    setNewPrescriptionPrice(product.prescriptionPrice ?? Math.round((product.buyPriceWithPpn || Math.round(product.buyPrice * 1.11)) * 1.25))
+    setNewPrescriptionPrice(product.prescriptionPrice ?? Math.round(currentPpn * 1.25))
     setNewStock(product.stock)
     setNewLocation(product.location)
     setIsDrawerOpen(true)
@@ -669,13 +693,13 @@ export function ProductsModule() {
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground">
-                  Modal &times; PPN 11% (Rp)
+                  Modal &times; PPN {purchaseTaxRate}% (Rp)
                 </label>
                 <p className="text-xs font-mono font-semibold text-foreground py-2">
                   Rp {newBuyPriceWithPpn.toLocaleString("id-ID")}
                 </p>
                 <p className="text-[10px] text-muted-foreground">
-                  Dihitung otomatis: Modal &times; 1,11
+                  Dihitung otomatis: Modal &times; {(1 + purchaseTaxRate / 100).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
               </div>
             </div>
