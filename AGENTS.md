@@ -8,7 +8,8 @@ Dokumen ini adalah sumber kebenaran (*single source of truth*) untuk setiap AI c
 
 - **Nama Aplikasi:** OperoPOS (Sistem POS & Manajemen Operasional Apotek Terpadu)
 - **Tech Stack:** React 19, TypeScript, Vite, Tailwind CSS v4, Base UI (`@base-ui/react`), Lucide React.
-- **Konsep Desain:** Terinspirasi dari efisiensi alur kerja Odoo 17 ERP & POS dengan estetika minimalis modern (*clean, uncluttered, enterprise-grade*).
+- **Konsep Desain:** Terinspirasi dari efisiensi alur kerja Odoo 17 & 20 ERP & POS dengan estetika minimalis modern (*clean, uncluttered, enterprise-grade*).
+- **Referensi Codebase Odoo Lokal:** `D:\laragon\www\odoo-20.0` (Modul utama: `addons/point_of_sale`, `addons/account`, `addons/purchase`, dll.). AI wajib merujuk ke folder ini setiap kali pengguna meminta pengecekan standar Odoo tanpa perlu mengetik ulang foldernya.
 
 ---
 
