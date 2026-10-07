@@ -213,7 +213,7 @@ export function PosOrdersScreen({
       {/* Sisi Kanan: Pratinjau Item Pesanan Terpilih & Tombol "Muat Pesanan" (30%) */}
       <div className="w-full lg:w-[380px] xl:w-[420px] flex flex-col border-t lg:border-t-0 bg-card shrink-0 select-none overflow-hidden">
         {/* Header Rincian */}
-        <div className="p-3 border-b border-border bg-muted/20 flex items-center justify-between">
+        <div className="p-3 border-b border-border bg-card flex items-center justify-between">
           <div>
             <div className="text-xs font-semibold text-foreground">
               Rincian Pesanan #{currentSelected?.orderNumber}
@@ -265,7 +265,7 @@ export function PosOrdersScreen({
         </div>
 
         {/* Ringkasan Biaya & Tombol Muat Pesanan */}
-        <div className="p-3.5 border-t border-border bg-muted/20 space-y-3">
+        <div className="p-3.5 border-t border-border bg-card space-y-3">
           <div className="space-y-1 text-xs">
             <div className="flex justify-between text-muted-foreground">
               <span>Pajak (11%)</span>

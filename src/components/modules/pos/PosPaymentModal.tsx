@@ -515,7 +515,7 @@ export function PosPaymentModal({
 
             {/* 3. Input Email Pelanggan (Jika Tombol Kirim Struk Ditekan) */}
             {isEmailFormOpen && (
-              <div className="max-w-md mx-auto w-full p-3.5 rounded-xl border border-border bg-muted/20 space-y-2 animate-in fade-in-0 duration-150">
+              <div className="max-w-md mx-auto w-full p-3.5 rounded-xl border border-border bg-card space-y-2 animate-in fade-in-0 duration-150">
                 <div className="flex items-center justify-between text-xs">
                   <label htmlFor="customer-email" className="font-semibold text-foreground">
                     Email Pelanggan

@@ -221,7 +221,7 @@ export function PosTransactionMotionGraphic({
       </div>
 
       {/* Rincian Singkat Pembayaran */}
-      <div className="p-3.5 rounded-xl border border-border bg-muted/20 w-full max-w-xs space-y-2 font-mono text-xs shadow-2xs">
+      <div className="p-3.5 rounded-xl border border-border bg-card w-full max-w-xs space-y-2 font-mono text-xs shadow-2xs">
         <div className="flex justify-between items-center text-muted-foreground">
           <span>Metode:</span>
           <span className="font-semibold text-foreground">
