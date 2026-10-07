@@ -19,7 +19,10 @@ Dokumen ini adalah ringkasan teknis dan fungsional komprehensif (*Single Source 
   - **Warna Solid Murni:** Tanpa warna gradasi (*no gradients*) pada background, border, maupun teks.
   - **Tanpa Emoji:** Dilarang keras menggunakan emoji di seluruh antarmuka, label, dan konten. Selalu gunakan icon resmi Lucide.
   - **Standar Judul Bersih:** Tanpa subtitle/keterangan di bawah judul kartu/halaman, dan tanpa badge di atas judul section.
-  - **Komponen Interaktif Standar:** Tanpa elemen HTML native interaktif (seperti select default browser atau input date picker bawaan browser).
+   - **Komponen Interaktif Standar:** Tanpa elemen HTML native interaktif (seperti select default browser atau input date picker bawaan browser).
+   - **Transisi Antarmuka Halus (Odoo Owl-Fade):** Seluruh navigasi modul utama dan perpindahan antar-tab dilengkapi animasi entrance halus 200ms (`animate-in fade-in-0 duration-200 ease-out`) yang menjaga ritme transisi tetap cepat tanpa kesan kaku.
+   - **Sidebar Footer Profile:** Dropdown profil dan tombol keluar (Logout) diposisikan rapi di footer sidebar dengan palet gelap menyatu dan penanganan warna aksi yang aman.
+   - **Tab Navigasi Seragam:** Seluruh navigasi tab di semua modul menggunakan model *underline* minimalis tanpa pembungkus garis tebal.
 
 ---
 
@@ -29,7 +32,7 @@ Dokumen ini adalah ringkasan teknis dan fungsional komprehensif (*Single Source 
 Pusat analitik operasional dan performa bisnis apotek.
 
 1. **Navigasi Tab Operasional Header:**
-   - Terintegrasi langsung dengan 5 sub-modul laporan Odoo:
+   - Menggunakan gaya tab *underline* seragam, terintegrasi langsung dengan 5 sub-modul laporan Odoo:
      - `Point of Sale` (aktif default)
      - `Penagihan`
      - `Pembelian`
@@ -52,10 +55,11 @@ Pusat analitik operasional dan performa bisnis apotek.
    - Total Margin Laba Kotor Penjualan (%)
 4. **Grafik Laporan Seimbang (Split 50/50 Grid):**
    - **Sisi Kiri (50%):** Grafik Batang Vertikal (*Vertical Bar Chart*) riwayat omzet 6 bulan. Bulan berjalan diberi penanda visual garis putus-putus (*dashed border*), warna emerald solid, dan label teks `(Bulan Berjalan)` tepat di atas nilainya.
-   - **Sisi Kanan (50%):** Donut Chart metode pembayaran yang proporsional dan terpusat di tengah, menampilkan total omzet di bagian lubang tengah tanpa tumpukan kotak list yang memakan ruang.
+   - **Sisi Kanan (50%):** Donut Chart metode pembayaran yang proporsional dan terpusat di tengah, menampilkan total omzet di bagian lubang tengah tanpa tumpukan kotak list yang memakan ruang. Metode pembayaran menampilkan komposisi riil: **Tunai** vs **Bank / Non-Tunai (EDC)** (label QRIS ditiadakan karena metode QRIS belum diaktifkan).
 5. **Tabel Ringkasan Sesi & Transaksi Terkini:**
+   - Menggunakan komponen reusable `DataTable` dengan pembatasan default 10 baris, pagination rapi, dan dropdown pemilih ukuran baris (mencegah tabel memanjang tanpa batas).
    - Menampilkan status sesi kasir terakhir (nomor sesi, kasir, waktu buka, total penjualan, status buka/tutup).
-   - Tabel transaksi kasir real-time dengan status pembayaran dan metode bayar.
+   - Tabel transaksi kasir real-time dengan status pembayaran dan metode bayar, serta status penagihan yang diselaraskan (*Belum Lunas* dan *Tervalidasi*).
 6. **Aksi Cepat (Quick Shortcuts):**
    - Buka Kasir POS, Buat Pesanan Pembelian, Terima Barang Masuk, Catat Faktur Baru.
 
@@ -145,13 +149,14 @@ Manajemen pengadaan obat dari Pedagang Besar Farmasi (PBF).
 1. **Daftar Pesanan Pembelian (Purchase Orders):**
    - Nomor PO (`PO/2024/...`), PBF Pemasok, Tanggal Pemesanan, Tanggal Estimasi Datang, Total Nilai Pembelian.
    - Alur Status Dokumen PO: `Draft` (RFQ) -> `Sent` (Terkirim ke PBF) -> `PO Confirmed` (Pesanan Dikonfirmasi) -> `Done` (Selesai).
+   - **Kunci PO Terkonfirmasi (Read-Only):** Sesuai standar Odoo ERP, PO yang telah dikonfirmasi terkunci secara otomatis sebagai dokumen read-only guna menjamin integritas audit dan mencegah manipulasi data.
 2. **Sistem 3-Way Matching Standar Enterprise / Odoo:**
    - Memastikan sinkronisasi 3 dokumen pengadaan:
      - Dokumen Pesanan Pembelian (Purchase Order)
      - Dokumen Penerimaan Barang (Goods Receipt / Surat Jalan)
      - Dokumen Faktur Tagihan PBF (Vendor Bill)
-   - Status Penerimaan Barang (*Receipt Status*): `Pending` (Belum Diterima), `Partial` (Diterima Sebagian), `Received` (Lengkap).
-   - Status Penagihan (*Billing Status*): `No Bill` (Belum Ada Tagihan), `Partial` (Ditagih Sebagian), `Billed` (Sudah Ditagih).
+   - Status Penerimaan Barang (*Receipt Status*): `Menunggu` (Belum Diterima), `Sebagian` (Diterima Sebagian), `Lengkap` (Diterima Penuh).
+   - Status Penagihan (*Billing Status*): `Belum Ada Tagihan` (No Bill), `Belum Lunas` (Ditagih Sebagian), `Tervalidasi` (Sudah Ditagih Lengkap).
 3. **Form Detail PO (`PurchaseOrderFormView.tsx`):**
    - Baris Produk: Nama Obat, Kuantitas Dipesan, Kuantitas Diterima, Kuantitas Ditagih, Satuan UoM, Harga Beli Satuan, Pajak PPN (11%), dan Subtotal.
    - Tombol Aksi Cepat:
@@ -190,7 +195,7 @@ Manajemen piutang penjualan dan utang pembelian apotek.
    - **Faktur Tagihan Pelanggan (Customer Invoices):** Tagihan untuk klinik rekanan atau transaksi non-tunai.
    - **Tagihan Pemasok PBF (Vendor Bills):** Tagihan tempo dari supplier PBF atas pesanan pembelian.
 2. **Siklus Status Faktur:**
-   - `Draft` -> `Posted` (Tervalidasi / Terbit) -> `Paid` (Lunas) / `Partial` (Dibayar Sebagian) / `Cancelled`.
+   - `Draft` -> `Tervalidasi` (Faktur Terbit / Posted) -> `Lunas` (Paid) / `Belum Lunas` (Dibayar Sebagian) / `Dibatalkan`.
 3. **Form Faktur Odoo-Style (`InvoiceFormModal.tsx` & `OdooLinesTable.tsx`):**
    - Tambah baris produk obat, kuantitas, harga, tarif pajak PPN (11%), diskon, dan kalkulasi subtotal.
    - Katalog produk terpadu (`ProductCatalogView.tsx`).
@@ -218,8 +223,9 @@ Manajemen staf apotek dan otorisasi keamanan POS.
 1. **Daftar & Profil Karyawan:**
    - Daftar staf apotek: Apoteker Penanggung Jawab (APA), Tenaga Teknis Kefarmasian (TTK / Asisten Apoteker), Kasir, Bagian Gudang.
    - Data profil: Nama, Kode Karyawan, Departemen, Jabatan, Atasan Langsung, Email, Nomor Telepon, Status Kerja.
+   - **Sinkronisasi Supabase Live:** Form update profil karyawan dan manajemen PIN kasir tersimpan dan tersinkronisasi langsung ke database Supabase.
 2. **Otorisasi & Keamanan POS:**
-   - **PIN Kasir (6 digit):** Digunakan untuk login dan membuka sesi kasir POS.
+   - **PIN Kasir (6 digit):** Digunakan untuk membuka sesi dan transaksi kasir POS.
    - **PIN Manajer / Apoteker:** Digunakan untuk otorisasi pembatalan (*void*) transaksi kasir dan otorisasi selisih kas penutupan yang melebihi batas toleransi.
 
 ---
@@ -307,7 +313,7 @@ Sistem menerapkan arsitektur komponen modular yang dapat digunakan lintas halama
 1. `ActionModal.tsx`: Dialog konfirmasi aksi penting dengan tombol primer emerald/destructive dan sekunder.
 2. `AlertBanner.tsx`: Banner pemberitahuan solid (bukan gradasi) dengan icon status.
 3. `CreatableTaxSelect.tsx`: Dropdown pemilihan tarif pajak dengan dukungan input tarif baru dinamis.
-4. `DataTable.tsx`: Tabel data enterprise dengan pagination, pencarian, dan sorting.
+4. `DataTable.tsx`: Tabel data enterprise dengan kontrol jumlah baris per halaman (10, 20, 50, 100), pencarian instan, sorting kolom, dan indikator loading spinner animasi `Loader2` saat fetching data dari database Supabase.
 5. `DatePicker.tsx`: Komponen pemilih tanggal Base UI (pengganti input date native browser).
 6. `DocumentChatter.tsx`: Kolom log percakapan, catatan internal dokumen, dan tracking aktivitas Odoo-style.
 7. `FeatureCard.tsx`: Kartu ringkasan metrik statistik dengan indikator tren.
