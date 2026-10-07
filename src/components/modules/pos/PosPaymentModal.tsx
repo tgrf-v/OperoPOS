@@ -168,7 +168,7 @@ export function PosPaymentModal({
             </DialogHeader>
 
             {/* Ringkasan Total Tagihan */}
-            <div className="p-4 sm:p-4.5 rounded-xl border border-border bg-muted/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="p-4 sm:p-4.5 rounded-xl border border-border bg-card shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
                 <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
                   Total Tagihan
@@ -313,7 +313,7 @@ export function PosPaymentModal({
                     className={`p-4 rounded-xl border flex flex-col justify-center space-y-1.5 ${
                       isUnderpaid
                         ? "border-destructive/40 bg-destructive/10 text-destructive"
-                        : "border-border bg-muted/20 text-foreground"
+                        : "border-border bg-card shadow-xs text-foreground"
                     }`}
                   >
                     <span className="text-xs font-semibold uppercase tracking-wider">
@@ -336,7 +336,7 @@ export function PosPaymentModal({
                   <button
                     type="button"
                     onClick={() => onCashTenderedChange(total)}
-                    className="h-7 px-2.5 rounded-md text-xs font-medium border border-border bg-muted/40 hover:bg-muted text-foreground cursor-pointer transition-colors"
+                    className="h-7 px-2.5 rounded-md text-xs font-medium border border-border bg-card hover:bg-muted/10 text-foreground cursor-pointer transition-colors shadow-2xs"
                   >
                     Uang Pas (Rp {total.toLocaleString("id-ID")})
                   </button>
@@ -381,7 +381,7 @@ export function PosPaymentModal({
                 <div className="text-2xl sm:text-3xl font-mono font-bold text-foreground">
                   Rp {total.toLocaleString("id-ID")}
                 </div>
-                <div className="text-xs font-semibold text-foreground bg-muted/40 px-3 py-1.5 rounded-lg border border-border">
+                <div className="text-xs font-semibold text-foreground bg-card px-3 py-1.5 rounded-lg border border-border shadow-xs">
                   BCA 829-019-2819 a.n Apotek Opero Farma
                 </div>
                 <p className="text-xs text-muted-foreground max-w-md pt-0.5 leading-relaxed">

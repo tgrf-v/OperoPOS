@@ -124,7 +124,7 @@ export function PosOrderPane({
   return (
     <div className="w-full lg:w-[440px] xl:w-[480px] 2xl:w-[500px] flex flex-col h-full border-r border-border bg-card shrink-0 select-none overflow-hidden">
       {/* 0. Selector Jenis Pembelian Apotek: Non-Resep vs Resep */}
-      <div className="p-2 border-b border-border bg-muted/20 flex items-center gap-1.5 shrink-0">
+      <div className="p-2 border-b border-border bg-card flex items-center gap-1.5 shrink-0">
         <button
           type="button"
           onClick={() => onTogglePricingMode?.("non_resep")}
@@ -223,7 +223,7 @@ export function PosOrderPane({
       </div>
 
       {/* 2. Order Summary & Active Note */}
-      <div className="px-3.5 py-2.5 border-t border-border/80 bg-muted/20 text-xs space-y-1">
+      <div className="px-3.5 py-2.5 border-t border-border/80 bg-card text-xs space-y-1">
         {order.note && (
           <div className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 p-1.5 rounded-lg border border-amber-200 dark:border-amber-900 truncate">
             <strong>Catatan:</strong> {order.note}
@@ -296,7 +296,7 @@ export function PosOrderPane({
       </div>
 
       {/* 4. Odoo Keypad Grid 4x4 & Tombol Besar Pembayaran di Bawah */}
-      <div className="p-2 border-t border-border bg-muted/20 space-y-1.5">
+      <div className="p-2 border-t border-border bg-card space-y-1.5">
         {/* Grid 4 Kolom: 1 2 3 Jml / 4 5 6 % / 7 8 9 Harga / +/- 0 , ⌫ */}
         <div className="grid grid-cols-4 gap-1">
           {/* Row 1: 1, 2, 3, Jml */}

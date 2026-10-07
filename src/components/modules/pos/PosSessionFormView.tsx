@@ -130,13 +130,13 @@ export function PosSessionFormView({
         </div>
 
         {/* Chevron Alur Tahapan Sesi Odoo (Opened -> Closing Control -> Closed) */}
-        <div className="inline-flex items-center self-start lg:self-auto rounded-md overflow-hidden border border-border bg-muted/40 p-0.5 select-none">
+        <div className="inline-flex items-center self-start lg:self-auto rounded-md overflow-hidden border border-border bg-background p-0.5 select-none">
           {/* Stage 1: Aktif Berjalan (Opened) */}
           <div
             className={`relative h-8 px-4 text-xs font-semibold flex items-center justify-center transition-all ${
               session.status === "opened"
                 ? "bg-emerald-600 text-white z-20 font-bold shadow-xs"
-                : "bg-muted text-muted-foreground z-10"
+                : "bg-transparent text-muted-foreground z-10"
             }`}
             style={{
               clipPath: "polygon(0% 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 0% 100%)",
@@ -150,7 +150,7 @@ export function PosSessionFormView({
             className={`relative -ml-2.5 h-8 pl-5 pr-4 text-xs font-semibold flex items-center justify-center transition-all ${
               session.status === "closed"
                 ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 z-20 shadow-xs font-bold"
-                : "bg-muted text-muted-foreground z-10"
+                : "bg-transparent text-muted-foreground z-10"
             }`}
             style={{
               clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 10px 50%)",
@@ -234,8 +234,8 @@ export function PosSessionFormView({
               onClick={() => setActiveTab("orders")}
               className={`flex items-center gap-3 px-3.5 py-2 rounded-lg border text-left transition-all cursor-pointer ${
                 activeTab === "orders"
-                  ? "border-emerald-600/60 bg-muted/40 shadow-xs"
-                  : "border-border bg-card hover:bg-muted/30"
+                  ? "border-emerald-600 bg-card shadow-xs ring-1 ring-emerald-600/30"
+                  : "border-border bg-card hover:bg-muted/10"
               }`}
             >
               <ShoppingCart className="size-4 text-emerald-600" />
@@ -255,8 +255,8 @@ export function PosSessionFormView({
               onClick={() => setActiveTab("payments")}
               className={`flex items-center gap-3 px-3.5 py-2 rounded-lg border text-left transition-all cursor-pointer ${
                 activeTab === "payments"
-                  ? "border-emerald-600/60 bg-muted/40 shadow-xs"
-                  : "border-border bg-card hover:bg-muted/30"
+                  ? "border-emerald-600 bg-card shadow-xs ring-1 ring-emerald-600/30"
+                  : "border-border bg-card hover:bg-muted/10"
               }`}
             >
               <CreditCard className="size-4 text-foreground" />
@@ -349,7 +349,7 @@ export function PosSessionFormView({
               Rekonsiliasi Kas & Kontrol Saldo
             </h2>
 
-            <div className="rounded-lg border border-border p-4 bg-muted/20 space-y-2.5 text-xs font-mono">
+            <div className="rounded-lg border border-border/80 p-4 bg-card space-y-2.5 text-xs font-mono shadow-2xs">
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Modal Kas Awal (Opening Balance):</span>
                 <span className="font-semibold text-foreground">
@@ -562,7 +562,7 @@ export function PosSessionFormView({
           {/* Konten Tab Notes */}
           {activeTab === "notes" && (
             <div className="pt-4 space-y-3">
-              <div className="p-4 rounded-lg border border-border bg-muted/20 text-xs space-y-2">
+              <div className="p-4 rounded-lg border border-border/80 bg-card text-xs space-y-2 shadow-2xs">
                 <span className="font-semibold text-foreground block">
                   Catatan Rekonsiliasi Kasir & Shift:
                 </span>

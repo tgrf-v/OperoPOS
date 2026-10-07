@@ -132,7 +132,7 @@ export function PosTopBar({
                 className={`h-9 px-3 rounded-lg text-xs sm:text-sm font-mono font-semibold transition-all shrink-0 flex items-center gap-1.5 border cursor-pointer ${
                   isActive
                     ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-slate-900 dark:border-slate-100 shadow-xs font-bold"
-                    : "bg-muted/40 hover:bg-muted text-muted-foreground border-border"
+                    : "bg-card hover:bg-muted/10 text-muted-foreground border-border"
                 }`}
               >
                 <span>{order.orderNumber}</span>
