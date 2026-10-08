@@ -102,6 +102,7 @@ export function InventoryModule() {
   }
   const [selectedReceipt, setSelectedReceipt] = React.useState<StockReceipt | null>(null)
   const [isValidateOpen, setIsValidateOpen] = React.useState(false)
+  const [isStockImportOpen, setIsStockImportOpen] = React.useState(false)
   const [isOpnameImportOpen, setIsOpnameImportOpen] = React.useState(false)
   const [validationItems, setValidationItems] = React.useState<ValidationItemState[]>([])
 
@@ -209,6 +210,147 @@ export function InventoryModule() {
         },
       ],
       products
+    )
+  }
+
+  // Unduh Template Format Saldo Stok Fisik Odoo (stock.quant)
+  const handleDownloadStockTemplate = () => {
+    downloadTemplate(
+      "template_impor_saldo_stok_odoo",
+      [
+        { key: "sku", label: "Kode SKU", sample: "SKU-001", required: true },
+        { key: "name", label: "Nama Produk Obat", sample: "Paracetamol 500mg Tablet", required: true },
+        { key: "location", label: "Lokasi Rak", sample: "Rak A-01" },
+        { key: "stock", label: "Stok On-Hand", sample: 150, required: true },
+        { key: "uom", label: "Satuan", sample: "Strip" },
+        { key: "minStock", label: "Min Stok", sample: 10 },
+        { key: "maxStock", label: "Max Stok", sample: 200 },
+      ],
+      products.slice(0, 3).map((p) => ({
+        sku: p.sku,
+        name: p.name,
+        location: p.location,
+        stock: p.stock,
+        uom: p.uom,
+        minStock: p.minStock,
+        maxStock: p.maxStock,
+      }))
+    )
+  }
+
+  // Impor Saldo Stok Fisik dari Berkas CSV Odoo (stock.quant)
+  const handleImportStock = async (rows: Record<string, string>[]) => {
+    const updatedProducts: Product[] = [...products]
+    let matchCount = 0
+
+    for (const row of rows) {
+      const sku = (row["Kode SKU"] || row["kode_sku"] || row["sku"] || row["default_code"] || "").trim()
+      const name = (row["Nama Produk Obat"] || row["Nama Produk"] || row["product_id"] || row["name"] || "").trim()
+      const rawStock = row["Stok On-Hand"] || row["Stok"] || row["stok"] || row["quantity"] || row["stock"]
+      const location = (row["Lokasi Rak"] || row["location_id"] || row["location"] || "").trim()
+      const minStockRaw = row["Min Stok"] || row["min_stock"] || row["stok_minimum"]
+      const maxStockRaw = row["Max Stok"] || row["max_stock"] || row["stok_maksimum"]
+      const uom = (row["Satuan"] || row["uom"] || row["product_uom_id"] || "").trim()
+
+      if (!sku && !name) continue
+      if (rawStock === undefined || rawStock === "") continue
+
+      const stockVal = Math.max(0, Number(rawStock) || 0)
+      const minStockVal = minStockRaw !== undefined && minStockRaw !== "" ? Number(minStockRaw) : undefined
+      const maxStockVal = maxStockRaw !== undefined && maxStockRaw !== "" ? Number(maxStockRaw) : undefined
+
+      const targetIndex = updatedProducts.findIndex((p) =>
+        (sku && p.sku.toLowerCase() === sku.toLowerCase()) ||
+        (name && p.name.toLowerCase() === name.toLowerCase())
+      )
+
+      if (targetIndex !== -1) {
+        const current = updatedProducts[targetIndex]
+        const finalMinStock = minStockVal !== undefined && !isNaN(minStockVal) ? minStockVal : current.minStock
+        const finalMaxStock = maxStockVal !== undefined && !isNaN(maxStockVal) ? maxStockVal : current.maxStock
+        const finalLocation = location || current.location
+        const finalUom = uom || current.uom
+        const finalStatus: Product["status"] =
+          stockVal <= 0 ? "out_of_stock" : stockVal <= finalMinStock ? "low_stock" : "available"
+
+        const updated: Product = {
+          ...current,
+          stock: stockVal,
+          minStock: finalMinStock,
+          maxStock: finalMaxStock,
+          location: finalLocation,
+          uom: finalUom,
+          status: finalStatus,
+        }
+
+        updatedProducts[targetIndex] = updated
+        matchCount++
+
+        try {
+          const numId = Number(current.id)
+          if (!isNaN(numId)) {
+            await productsService.updateProduct(numId, {
+              stok: stockVal,
+              lokasi_rak: finalLocation,
+              stok_minimum: finalMinStock,
+              stok_maksimum: finalMaxStock,
+              satuan_uom: finalUom,
+              status: finalStatus,
+            })
+          }
+        } catch (e) {
+          console.warn("Gagal update stok produk ke database:", e)
+        }
+      } else {
+        const finalMinStock = minStockVal !== undefined && !isNaN(minStockVal) ? minStockVal : 10
+        const finalMaxStock = maxStockVal !== undefined && !isNaN(maxStockVal) ? maxStockVal : 200
+        const finalLocation = location || "Rak A-01"
+        const finalUom = uom || "Strip"
+        const finalStatus: Product["status"] =
+          stockVal <= 0 ? "out_of_stock" : stockVal <= finalMinStock ? "low_stock" : "available"
+
+        const newProd: Product = {
+          id: `prod-${Date.now()}-${matchCount}`,
+          sku: sku || `SKU-${Date.now().toString().slice(-4)}`,
+          barcode: "",
+          name: name || "Produk Farmasi Baru",
+          category: "Obat Bebas",
+          uom: finalUom,
+          buyPrice: 0,
+          buyPriceWithPpn: 0,
+          marginPercent: 25,
+          sellPrice: 0,
+          marginPrescriptionPercent: 20,
+          prescriptionPrice: 0,
+          stock: stockVal,
+          minStock: finalMinStock,
+          maxStock: finalMaxStock,
+          location: finalLocation,
+          status: finalStatus,
+        }
+
+        updatedProducts.push(newProd)
+        matchCount++
+      }
+    }
+
+    if (matchCount === 0) {
+      throw new Error("Tidak ditemukan kolom 'Kode SKU' atau 'Nama Produk Obat' yang valid dalam berkas.")
+    }
+
+    setProducts(updatedProducts)
+    setAdjustments(
+      updatedProducts.map((p) => ({
+        id: `adj-${p.id}`,
+        productId: p.id,
+        productName: p.name,
+        sku: p.sku,
+        location: p.location,
+        onHandQty: p.stock,
+        countedQty: p.stock,
+        difference: 0,
+        uom: p.uom,
+      }))
     )
   }
 
@@ -498,16 +640,26 @@ export function InventoryModule() {
 
         <div className="flex items-center gap-2">
           {activeTab === "stock" && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExportStock}
-              className="h-8 text-xs font-medium border-border hover:bg-muted cursor-pointer"
-              title="Ekspor saldo stok fisik ke spreadsheet CSV/Excel"
-            >
-              <Download className="size-3.5 mr-1.5" />
-              Ekspor Saldo Stok
-            </Button>
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsStockImportOpen(true)}
+                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                title="Impor Saldo Stok Gudang dari CSV/Excel (Odoo stock.quant)"
+              >
+                <Upload className="size-3.5" />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExportStock}
+                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                title="Ekspor Saldo Stok Gudang ke CSV/Excel"
+              >
+                <Download className="size-3.5" />
+              </Button>
+            </>
           )}
 
           {activeTab === "receipts" && (
@@ -515,11 +667,10 @@ export function InventoryModule() {
               variant="outline"
               size="sm"
               onClick={handleExportReceipts}
-              className="h-8 text-xs font-medium border-border hover:bg-muted cursor-pointer"
-              title="Ekspor rekap surat jalan ke spreadsheet CSV/Excel"
+              className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+              title="Ekspor Rekap Surat Jalan ke CSV/Excel"
             >
-              <Download className="size-3.5 mr-1.5" />
-              Ekspor Surat Jalan
+              <Download className="size-3.5" />
             </Button>
           )}
         </div>
@@ -583,11 +734,10 @@ export function InventoryModule() {
                   variant="outline"
                   size="sm"
                   onClick={handleExportCountSheet}
-                  className="h-8 text-xs font-medium border-border hover:bg-muted cursor-pointer"
-                  title="Unduh lembar kerja hitung fisik rak untuk diisi offline"
+                  className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                  title="Unduh Lembar Kerja Hitung Fisik Rak"
                 >
-                  <Download className="size-3.5 mr-1.5" />
-                  Lembar Hitung
+                  <Download className="size-3.5" />
                 </Button>
 
                 <Button
@@ -595,11 +745,10 @@ export function InventoryModule() {
                   variant="outline"
                   size="sm"
                   onClick={() => setIsOpnameImportOpen(true)}
-                  className="h-8 text-xs font-medium border-border hover:bg-muted cursor-pointer"
-                  title="Impor hasil hitungan fisik dari spreadsheet CSV"
+                  className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                  title="Impor Hasil Hitungan Fisik dari Spreadsheet CSV"
                 >
-                  <Upload className="size-3.5 mr-1.5" />
-                  Impor Opname
+                  <Upload className="size-3.5" />
                 </Button>
 
                 <Button
@@ -748,6 +897,18 @@ export function InventoryModule() {
           </div>
         </ActionModal>
       )}
+
+      {/* Stock Balance Import Modal */}
+      <ImportModal
+        open={isStockImportOpen}
+        onOpenChange={setIsStockImportOpen}
+        title="Impor Saldo Stok Gudang"
+        description="Unggah berkas spreadsheet CSV/Excel dari Odoo (stock.quant) untuk memperbarui saldo stok fisik on-hand, lokasi rak, dan batas minimum stok apotek."
+        templateFilename="template_impor_saldo_stok_odoo.csv"
+        onDownloadTemplate={handleDownloadStockTemplate}
+        onImportData={handleImportStock}
+        requiredHeaders={["Kode SKU", "Stok On-Hand"]}
+      />
 
       {/* Opname Import Modal */}
       <ImportModal
