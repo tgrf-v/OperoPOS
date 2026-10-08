@@ -8,6 +8,8 @@ import {
   Delete,
   Coins,
   ArrowRight,
+  Lock,
+  ShieldAlert,
 } from "lucide-react"
 import {
   DropdownMenu,
@@ -15,8 +17,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Input } from "@/components/ui/input"
+import { ActionModal } from "@/components/common"
 import type { PosOrder, PricingMode } from "./types"
-import { settingsService } from "@/services/settingsService"
+import { useSettings } from "@/hooks/useSettings"
+import { employeesService } from "@/services/employeesService"
 
 interface PosOrderPaneProps {
   order: PosOrder
@@ -52,14 +57,53 @@ export function PosOrderPane({
   const [numpadMode, setNumpadMode] = React.useState<NumpadMode>("qty")
   const currentPricingMode = order.pricingMode || "non_resep"
 
-  // Dynamic sales tax rate from settings
-  const taxRate = React.useMemo(() => {
-    try {
-      return settingsService.getSettings().purchasing?.defaultSalesTaxRate ?? 11
-    } catch {
-      return 11
+  const settings = useSettings()
+  const taxRate = settings.purchasing?.defaultSalesTaxRate ?? 11
+  const restrictPrice = settings.pos?.restrictPriceModification ?? false
+  const requireManagerPin = settings.pos?.requireManagerPinForVoid ?? false
+
+  // State otorisasi PIN untuk void / hapus item
+  const [isVoidPinModalOpen, setIsVoidPinModalOpen] = React.useState(false)
+  const [voidTarget, setVoidTarget] = React.useState<{ type: "item" | "clear"; index?: number } | null>(null)
+  const [managerPin, setManagerPin] = React.useState("")
+  const [pinError, setPinError] = React.useState("")
+
+  const requestRemoveItem = (index: number) => {
+    if (requireManagerPin) {
+      setVoidTarget({ type: "item", index })
+      setManagerPin("")
+      setPinError("")
+      setIsVoidPinModalOpen(true)
+    } else {
+      onRemoveItem(index)
     }
-  }, [])
+  }
+
+  const requestClearOrder = () => {
+    if (requireManagerPin) {
+      setVoidTarget({ type: "clear" })
+      setManagerPin("")
+      setPinError("")
+      setIsVoidPinModalOpen(true)
+    } else {
+      onClearOrder()
+    }
+  }
+
+  const handleConfirmVoidPin = async () => {
+    const isValid = await employeesService.verifyManagerPin(managerPin)
+    if (!isValid) {
+      setPinError("PIN Apoteker / Supervisor tidak valid atau salah.")
+      return
+    }
+    if (voidTarget?.type === "item" && voidTarget.index !== undefined) {
+      onRemoveItem(voidTarget.index)
+    } else if (voidTarget?.type === "clear") {
+      onClearOrder()
+    }
+    setIsVoidPinModalOpen(false)
+    setVoidTarget(null)
+  }
 
   // Calculations
   const subtotal = order.items.reduce((sum, item) => {
@@ -81,7 +125,7 @@ export function PosOrderPane({
         const str = String(activeItem.qty)
         const next = str.length > 1 ? Number(str.slice(0, -1)) : 0
         if (next === 0) {
-          onRemoveItem(selectedItemIndex)
+          requestRemoveItem(selectedItemIndex)
         } else {
           onUpdateQty(selectedItemIndex, next)
         }
@@ -208,7 +252,7 @@ export function PosOrderPane({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation()
-                      onRemoveItem(idx)
+                      requestRemoveItem(idx)
                     }}
                     className="text-muted-foreground hover:text-destructive p-0.5 mt-1 transition-colors cursor-pointer"
                     title="Hapus Produk"
@@ -285,7 +329,7 @@ export function PosOrderPane({
           <DropdownMenuContent align="end" className="w-48">
             <DropdownMenuItem
               disabled={order.items.length === 0}
-              onClick={onClearOrder}
+              onClick={requestClearOrder}
               className="text-destructive focus:text-destructive cursor-pointer py-2 text-xs"
             >
               <Trash2 className="size-4 mr-2" />
@@ -391,14 +435,25 @@ export function PosOrderPane({
           </button>
           <button
             type="button"
-            onClick={() => setNumpadMode("price")}
-            className={`h-12 rounded-lg border text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-              numpadMode === "price"
-                ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 shadow-2xs"
-                : "border-border bg-card hover:bg-muted text-foreground"
+            disabled={restrictPrice}
+            onClick={() => !restrictPrice && setNumpadMode("price")}
+            className={`h-12 rounded-lg border text-xs sm:text-sm font-bold transition-colors ${
+              restrictPrice
+                ? "border-border/40 bg-muted/20 text-muted-foreground/40 cursor-not-allowed"
+                : numpadMode === "price"
+                ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 shadow-2xs cursor-pointer"
+                : "border-border bg-card hover:bg-muted text-foreground cursor-pointer"
             }`}
+            title={restrictPrice ? "Perubahan harga satuan manual dikunci di Pengaturan POS" : "Ubah Harga Satuan"}
           >
-            Harga
+            {restrictPrice ? (
+              <div className="flex flex-col items-center justify-center gap-0.5">
+                <Lock className="size-3 text-muted-foreground/50" />
+                <span className="text-[10px] line-through">Harga</span>
+              </div>
+            ) : (
+              "Harga"
+            )}
           </button>
 
           {/* Row 4: +/-, 0, ,, ⌫ */}
@@ -445,6 +500,46 @@ export function PosOrderPane({
           <ArrowRight className="size-4.5" />
         </button>
       </div>
+
+      {/* Modal Otorisasi PIN Supervisor / Apoteker untuk Void */}
+      <ActionModal
+        open={isVoidPinModalOpen}
+        onOpenChange={setIsVoidPinModalOpen}
+        title="Otorisasi PIN Pembatalan (Void)"
+        confirmLabel="Verifikasi & Batalkan"
+        confirmVariant="destructive"
+        onConfirm={handleConfirmVoidPin}
+      >
+        <div className="space-y-3">
+          <div className="text-xs text-muted-foreground flex items-center gap-2 p-2.5 rounded-lg border border-border bg-muted/30">
+            <ShieldAlert className="size-4 text-amber-600 shrink-0" />
+            <span>
+              Pengaturan apotek mewajibkan otorisasi PIN Apoteker/Supervisor untuk menghapus produk atau mengosongkan transaksi kasir.
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-semibold text-foreground">
+              Masukkan 4 Digit PIN Apoteker / Supervisor
+            </label>
+            <Input
+              type="password"
+              maxLength={4}
+              value={managerPin}
+              onChange={(e) => {
+                setManagerPin(e.target.value.replace(/\D/g, ""))
+                setPinError("")
+              }}
+              placeholder="••••"
+              className="h-10 text-center tracking-widest font-mono text-lg font-bold bg-card"
+              autoFocus
+            />
+            {pinError && (
+              <p className="text-[11px] text-destructive font-medium">{pinError}</p>
+            )}
+          </div>
+        </div>
+      </ActionModal>
     </div>
   )
 }
