@@ -12,6 +12,7 @@ import {
   Printer,
   Send,
   ArrowRight,
+  CreditCard,
 } from "lucide-react"
 import {
   Dialog,
@@ -24,10 +25,34 @@ import { Input } from "@/components/ui/input"
 import type { OrderItem, PaymentMethodType } from "./types"
 import { PosThermalReceipt } from "./PosThermalReceipt"
 import { PosTransactionMotionGraphic } from "./PosTransactionMotionGraphic"
-import { settingsService } from "@/services/settingsService"
+import { useSettings, usePaymentChannels } from "@/hooks/useSettings"
+import type { PaymentChannel } from "@/services"
 
 export type PaymentMethod = PaymentMethodType
 export type { PaymentMethodType }
+
+function getChannelIcon(channel: PaymentChannel) {
+  switch (channel.type) {
+    case "cash":
+      return <Banknote className="size-5" />
+    case "qris":
+      return <QrCode className="size-5" />
+    case "bank_transfer":
+      return <Building2 className="size-5" />
+    case "aggregator":
+      return channel.name.toLowerCase().includes("doctor") ? (
+        <Stethoscope className="size-5" />
+      ) : channel.name.toLowerCase().includes("apotik") ? (
+        <Pill className="size-5" />
+      ) : (
+        <Smartphone className="size-5" />
+      )
+    case "insurance":
+      return <CreditCard className="size-5" />
+    default:
+      return <Banknote className="size-5" />
+  }
+}
 
 interface PosPaymentModalProps {
   open: boolean
@@ -85,10 +110,34 @@ export function PosPaymentModal({
     }
   }, [open])
 
-  // Perhitungan tunai
-  const isUnderpaid = paymentMethod === "cash" && cashTendered < total
-  const changeDue = Math.max(0, cashTendered - total)
-  const underpaidAmount = Math.max(0, total - cashTendered)
+  const settings = useSettings()
+  const channels = usePaymentChannels()
+  const activeChannels = React.useMemo(() => {
+    const filtered = channels.filter((c) => c.isActive)
+    return filtered.length > 0 ? filtered : channels
+  }, [channels])
+
+  // Perhitungan tunai & pembulatan kas (Cash Rounding)
+  const isCash = paymentMethod === "cash"
+  const { cashRounding, cashRoundingUnit, cashRoundingMethod, fastPaymentButtons } = settings.pos || {}
+
+  const roundedTotal = React.useMemo(() => {
+    if (!isCash || !cashRounding) return total
+    const unit = cashRoundingUnit || 100
+    if (cashRoundingMethod === "up") {
+      return Math.ceil(total / unit) * unit
+    } else if (cashRoundingMethod === "down") {
+      return Math.floor(total / unit) * unit
+    } else {
+      return Math.round(total / unit) * unit
+    }
+  }, [isCash, cashRounding, cashRoundingUnit, cashRoundingMethod, total])
+
+  const effectiveTotal = isCash && cashRounding ? roundedTotal : total
+  const roundingDiff = effectiveTotal - total
+  const isUnderpaid = isCash && cashTendered < effectiveTotal
+  const changeDue = Math.max(0, cashTendered - effectiveTotal)
+  const underpaidAmount = Math.max(0, effectiveTotal - cashTendered)
 
   // Aksi: Kasir menyelesaikan pembayaran -> transisi ke animasi sukses motion graphic lalu ke layar Jumlah Lunas
   const handleProceedPaymentSuccess = () => {
@@ -171,11 +220,21 @@ export function PosPaymentModal({
             <div className="p-4 sm:p-4.5 rounded-xl border border-border bg-card shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
                 <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-                  Total Tagihan
+                  {isCash && cashRounding && roundingDiff !== 0
+                    ? "Total Tagihan Tunai (Dibulatkan)"
+                    : "Total Tagihan"}
                 </span>
                 <div className="text-2xl sm:text-3xl font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                  Rp {total.toLocaleString("id-ID")}
+                  Rp {effectiveTotal.toLocaleString("id-ID")}
                 </div>
+                {isCash && cashRounding && roundingDiff !== 0 && (
+                  <div className="text-[11px] font-mono text-muted-foreground mt-0.5">
+                    Tagihan asli Rp {total.toLocaleString("id-ID")}{" "}
+                    <span className="font-semibold text-foreground">
+                      ({roundingDiff > 0 ? `+Rp ${roundingDiff.toLocaleString("id-ID")}` : `-Rp ${Math.abs(roundingDiff).toLocaleString("id-ID")}`})
+                    </span>
+                  </div>
+                )}
               </div>
               <div className="text-xs text-muted-foreground space-y-1 sm:text-right border-t sm:border-t-0 pt-2 sm:pt-0 border-border/60">
                 <div>
@@ -191,95 +250,50 @@ export function PosPaymentModal({
               </div>
             </div>
 
-            {/* Pilihan 6 Metode Pembayaran Apotek Terpadu */}
+            {/* Pilihan Metode Pembayaran Apotek Terpadu (Dinamis dari Pengaturan) */}
             <div className="space-y-1.5">
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
                 Pilih Metode Pembayaran
               </span>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
-                {/* 1. Tunai */}
-                <button
-                  type="button"
-                  onClick={() => onPaymentMethodChange("cash")}
-                  className={`h-15 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
-                    paymentMethod === "cash"
-                      ? "border-emerald-600 bg-emerald-600 text-white font-bold shadow-xs"
-                      : "border-border bg-card hover:bg-muted text-foreground font-medium"
-                  }`}
-                >
-                  <Banknote className="size-5" />
-                  <span className="text-xs font-bold">Tunai</span>
-                </button>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
+                {activeChannels.map((channel) => {
+                  const channelCode = channel.code.toLowerCase()
+                  const isSelected =
+                    paymentMethod === channelCode ||
+                    (paymentMethod === "cash" && channel.type === "cash") ||
+                    (paymentMethod === "qris" && channel.type === "qris") ||
+                    (paymentMethod === "transfer" && channel.type === "bank_transfer")
 
-                {/* 2. QRIS */}
-                <button
-                  type="button"
-                  onClick={() => onPaymentMethodChange("qris")}
-                  className={`h-15 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
-                    paymentMethod === "qris"
-                      ? "border-emerald-600 bg-emerald-600 text-white font-bold shadow-xs"
-                      : "border-border bg-card hover:bg-muted text-foreground font-medium"
-                  }`}
-                >
-                  <QrCode className="size-5" />
-                  <span className="text-xs font-bold">QRIS Apotek</span>
-                </button>
+                  const handleSelect = () => {
+                    const methodVal =
+                      channel.type === "cash"
+                        ? "cash"
+                        : channel.type === "qris"
+                        ? "qris"
+                        : channel.type === "bank_transfer"
+                        ? "transfer"
+                        : (channelCode as PaymentMethodType)
+                    onPaymentMethodChange(methodVal)
+                  }
 
-                {/* 3. Transfer BCA */}
-                <button
-                  type="button"
-                  onClick={() => onPaymentMethodChange("transfer")}
-                  className={`h-15 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
-                    paymentMethod === "transfer"
-                      ? "border-emerald-600 bg-emerald-600 text-white font-bold shadow-xs"
-                      : "border-border bg-card hover:bg-muted text-foreground font-medium"
-                  }`}
-                >
-                  <Building2 className="size-5" />
-                  <span className="text-xs font-bold">Transfer BCA</span>
-                </button>
-
-                {/* 4. Halodoc */}
-                <button
-                  type="button"
-                  onClick={() => onPaymentMethodChange("halodoc")}
-                  className={`h-15 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
-                    paymentMethod === "halodoc"
-                      ? "border-emerald-600 bg-emerald-600 text-white font-bold shadow-xs"
-                      : "border-border bg-card hover:bg-muted text-foreground font-medium"
-                  }`}
-                >
-                  <Smartphone className="size-5" />
-                  <span className="text-xs font-bold">Halodoc</span>
-                </button>
-
-                {/* 5. Bu Doctor */}
-                <button
-                  type="button"
-                  onClick={() => onPaymentMethodChange("bu_doctor")}
-                  className={`h-15 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
-                    paymentMethod === "bu_doctor"
-                      ? "border-emerald-600 bg-emerald-600 text-white font-bold shadow-xs"
-                      : "border-border bg-card hover:bg-muted text-foreground font-medium"
-                  }`}
-                >
-                  <Stethoscope className="size-5" />
-                  <span className="text-xs font-bold">Bu Doctor</span>
-                </button>
-
-                {/* 6. Bu Apotek */}
-                <button
-                  type="button"
-                  onClick={() => onPaymentMethodChange("bu_apotek")}
-                  className={`h-15 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
-                    paymentMethod === "bu_apotek"
-                      ? "border-emerald-600 bg-emerald-600 text-white font-bold shadow-xs"
-                      : "border-border bg-card hover:bg-muted text-foreground font-medium"
-                  }`}
-                >
-                  <Pill className="size-5" />
-                  <span className="text-xs font-bold">Bu Apotek</span>
-                </button>
+                  return (
+                    <button
+                      type="button"
+                      key={channel.id}
+                      onClick={handleSelect}
+                      className={`h-15 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer p-1 text-center ${
+                        isSelected
+                          ? "border-emerald-600 bg-emerald-600 text-white font-bold shadow-xs"
+                          : "border-border bg-card hover:bg-muted text-foreground font-medium"
+                      }`}
+                    >
+                      {getChannelIcon(channel)}
+                      <span className="text-xs font-bold truncate max-w-full px-1">
+                        {channel.name.replace(/\s*\([^)]*\)/g, "")}
+                      </span>
+                    </button>
+                  )
+                })}
               </div>
             </div>
 
@@ -329,33 +343,35 @@ export function PosPaymentModal({
                 </div>
 
                 {/* Tombol Pecahan Cepat Ramah Kasir */}
-                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                  <span className="text-[11px] font-semibold text-muted-foreground mr-1">
-                    Pilihan Cepat:
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onCashTenderedChange(total)}
-                    className="h-7 px-2.5 rounded-md text-xs font-medium border border-border bg-card hover:bg-muted/10 text-foreground cursor-pointer transition-colors shadow-2xs"
-                  >
-                    Uang Pas (Rp {total.toLocaleString("id-ID")})
-                  </button>
-                  {[50000, 100000, 200000].map((amt) => {
-                    if (amt >= total) {
-                      return (
-                        <button
-                          key={amt}
-                          type="button"
-                          onClick={() => onCashTenderedChange(amt)}
-                          className="h-7 px-2.5 rounded-md text-xs font-medium border border-border bg-card hover:bg-muted text-foreground cursor-pointer transition-colors"
-                        >
-                          Rp {amt.toLocaleString("id-ID")}
-                        </button>
-                      )
-                    }
-                    return null
-                  })}
-                </div>
+                {fastPaymentButtons !== false && (
+                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                    <span className="text-[11px] font-semibold text-muted-foreground mr-1">
+                      Pilihan Cepat:
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onCashTenderedChange(effectiveTotal)}
+                      className="h-7 px-2.5 rounded-md text-xs font-medium border border-border bg-card hover:bg-muted/10 text-foreground cursor-pointer transition-colors shadow-2xs"
+                    >
+                      Uang Pas (Rp {effectiveTotal.toLocaleString("id-ID")})
+                    </button>
+                    {[50000, 100000, 200000].map((amt) => {
+                      if (amt >= effectiveTotal) {
+                        return (
+                          <button
+                            key={amt}
+                            type="button"
+                            onClick={() => onCashTenderedChange(amt)}
+                            className="h-7 px-2.5 rounded-md text-xs font-medium border border-border bg-card hover:bg-muted text-foreground cursor-pointer transition-colors"
+                          >
+                            Rp {amt.toLocaleString("id-ID")}
+                          </button>
+                        )
+                      }
+                      return null
+                    })}
+                  </div>
+                )}
               </div>
             )}
 
@@ -487,7 +503,7 @@ export function PosPaymentModal({
             <div className="max-h-[360px] overflow-y-auto rounded-xl border border-border bg-neutral-100 dark:bg-neutral-900/40 p-2.5 sm:p-4 flex justify-center shadow-inner">
               <div className="bg-white text-black shadow-md rounded border border-neutral-300 w-full max-w-[340px]">
                 {(() => {
-                  const s = settingsService.getSettings()
+                  const s = settings
                   return (
                     <PosThermalReceipt
                       receiptNumber={receiptNumber}
@@ -498,7 +514,7 @@ export function PosPaymentModal({
                       items={items}
                       subtotal={subtotal}
                       tax={tax}
-                      total={total}
+                      total={effectiveTotal}
                       paymentMethod={paymentMethod}
                       cashTendered={cashTendered}
                       changeDue={changeDue}
