@@ -78,19 +78,20 @@ function OpenSessionForm({ register, onConfirmOpen, onClose }: FormContentProps)
           </div>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="flex flex-col gap-2">
           <label className="text-xs font-semibold text-foreground">
             Kasir Bertugas Saat Ini
           </label>
           <FormSelect
             value={cashierName}
             onValueChange={setCashierName}
+            className="h-10"
             options={options}
             placeholder="Pilih kasir yang login..."
           />
         </div>
 
-        <div className="space-y-1.5">
+        <div className="flex flex-col gap-2">
           <label className="text-xs font-semibold text-foreground">
             Saldo Kas Awal / Modal di Laci (Rp)
           </label>

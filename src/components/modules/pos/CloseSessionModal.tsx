@@ -118,7 +118,7 @@ function CloseSessionForm({
       </div>
 
       {/* 2. Form Input Uang Fisik Kas Penutupan */}
-      <div className="space-y-2">
+      <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <label className="text-xs font-semibold text-foreground">
             Hitung Uang Fisik di Laci Kasir (Rp)
@@ -182,7 +182,7 @@ function CloseSessionForm({
       </div>
 
       {/* 4. Catatan Serah Terima Shift */}
-      <div className="space-y-1.5">
+      <div className="flex flex-col gap-2">
         <label className="text-xs font-semibold text-foreground">
           Catatan Shift / Serah Terima (Opsional)
         </label>

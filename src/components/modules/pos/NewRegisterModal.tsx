@@ -96,7 +96,7 @@ export function NewRegisterModal({
       onCancel={() => onOpenChange(false)}
     >
       <div className="space-y-4 pt-1">
-        <div className="space-y-1.5">
+        <div className="flex flex-col gap-2">
           <label className="text-xs font-semibold text-foreground">
             Nama Register / Kasir <span className="text-destructive">*</span>
           </label>
@@ -104,23 +104,24 @@ export function NewRegisterModal({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Contoh: Kasir Apotek 2, Kasir Resep, dll."
-            className="h-9 text-xs"
+            className="h-9.5 text-xs bg-card"
           />
         </div>
 
-        <div className="space-y-1.5">
+        <div className="flex flex-col gap-2">
           <label className="text-xs font-semibold text-foreground">
             Kasir Penanggung Jawab Default
           </label>
           <FormSelect
             value={responsibleId}
             onValueChange={setResponsibleId}
+            className="h-9.5"
             options={options}
             placeholder="Pilih staf kasir..."
           />
         </div>
 
-        <div className="space-y-1.5">
+        <div className="flex flex-col gap-2">
           <label className="text-xs font-semibold text-foreground">
             Saldo Kas Awal Standar (Rp)
           </label>
@@ -133,7 +134,7 @@ export function NewRegisterModal({
               value={defaultCash}
               onChange={(e) => setDefaultCash(Number(e.target.value))}
               placeholder="200000"
-              className="h-9 text-xs pl-9 font-mono"
+              className="h-9.5 text-xs pl-9 font-mono bg-card [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
           <p className="text-[11px] text-muted-foreground">
