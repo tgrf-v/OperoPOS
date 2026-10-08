@@ -331,7 +331,7 @@ export function RolesTab() {
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
                 placeholder="Contoh: Kurir Resep, Staf Purchasing"
-                className="h-9 text-xs"
+                className="h-9 text-xs bg-card border-border"
               />
             </div>
 
@@ -355,7 +355,7 @@ export function RolesTab() {
               value={formDescription}
               onChange={(e) => setFormDescription(e.target.value)}
               placeholder="Contoh: Khusus pengantaran obat ke pasien dan verifikasi alamat."
-              className="h-9 text-xs"
+              className="h-9 text-xs bg-card border-border"
             />
           </div>
 
@@ -399,8 +399,8 @@ export function RolesTab() {
                           key={mod.id}
                           className={`flex items-start gap-2.5 p-2 rounded-md border cursor-pointer transition-colors ${
                             isChecked
-                              ? "bg-background border-border shadow-xs"
-                              : "bg-transparent border-transparent opacity-60 hover:opacity-100"
+                              ? "bg-card border-emerald-600/30 shadow-xs"
+                              : "bg-card border-border/40 opacity-60 hover:opacity-100"
                           }`}
                         >
                           <Checkbox
