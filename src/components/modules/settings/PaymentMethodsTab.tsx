@@ -381,7 +381,7 @@ export function PaymentMethodsTab() {
         onConfirm={handleSaveModal}
       >
         <div className="space-y-4.5 text-xs">
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <label className="text-xs font-semibold text-foreground">
               Nama Kanal Pembayaran *
             </label>
@@ -394,7 +394,7 @@ export function PaymentMethodsTab() {
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               <label className="text-xs font-semibold text-foreground">
                 Tipe Pembayaran *
               </label>
@@ -412,7 +412,7 @@ export function PaymentMethodsTab() {
               />
             </div>
 
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               <label className="text-xs font-semibold text-foreground">
                 Kode Ringkas POS
               </label>
@@ -425,7 +425,7 @@ export function PaymentMethodsTab() {
             </div>
           </div>
 
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <label className="text-xs font-semibold text-foreground">
               Nomor Rekening / ID Partner Merchant
             </label>
@@ -437,7 +437,7 @@ export function PaymentMethodsTab() {
             />
           </div>
 
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <label className="text-xs font-semibold text-foreground">
               Atas Nama Rekening / Instansi
             </label>
@@ -449,7 +449,7 @@ export function PaymentMethodsTab() {
             />
           </div>
 
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <label className="text-xs font-semibold text-foreground">
               Instruksi Kasir
             </label>
