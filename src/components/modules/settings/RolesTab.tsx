@@ -323,7 +323,7 @@ export function RolesTab() {
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1.5">
+            <div className="flex flex-col gap-2">
               <label className="text-xs font-semibold text-foreground">
                 Nama Peran *
               </label>
@@ -331,23 +331,24 @@ export function RolesTab() {
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
                 placeholder="Contoh: Kurir Resep, Staf Purchasing"
-                className="h-9 text-xs bg-card border-border"
+                className="h-9.5 text-xs bg-card border-border"
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="flex flex-col gap-2">
               <label className="text-xs font-semibold text-foreground">
                 Halaman Awal Saat Login (Landing Page)
               </label>
               <FormSelect
                 value={formDefaultPage}
                 onValueChange={(val: string) => setFormDefaultPage(val as PageId)}
+                className="h-9.5"
                 options={pageOptions}
               />
             </div>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="flex flex-col gap-2">
             <label className="text-xs font-semibold text-foreground">
               Deskripsi Tugas & Wewenang
             </label>
@@ -355,7 +356,7 @@ export function RolesTab() {
               value={formDescription}
               onChange={(e) => setFormDescription(e.target.value)}
               placeholder="Contoh: Khusus pengantaran obat ke pasien dan verifikasi alamat."
-              className="h-9 text-xs bg-card border-border"
+              className="h-9.5 text-xs bg-card border-border"
             />
           </div>
 

@@ -374,8 +374,6 @@ export function PaymentMethodsTab() {
         open={isModalOpen}
         onOpenChange={setIsModalOpen}
         size="lg"
-        className="p-6 sm:p-7 gap-5"
-        footerClassName="-mx-6 -mb-6 sm:-mx-7 sm:-mb-7 px-6 py-4 sm:px-7 sm:py-4.5 border-t border-border"
         title={editingChannel ? "Ubah Metode Pembayaran" : "Tambah Metode Pembayaran Baru"}
         confirmLabel="Simpan Metode"
         onConfirm={handleSaveModal}
