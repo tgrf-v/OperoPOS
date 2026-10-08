@@ -6,6 +6,7 @@ import {
   CreditCard,
   Plus,
   Download,
+  Upload,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -17,8 +18,9 @@ import {
   KeyValueRow,
   FormSelect,
   ResponsiveTabs,
+  ImportModal,
 } from "@/components/common"
-import { exportToCsv } from "@/lib/spreadsheet"
+import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
 import { cn } from "@/lib/utils"
 import { type Invoice, type Contact, type Product } from "@/data/mockData"
 import { invoicingService } from "@/services/invoicingService"
@@ -34,6 +36,7 @@ export function InvoicingModule() {
   const [editingInvoice, setEditingInvoice] = React.useState<Invoice | null>(null)
   const [selectedInvoice, setSelectedInvoice] = React.useState<Invoice | null>(null)
   const [isPaymentModalOpen, setIsPaymentModalOpen] = React.useState(false)
+  const [isImportOpen, setIsImportOpen] = React.useState(false)
   const [paymentAmount, setPaymentAmount] = React.useState<number>(0)
   const [paymentMethod, setPaymentMethod] = React.useState("BCA - 2063001122")
   const [contacts, setContacts] = React.useState<Contact[]>([])
@@ -144,6 +147,145 @@ export function InvoicingModule() {
       ],
       filteredInvoices
     )
+  }
+
+  // Unduh Format Template CSV untuk Impor Faktur & Tagihan
+  const handleDownloadInvoiceTemplate = () => {
+    downloadTemplate(
+      "template_impor_faktur_tagihan",
+      [
+        { key: "invoiceNumber", label: "Nomor Dokumen", sample: "BILL/2026/001", required: true },
+        { key: "type", label: "Tipe Dokumen", sample: "Tagihan Vendor", required: true },
+        { key: "partnerName", label: "Rekanan / Mitra", sample: "PT Kimia Farma Trading & Distribution", required: true },
+        { key: "invoiceDate", label: "Tanggal Faktur", sample: "02/10/2026", required: true },
+        { key: "dueDate", label: "Jatuh Tempo", sample: "02/11/2026", required: true },
+        { key: "totalAmount", label: "Nilai Total", sample: 1850000, required: true },
+        { key: "paidAmount", label: "Jumlah Terbayar", sample: 0 },
+        { key: "status", label: "Status Tagihan", sample: "Belum Lunas" },
+        { key: "paymentMethod", label: "Metode Pembayaran", sample: "Transfer BCA" },
+      ]
+    )
+  }
+
+  // Impor Data Faktur Pelanggan & Tagihan Vendor dari Spreadsheet CSV / Odoo
+  const handleImportInvoices = async (rows: Record<string, string>[]) => {
+    const newInvoices: Invoice[] = []
+
+    for (const row of rows) {
+      const invoiceNumber = (
+        row["Nomor Dokumen"] ||
+        row["invoiceNumber"] ||
+        row["name"] ||
+        row["Number"] ||
+        `DOC/${Date.now().toString().slice(-4)}`
+      ).trim()
+
+      const rawType = (
+        row["Tipe Dokumen"] ||
+        row["type"] ||
+        row["move_type"] ||
+        ""
+      ).toLowerCase()
+
+      let type: Invoice["type"] = "vendor_bill"
+      if (
+        rawType.includes("customer") ||
+        rawType.includes("pelanggan") ||
+        rawType.includes("out_invoice")
+      ) {
+        type = "customer_invoice"
+      }
+
+      const partnerName = (
+        row["Rekanan / Mitra"] ||
+        row["partnerName"] ||
+        row["partner_id"] ||
+        row["Mitra"] ||
+        "Rekanan Farmasi"
+      ).trim()
+
+      const invoiceDate = (
+        row["Tanggal Faktur"] ||
+        row["invoiceDate"] ||
+        row["invoice_date"] ||
+        new Date().toLocaleDateString("id-ID")
+      ).trim()
+
+      const dueDate = (
+        row["Jatuh Tempo"] ||
+        row["dueDate"] ||
+        row["invoice_date_due"] ||
+        invoiceDate
+      ).trim()
+
+      const totalAmount = Number(
+        row["Nilai Total"] ||
+        row["totalAmount"] ||
+        row["amount_total"] ||
+        row["Total"] ||
+        0
+      )
+
+      const paidAmount = Number(
+        row["Jumlah Terbayar"] ||
+        row["paidAmount"] ||
+        row["amount_paid"] ||
+        0
+      )
+
+      const rawStatus = (
+        row["Status Tagihan"] ||
+        row["status"] ||
+        row["status_in_payment"] ||
+        ""
+      ).toLowerCase()
+
+      let status: Invoice["status"] = "posted"
+      if (
+        rawStatus.includes("paid") ||
+        rawStatus.includes("lunas") ||
+        paidAmount >= totalAmount
+      ) {
+        status = "paid"
+      } else if (
+        rawStatus.includes("partial") ||
+        rawStatus.includes("sebagian") ||
+        paidAmount > 0
+      ) {
+        status = "partial"
+      } else if (
+        rawStatus.includes("draft") ||
+        rawStatus.includes("draf")
+      ) {
+        status = "draft"
+      }
+
+      const paymentMethod = (
+        row["Metode Pembayaran"] ||
+        row["paymentMethod"] ||
+        ""
+      ).trim() || undefined
+
+      const newInv: Invoice = {
+        id: `imported-inv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        invoiceNumber,
+        type,
+        partnerName,
+        invoiceDate,
+        dueDate,
+        totalAmount,
+        paidAmount,
+        status,
+        paymentMethod,
+        threeWayMatched: false,
+      }
+
+      newInvoices.push(newInv)
+    }
+
+    if (newInvoices.length > 0) {
+      setInvoices((prev) => [...newInvoices, ...prev])
+    }
   }
 
   // Totals
@@ -421,12 +563,21 @@ export function InvoicingModule() {
           <Button
             variant="outline"
             size="sm"
+            onClick={() => setIsImportOpen(true)}
+            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+            title="Impor faktur dan tagihan dari spreadsheet CSV/Excel Odoo"
+          >
+            <Upload className="size-3.5" />
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
             onClick={handleExportInvoices}
-            className="h-8 text-xs font-medium border-border hover:bg-muted cursor-pointer"
+            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
             title="Ekspor daftar faktur dan tagihan ke spreadsheet CSV/Excel"
           >
-            <Download className="size-3.5 mr-1.5" />
-            Ekspor Rekap
+            <Download className="size-3.5" />
           </Button>
 
           <Button
@@ -544,6 +695,18 @@ export function InvoicingModule() {
           </div>
         </ActionModal>
       )}
+
+      {/* Invoice Import Modal */}
+      <ImportModal
+        open={isImportOpen}
+        onOpenChange={setIsImportOpen}
+        title="Impor Faktur Pelanggan & Tagihan PBF"
+        description="Unggah berkas CSV atau spreadsheet dari Odoo untuk memasukkan data tagihan dan faktur ke dalam OperoPOS."
+        templateFilename="template_impor_faktur_tagihan.csv"
+        onDownloadTemplate={handleDownloadInvoiceTemplate}
+        onImportData={handleImportInvoices}
+        requiredHeaders={["Nomor Dokumen", "Rekanan / Mitra", "Nilai Total"]}
+      />
     </div>
   )
 }
