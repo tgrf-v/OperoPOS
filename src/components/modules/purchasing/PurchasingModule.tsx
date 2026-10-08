@@ -10,10 +10,12 @@ import {
   FileText,
   Check,
   ShoppingCart,
+  Download,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
+import { exportToCsv } from "@/lib/spreadsheet"
 import {
   DataTable,
   StatusBadge,
@@ -320,6 +322,44 @@ export function PurchasingModule() {
     }
   }
 
+  // Ekspor Rekap Surat Pesanan (PO) ke Spreadsheet CSV / Excel
+  const handleExportPurchaseOrders = () => {
+    const today = new Date().toISOString().slice(0, 10)
+    exportToCsv(
+      `rekap_pembelian_po_${today}`,
+      [
+        { key: "orderNumber", label: "Nomor PO" },
+        { key: "vendorName", label: "Pemasok (PBF)" },
+        { key: "orderDate", label: "Tanggal Order" },
+        { key: "expectedArrival", label: "Estimasi Tiba" },
+        { key: "totalAmount", label: "Total Nilai PO", format: (v) => v || 0 },
+        {
+          key: "status",
+          label: "Status Pesanan",
+          format: (v) =>
+            v === "done"
+              ? "Selesai"
+              : v === "po_confirmed"
+              ? "PO Dikonfirmasi"
+              : v === "sent"
+              ? "RFQ Terkirim"
+              : "Draf RFQ",
+        },
+        {
+          key: "receiptStatus",
+          label: "Status Gudang",
+          format: (v) => (v === "received" ? "Lengkap" : v === "partial" ? "Sebagian" : "Menunggu"),
+        },
+        {
+          key: "billingStatus",
+          label: "Status Tagihan",
+          format: (v) => (v === "billed" ? "Ditagih" : v === "partial" ? "Sebagian" : "Belum Ditagih"),
+        },
+      ],
+      orders
+    )
+  }
+
   const columns: ColumnDef<PurchaseOrder>[] = [
     {
       id: "select",
@@ -507,6 +547,17 @@ export function PurchasingModule() {
         </div>
 
         <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportPurchaseOrders}
+            className="h-8 text-xs font-medium border-border hover:bg-muted cursor-pointer"
+            title="Ekspor rekap surat pesanan ke spreadsheet CSV/Excel"
+          >
+            <Download className="size-3.5 mr-1.5" />
+            Ekspor Rekap PO
+          </Button>
+
           <Button
             size="sm"
             onClick={() => {
