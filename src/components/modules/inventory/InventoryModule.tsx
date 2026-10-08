@@ -3,6 +3,8 @@ import type { ColumnDef } from "@tanstack/react-table"
 import {
   Check,
   PackageCheck,
+  Download,
+  Upload,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -11,7 +13,10 @@ import {
   StatusBadge,
   ActionModal,
   DatePicker,
+  ImportModal,
+  ResponsiveTabs,
 } from "@/components/common"
+import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
 import { cn } from "@/lib/utils"
 import {
   type Product,
@@ -97,6 +102,7 @@ export function InventoryModule() {
   }
   const [selectedReceipt, setSelectedReceipt] = React.useState<StockReceipt | null>(null)
   const [isValidateOpen, setIsValidateOpen] = React.useState(false)
+  const [isOpnameImportOpen, setIsOpnameImportOpen] = React.useState(false)
   const [validationItems, setValidationItems] = React.useState<ValidationItemState[]>([])
 
   // Validate receiving goods (dengan Batch Number & Expired Date Farmasi per obat)
@@ -180,6 +186,128 @@ export function InventoryModule() {
       })
     )
     alert("Penyesuaian stok opname berhasil dibukukan ke saldo gudang!")
+  }
+
+  // Ekspor Saldo Stok Fisik
+  const handleExportStock = () => {
+    const today = new Date().toISOString().slice(0, 10)
+    exportToCsv(
+      `saldo_stok_gudang_${today}`,
+      [
+        { key: "sku", label: "Kode SKU" },
+        { key: "name", label: "Nama Produk Obat" },
+        { key: "category", label: "Kategori" },
+        { key: "location", label: "Lokasi Rak" },
+        { key: "stock", label: "Stok On-Hand", format: (v) => v || 0 },
+        { key: "uom", label: "Satuan" },
+        { key: "minStock", label: "Min Stok", format: (v) => v ?? 10 },
+        { key: "maxStock", label: "Max Stok", format: (v) => v ?? 200 },
+        {
+          key: "status",
+          label: "Status Saldo",
+          format: (v) => (v === "available" ? "Tersedia" : v === "low_stock" ? "Stok Kritis" : "Habis"),
+        },
+      ],
+      products
+    )
+  }
+
+  // Ekspor Rekap Surat Jalan Penerimaan Barang
+  const handleExportReceipts = () => {
+    const today = new Date().toISOString().slice(0, 10)
+    exportToCsv(
+      `surat_jalan_penerimaan_${today}`,
+      [
+        { key: "receiptNumber", label: "Nomor Surat Jalan" },
+        { key: "poNumber", label: "Sumber PO" },
+        { key: "vendorName", label: "Pemasok (PBF)" },
+        { key: "date", label: "Tanggal Tiba" },
+        {
+          key: "status",
+          label: "Status Penerimaan",
+          format: (v) => (v === "done" ? "Selesai" : v === "backorder" ? "Backorder" : "Menunggu Truk"),
+        },
+      ],
+      receipts
+    )
+  }
+
+  // Ekspor Lembar Hitung Fisik Stock Opname (Count Sheet)
+  const handleExportCountSheet = () => {
+    const today = new Date().toISOString().slice(0, 10)
+    exportToCsv(
+      `lembar_hitung_stock_opname_${today}`,
+      [
+        { key: "sku", label: "Kode SKU" },
+        { key: "productName", label: "Nama Produk Obat" },
+        { key: "location", label: "Lokasi Rak" },
+        { key: "uom", label: "Satuan" },
+        { key: "onHandQty", label: "Stok Sistem (On-Hand)" },
+        { key: "countedQty", label: "Hasil Hitung Fisik" },
+      ],
+      adjustments
+    )
+  }
+
+  // Unduh Template Format Opname
+  const handleDownloadOpnameTemplate = () => {
+    downloadTemplate(
+      "template_hasil_stock_opname",
+      [
+        { key: "sku", label: "Kode SKU", sample: "SKU-001", required: true },
+        { key: "productName", label: "Nama Produk Obat", sample: "Paracetamol 500mg Tablet" },
+        { key: "location", label: "Lokasi Rak", sample: "Rak A-01" },
+        { key: "uom", label: "Satuan", sample: "Strip" },
+        { key: "countedQty", label: "Hasil Hitung Fisik", sample: 48, required: true },
+      ],
+      adjustments.slice(0, 3).map((a) => ({
+        sku: a.sku,
+        productName: a.productName,
+        location: a.location,
+        uom: a.uom,
+        countedQty: a.countedQty,
+      }))
+    )
+  }
+
+  // Impor Hasil Hitung Fisik Opname dari Berkas CSV
+  const handleImportOpname = (rows: Record<string, string>[]) => {
+    const countMap = new Map<string, number>()
+    for (const row of rows) {
+      const sku = (row["Kode SKU"] || row["kode_sku"] || row["sku"] || "").trim().toLowerCase()
+      const rawCount =
+        row["Hasil Hitung Fisik"] ||
+        row["Hitung Fisik"] ||
+        row["countedQty"] ||
+        row["counted_qty"] ||
+        row["Jumlah Fisik"]
+
+      if (sku && rawCount !== undefined && rawCount !== "") {
+        const num = Number(rawCount)
+        if (!isNaN(num)) {
+          countMap.set(sku, num)
+        }
+      }
+    }
+
+    if (countMap.size === 0) {
+      throw new Error("Tidak ditemukan kolom 'Kode SKU' dan 'Hasil Hitung Fisik' yang valid dalam berkas.")
+    }
+
+    setAdjustments((prev) =>
+      prev.map((item) => {
+        const key = item.sku.toLowerCase()
+        if (countMap.has(key)) {
+          const counted = countMap.get(key)!
+          return {
+            ...item,
+            countedQty: counted,
+            difference: counted - item.onHandQty,
+          }
+        }
+        return item
+      })
+    )
   }
 
   // Stock table columns
@@ -367,44 +495,46 @@ export function InventoryModule() {
             Stok Persediaan & Operasi Gudang (Inventory)
           </h2>
         </div>
+
+        <div className="flex items-center gap-2">
+          {activeTab === "stock" && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportStock}
+              className="h-8 text-xs font-medium border-border hover:bg-muted cursor-pointer"
+              title="Ekspor saldo stok fisik ke spreadsheet CSV/Excel"
+            >
+              <Download className="size-3.5 mr-1.5" />
+              Ekspor Saldo Stok
+            </Button>
+          )}
+
+          {activeTab === "receipts" && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportReceipts}
+              className="h-8 text-xs font-medium border-border hover:bg-muted cursor-pointer"
+              title="Ekspor rekap surat jalan ke spreadsheet CSV/Excel"
+            >
+              <Download className="size-3.5 mr-1.5" />
+              Ekspor Surat Jalan
+            </Button>
+          )}
+        </div>
       </div>
 
-      {/* Tabs Bar (Underline Tab Style Tanpa Pembatas Tebal) */}
-      <div className="flex items-center gap-5 pt-0.5">
-        <button
-          type="button"
-          onClick={() => setActiveTab("stock")}
-          className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
-            activeTab === "stock"
-               ? "border-emerald-600 text-foreground font-semibold"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          Saldo Stok Fisik ({products.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("receipts")}
-          className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
-            activeTab === "receipts"
-              ? "border-emerald-600 text-foreground font-semibold"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          Penerimaan Barang / Surat Jalan ({receipts.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("opname")}
-          className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
-            activeTab === "opname"
-              ? "border-emerald-600 text-foreground font-semibold"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          Stock Opname & Audit Fisik
-        </button>
-      </div>
+      {/* Tabs Bar (Responsive: Dropdown di Mobile, Clean Underline di Desktop) */}
+      <ResponsiveTabs
+        tabs={[
+          { id: "stock", label: `Saldo Stok Fisik (${products.length})` },
+          { id: "receipts", label: `Penerimaan Barang / Surat Jalan (${receipts.length})` },
+          { id: "opname", label: "Stock Opname & Audit Fisik" },
+        ]}
+        activeTab={activeTab}
+        onTabChange={(tab) => setActiveTab(tab as "stock" | "receipts" | "opname")}
+      />
 
       {/* Active Tab View Container with subtle entrance transition */}
       <div key={activeTab} className="animate-in fade-in-0 duration-200 ease-out">
@@ -439,21 +569,48 @@ export function InventoryModule() {
         {/* Tab 3: Stock Opname & Audit */}
         {activeTab === "opname" && (
           <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between p-3.5 rounded-lg border border-border bg-card">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg border border-border bg-card">
               <div>
                 <h3 className="text-xs font-semibold text-foreground">Audit Fisik Rak Apotek (Stock Opname)</h3>
                 <p className="text-[11px] text-muted-foreground mt-0.5">
                   Masukkan jumlah riil yang dihitung di rak. Selisih akan otomatis dihitung dan dibukukan ke jurnal penyesuaian.
                 </p>
               </div>
-              <Button
-                size="sm"
-                onClick={handleApplyAdjustment}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8"
-              >
-                <Check className="size-3.5 mr-1.5" />
-                Terapkan Penyesuaian Saldo
-              </Button>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExportCountSheet}
+                  className="h-8 text-xs font-medium border-border hover:bg-muted cursor-pointer"
+                  title="Unduh lembar kerja hitung fisik rak untuk diisi offline"
+                >
+                  <Download className="size-3.5 mr-1.5" />
+                  Lembar Hitung
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsOpnameImportOpen(true)}
+                  className="h-8 text-xs font-medium border-border hover:bg-muted cursor-pointer"
+                  title="Impor hasil hitungan fisik dari spreadsheet CSV"
+                >
+                  <Upload className="size-3.5 mr-1.5" />
+                  Impor Opname
+                </Button>
+
+                <Button
+                  size="sm"
+                  onClick={handleApplyAdjustment}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8 cursor-pointer shadow-xs"
+                >
+                  <Check className="size-3.5 mr-1.5" />
+                  Terapkan Penyesuaian
+                </Button>
+              </div>
             </div>
 
             <div className="bg-card border border-border rounded-lg overflow-hidden shadow-xs">
@@ -591,6 +748,18 @@ export function InventoryModule() {
           </div>
         </ActionModal>
       )}
+
+      {/* Opname Import Modal */}
+      <ImportModal
+        open={isOpnameImportOpen}
+        onOpenChange={setIsOpnameImportOpen}
+        title="Impor Hasil Stock Opname Fisik"
+        description="Unggah berkas lembar hitung fisik (.csv) yang telah diisi angka riil di rak untuk menghitung selisih dan memperbarui saldo gudang otomatis."
+        templateFilename="template_hasil_stock_opname.csv"
+        onDownloadTemplate={handleDownloadOpnameTemplate}
+        onImportData={handleImportOpname}
+        requiredHeaders={["Kode SKU", "Hasil Hitung Fisik"]}
+      />
     </div>
   )
 }
