@@ -50,10 +50,11 @@ Setiap AI yang bekerja pada codebase ini **WAJIB** mematuhi aturan berikut tanpa
 
 ### F. Standar Tampilan Formulir: Read-Only vs Input Interaktif
 1. **Field Read-Only / Informasi Statis:**
-   - Dilarang keras membungkus nilai read-only di dalam kotak berbingkai border atau background abu-abu yang menyerupai input form (seperti disabled input).
-   - Wajib ditampilkan sebagai teks polos yang bersih, tegas, dan mudah dibaca tepat di bawah labelnya.
-2. **Field Input Interaktif:**
-   - Seluruh input form interaktif (Input teks, Dropdown Select, DatePicker) wajib memiliki tampilan visual yang konsisten dan seragam.
+   - Dilarang keras membungkus nilai read-only, teks panduan/instruksi kasir, atau informasi statis di dalam kotak berbingkai border atau background abu-abu yang menyerupai input form (seperti disabled input atau container box).
+   - Wajib ditampilkan sebagai teks polos biasa yang bersih, tegas, dan mudah dibaca tepat di bawah labelnya atau di bawah kartunya.
+2. **Field Input Interaktif (Input Teks, Dropdown Select, Textarea, DatePicker):**
+   - Seluruh input form interaktif (bisa diklik, diketik, dipilih) **DILARANG KERAS menggunakan background abu-abu (`bg-background` atau `bg-muted`)**.
+   - **Wajib menggunakan latar putih solid (`bg-card` / `#ffffff`)** dengan border tipis teratur (`border border-input` atau `border-border`) agar bersih, konsisten, dan seragam dengan dropdown `FormSelect`.
 
 ---
 
@@ -93,6 +94,8 @@ Setiap AI yang bekerja pada codebase ini **WAJIB** mematuhi aturan berikut tanpa
    - **Dilarang keras melakukan `git push`** ke remote repository dalam kondisi apa pun.
 3. **Penyampaian Respon:**
    - Setelah selesai mengedit kode, berikan penjelasan singkat dan jelas dengan bahasa Indonesia yang santai, lugas, dan mudah dipahami.
+4. **Kebijakan Deploy Netlify:**
+   - **Dilarang keras melakukan deploy ke Netlify secara otomatis**. Deploy hanya boleh dilakukan jika pengguna secara eksplisit memberikan instruksi atau perintah untuk deploy.
 
 ---
 
