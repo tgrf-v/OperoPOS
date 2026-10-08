@@ -91,7 +91,7 @@ export function ActionModal({
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
 
-        <div className="py-2 text-xs">{children}</div>
+        <div className="py-1 text-xs">{children}</div>
 
         {footer ? (
           <DialogFooter className={footerClassName}>{footer}</DialogFooter>
