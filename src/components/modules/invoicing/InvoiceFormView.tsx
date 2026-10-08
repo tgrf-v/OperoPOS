@@ -873,21 +873,22 @@ export function InvoiceFormView({
             />
           </div>
 
-          <div className="space-y-1.5">
+          <div className="flex flex-col gap-2">
             <label className="text-xs font-semibold text-foreground">Nominal Pembayaran (Rp) *</label>
             <Input
               type="number"
               value={paymentAmount}
               onChange={(e) => setPaymentAmount(Number(e.target.value))}
-              className="h-9 font-mono text-xs"
+              className="h-9.5 font-mono text-xs bg-card [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
 
-          <div className="space-y-1.5">
+          <div className="flex flex-col gap-2">
             <label className="text-xs font-semibold text-foreground">Akun Kas / Rekening Bank *</label>
             <FormSelect
               value={paymentMethod}
               onValueChange={(val) => setPaymentMethod(val)}
+              className="h-9.5"
               options={[
                 { value: "BCA - 2063001122", label: "BCA Operasional (206-300-1122)" },
                 { value: "Mandiri - 1230098765431", label: "Mandiri Farmasi (123-00-9876543-1)" },
