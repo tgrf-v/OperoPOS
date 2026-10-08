@@ -37,9 +37,14 @@ import {
 } from "@/components/common"
 import { initialCategories, type Product } from "@/data/mockData"
 import { productsService } from "@/services/productsService"
-import { settingsService } from "@/services/settingsService"
+import { useSettings } from "@/hooks/useSettings"
 
 export function ProductsModule() {
+  const settings = useSettings()
+  const allowImportExport = settings.company?.allowExcelImportExport ?? true
+  const storageLocations = settings.inventory?.storageLocations || []
+  const purchaseTaxRate = settings.purchasing?.defaultPurchaseTaxRate ?? 11
+
   const [products, setProducts] = React.useState<Product[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
   const [selectedCategory, setSelectedCategory] = React.useState("Semua Kategori")
@@ -75,30 +80,19 @@ export function ProductsModule() {
   const [newCategory, setNewCategory] = React.useState("Obat Bebas")
   const [newUom, setNewUom] = React.useState("Strip")
 
-  // Dynamic default purchase tax rate from settings
-  const purchaseTaxRate = React.useMemo(() => {
-    try {
-      return settingsService.getSettings().purchasing?.defaultPurchaseTaxRate ?? 11
-    } catch {
-      return 11
-    }
-  }, [])
-
   // Pricing & Margin calculation states
   const [newBuyPrice, setNewBuyPrice] = React.useState<number>(10000) // Modal
   const [newBuyPriceWithPpn, setNewBuyPriceWithPpn] = React.useState<number>(() =>
-    Math.round(10000 * (1 + (settingsService.getSettings().purchasing?.defaultPurchaseTaxRate ?? 11) / 100))
+    Math.round(10000 * (1 + purchaseTaxRate / 100))
   )
   const [newMarginPercent, setNewMarginPercent] = React.useState<number>(30) // Margin Non-Resep (%)
   const [newSellPrice, setNewSellPrice] = React.useState<number>(() => {
-    const rate = settingsService.getSettings().purchasing?.defaultPurchaseTaxRate ?? 11
-    const ppn = Math.round(10000 * (1 + rate / 100))
+    const ppn = Math.round(10000 * (1 + purchaseTaxRate / 100))
     return Math.round(ppn * 1.3)
   })
   const [newMarginPrescriptionPercent, setNewMarginPrescriptionPercent] = React.useState<number>(25) // Margin Resep (%)
   const [newPrescriptionPrice, setNewPrescriptionPrice] = React.useState<number>(() => {
-    const rate = settingsService.getSettings().purchasing?.defaultPurchaseTaxRate ?? 11
-    const ppn = Math.round(10000 * (1 + rate / 100))
+    const ppn = Math.round(10000 * (1 + purchaseTaxRate / 100))
     return Math.round(ppn * 1.25)
   })
 
@@ -679,25 +673,29 @@ export function ProductsModule() {
             </Button>
           )}
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsImportOpen(true)}
-            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-            title="Impor master obat dari berkas CSV/Excel"
-          >
-            <Upload className="size-3.5" />
-          </Button>
+          {allowImportExport && (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsImportOpen(true)}
+                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                title="Impor master obat dari berkas CSV/Excel"
+              >
+                <Upload className="size-3.5" />
+              </Button>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportProducts}
-            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-            title="Ekspor data obat ke spreadsheet CSV/Excel"
-          >
-            <Download className="size-3.5" />
-          </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExportProducts}
+                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                title="Ekspor data obat ke spreadsheet CSV/Excel"
+              >
+                <Download className="size-3.5" />
+              </Button>
+            </>
+          )}
 
           <Button
             size="sm"
@@ -940,13 +938,38 @@ export function ProductsModule() {
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Lokasi Rak Gudang</label>
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-foreground">Lokasi Rak Gudang</label>
+                  {storageLocations.length > 0 && (
+                    <span className="text-[10px] text-muted-foreground font-sans">
+                      Pilihan dari Pengaturan
+                    </span>
+                  )}
+                </div>
                 <Input
                   value={newLocation}
                   onChange={(e) => setNewLocation(e.target.value)}
                   placeholder="Rak A-03"
                   className="text-xs h-9 font-mono"
                 />
+                {storageLocations.length > 0 && (
+                  <div className="flex flex-wrap gap-1 pt-1">
+                    {storageLocations.map((loc) => (
+                      <button
+                        type="button"
+                        key={loc.id}
+                        onClick={() => setNewLocation(loc.name)}
+                        className={`text-[10px] px-2 py-0.5 rounded border transition-colors cursor-pointer ${
+                          newLocation === loc.name
+                            ? "bg-emerald-600 text-white border-emerald-600 font-semibold"
+                            : "bg-muted text-muted-foreground border-border hover:text-foreground"
+                        }`}
+                      >
+                        {loc.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>

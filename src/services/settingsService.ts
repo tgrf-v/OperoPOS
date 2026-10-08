@@ -144,18 +144,112 @@ export const defaultSettings: PharmacySettings = {
   },
 }
 
+export interface PaymentChannel {
+  id: string
+  name: string
+  code: string
+  type: "cash" | "bank_transfer" | "qris" | "aggregator" | "insurance"
+  accountNumber?: string
+  accountHolder?: string
+  isActive: boolean
+  isSystemDefault?: boolean
+  instructions?: string
+}
+
+export const defaultPaymentChannels: PaymentChannel[] = [
+  {
+    id: "pay-1",
+    name: "Uang Tunai (Cash)",
+    code: "CASH",
+    type: "cash",
+    isActive: true,
+    isSystemDefault: true,
+    instructions: "Uang fisik laci kasir. Dihitung otomatis dalam rekonsiliasi kas pembukaan dan penutupan shift.",
+  },
+  {
+    id: "pay-2",
+    name: "QRIS Dinamis & Soundbox",
+    code: "QRIS",
+    type: "qris",
+    accountNumber: "NMID: ID1020039281729",
+    accountHolder: "Apotek Sehat Farma",
+    isActive: true,
+    instructions: "Pelanggan memindai QRIS kasir. Kasir memvalidasi setelah mendengar notifikasi audio soundbox.",
+  },
+  {
+    id: "pay-3",
+    name: "Transfer Bank BCA",
+    code: "TF-BCA",
+    type: "bank_transfer",
+    accountNumber: "827-019-2831",
+    accountHolder: "Apotek Sehat Farma",
+    isActive: true,
+    instructions: "Untuk pesanan via WhatsApp atau pembelian partai besar. Cek mutasi m-banking sebelum klik validasi.",
+  },
+  {
+    id: "pay-4",
+    name: "Halodoc Telemedisin",
+    code: "HALODOC",
+    type: "aggregator",
+    accountNumber: "ID Partner: HDC-JKT-882",
+    accountHolder: "Integrasi Resep Halodoc",
+    isActive: true,
+    instructions: "Penebusan resep online Halodoc. Kasir menginput nomor orderan Halodoc di kolom referensi pesanan.",
+  },
+  {
+    id: "pay-5",
+    name: "Good Doctor / GrabHealth",
+    code: "GOODDOCTOR",
+    type: "aggregator",
+    accountNumber: "ID Partner: GD-ID-4410",
+    accountHolder: "GrabHealth Telemedicine",
+    isActive: true,
+    instructions: "Orderan masuk dari aplikasi GrabHealth. Verifikasi identitas kurir GrabExpress yang menjemput paket obat.",
+  },
+  {
+    id: "pay-6",
+    name: "GoApotik Marketplace",
+    code: "GOAPOTIK",
+    type: "aggregator",
+    accountNumber: "ID Toko: GAPO-0912",
+    accountHolder: "Official Store Apotek",
+    isActive: true,
+    instructions: "Penebusan pesanan obat online melalui platform GoApotik. Masukkan nomor faktur GoApotik pada nota.",
+  },
+  {
+    id: "pay-7",
+    name: "Asuransi AdMedika (TPA)",
+    code: "ADMEDIKA",
+    type: "insurance",
+    accountNumber: "Provider: ADM-RX-08122",
+    accountHolder: "Klaim Asuransi Korporat",
+    isActive: true,
+    instructions: "Gesek atau input kartu peserta AdMedika di portal EDC provider sebelum menyelesaikan transaksi kasir.",
+  },
+]
+
 const STORAGE_KEY = "operopos_pharmacy_settings_v2"
+const CHANNELS_STORAGE_KEY = "operopos_payment_channels"
 
 type Listener = (settings: PharmacySettings) => void
 const listeners = new Set<Listener>()
 
+type ChannelsListener = (channels: PaymentChannel[]) => void
+const channelsListeners = new Set<ChannelsListener>()
+
+let cachedSettings: PharmacySettings = defaultSettings
+let cachedChannels: PaymentChannel[] = defaultPaymentChannels
+let isSettingsLoaded = false
+let isChannelsLoaded = false
+
 export const settingsService = {
   getSettings(): PharmacySettings {
+    if (isSettingsLoaded) return cachedSettings
     try {
       const saved = localStorage.getItem(STORAGE_KEY)
       if (saved) {
         const parsed = JSON.parse(saved)
-        return {
+        cachedSettings = {
           ...defaultSettings,
           ...parsed,
           company: { ...defaultSettings.company, ...(parsed.company || {}) },
@@ -168,12 +262,15 @@ export const settingsService = {
     } catch (e) {
       console.warn("Gagal membaca pengaturan dari localStorage:", e)
     }
-    return defaultSettings
+    isSettingsLoaded = true
+    return cachedSettings
   },
 
   saveSettings(newSettings: PharmacySettings): boolean {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(newSettings))
+      cachedSettings = newSettings
+      isSettingsLoaded = true
       listeners.forEach((listener) => listener(newSettings))
       return true
     } catch (e) {
@@ -186,6 +283,43 @@ export const settingsService = {
     listeners.add(listener)
     return () => {
       listeners.delete(listener)
+    }
+  },
+
+  getPaymentChannels(): PaymentChannel[] {
+    if (isChannelsLoaded) return cachedChannels
+    try {
+      const saved = localStorage.getItem(CHANNELS_STORAGE_KEY)
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          cachedChannels = parsed
+        }
+      }
+    } catch (e) {
+      console.warn("Gagal membaca metode pembayaran dari localStorage:", e)
+    }
+    isChannelsLoaded = true
+    return cachedChannels
+  },
+
+  savePaymentChannels(channels: PaymentChannel[]): boolean {
+    try {
+      localStorage.setItem(CHANNELS_STORAGE_KEY, JSON.stringify(channels))
+      cachedChannels = channels
+      isChannelsLoaded = true
+      channelsListeners.forEach((listener) => listener(channels))
+      return true
+    } catch (e) {
+      console.error("Gagal menyimpan metode pembayaran ke localStorage:", e)
+      return false
+    }
+  },
+
+  subscribePaymentChannels(listener: ChannelsListener): () => void {
+    channelsListeners.add(listener)
+    return () => {
+      channelsListeners.delete(listener)
     }
   },
 }

@@ -31,6 +31,7 @@ import { contactsService } from "@/services/contactsService"
 import { productsService } from "@/services/productsService"
 import { invoicingService } from "@/services/invoicingService"
 import { PurchaseOrderFormView } from "./PurchaseOrderFormView"
+import { useSettings } from "@/hooks/useSettings"
 
 interface PoFormLineItem {
   id: string
@@ -57,6 +58,8 @@ const UOM_OPTIONS = [
 ]
 
 export function PurchasingModule() {
+  const settings = useSettings()
+  const allowImportExport = settings.company?.allowExcelImportExport ?? true
   const [orders, setOrders] = React.useState<PurchaseOrder[]>([])
   const [vendors, setVendors] = React.useState<Contact[]>([])
   const [products, setProducts] = React.useState<Product[]>([])
@@ -654,25 +657,29 @@ export function PurchasingModule() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsImportOpen(true)}
-            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-            title="Impor surat pesanan (PO) dari berkas CSV/Excel Odoo"
-          >
-            <Upload className="size-3.5" />
-          </Button>
+          {allowImportExport && (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsImportOpen(true)}
+                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                title="Impor surat pesanan (PO) dari berkas CSV/Excel Odoo"
+              >
+                <Upload className="size-3.5" />
+              </Button>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportPurchaseOrders}
-            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-            title="Ekspor rekap surat pesanan ke spreadsheet CSV/Excel"
-          >
-            <Download className="size-3.5" />
-          </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExportPurchaseOrders}
+                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                title="Ekspor rekap surat pesanan ke spreadsheet CSV/Excel"
+              >
+                <Download className="size-3.5" />
+              </Button>
+            </>
+          )}
 
           <Button
             size="sm"

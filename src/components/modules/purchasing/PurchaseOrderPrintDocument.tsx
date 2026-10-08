@@ -248,14 +248,16 @@ export function PurchaseOrderPrintDocument({
       <div className="grid grid-cols-2 gap-6 my-4 pt-2">
         {/* Kolom Kiri: Catatan & Kalimat Terbilang */}
         <div className="space-y-2">
-          <div className="border border-black p-2 bg-neutral-50/50">
-            <span className="text-[9px] uppercase font-bold text-black/60 block">
-              Terbilang:
-            </span>
-            <p className="italic font-serif font-semibold text-black mt-0.5">
-              # {numberToWords(grandTotal)} #
-            </p>
-          </div>
+          {settings.purchasing?.displayAmountInWords !== false && (
+            <div className="border border-black p-2 bg-neutral-50/50">
+              <span className="text-[9px] uppercase font-bold text-black/60 block">
+                Terbilang:
+              </span>
+              <p className="italic font-serif font-semibold text-black mt-0.5">
+                # {numberToWords(grandTotal)} #
+              </p>
+            </div>
+          )}
 
           <div className="text-[9px] text-black/70 space-y-0.5">
             <p className="font-bold uppercase text-black/80">Syarat & Ketentuan Pengiriman:</p>

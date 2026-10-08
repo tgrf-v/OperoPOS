@@ -15,96 +15,14 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { ActionModal, FormSelect, StatusBadge } from "@/components/common"
+import { settingsService, type PaymentChannel } from "@/services"
 
-export interface PaymentChannel {
-  id: string
-  name: string
-  code: string
-  type: "cash" | "bank_transfer" | "qris" | "aggregator" | "insurance"
-  accountNumber?: string
-  accountHolder?: string
-  isActive: boolean
-  isSystemDefault?: boolean
-  instructions?: string
-}
-
-const defaultChannels: PaymentChannel[] = [
-  {
-    id: "pay-1",
-    name: "Uang Tunai (Cash)",
-    code: "CASH",
-    type: "cash",
-    isActive: true,
-    isSystemDefault: true,
-    instructions: "Uang fisik laci kasir. Dihitung otomatis dalam rekonsiliasi kas pembukaan dan penutupan shift.",
-  },
-  {
-    id: "pay-2",
-    name: "QRIS Dinamis & Soundbox",
-    code: "QRIS",
-    type: "qris",
-    accountNumber: "NMID: ID1020039281729",
-    accountHolder: "Apotek Sehat Farma",
-    isActive: true,
-    instructions: "Pelanggan memindai QRIS kasir. Kasir memvalidasi setelah mendengar notifikasi audio soundbox.",
-  },
-  {
-    id: "pay-3",
-    name: "Transfer Bank BCA",
-    code: "TF-BCA",
-    type: "bank_transfer",
-    accountNumber: "827-019-2831",
-    accountHolder: "Apotek Sehat Farma",
-    isActive: true,
-    instructions: "Untuk pesanan via WhatsApp atau pembelian partai besar. Cek mutasi m-banking sebelum klik validasi.",
-  },
-  {
-    id: "pay-4",
-    name: "Halodoc Telemedisin",
-    code: "HALODOC",
-    type: "aggregator",
-    accountNumber: "ID Partner: HDC-JKT-882",
-    accountHolder: "Integrasi Resep Halodoc",
-    isActive: true,
-    instructions: "Penebusan resep online Halodoc. Kasir menginput nomor orderan Halodoc di kolom referensi pesanan.",
-  },
-  {
-    id: "pay-5",
-    name: "Good Doctor / GrabHealth",
-    code: "GOODDOCTOR",
-    type: "aggregator",
-    accountNumber: "ID Partner: GD-ID-4410",
-    accountHolder: "GrabHealth Telemedicine",
-    isActive: true,
-    instructions: "Orderan masuk dari aplikasi GrabHealth. Verifikasi identitas kurir GrabExpress yang menjemput paket obat.",
-  },
-  {
-    id: "pay-6",
-    name: "GoApotik Marketplace",
-    code: "GOAPOTIK",
-    type: "aggregator",
-    accountNumber: "ID Toko: GAPO-0912",
-    accountHolder: "Official Store Apotek",
-    isActive: true,
-    instructions: "Penebusan pesanan obat online melalui platform GoApotik. Masukkan nomor faktur GoApotik pada nota.",
-  },
-  {
-    id: "pay-7",
-    name: "Asuransi AdMedika (TPA)",
-    code: "ADMEDIKA",
-    type: "insurance",
-    accountNumber: "Provider: ADM-RX-08122",
-    accountHolder: "Klaim Asuransi Korporat",
-    isActive: true,
-    instructions: "Gesek atau input kartu peserta AdMedika di portal EDC provider sebelum menyelesaikan transaksi kasir.",
-  },
-]
+export type { PaymentChannel }
 
 export function PaymentMethodsTab() {
-  const [channels, setChannels] = React.useState<PaymentChannel[]>(() => {
-    const saved = localStorage.getItem("operopos_payment_channels")
-    return saved ? JSON.parse(saved) : defaultChannels
-  })
+  const [channels, setChannels] = React.useState<PaymentChannel[]>(() =>
+    settingsService.getPaymentChannels()
+  )
 
   const [filterType, setFilterType] = React.useState<string>("all")
   const [isModalOpen, setIsModalOpen] = React.useState(false)
@@ -120,7 +38,7 @@ export function PaymentMethodsTab() {
 
   const saveToStorage = (updated: PaymentChannel[]) => {
     setChannels(updated)
-    localStorage.setItem("operopos_payment_channels", JSON.stringify(updated))
+    settingsService.savePaymentChannels(updated)
   }
 
   const handleToggleActive = (id: string) => {

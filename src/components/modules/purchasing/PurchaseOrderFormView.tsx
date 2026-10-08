@@ -78,7 +78,7 @@ export function PurchaseOrderFormView({
     order?.status || "draft"
   )
   const isLocked =
-    status === "po_confirmed" ||
+    (status === "po_confirmed" && (settingsService.getSettings().purchasing?.lockConfirmedPo ?? true)) ||
     status === "done" ||
     order?.receiptStatus === "received" ||
     order?.billingStatus === "billed"

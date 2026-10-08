@@ -25,8 +25,12 @@ import {
 } from "@/data/mockData"
 import { inventoryService } from "@/services/inventoryService"
 import { productsService } from "@/services/productsService"
+import { useSettings } from "@/hooks/useSettings"
 
 export function InventoryModule() {
+  const settings = useSettings()
+  const allowImportExport = settings.company?.allowExcelImportExport ?? true
+
   const [activeTab, setActiveTab] = React.useState<"stock" | "receipts" | "opname">("stock")
   const [products, setProducts] = React.useState<Product[]>([])
   const [receipts, setReceipts] = React.useState<StockReceipt[]>([])
@@ -639,7 +643,7 @@ export function InventoryModule() {
         </div>
 
         <div className="flex items-center gap-2">
-          {activeTab === "stock" && (
+          {allowImportExport && activeTab === "stock" && (
             <>
               <Button
                 variant="outline"
@@ -662,7 +666,7 @@ export function InventoryModule() {
             </>
           )}
 
-          {activeTab === "receipts" && (
+          {allowImportExport && activeTab === "receipts" && (
             <Button
               variant="outline"
               size="sm"
@@ -729,27 +733,31 @@ export function InventoryModule() {
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleExportCountSheet}
-                  className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-                  title="Unduh Lembar Kerja Hitung Fisik Rak"
-                >
-                  <Download className="size-3.5" />
-                </Button>
+                {allowImportExport && (
+                  <>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleExportCountSheet}
+                      className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                      title="Unduh Lembar Kerja Hitung Fisik Rak"
+                    >
+                      <Download className="size-3.5" />
+                    </Button>
 
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsOpnameImportOpen(true)}
-                  className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-                  title="Impor Hasil Hitungan Fisik dari Spreadsheet CSV"
-                >
-                  <Upload className="size-3.5" />
-                </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setIsOpnameImportOpen(true)}
+                      className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                      title="Impor Hasil Hitungan Fisik dari Spreadsheet CSV"
+                    >
+                      <Upload className="size-3.5" />
+                    </Button>
+                  </>
+                )}
 
                 <Button
                   size="sm"

@@ -27,8 +27,12 @@ import { invoicingService } from "@/services/invoicingService"
 import { contactsService } from "@/services/contactsService"
 import { productsService } from "@/services/productsService"
 import { InvoiceFormView } from "./InvoiceFormView"
+import { useSettings } from "@/hooks/useSettings"
 
 export function InvoicingModule() {
+  const settings = useSettings()
+  const allowImportExport = settings.company?.allowExcelImportExport ?? true
+
   const [invoices, setInvoices] = React.useState<Invoice[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
   const [invoiceType, setInvoiceType] = React.useState<"all" | "customer" | "vendor">("all")
@@ -560,25 +564,29 @@ export function InvoicingModule() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsImportOpen(true)}
-            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-            title="Impor faktur dan tagihan dari spreadsheet CSV/Excel Odoo"
-          >
-            <Upload className="size-3.5" />
-          </Button>
+          {allowImportExport && (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsImportOpen(true)}
+                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                title="Impor faktur dan tagihan dari spreadsheet CSV/Excel Odoo"
+              >
+                <Upload className="size-3.5" />
+              </Button>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportInvoices}
-            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-            title="Ekspor daftar faktur dan tagihan ke spreadsheet CSV/Excel"
-          >
-            <Download className="size-3.5" />
-          </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExportInvoices}
+                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                title="Ekspor daftar faktur dan tagihan ke spreadsheet CSV/Excel"
+              >
+                <Download className="size-3.5" />
+              </Button>
+            </>
+          )}
 
           <Button
             size="sm"
