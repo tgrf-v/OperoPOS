@@ -83,7 +83,7 @@ export function ActionModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger && <DialogTrigger render={trigger as React.ReactElement} />}
-      <DialogContent className={cn("border-border", resolvedSizeClass, normalizedCustomClass)}>
+      <DialogContent className={cn("border-border bg-card overflow-hidden", resolvedSizeClass, normalizedCustomClass)}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
