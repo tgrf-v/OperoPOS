@@ -7,6 +7,7 @@ import { PosPaymentsListTab } from "./PosPaymentsListTab"
 import type { PosRegister } from "./types"
 import { posService } from "@/services/posService"
 import { useAuth } from "@/contexts/AuthContext"
+import { ResponsiveTabs } from "@/components/common"
 
 export type PosBackendTab = "dashboard" | "orders" | "sessions" | "payments"
 
@@ -144,33 +145,17 @@ export function PosModule() {
 
   return (
     <div className="w-full space-y-5">
-      {/* POS Navigation Tabs (Clean Underline Style persis Dashboard) */}
-      <div className="flex items-center gap-6 shrink-0 overflow-x-auto no-scrollbar border-b border-border">
-        {(
-          [
-            { id: "dashboard", label: "Dashboard" },
-            { id: "orders", label: "Order" },
-            { id: "sessions", label: "Sesi" },
-            { id: "payments", label: "Pembayaran" },
-          ] as const
-        ).map((tab) => {
-          const isActive = backendTab === tab.id
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setBackendTab(tab.id)}
-              className={`pb-2.5 text-xs transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
-                isActive
-                  ? "border-emerald-600 text-foreground font-semibold"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {tab.label}
-            </button>
-          )
-        })}
-      </div>
+      {/* POS Navigation Tabs (Responsive: Dropdown di Mobile, Clean Underline di Desktop) */}
+      <ResponsiveTabs
+        tabs={[
+          { id: "dashboard", label: "Dashboard" },
+          { id: "orders", label: "Order" },
+          { id: "sessions", label: "Sesi" },
+          { id: "payments", label: "Pembayaran" },
+        ]}
+        activeTab={backendTab}
+        onTabChange={(tab) => setBackendTab(tab as PosBackendTab)}
+      />
 
       {/* Konten Berdasarkan Tab Aktif */}
       <div key={backendTab} className="animate-in fade-in-0 duration-200">
