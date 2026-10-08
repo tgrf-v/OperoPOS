@@ -293,3 +293,28 @@ Komponen pengganti elemen HTML native `<select>` berbasis Base UI / shadcn/ui Se
   placeholder="Pilih tipe..."
 />
 ```
+
+---
+
+### 13. ResponsiveTabs
+Komponen navigasi tab responsif (pola *Responsive Tab-to-Select*). Menampilkan deretan tab horizontal bergaris bawah emerald di desktop, dan secara otomatis beralih menjadi Select Dropdown kompak di mobile/smartphone tanpa memakan tinggi layar.
+
+- **File**: `src/components/common/ResponsiveTabs.tsx`
+- **Props**:
+  - `tabs`: `{ id: T; label: string; icon?: ComponentType }[]`
+  - `activeTab`: `T`
+  - `onTabChange`: `(id: T) => void`
+  - `variant?`: `"underline"` (default) | `"pill"`
+  - `className?`: `string`
+
+```tsx
+<ResponsiveTabs
+  tabs={[
+    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { id: "orders", label: "Order", icon: ShoppingCart },
+    { id: "sessions", label: "Sesi", icon: History },
+  ]}
+  activeTab={activeTab}
+  onTabChange={setActiveTab}
+/>
+```
