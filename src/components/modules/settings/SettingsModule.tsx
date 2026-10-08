@@ -6,6 +6,7 @@ import {
   Boxes,
   Truck,
   ShieldCheck,
+  CreditCard,
   Save,
   RotateCcw,
   Check,
@@ -14,13 +15,15 @@ import { Button } from "@/components/ui/button"
 import { settingsService, defaultSettings, type PharmacySettings } from "@/services"
 import { CompanyTab } from "./CompanyTab"
 import { PosTab } from "./PosTab"
+import { PaymentMethodsTab } from "./PaymentMethodsTab"
 import { ReceiptTab } from "./ReceiptTab"
 import { InventoryTab } from "./InventoryTab"
 import { PurchasingTab } from "./PurchasingTab"
 import { RolesTab } from "./RolesTab"
+import { ResponsiveTabs } from "@/components/common"
 import { cn } from "@/lib/utils"
 
-type TabKey = "company" | "pos" | "receipt" | "inventory" | "purchasing" | "roles"
+type TabKey = "company" | "pos" | "payments" | "receipt" | "inventory" | "purchasing" | "roles"
 
 interface TabOption {
   key: TabKey
@@ -31,6 +34,7 @@ interface TabOption {
 const tabs: TabOption[] = [
   { key: "company", label: "Profil & Legalitas", icon: Building2 },
   { key: "pos", label: "Kasir & POS", icon: ShoppingCart },
+  { key: "payments", label: "Metode Pembayaran", icon: CreditCard },
   { key: "receipt", label: "Struk Thermal", icon: ReceiptText },
   { key: "inventory", label: "Persediaan & Obat", icon: Boxes },
   { key: "purchasing", label: "Pembelian & Pajak", icon: Truck },
@@ -186,36 +190,20 @@ export function SettingsModule() {
         )}
       </div>
 
-      {/* Navigasi Tab Horizontal Bersih */}
-      <div className="flex items-center gap-1.5 border-b border-border overflow-x-auto pb-px">
-        {tabs.map((tab) => {
-          const Icon = tab.icon
-          const isActive = activeTab === tab.key
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setActiveTab(tab.key)}
-              className={cn(
-                "flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium rounded-t-md transition-colors border-b-2 whitespace-nowrap",
-                isActive
-                  ? "border-emerald-600 text-foreground bg-card font-semibold"
-                  : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/40"
-              )}
-            >
-              <Icon className={cn("size-4", isActive ? "text-emerald-600" : "text-muted-foreground")} />
-              <span>{tab.label}</span>
-            </button>
-          )
-        })}
-      </div>
+      {/* Navigasi Tab Responsif (Dropdown di Mobile, Horizontal di Desktop) */}
+      <ResponsiveTabs
+        tabs={tabs.map((t) => ({ id: t.key, label: t.label, icon: t.icon }))}
+        activeTab={activeTab}
+        onTabChange={(tab) => setActiveTab(tab as TabKey)}
+      />
 
       {/* Konten Tab Aktif */}
-      <div className="pt-1">
+      <div className="pt-2">
         {activeTab === "company" && (
           <CompanyTab data={settings.company} onChange={updateCompany} />
         )}
         {activeTab === "pos" && <PosTab data={settings.pos} onChange={updatePos} />}
+        {activeTab === "payments" && <PaymentMethodsTab />}
         {activeTab === "receipt" && (
           <ReceiptTab
             data={settings.receipt}
