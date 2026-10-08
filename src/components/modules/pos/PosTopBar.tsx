@@ -1,7 +1,6 @@
 import * as React from "react"
 import {
   Search,
-  Barcode,
   Menu,
   Plus,
   ArrowLeft,
@@ -163,19 +162,9 @@ export function PosTopBar({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Cari produk..."
-            className="w-full h-9 pl-8.5 pr-3 text-xs sm:text-sm rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring transition-colors"
+            className="w-full h-9 pl-8.5 pr-3 text-xs sm:text-sm rounded-lg border border-input bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring transition-colors"
           />
         </div>
-
-        {/* Barcode scanner icon button */}
-        <button
-          type="button"
-          className="size-9 rounded-lg border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
-          title="Pemindai Barcode Aktif"
-          aria-label="Pemindai Barcode"
-        >
-          <Barcode className="size-4" />
-        </button>
 
         {/* Cashier avatar */}
         <div
