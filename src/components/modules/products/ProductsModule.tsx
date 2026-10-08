@@ -8,10 +8,13 @@ import {
   Trash2,
   MoreVertical,
   RotateCcw,
+  Download,
+  Upload,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
+import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
 import {
   Select,
   SelectContent,
@@ -30,6 +33,7 @@ import {
   SideDrawer,
   FormSelect,
   ActionModal,
+  ImportModal,
 } from "@/components/common"
 import { initialCategories, type Product } from "@/data/mockData"
 import { productsService } from "@/services/productsService"
@@ -44,6 +48,7 @@ export function ProductsModule() {
   const [deleteCandidate, setDeleteCandidate] = React.useState<Product | null>(null)
   const [isDeleteOpen, setIsDeleteOpen] = React.useState(false)
   const [isDeleting, setIsDeleting] = React.useState(false)
+  const [isImportOpen, setIsImportOpen] = React.useState(false)
 
   // Ambil data produk riil dari Supabase
   React.useEffect(() => {
@@ -147,6 +152,130 @@ export function ProductsModule() {
   const filteredProducts = products.filter(
     (p) => selectedCategory === "Semua Kategori" || p.category === selectedCategory
   )
+
+  // Ekspor Data Produk ke Spreadsheet CSV / Excel
+  const handleExportProducts = () => {
+    const today = new Date().toISOString().slice(0, 10)
+    exportToCsv(
+      `master_obat_${today}`,
+      [
+        { key: "sku", label: "Kode SKU" },
+        { key: "barcode", label: "Barcode" },
+        { key: "name", label: "Nama Produk Farmasi" },
+        { key: "category", label: "Kategori" },
+        { key: "uom", label: "Satuan UoM" },
+        { key: "buyPrice", label: "Modal (Harga Beli)", format: (v) => v || 0 },
+        {
+          key: "buyPriceWithPpn",
+          label: "Modal x PPN",
+          format: (v, r) => v || Math.round((r.buyPrice || 0) * (1 + purchaseTaxRate / 100)),
+        },
+        { key: "marginPercent", label: "Margin (%)", format: (v) => v ?? 30 },
+        { key: "sellPrice", label: "Harga Jual Non-Resep", format: (v) => v || 0 },
+        { key: "marginPrescriptionPercent", label: "Margin Resep (%)", format: (v) => v ?? 25 },
+        { key: "prescriptionPrice", label: "Harga Resep", format: (v) => v || 0 },
+        { key: "stock", label: "Stok Fisik", format: (v) => v || 0 },
+        { key: "location", label: "Lokasi Rak" },
+        { key: "minStock", label: "Min Stok", format: (v) => v ?? 10 },
+        { key: "maxStock", label: "Max Stok", format: (v) => v ?? 200 },
+        {
+          key: "status",
+          label: "Status Stok",
+          format: (v) => (v === "available" ? "Tersedia" : v === "low_stock" ? "Stok Kritis" : "Habis"),
+        },
+      ],
+      filteredProducts
+    )
+  }
+
+  // Unduh Format Template CSV untuk Impor Obat
+  const handleDownloadTemplate = () => {
+    downloadTemplate(
+      "template_master_obat",
+      [
+        { key: "sku", label: "Kode SKU", sample: "SKU-9001", required: true },
+        { key: "barcode", label: "Barcode", sample: "8999900112233" },
+        { key: "name", label: "Nama Produk Farmasi", sample: "Amoxicillin 500mg Kapsul", required: true },
+        { key: "category", label: "Kategori", sample: "Obat Keras", required: true },
+        { key: "uom", label: "Satuan UoM", sample: "Strip", required: true },
+        { key: "buyPrice", label: "Modal (Harga Beli)", sample: 12000, required: true },
+        { key: "sellPrice", label: "Harga Jual Non-Resep", sample: 16000, required: true },
+        { key: "prescriptionPrice", label: "Harga Resep", sample: 15500 },
+        { key: "stock", label: "Stok Fisik", sample: 100, required: true },
+        { key: "location", label: "Lokasi Rak", sample: "Rak B-02" },
+        { key: "minStock", label: "Min Stok", sample: 15 },
+        { key: "maxStock", label: "Max Stok", sample: 300 },
+      ]
+    )
+  }
+
+  // Impor Data dari Berkas CSV
+  const handleImportProducts = async (rows: Record<string, string>[]) => {
+    const newItems: Product[] = []
+
+    for (const row of rows) {
+      // Ambil nilai dengan toleransi nama kolom
+      const sku = (row["Kode SKU"] || row["kode_sku"] || row["sku"] || `SKU-${Date.now().toString().slice(-4)}`).trim()
+      const name = (row["Nama Produk Farmasi"] || row["nama_produk"] || row["Nama Obat"] || row["name"] || "").trim()
+      if (!name) continue
+
+      const barcode = (row["Barcode"] || row["kode_barcode"] || row["barcode"] || "").trim()
+      const category = (row["Kategori"] || row["category"] || "Obat Bebas").trim()
+      const uom = (row["Satuan UoM"] || row["Satuan"] || row["satuan_uom"] || row["uom"] || "Strip").trim()
+      const buyPrice = Number(row["Modal (Harga Beli)"] || row["harga_modal"] || row["Modal"] || row["buyPrice"] || 10000)
+      const buyPriceWithPpn = Math.round(buyPrice * (1 + purchaseTaxRate / 100))
+      const sellPrice = Number(row["Harga Jual Non-Resep"] || row["harga_jual"] || row["Harga Jual"] || row["sellPrice"] || Math.round(buyPriceWithPpn * 1.3))
+      const marginPercent = buyPriceWithPpn > 0 ? Math.round(((sellPrice - buyPriceWithPpn) / buyPriceWithPpn) * 100) : 30
+      const prescriptionPrice = Number(row["Harga Resep"] || row["harga_resep"] || row["prescriptionPrice"] || Math.round(buyPriceWithPpn * 1.25))
+      const marginPrescriptionPercent = buyPriceWithPpn > 0 ? Math.round(((prescriptionPrice - buyPriceWithPpn) / buyPriceWithPpn) * 100) : 25
+      const stock = Number(row["Stok Fisik"] || row["stok"] || row["Stok"] || row["stock"] || 0)
+      const location = (row["Lokasi Rak"] || row["lokasi_rak"] || row["location"] || "Rak A-01").trim()
+      const minStock = Number(row["Min Stok"] || row["stok_minimum"] || row["minStock"] || 10)
+      const maxStock = Number(row["Max Stok"] || row["stok_maksimum"] || row["maxStock"] || 200)
+
+      const productItem: Product = {
+        id: `imported-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        sku,
+        barcode,
+        name,
+        category,
+        uom,
+        buyPrice,
+        buyPriceWithPpn,
+        marginPercent,
+        sellPrice,
+        marginPrescriptionPercent,
+        prescriptionPrice,
+        stock,
+        minStock,
+        maxStock,
+        location,
+        status: stock > minStock ? "available" : stock > 0 ? "low_stock" : "out_of_stock",
+      }
+
+      await productsService.createProduct({
+        nama_produk: name,
+        kode_sku: sku,
+        kode_barcode: barcode || null,
+        satuan_uom: uom,
+        harga_modal: buyPrice,
+        harga_modal_ppn: buyPriceWithPpn,
+        margin_persen: marginPercent,
+        harga_jual: sellPrice,
+        margin_resep_persen: marginPrescriptionPercent,
+        harga_resep: prescriptionPrice,
+        stok: stock,
+        lokasi_rak: location,
+        aktif_di_kasir: true,
+      })
+
+      newItems.push(productItem)
+    }
+
+    if (newItems.length > 0) {
+      setProducts((prev) => [...newItems, ...prev])
+    }
+  }
 
   const handleOpenAddDrawer = () => {
     setEditingProduct(null)
@@ -551,6 +680,28 @@ export function ProductsModule() {
           )}
 
           <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsImportOpen(true)}
+            className="h-8 text-xs font-medium border-border hover:bg-muted cursor-pointer"
+            title="Impor master obat dari berkas CSV/Excel"
+          >
+            <Upload className="size-3.5 mr-1.5" />
+            Impor
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportProducts}
+            className="h-8 text-xs font-medium border-border hover:bg-muted cursor-pointer"
+            title="Ekspor data obat ke spreadsheet CSV/Excel"
+          >
+            <Download className="size-3.5 mr-1.5" />
+            Ekspor
+          </Button>
+
+          <Button
             size="sm"
             onClick={handleOpenAddDrawer}
             className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs cursor-pointer"
@@ -826,6 +977,26 @@ export function ProductsModule() {
           </div>
         </ActionModal>
       )}
+
+      {/* Import Modal */}
+      <ImportModal
+        open={isImportOpen}
+        onOpenChange={setIsImportOpen}
+        title="Impor Master Produk & Obat"
+        description="Unggah berkas CSV atau spreadsheet Excel untuk menambahkan atau memperbarui katalog obat secara massal."
+        templateFilename="template_master_obat.csv"
+        onDownloadTemplate={handleDownloadTemplate}
+        onImportData={handleImportProducts}
+        requiredHeaders={[
+          "Kode SKU",
+          "Nama Produk Farmasi",
+          "Kategori",
+          "Satuan UoM",
+          "Modal (Harga Beli)",
+          "Harga Jual Non-Resep",
+          "Stok Fisik",
+        ]}
+      />
     </div>
   )
 }
