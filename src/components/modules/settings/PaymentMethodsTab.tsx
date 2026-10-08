@@ -8,7 +8,6 @@ import {
   Plus,
   Pencil,
   Trash2,
-  AlertCircle,
   CreditCard,
 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
@@ -290,33 +289,29 @@ export function PaymentMethodsTab() {
             className={`border transition-all ${
               channel.isActive
                 ? "border-border bg-card shadow-2xs"
-                : "border-border/60 bg-muted/10 opacity-70"
+                : "border-border/60 bg-card opacity-60"
             }`}
           >
             <CardContent className="p-4 space-y-3">
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="size-8 rounded-md bg-background border border-border flex items-center justify-center shrink-0">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
                     {getChannelIcon(channel.type)}
+                    <span className="text-xs font-semibold text-foreground">
+                      {channel.name}
+                    </span>
+                    <StatusBadge
+                      variant={channel.isActive ? "success" : "neutral"}
+                    >
+                      {getTypeLabel(channel.type)}
+                    </StatusBadge>
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-foreground">
-                        {channel.name}
-                      </span>
-                      <StatusBadge
-                        variant={channel.isActive ? "success" : "neutral"}
-                      >
-                        {getTypeLabel(channel.type)}
-                      </StatusBadge>
+                  {channel.accountNumber && (
+                    <div className="text-[11px] font-mono text-muted-foreground">
+                      {channel.accountNumber}{" "}
+                      {channel.accountHolder && `(${channel.accountHolder})`}
                     </div>
-                    {channel.accountNumber && (
-                      <div className="text-[11px] font-mono text-muted-foreground mt-0.5">
-                        {channel.accountNumber}{" "}
-                        {channel.accountHolder && `(${channel.accountHolder})`}
-                      </div>
-                    )}
-                  </div>
+                  )}
                 </div>
 
                 {/* Toggle Aktif / Nonaktif */}
@@ -332,12 +327,11 @@ export function PaymentMethodsTab() {
                 </div>
               </div>
 
-              {/* Panduan Validasi Kasir */}
+              {/* Panduan Validasi Kasir (Teks Polos Tanpa Kotak) */}
               {channel.instructions && (
-                <div className="text-[11px] text-muted-foreground bg-background rounded-md p-2.5 border border-border/70 flex items-start gap-2">
-                  <AlertCircle className="size-3.5 text-muted-foreground shrink-0 mt-0.5" />
-                  <span className="leading-relaxed">{channel.instructions}</span>
-                </div>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  {channel.instructions}
+                </p>
               )}
 
               {/* Tombol Aksi Edit & Hapus */}
@@ -392,7 +386,7 @@ export function PaymentMethodsTab() {
               value={formName}
               onChange={(e) => setFormName(e.target.value)}
               placeholder="Contoh: QRIS BCA, Transfer Mandiri, Halodoc..."
-              className="h-8 text-xs bg-background"
+              className="h-8 text-xs bg-card"
             />
           </div>
 
@@ -422,7 +416,7 @@ export function PaymentMethodsTab() {
                 value={formCode}
                 onChange={(e) => setFormCode(e.target.value.toUpperCase())}
                 placeholder="Contoh: TF-MDR, INHEALTH..."
-                className="h-8 text-xs font-mono bg-background"
+                className="h-8 text-xs font-mono bg-card"
               />
             </div>
           </div>
@@ -435,7 +429,7 @@ export function PaymentMethodsTab() {
               value={formAccount}
               onChange={(e) => setFormAccount(e.target.value)}
               placeholder="Contoh: No Rekening 123-456-7890 / NMID ID1029384819"
-              className="h-8 text-xs font-mono bg-background"
+              className="h-8 text-xs font-mono bg-card"
             />
           </div>
 
@@ -447,7 +441,7 @@ export function PaymentMethodsTab() {
               value={formHolder}
               onChange={(e) => setFormHolder(e.target.value)}
               placeholder="Contoh: Apotek Sehat Farma"
-              className="h-8 text-xs bg-background"
+              className="h-8 text-xs bg-card"
             />
           </div>
 
@@ -459,7 +453,7 @@ export function PaymentMethodsTab() {
               value={formInstructions}
               onChange={(e) => setFormInstructions(e.target.value)}
               placeholder="Panduan bagi kasir saat memilih metode ini (misal: cek mutasi, input kode order)"
-              className="h-8 text-xs bg-background"
+              className="h-8 text-xs bg-card"
             />
           </div>
         </div>
