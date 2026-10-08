@@ -683,22 +683,20 @@ export function ProductsModule() {
             variant="outline"
             size="sm"
             onClick={() => setIsImportOpen(true)}
-            className="h-8 text-xs font-medium border-border hover:bg-muted cursor-pointer"
+            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
             title="Impor master obat dari berkas CSV/Excel"
           >
-            <Upload className="size-3.5 mr-1.5" />
-            Impor
+            <Upload className="size-3.5" />
           </Button>
 
           <Button
             variant="outline"
             size="sm"
             onClick={handleExportProducts}
-            className="h-8 text-xs font-medium border-border hover:bg-muted cursor-pointer"
+            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
             title="Ekspor data obat ke spreadsheet CSV/Excel"
           >
-            <Download className="size-3.5 mr-1.5" />
-            Ekspor
+            <Download className="size-3.5" />
           </Button>
 
           <Button
