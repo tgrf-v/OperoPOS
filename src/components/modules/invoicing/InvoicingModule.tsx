@@ -5,6 +5,7 @@ import {
   ArrowUpDown,
   CreditCard,
   Plus,
+  Download,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -15,7 +16,9 @@ import {
   ActionModal,
   KeyValueRow,
   FormSelect,
+  ResponsiveTabs,
 } from "@/components/common"
+import { exportToCsv } from "@/lib/spreadsheet"
 import { cn } from "@/lib/utils"
 import { type Invoice, type Contact, type Product } from "@/data/mockData"
 import { invoicingService } from "@/services/invoicingService"
@@ -90,6 +93,58 @@ export function InvoicingModule() {
     if (invoiceType === "vendor") return inv.type === "vendor_bill"
     return true
   })
+
+  // Ekspor Rekap Dokumen Faktur / Tagihan ke Spreadsheet CSV / Excel
+  const handleExportInvoices = () => {
+    const today = new Date().toISOString().slice(0, 10)
+    const title =
+      invoiceType === "customer"
+        ? "rekap_faktur_pelanggan"
+        : invoiceType === "vendor"
+        ? "rekap_tagihan_vendor_pbf"
+        : "rekap_semua_faktur_tagihan"
+
+    exportToCsv(
+      `${title}_${today}`,
+      [
+        { key: "invoiceNumber", label: "Nomor Dokumen" },
+        {
+          key: "type",
+          label: "Tipe Dokumen",
+          format: (v) => (v === "customer_invoice" ? "Faktur Pelanggan" : "Tagihan Vendor"),
+        },
+        { key: "partnerName", label: "Rekanan / Mitra" },
+        { key: "invoiceDate", label: "Tanggal Faktur" },
+        { key: "dueDate", label: "Jatuh Tempo" },
+        { key: "totalAmount", label: "Nilai Total", format: (v) => v || 0 },
+        { key: "paidAmount", label: "Jumlah Terbayar", format: (v) => v || 0 },
+        {
+          key: "residual",
+          label: "Sisa Belum Lunas",
+          format: (_, r) => (r.totalAmount || 0) - (r.paidAmount || 0),
+        },
+        {
+          key: "status",
+          label: "Status Tagihan",
+          format: (v) =>
+            v === "paid"
+              ? "Lunas"
+              : v === "partial"
+              ? "Belum Lunas"
+              : v === "posted"
+              ? "Tervalidasi"
+              : "Draf",
+        },
+        { key: "paymentMethod", label: "Metode Pembayaran", format: (v) => v || "-" },
+        {
+          key: "threeWayMatched",
+          label: "3-Way Matched",
+          format: (v) => (v ? "Ya" : "Tidak"),
+        },
+      ],
+      filteredInvoices
+    )
+  }
 
   // Totals
   const totalReceivables = invoices
@@ -364,6 +419,17 @@ export function InvoicingModule() {
 
         <div className="flex items-center gap-2">
           <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportInvoices}
+            className="h-8 text-xs font-medium border-border hover:bg-muted cursor-pointer"
+            title="Ekspor daftar faktur dan tagihan ke spreadsheet CSV/Excel"
+          >
+            <Download className="size-3.5 mr-1.5" />
+            Ekspor Rekap
+          </Button>
+
+          <Button
             size="sm"
             onClick={() => {
               setEditingInvoice(null)
@@ -400,42 +466,16 @@ export function InvoicingModule() {
         </div>
       </div>
 
-      {/* Filter Tabs (Underline Tab Style Tanpa Pembatas Tebal) */}
-      <div className="flex items-center gap-5 pt-0.5">
-        <button
-          type="button"
-          onClick={() => setInvoiceType("all")}
-          className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
-            invoiceType === "all"
-              ? "border-emerald-600 text-foreground font-semibold"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          Semua Dokumen ({invoices.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setInvoiceType("customer")}
-          className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
-            invoiceType === "customer"
-              ? "border-emerald-600 text-foreground font-semibold"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          Faktur Pelanggan ({invoices.filter((i) => i.type === "customer_invoice").length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setInvoiceType("vendor")}
-          className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
-            invoiceType === "vendor"
-              ? "border-emerald-600 text-foreground font-semibold"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          Tagihan Pemasok PBF ({invoices.filter((i) => i.type === "vendor_bill").length})
-        </button>
-      </div>
+      {/* Filter Tabs (Responsive: Dropdown di Mobile, Clean Underline di Desktop) */}
+      <ResponsiveTabs
+        tabs={[
+          { id: "all", label: `Semua Dokumen (${invoices.length})` },
+          { id: "customer", label: `Faktur Pelanggan (${invoices.filter((i) => i.type === "customer_invoice").length})` },
+          { id: "vendor", label: `Tagihan Pemasok PBF (${invoices.filter((i) => i.type === "vendor_bill").length})` },
+        ]}
+        activeTab={invoiceType}
+        onTabChange={(tab) => setInvoiceType(tab as "all" | "customer" | "vendor")}
+      />
 
       {/* Main Data Table */}
       <div className="bg-card border border-border rounded-lg p-4 shadow-xs">
