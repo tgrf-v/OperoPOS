@@ -48,6 +48,7 @@ export interface ActionModalProps {
   onConfirm?: () => void
   onCancel?: () => void
   footer?: React.ReactNode
+  footerClassName?: string
   className?: string
   size?: ActionModalSize
 }
@@ -66,6 +67,7 @@ export function ActionModal({
   onConfirm,
   onCancel,
   footer,
+  footerClassName,
   className,
   size,
 }: ActionModalProps) {
@@ -92,9 +94,9 @@ export function ActionModal({
         <div className="py-2 text-xs">{children}</div>
 
         {footer ? (
-          <DialogFooter>{footer}</DialogFooter>
+          <DialogFooter className={footerClassName}>{footer}</DialogFooter>
         ) : (confirmLabel || onConfirm) ? (
-          <DialogFooter className="flex flex-col-reverse sm:flex-row gap-2">
+          <DialogFooter className={cn("flex flex-col-reverse sm:flex-row gap-2", footerClassName)}>
             {cancelLabel && (
               <Button
                 variant="outline"

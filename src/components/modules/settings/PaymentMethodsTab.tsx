@@ -373,12 +373,15 @@ export function PaymentMethodsTab() {
       <ActionModal
         open={isModalOpen}
         onOpenChange={setIsModalOpen}
+        size="lg"
+        className="p-6 sm:p-7 gap-5"
+        footerClassName="-mx-6 -mb-6 sm:-mx-7 sm:-mb-7 px-6 py-4 sm:px-7 sm:py-4.5 border-t border-border"
         title={editingChannel ? "Ubah Metode Pembayaran" : "Tambah Metode Pembayaran Baru"}
         confirmLabel="Simpan Metode"
         onConfirm={handleSaveModal}
       >
-        <div className="space-y-3.5 text-xs">
-          <div className="space-y-1.5">
+        <div className="space-y-4.5 text-xs">
+          <div className="space-y-2">
             <label className="text-xs font-semibold text-foreground">
               Nama Kanal Pembayaran *
             </label>
@@ -386,18 +389,19 @@ export function PaymentMethodsTab() {
               value={formName}
               onChange={(e) => setFormName(e.target.value)}
               placeholder="Contoh: QRIS BCA, Transfer Mandiri, Halodoc..."
-              className="h-8 text-xs bg-card"
+              className="h-9.5 text-xs bg-card"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
               <label className="text-xs font-semibold text-foreground">
                 Tipe Pembayaran *
               </label>
               <FormSelect
                 value={formType}
                 onValueChange={(val) => setFormType(val as PaymentChannel["type"])}
+                className="h-9.5"
                 options={[
                   { value: "cash", label: "Tunai (Cash Fisik)" },
                   { value: "qris", label: "QRIS Standar BI" },
@@ -408,7 +412,7 @@ export function PaymentMethodsTab() {
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <label className="text-xs font-semibold text-foreground">
                 Kode Ringkas POS
               </label>
@@ -416,12 +420,12 @@ export function PaymentMethodsTab() {
                 value={formCode}
                 onChange={(e) => setFormCode(e.target.value.toUpperCase())}
                 placeholder="Contoh: TF-MDR, INHEALTH..."
-                className="h-8 text-xs font-mono bg-card"
+                className="h-9.5 text-xs font-mono bg-card"
               />
             </div>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <label className="text-xs font-semibold text-foreground">
               Nomor Rekening / ID Partner Merchant
             </label>
@@ -429,11 +433,11 @@ export function PaymentMethodsTab() {
               value={formAccount}
               onChange={(e) => setFormAccount(e.target.value)}
               placeholder="Contoh: No Rekening 123-456-7890 / NMID ID1029384819"
-              className="h-8 text-xs font-mono bg-card"
+              className="h-9.5 text-xs font-mono bg-card"
             />
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <label className="text-xs font-semibold text-foreground">
               Atas Nama Rekening / Instansi
             </label>
@@ -441,11 +445,11 @@ export function PaymentMethodsTab() {
               value={formHolder}
               onChange={(e) => setFormHolder(e.target.value)}
               placeholder="Contoh: Apotek Sehat Farma"
-              className="h-8 text-xs bg-card"
+              className="h-9.5 text-xs bg-card"
             />
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <label className="text-xs font-semibold text-foreground">
               Instruksi Kasir
             </label>
@@ -453,7 +457,7 @@ export function PaymentMethodsTab() {
               value={formInstructions}
               onChange={(e) => setFormInstructions(e.target.value)}
               placeholder="Panduan bagi kasir saat memilih metode ini (misal: cek mutasi, input kode order)"
-              className="h-8 text-xs bg-card"
+              className="h-9.5 text-xs bg-card"
             />
           </div>
         </div>
