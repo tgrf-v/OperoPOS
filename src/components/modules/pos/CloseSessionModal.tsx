@@ -142,7 +142,7 @@ function CloseSessionForm({
             value={closingBalance === 0 ? "" : closingBalance}
             onChange={(e) => setClosingBalance(Number(e.target.value) || 0)}
             placeholder="0"
-            className="h-13 pl-14 pr-3.5 text-xl sm:text-2xl font-mono font-bold border-border"
+            className="h-13 pl-14 pr-3.5 text-xl sm:text-2xl font-mono font-bold border-border bg-card [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             autoFocus
           />
         </div>
@@ -191,12 +191,12 @@ function CloseSessionForm({
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Tulis keterangan rekonsiliasi atau pesan untuk kasir shift berikutnya..."
-          className="h-9.5 text-xs border-border"
+          className="h-9.5 text-xs border-border bg-card"
         />
       </div>
 
       {/* 5. Tombol Aksi Skenario A Shift */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-3 border-t border-border">
+      <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-3 border-t border-border">
         <Button
           type="button"
           variant="outline"
@@ -206,22 +206,25 @@ function CloseSessionForm({
           Batal
         </Button>
 
-        <Button
-          type="button"
-          onClick={() => handleClose(false)}
-          className="h-10 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-muted text-foreground cursor-pointer"
-        >
-          <span>Tutup Sesi (Tetap Login)</span>
-        </Button>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => handleClose(false)}
+            className="h-10 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-muted text-foreground cursor-pointer"
+          >
+            <span>Tutup Sesi (Tetap Login)</span>
+          </Button>
 
-        <Button
-          type="button"
-          onClick={() => handleClose(true)}
-          className="h-10 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-        >
-          <LogOut className="size-4" />
-          <span>Tutup Sesi & Ganti Kasir (Logout)</span>
-        </Button>
+          <Button
+            type="button"
+            onClick={() => handleClose(true)}
+            className="h-10 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <LogOut className="size-4" />
+            <span>Tutup Sesi & Ganti Kasir (Logout)</span>
+          </Button>
+        </div>
       </div>
     </div>
   )
@@ -239,6 +242,7 @@ export function CloseSessionModal({
     <ActionModal
       open={open}
       onOpenChange={onOpenChange}
+      size="xl"
       title={`Tutup Sesi Shift - ${register.name}`}
       footer={null}
     >

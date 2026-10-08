@@ -103,7 +103,7 @@ function OpenSessionForm({ register, onConfirmOpen, onClose }: FormContentProps)
               value={openingBalance}
               onChange={(e) => setOpeningBalance(Number(e.target.value))}
               placeholder="200000"
-              className="h-11 sm:h-12 pl-12 pr-3.5 text-base sm:text-lg md:text-lg font-mono font-bold border-border"
+              className="h-11 sm:h-12 pl-12 pr-3.5 text-base sm:text-lg md:text-lg font-mono font-bold border-border bg-card [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
           <p className="text-[11px] text-muted-foreground">
