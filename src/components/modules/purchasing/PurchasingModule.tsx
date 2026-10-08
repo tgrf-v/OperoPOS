@@ -651,11 +651,12 @@ export function PurchasingModule() {
         }
       >
         <div className="space-y-4 pt-1">
-          <div className="space-y-1.5">
+          <div className="flex flex-col gap-2">
             <label className="text-xs font-semibold text-foreground">Pilih Pemasok (Distributor PBF) *</label>
             <FormSelect
               value={selectedVendorId}
               onValueChange={(val) => setSelectedVendorId(val)}
+              className="h-9.5"
               options={vendors.map((v) => ({
                 value: v.id,
                 label: `${v.name} (${v.city})`,

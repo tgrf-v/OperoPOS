@@ -304,19 +304,20 @@ export function ContactsModule() {
       <ActionModal
         open={isModalOpen}
         onOpenChange={setIsModalOpen}
+        size="xl"
         title="Tambah Rekanan Bisnis Baru"
         confirmLabel="Simpan Rekanan"
         confirmVariant="default"
         onConfirm={handleAddContact}
       >
-        <div className="space-y-3.5">
-          <div className="grid grid-cols-2 gap-2">
+        <div className="space-y-4 text-xs">
+          <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={() => setIsCompany(true)}
-              className={`p-2 rounded-md border text-xs font-semibold flex items-center justify-center gap-1.5 ${
+              className={`p-2.5 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                 isCompany
-                  ? "bg-foreground text-background border-foreground"
+                  ? "bg-foreground text-background border-foreground shadow-xs"
                   : "border-border text-muted-foreground hover:bg-muted"
               }`}
             >
@@ -326,9 +327,9 @@ export function ContactsModule() {
             <button
               type="button"
               onClick={() => setIsCompany(false)}
-              className={`p-2 rounded-md border text-xs font-semibold flex items-center justify-center gap-1.5 ${
+              className={`p-2.5 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                 !isCompany
-                  ? "bg-foreground text-background border-foreground"
+                  ? "bg-foreground text-background border-foreground shadow-xs"
                   : "border-border text-muted-foreground hover:bg-muted"
               }`}
             >
@@ -337,22 +338,23 @@ export function ContactsModule() {
             </button>
           </div>
 
-          <div className="space-y-1">
+          <div className="flex flex-col gap-2">
             <label className="text-xs font-semibold text-foreground">Nama Rekanan / Perusahaan *</label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Contoh: PT Anugrah Argon Medica"
-              className="text-xs h-9"
+              className="text-xs h-9.5 bg-card"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
+          <div className="grid grid-cols-2 gap-3.5">
+            <div className="flex flex-col gap-2">
               <label className="text-xs font-semibold text-foreground">Peran Utama</label>
               <FormSelect
                 value={role}
                 onValueChange={(val) => setRole(val as "customer" | "vendor" | "both")}
+                className="h-9.5"
                 options={[
                   { value: "vendor", label: "Pemasok (PBF / Vendor)" },
                   { value: "customer", label: "Pelanggan / Member" },
@@ -360,74 +362,74 @@ export function ContactsModule() {
                 ]}
               />
             </div>
-            <div className="space-y-1">
+            <div className="flex flex-col gap-2">
               <label className="text-xs font-semibold text-foreground">Kota</label>
               <Input
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="Jakarta Pusat"
-                className="text-xs h-9"
+                className="text-xs h-9.5 bg-card"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
+          <div className="grid grid-cols-2 gap-3.5">
+            <div className="flex flex-col gap-2">
               <label className="text-xs font-semibold text-foreground">Telepon / WhatsApp</label>
               <Input
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="021-xxxxxxx"
-                className="text-xs h-9 font-mono"
+                className="text-xs h-9.5 font-mono bg-card"
               />
             </div>
-            <div className="space-y-1">
+            <div className="flex flex-col gap-2">
               <label className="text-xs font-semibold text-foreground">Email</label>
               <Input
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="order@pbf.co.id"
-                className="text-xs h-9"
+                className="text-xs h-9.5 bg-card"
               />
             </div>
           </div>
 
-          <div className="space-y-1">
+          <div className="flex flex-col gap-2">
             <label className="text-xs font-semibold text-foreground">Alamat Lengkap</label>
             <Input
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Jl. Gajah Mada No. 10..."
-              className="text-xs h-9"
+              className="text-xs h-9.5 bg-card"
             />
           </div>
 
           <div className="grid grid-cols-3 gap-3">
-            <div className="space-y-1">
+            <div className="flex flex-col gap-2">
               <label className="text-xs font-semibold text-foreground">NPWP (Tax ID)</label>
               <Input
                 value={taxId}
                 onChange={(e) => setTaxId(e.target.value)}
                 placeholder="01.xxx.xxx.x-xxx.xxx"
-                className="text-xs h-9 font-mono"
+                className="text-xs h-9.5 font-mono bg-card"
               />
             </div>
-            <div className="space-y-1">
+            <div className="flex flex-col gap-2">
               <label className="text-xs font-semibold text-foreground">Nama Bank</label>
               <Input
                 value={bankName}
                 onChange={(e) => setBankName(e.target.value)}
                 placeholder="BCA / Mandiri"
-                className="text-xs h-9"
+                className="text-xs h-9.5 bg-card"
               />
             </div>
-            <div className="space-y-1">
+            <div className="flex flex-col gap-2">
               <label className="text-xs font-semibold text-foreground">Nomor Rekening</label>
               <Input
                 value={bankAccount}
                 onChange={(e) => setBankAccount(e.target.value)}
                 placeholder="1234567890"
-                className="text-xs h-9 font-mono"
+                className="text-xs h-9.5 font-mono bg-card"
               />
             </div>
           </div>
