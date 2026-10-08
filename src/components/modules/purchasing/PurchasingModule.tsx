@@ -11,17 +11,19 @@ import {
   Check,
   ShoppingCart,
   Download,
+  Upload,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
-import { exportToCsv } from "@/lib/spreadsheet"
+import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
 import {
   DataTable,
   StatusBadge,
   ActionModal,
   KeyValueRow,
   FormSelect,
+  ImportModal,
 } from "@/components/common"
 import type { PurchaseOrder, Contact, Product } from "@/data/mockData"
 import { purchasesService } from "@/services/purchasesService"
@@ -64,6 +66,7 @@ export function PurchasingModule() {
   const [isDetailOpen, setIsDetailOpen] = React.useState(false)
   const [isNewPoOpen, setIsNewPoOpen] = React.useState(false)
   const [isCreatingBill, setIsCreatingBill] = React.useState(false)
+  const [isImportOpen, setIsImportOpen] = React.useState(false)
 
   // New PO form states (Multi-Item & Pajak PPN ala Odoo)
   const [isLoading, setIsLoading] = React.useState(true)
@@ -360,6 +363,110 @@ export function PurchasingModule() {
     )
   }
 
+  // Unduh Format Template CSV untuk Impor PO
+  const handleDownloadPoTemplate = () => {
+    downloadTemplate(
+      "template_impor_po",
+      [
+        { key: "orderNumber", label: "Nomor PO", sample: "PO/2026/001", required: true },
+        { key: "vendorName", label: "Pemasok (PBF)", sample: "PT Kimia Farma Trading & Distribution", required: true },
+        { key: "orderDate", label: "Tanggal Order", sample: "08/10/2026", required: true },
+        { key: "expectedArrival", label: "Estimasi Tiba", sample: "12/10/2026" },
+        { key: "totalAmount", label: "Total Nilai PO", sample: 2450000, required: true },
+        { key: "status", label: "Status Pesanan", sample: "po_confirmed" },
+        { key: "receiptStatus", label: "Status Gudang", sample: "pending" },
+        { key: "billingStatus", label: "Status Tagihan", sample: "no_bill" },
+      ]
+    )
+  }
+
+  // Impor Data Purchase Order dari Berkas CSV / Spreadsheet Odoo
+  const handleImportPurchaseOrders = async (rows: Record<string, string>[]) => {
+    const newPoList: PurchaseOrder[] = []
+
+    for (const row of rows) {
+      const orderNumber = (
+        row["Nomor PO"] ||
+        row["orderNumber"] ||
+        row["name"] ||
+        row["Reference"] ||
+        `PO/${Date.now().toString().slice(-4)}`
+      ).trim()
+
+      const vendorName = (
+        row["Pemasok (PBF)"] ||
+        row["vendorName"] ||
+        row["partner_id"] ||
+        row["Pemasok"] ||
+        "Pemasok PBF"
+      ).trim()
+
+      const orderDate = (
+        row["Tanggal Order"] ||
+        row["orderDate"] ||
+        row["date_order"] ||
+        new Date().toLocaleDateString("id-ID")
+      ).trim()
+
+      const expectedArrival = (
+        row["Estimasi Tiba"] ||
+        row["expectedArrival"] ||
+        row["date_planned"] ||
+        ""
+      ).trim()
+
+      const totalAmount = Number(
+        row["Total Nilai PO"] ||
+        row["totalAmount"] ||
+        row["amount_total"] ||
+        row["Total"] ||
+        0
+      )
+
+      // Parsing status toleran (Odoo states & Indonesia)
+      const rawStatus = (row["Status Pesanan"] || row["status"] || row["state"] || "").toLowerCase()
+      let status: PurchaseOrder["status"] = "po_confirmed"
+      if (rawStatus.includes("done") || rawStatus.includes("selesai")) status = "done"
+      else if (rawStatus.includes("draft") || rawStatus.includes("draf")) status = "draft"
+      else if (rawStatus.includes("sent") || rawStatus.includes("terkirim")) status = "sent"
+
+      const rawReceipt = (row["Status Gudang"] || row["receiptStatus"] || "").toLowerCase()
+      let receiptStatus: PurchaseOrder["receiptStatus"] = "pending"
+      if (rawReceipt.includes("lengkap") || rawReceipt.includes("received")) receiptStatus = "received"
+      else if (rawReceipt.includes("sebagian") || rawReceipt.includes("partial")) receiptStatus = "partial"
+
+      const rawBilling = (row["Status Tagihan"] || row["billingStatus"] || "").toLowerCase()
+      let billingStatus: PurchaseOrder["billingStatus"] = "no_bill"
+      if (rawBilling.includes("ditagih") || rawBilling.includes("billed")) billingStatus = "billed"
+      else if (rawBilling.includes("sebagian") || rawBilling.includes("partial")) billingStatus = "partial"
+
+      const matchedVendor = vendors.find(
+        (v) => v.name.toLowerCase() === vendorName.toLowerCase()
+      )
+      const vendorId = matchedVendor ? matchedVendor.id : `ven-${Date.now()}`
+
+      const newPo: PurchaseOrder = {
+        id: `imported-po-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        orderNumber,
+        vendorId,
+        vendorName,
+        orderDate,
+        expectedArrival,
+        totalAmount,
+        status,
+        receiptStatus,
+        billingStatus,
+        items: [],
+      }
+
+      newPoList.push(newPo)
+    }
+
+    if (newPoList.length > 0) {
+      setOrders((prev) => [...newPoList, ...prev])
+    }
+  }
+
   const columns: ColumnDef<PurchaseOrder>[] = [
     {
       id: "select",
@@ -550,12 +657,21 @@ export function PurchasingModule() {
           <Button
             variant="outline"
             size="sm"
+            onClick={() => setIsImportOpen(true)}
+            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+            title="Impor surat pesanan (PO) dari berkas CSV/Excel Odoo"
+          >
+            <Upload className="size-3.5" />
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
             onClick={handleExportPurchaseOrders}
-            className="h-8 text-xs font-medium border-border hover:bg-muted cursor-pointer"
+            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
             title="Ekspor rekap surat pesanan ke spreadsheet CSV/Excel"
           >
-            <Download className="size-3.5 mr-1.5" />
-            Ekspor Rekap PO
+            <Download className="size-3.5" />
           </Button>
 
           <Button
@@ -856,6 +972,18 @@ export function PurchasingModule() {
           </div>
         </div>
       </ActionModal>
+
+      {/* PO Import Modal */}
+      <ImportModal
+        open={isImportOpen}
+        onOpenChange={setIsImportOpen}
+        title="Impor Surat Pesanan Pembelian (PO)"
+        description="Unggah berkas CSV atau spreadsheet PO dari Odoo untuk memasukkan riwayat pesanan pembelian ke dalam OperoPOS."
+        templateFilename="template_impor_po.csv"
+        onDownloadTemplate={handleDownloadPoTemplate}
+        onImportData={handleImportPurchaseOrders}
+        requiredHeaders={["Nomor PO", "Pemasok (PBF)", "Total Nilai PO"]}
+      />
     </div>
   )
 }
