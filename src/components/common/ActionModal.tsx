@@ -45,6 +45,7 @@ export interface ActionModalProps {
   cancelLabel?: string
   confirmIcon?: React.ReactNode
   confirmVariant?: "default" | "destructive" | "secondary"
+  confirmDisabled?: boolean
   onConfirm?: () => void
   onCancel?: () => void
   footer?: React.ReactNode
@@ -64,6 +65,7 @@ export function ActionModal({
   cancelLabel = "Batal",
   confirmIcon,
   confirmVariant = "default",
+  confirmDisabled,
   onConfirm,
   onCancel,
   footer,
@@ -111,6 +113,7 @@ export function ActionModal({
               <Button
                 variant={confirmVariant}
                 size="sm"
+                disabled={confirmDisabled}
                 onClick={onConfirm}
                 className={cn(
                   "w-full sm:w-auto",
