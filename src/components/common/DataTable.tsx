@@ -36,6 +36,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Loader2,
+  X,
 } from "lucide-react"
 
 interface DataTableProps<TData, TValue> {
@@ -112,20 +113,32 @@ export function DataTable<TData, TValue>({
         </div>
       </div>
 
-      {/* Bilah Aksi Massal (Bulk Actions Bar) */}
+      {/* Bilah Aksi Massal Melayang (Floating Bottom Bulk Actions Dock - Tanpa Layout Shift) */}
       {table.getFilteredSelectedRowModel().rows.length > 0 && renderBulkActions && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 px-3.5 bg-slate-50 dark:bg-muted/30 border border-border rounded-lg text-xs animate-in fade-in-0 duration-150">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-foreground">
-              {table.getFilteredSelectedRowModel().rows.length} item dipilih
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-2 bg-card border border-border rounded-full shadow-2xl text-xs animate-in fade-in-0 zoom-in-95 duration-150 max-w-[94vw] overflow-x-auto">
+          <div className="flex items-center gap-2 pr-3 border-r border-border shrink-0">
+            <span className="font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 font-semibold text-[11px]">
+              {table.getFilteredSelectedRowModel().rows.length}
+            </span>
+            <span className="font-medium text-foreground whitespace-nowrap">
+              dipilih
             </span>
           </div>
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap shrink-0">
             {renderBulkActions(
               table.getFilteredSelectedRowModel().rows.map((r) => r.original),
               () => setRowSelection({})
             )}
           </div>
+          <button
+            type="button"
+            onClick={() => setRowSelection({})}
+            className="p-1 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer shrink-0 ml-0.5"
+            title="Batal pilih semua"
+            aria-label="Batal pilih semua"
+          >
+            <X className="size-3.5" />
+          </button>
         </div>
       )}
 
