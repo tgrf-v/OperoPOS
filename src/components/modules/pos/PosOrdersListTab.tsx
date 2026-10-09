@@ -1,8 +1,14 @@
 import * as React from "react"
 import type { ColumnDef } from "@tanstack/react-table"
-import { Receipt, ArrowUpDown, Download } from "lucide-react"
+import { Receipt, ArrowUpDown, Download, MoreVertical } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { DataTable, StatusBadge, ActionModal } from "@/components/common"
 import { PosThermalReceipt } from "./PosThermalReceipt"
 import { settingsService } from "@/services/settingsService"
@@ -923,22 +929,36 @@ export function PosOrdersListTab() {
       },
       {
         id: "actions",
-        header: "Aksi",
+        header: () => null,
+        size: 42,
+        minSize: 40,
+        maxSize: 45,
         cell: ({ row }) => (
-          <div className="text-center">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => handleOpenReceipt(row.original)}
-              className="h-7 w-7 p-0 cursor-pointer"
-              title="Lihat & Cetak Ulang Struk"
-            >
-              <Receipt className="size-3.5 text-foreground" />
-            </Button>
+          <div className="flex items-center justify-center">
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <button
+                    type="button"
+                    className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                    aria-label="Opsi tindakan order"
+                  />
+                }
+              >
+                <MoreVertical className="size-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuItem
+                  onClick={() => handleOpenReceipt(row.original)}
+                  className="cursor-pointer text-xs gap-2"
+                >
+                  <Receipt className="size-3.5" />
+                  <span>Lihat & Cetak Struk</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         ),
-        size: 60,
       },
     ],
     []

@@ -8,10 +8,18 @@ import {
   Download,
   CheckCircle2,
   XCircle,
+  MoreVertical,
+  Pencil,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import {
   DataTable,
   StatusBadge,
@@ -337,6 +345,51 @@ export function EmployeesModule() {
           </StatusBadge>
         )
       },
+    },
+    {
+      id: "actions",
+      header: () => null,
+      size: 42,
+      minSize: 40,
+      maxSize: 45,
+      cell: ({ row }) => (
+        <div className="flex items-center justify-center">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <button
+                  type="button"
+                  className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                  aria-label="Opsi tindakan karyawan"
+                />
+              }
+            >
+              <MoreVertical className="size-4" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-40">
+              <DropdownMenuItem
+                onClick={() => handleOpenEditForm(row.original)}
+                className="cursor-pointer text-xs gap-2"
+              >
+                <Pencil className="size-3.5" />
+                <span>Edit Karyawan</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setSelectedEmployeeForPin(row.original)
+                  setIsPinModalOpen(true)
+                }}
+                className="cursor-pointer text-xs gap-2"
+              >
+                <KeyRound className="size-3.5" />
+                <span>Atur PIN Kasir</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      ),
+      enableSorting: false,
+      enableResizing: false,
     },
   ]
 
