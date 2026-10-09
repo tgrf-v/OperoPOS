@@ -45,6 +45,7 @@ interface DataTableProps<TData, TValue> {
   searchPlaceholder?: string
   defaultPageSize?: number
   isLoading?: boolean
+  renderBulkActions?: (selectedRows: TData[], clearSelection: () => void) => React.ReactNode
 }
 
 export function DataTable<TData, TValue>({
@@ -54,6 +55,7 @@ export function DataTable<TData, TValue>({
   searchPlaceholder = "Cari data...",
   defaultPageSize = 20,
   isLoading = false,
+  renderBulkActions,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
@@ -109,6 +111,23 @@ export function DataTable<TData, TValue>({
           <span>Total {table.getFilteredRowModel().rows.length} baris</span>
         </div>
       </div>
+
+      {/* Bilah Aksi Massal (Bulk Actions Bar) */}
+      {table.getFilteredSelectedRowModel().rows.length > 0 && renderBulkActions && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 px-3.5 bg-slate-50 dark:bg-muted/30 border border-border rounded-lg text-xs animate-in fade-in-0 duration-150">
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-foreground">
+              {table.getFilteredSelectedRowModel().rows.length} item dipilih
+            </span>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            {renderBulkActions(
+              table.getFilteredSelectedRowModel().rows.map((r) => r.original),
+              () => setRowSelection({})
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="rounded-md border border-border bg-card overflow-hidden">
         <div className="overflow-x-auto">

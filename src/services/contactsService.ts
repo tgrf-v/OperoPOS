@@ -1,6 +1,9 @@
 import { supabase } from "@/lib/supabase"
+import type { Database } from "@/types/database.types"
 import type { Contact } from "@/data/mockData"
 import { memoryCache } from "./cache"
+
+type KontakUpdate = Database["public"]["Tables"]["kontak_rekanan"]["Update"]
 
 export const contactsService = {
   // Ambil semua kontak rekanan (pelanggan & pemasok) (dengan in-memory caching)
@@ -59,4 +62,94 @@ export const contactsService = {
     }
     return !error
   },
+
+  // Perbarui kontak rekanan
+  async updateContact(id: string, contact: Partial<Contact>): Promise<boolean> {
+    const updatePayload: KontakUpdate = {}
+    if (contact.name !== undefined) updatePayload.nama_lengkap = contact.name
+    if (contact.isCompany !== undefined) updatePayload.apakah_perusahaan = contact.isCompany
+    if (contact.role !== undefined) updatePayload.peran = contact.role
+    if (contact.email !== undefined) updatePayload.email = contact.email
+    if (contact.phone !== undefined) updatePayload.nomor_telepon = contact.phone
+    if (contact.city !== undefined) updatePayload.kota = contact.city
+    if (contact.address !== undefined) updatePayload.alamat = contact.address
+    if (contact.taxId !== undefined) updatePayload.nomor_npwp = contact.taxId || null
+    if (contact.bankName !== undefined) updatePayload.nama_bank = contact.bankName || null
+    if (contact.bankAccount !== undefined) updatePayload.nomor_rekening_bank = contact.bankAccount || null
+    if (contact.status !== undefined) updatePayload.status_aktif = contact.status
+
+    const numericId = Number(id)
+    if (isNaN(numericId)) {
+      memoryCache.invalidate("contacts")
+      return true
+    }
+
+    const { error } = await supabase
+      .from("kontak_rekanan")
+      .update(updatePayload)
+      .eq("id", numericId)
+
+    if (!error) {
+      memoryCache.invalidate("contacts")
+    }
+    return !error
+  },
+
+  // Hapus kontak rekanan
+  async deleteContact(id: string): Promise<boolean> {
+    const numericId = Number(id)
+    if (isNaN(numericId)) {
+      memoryCache.invalidate("contacts")
+      return true
+    }
+
+    const { error } = await supabase
+      .from("kontak_rekanan")
+      .delete()
+      .eq("id", numericId)
+
+    if (!error) {
+      memoryCache.invalidate("contacts")
+    }
+    return !error
+  },
+
+  // Hapus kontak rekanan secara massal
+  async deleteContactsBulk(ids: string[]): Promise<boolean> {
+    const numericIds = ids.map(Number).filter((n) => !isNaN(n))
+    if (numericIds.length === 0) {
+      memoryCache.invalidate("contacts")
+      return true
+    }
+
+    const { error } = await supabase
+      .from("kontak_rekanan")
+      .delete()
+      .in("id", numericIds)
+
+    if (!error) {
+      memoryCache.invalidate("contacts")
+    }
+    return !error
+  },
+
+  // Ubah status aktif/nonaktif kontak secara massal
+  async updateContactsStatusBulk(ids: string[], status: "active" | "inactive"): Promise<boolean> {
+    const numericIds = ids.map(Number).filter((n) => !isNaN(n))
+    if (numericIds.length === 0) {
+      memoryCache.invalidate("contacts")
+      return true
+    }
+
+    const { error } = await supabase
+      .from("kontak_rekanan")
+      .update({ status_aktif: status })
+      .in("id", numericIds)
+
+    if (!error) {
+      memoryCache.invalidate("contacts")
+    }
+    return !error
+  },
 }
+

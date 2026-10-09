@@ -1,6 +1,16 @@
 import * as React from "react"
 import type { ColumnDef } from "@tanstack/react-table"
-import { Plus, ArrowUpDown, Building2, User } from "lucide-react"
+import {
+  Plus,
+  ArrowUpDown,
+  Building2,
+  User,
+  Pencil,
+  Trash2,
+  Download,
+  CheckCircle2,
+  XCircle,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -12,12 +22,20 @@ import {
 } from "@/components/common"
 import type { Contact } from "@/data/mockData"
 import { contactsService } from "@/services/contactsService"
+import { exportToCsv } from "@/lib/spreadsheet"
 
 export function ContactsModule() {
   const [contacts, setContacts] = React.useState<Contact[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
   const [roleFilter, setRoleFilter] = React.useState<"all" | "vendor" | "customer">("all")
   const [isModalOpen, setIsModalOpen] = React.useState(false)
+
+  // Edit & Delete state
+  const [editingContact, setEditingContact] = React.useState<Contact | null>(null)
+  const [contactToDelete, setContactToDelete] = React.useState<Contact | null>(null)
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = React.useState(false)
+  const [bulkDeleteContacts, setBulkDeleteContacts] = React.useState<Contact[]>([])
+  const [isBulkDeleteDialogOpen, setIsBulkDeleteDialogOpen] = React.useState(false)
 
   // Ambil kontak dari Supabase
   React.useEffect(() => {
@@ -56,28 +74,42 @@ export function ContactsModule() {
     return true
   })
 
-  const handleAddContact = () => {
+  const handleOpenCreate = () => {
+    setEditingContact(null)
+    setName("")
+    setIsCompany(true)
+    setRole("vendor")
+    setEmail("")
+    setPhone("")
+    setCity("Jakarta")
+    setAddress("")
+    setTaxId("")
+    setBankName("")
+    setBankAccount("")
+    setIsModalOpen(true)
+  }
+
+  const handleOpenEdit = (contact: Contact) => {
+    setEditingContact(contact)
+    setName(contact.name)
+    setIsCompany(contact.isCompany)
+    setRole(contact.role)
+    setEmail(contact.email === "-" ? "" : contact.email)
+    setPhone(contact.phone === "-" ? "" : contact.phone)
+    setCity(contact.city === "-" ? "" : contact.city)
+    setAddress(contact.address === "-" ? "" : contact.address)
+    setTaxId(contact.taxId && contact.taxId !== "-" ? contact.taxId : "")
+    setBankName(contact.bankName && contact.bankName !== "-" ? contact.bankName : "")
+    setBankAccount(contact.bankAccount && contact.bankAccount !== "-" ? contact.bankAccount : "")
+    setIsModalOpen(true)
+  }
+
+  const handleSaveContact = () => {
     if (!name.trim()) return
 
-    const newContact: Contact = {
-      id: `cont-${Date.now()}`,
-      name,
-      isCompany,
-      role,
-      email: email || "-",
-      phone: phone || "-",
-      city: city || "-",
-      address: address || "-",
-      taxId: taxId || "-",
-      bankName: bankName || "-",
-      bankAccount: bankAccount || "-",
-      totalTransactions: 0,
-      status: "active",
-    }
-
-    // Sinkronkan ke Supabase
-    contactsService
-      .createContact({
+    if (editingContact) {
+      const updated: Contact = {
+        ...editingContact,
         name,
         isCompany,
         role,
@@ -85,20 +117,111 @@ export function ContactsModule() {
         phone: phone || "-",
         city: city || "-",
         address: address || "-",
-        taxId: taxId || undefined,
-        bankName: bankName || undefined,
-        bankAccount: bankAccount || undefined,
+        taxId: taxId || "-",
+        bankName: bankName || "-",
+        bankAccount: bankAccount || "-",
+      }
+      setContacts((prev) => prev.map((c) => (c.id === editingContact.id ? updated : c)))
+      setIsModalOpen(false)
+      contactsService
+        .updateContact(editingContact.id, {
+          name,
+          isCompany,
+          role,
+          email: email || "-",
+          phone: phone || "-",
+          city: city || "-",
+          address: address || "-",
+          taxId: taxId || undefined,
+          bankName: bankName || undefined,
+          bankAccount: bankAccount || undefined,
+        })
+        .catch((e) => console.error("Error updating contact in Supabase:", e))
+    } else {
+      const newContact: Contact = {
+        id: `cont-${Date.now()}`,
+        name,
+        isCompany,
+        role,
+        email: email || "-",
+        phone: phone || "-",
+        city: city || "-",
+        address: address || "-",
+        taxId: taxId || "-",
+        bankName: bankName || "-",
+        bankAccount: bankAccount || "-",
         totalTransactions: 0,
         status: "active",
-      })
-      .catch((e) => console.error("Error creating contact in Supabase:", e))
+      }
 
-    setContacts([newContact, ...contacts])
-    setIsModalOpen(false)
-    setName("")
-    setEmail("")
-    setPhone("")
-    setAddress("")
+      setContacts([newContact, ...contacts])
+      setIsModalOpen(false)
+      contactsService
+        .createContact({
+          name,
+          isCompany,
+          role,
+          email: email || "-",
+          phone: phone || "-",
+          city: city || "-",
+          address: address || "-",
+          taxId: taxId || undefined,
+          bankName: bankName || undefined,
+          bankAccount: bankAccount || undefined,
+          totalTransactions: 0,
+          status: "active",
+        })
+        .catch((e) => console.error("Error creating contact in Supabase:", e))
+    }
+  }
+
+  const handleDeleteContact = () => {
+    if (!contactToDelete) return
+    const id = contactToDelete.id
+    setContacts((prev) => prev.filter((c) => c.id !== id))
+    setIsDeleteDialogOpen(false)
+    setContactToDelete(null)
+    contactsService.deleteContact(id).catch((e) => console.error("Error deleting contact:", e))
+  }
+
+  const handleBulkDelete = () => {
+    if (bulkDeleteContacts.length === 0) return
+    const ids = bulkDeleteContacts.map((c) => c.id)
+    setContacts((prev) => prev.filter((c) => !ids.includes(c.id)))
+    setIsBulkDeleteDialogOpen(false)
+    setBulkDeleteContacts([])
+    contactsService.deleteContactsBulk(ids).catch((e) => console.error("Error deleting contacts bulk:", e))
+  }
+
+  const handleBulkStatusChange = (selected: Contact[], status: "active" | "inactive") => {
+    const ids = selected.map((c) => c.id)
+    setContacts((prev) =>
+      prev.map((c) => (ids.includes(c.id) ? { ...c, status } : c))
+    )
+    contactsService.updateContactsStatusBulk(ids, status).catch((e) =>
+      console.error("Error updating contacts status bulk:", e)
+    )
+  }
+
+  const handleBulkExport = (selected: Contact[]) => {
+    exportToCsv(
+      `Kontak_Rekanan_Terpilih_${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        { key: "name", label: "Nama Rekanan" },
+        {
+          key: "role",
+          label: "Peran",
+          format: (v) => (v === "vendor" ? "Pemasok" : v === "customer" ? "Pelanggan" : "Mitra Keduanya"),
+        },
+        { key: "isCompany", label: "Tipe", format: (v) => (v ? "Badan Usaha" : "Perorangan") },
+        { key: "phone", label: "Telepon" },
+        { key: "email", label: "Email" },
+        { key: "city", label: "Kota" },
+        { key: "taxId", label: "NPWP" },
+        { key: "status", label: "Status" },
+      ],
+      selected
+    )
   }
 
   const columns: ColumnDef<Contact>[] = [
@@ -145,13 +268,17 @@ export function ContactsModule() {
       size: 240,
       minSize: 180,
       cell: ({ row }) => (
-        <div className="flex items-center gap-2 truncate">
+        <div
+          onClick={() => handleOpenEdit(row.original)}
+          className="flex items-center gap-2 truncate cursor-pointer group"
+          title="Klik untuk melihat dan mengedit data rekanan"
+        >
           {row.original.isCompany ? (
-            <Building2 className="size-3.5 text-muted-foreground shrink-0" />
+            <Building2 className="size-3.5 text-muted-foreground shrink-0 group-hover:text-emerald-600 transition-colors" />
           ) : (
-            <User className="size-3.5 text-muted-foreground shrink-0" />
+            <User className="size-3.5 text-muted-foreground shrink-0 group-hover:text-emerald-600 transition-colors" />
           )}
-          <span className="font-semibold text-foreground text-xs truncate">
+          <span className="font-semibold text-foreground text-xs truncate group-hover:text-emerald-600 transition-colors">
             {row.getValue("name")}
           </span>
         </div>
@@ -228,6 +355,41 @@ export function ContactsModule() {
         </div>
       ),
     },
+    {
+      id: "actions",
+      header: () => <div className="text-right pr-2">Aksi</div>,
+      size: 80,
+      minSize: 80,
+      cell: ({ row }) => (
+        <div className="flex items-center justify-end gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => handleOpenEdit(row.original)}
+            className="h-7 w-7 p-0 text-muted-foreground hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 cursor-pointer"
+            title="Edit Rekanan"
+          >
+            <Pencil className="size-3.5" />
+            <span className="sr-only">Edit</span>
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setContactToDelete(row.original)
+              setIsDeleteDialogOpen(true)
+            }}
+            className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
+            title="Hapus Rekanan"
+          >
+            <Trash2 className="size-3.5" />
+            <span className="sr-only">Hapus</span>
+          </Button>
+        </div>
+      ),
+      enableSorting: false,
+      enableResizing: false,
+    },
   ]
 
   return (
@@ -243,8 +405,8 @@ export function ContactsModule() {
         <div className="flex items-center gap-2">
           <Button
             size="sm"
-            onClick={() => setIsModalOpen(true)}
-            className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs"
+            onClick={handleOpenCreate}
+            className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs cursor-pointer"
           >
             <Plus className="size-3.5 mr-1.5" />
             Tambah Rekanan Baru
@@ -252,7 +414,7 @@ export function ContactsModule() {
         </div>
       </div>
 
-      {/* Role Filter Tabs (Underline Tab Style Tanpa Pembatas Tebal) */}
+      {/* Role Filter Tabs */}
       <div className="flex items-center gap-5 pt-0.5">
         <button
           type="button"
@@ -289,7 +451,7 @@ export function ContactsModule() {
         </button>
       </div>
 
-      {/* Main Data Table */}
+      {/* Main Data Table dengan Bilah Aksi Massal */}
       <div className="bg-card border border-border rounded-lg p-4 shadow-xs">
         <DataTable
           columns={columns}
@@ -297,18 +459,67 @@ export function ContactsModule() {
           searchKey="name"
           searchPlaceholder="Cari nama rekanan, PBF, atau instansi..."
           isLoading={isLoading}
+          renderBulkActions={(selectedRows, clearSelection) => (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleBulkExport(selectedRows)}
+                className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
+              >
+                <Download className="size-3.5 mr-1.5 text-muted-foreground" />
+                Ekspor Terpilih
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  handleBulkStatusChange(selectedRows, "active")
+                  clearSelection()
+                }}
+                className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
+              >
+                <CheckCircle2 className="size-3.5 mr-1.5 text-emerald-600" />
+                Aktifkan
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  handleBulkStatusChange(selectedRows, "inactive")
+                  clearSelection()
+                }}
+                className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
+              >
+                <XCircle className="size-3.5 mr-1.5 text-muted-foreground" />
+                Nonaktifkan
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => {
+                  setBulkDeleteContacts(selectedRows)
+                  setIsBulkDeleteDialogOpen(true)
+                }}
+                className="h-7 text-xs cursor-pointer"
+              >
+                <Trash2 className="size-3.5 mr-1.5" />
+                Hapus Terpilih
+              </Button>
+            </>
+          )}
         />
       </div>
 
-      {/* Add Contact Modal */}
+      {/* Add / Edit Contact Modal */}
       <ActionModal
         open={isModalOpen}
         onOpenChange={setIsModalOpen}
         size="xl"
-        title="Tambah Rekanan Bisnis Baru"
-        confirmLabel="Simpan Rekanan"
+        title={editingContact ? "Edit Data Rekanan Bisnis" : "Tambah Rekanan Bisnis Baru"}
+        confirmLabel={editingContact ? "Simpan Perubahan" : "Simpan Rekanan"}
         confirmVariant="default"
-        onConfirm={handleAddContact}
+        onConfirm={handleSaveContact}
       >
         <div className="space-y-4 text-xs">
           <div className="grid grid-cols-2 gap-2.5">
@@ -434,6 +645,34 @@ export function ContactsModule() {
             </div>
           </div>
         </div>
+      </ActionModal>
+
+      {/* Delete Single Contact Confirmation */}
+      <ActionModal
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        title="Hapus Rekanan Bisnis"
+        confirmLabel="Hapus Rekanan"
+        confirmVariant="destructive"
+        onConfirm={handleDeleteContact}
+      >
+        <p className="text-xs text-foreground leading-relaxed">
+          Apakah Anda yakin ingin menghapus rekanan <strong className="font-semibold text-foreground">{contactToDelete?.name}</strong>? Data kontak yang dihapus tidak dapat dipulihkan.
+        </p>
+      </ActionModal>
+
+      {/* Bulk Delete Contacts Confirmation */}
+      <ActionModal
+        open={isBulkDeleteDialogOpen}
+        onOpenChange={setIsBulkDeleteDialogOpen}
+        title="Hapus Massal Rekanan Bisnis"
+        confirmLabel={`Hapus ${bulkDeleteContacts.length} Rekanan`}
+        confirmVariant="destructive"
+        onConfirm={handleBulkDelete}
+      >
+        <p className="text-xs text-foreground leading-relaxed">
+          Apakah Anda yakin ingin menghapus <strong className="font-semibold text-foreground">{bulkDeleteContacts.length} rekanan terpilih</strong>? Tindakan ini akan menghapus data tersebut secara permanen.
+        </p>
       </ActionModal>
     </div>
   )
