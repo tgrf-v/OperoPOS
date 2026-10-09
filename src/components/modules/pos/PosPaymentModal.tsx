@@ -13,6 +13,7 @@ import {
   Send,
   ArrowRight,
   CreditCard,
+  Loader2,
 } from "lucide-react"
 import {
   Dialog,
@@ -27,6 +28,7 @@ import { PosThermalReceipt } from "./PosThermalReceipt"
 import { PosTransactionMotionGraphic } from "./PosTransactionMotionGraphic"
 import { useSettings, usePaymentChannels } from "@/hooks/useSettings"
 import type { PaymentChannel } from "@/services"
+import { emailService } from "@/services/emailService"
 
 export type PaymentMethod = PaymentMethodType
 export type { PaymentMethodType }
@@ -97,6 +99,8 @@ export function PosPaymentModal({
   const [customerEmail, setCustomerEmail] = React.useState("")
   const [isEmailFormOpen, setIsEmailFormOpen] = React.useState(false)
   const [emailSent, setEmailSent] = React.useState(false)
+  const [isSendingEmail, setIsSendingEmail] = React.useState(false)
+  const [emailError, setEmailError] = React.useState("")
   const [printFeedback, setPrintFeedback] = React.useState(false)
 
   // Reset state saat modal dibuka
@@ -105,6 +109,8 @@ export function PosPaymentModal({
       setStep("payment")
       setIsEmailFormOpen(false)
       setEmailSent(false)
+      setIsSendingEmail(false)
+      setEmailError("")
       setCustomerEmail("")
       setPrintFeedback(false)
     }
@@ -159,9 +165,39 @@ export function PosPaymentModal({
   }
 
   // Aksi: Kirim struk via email
-  const handleSendEmail = () => {
+  const handleSendEmail = async () => {
     if (!customerEmail.trim()) return
-    setEmailSent(true)
+    setIsSendingEmail(true)
+    setEmailError("")
+    try {
+      const emailItems = items.map((i) => ({
+        name: i.product.name,
+        qty: i.qty,
+        unitPrice: i.unitPrice,
+        subtotal: i.qty * i.unitPrice * (1 - (i.discountPercent || 0) / 100),
+      }))
+
+      const res = await emailService.sendReceiptEmail({
+        to: customerEmail.trim(),
+        orderNumber,
+        receiptNumber: receiptNumber || `POS-${orderNumber}`,
+        cashierName,
+        customerName: customerName || undefined,
+        total: effectiveTotal,
+        paymentMethod: paymentMethod === "cash" ? "Tunai" : "Non-Tunai",
+        items: emailItems,
+      })
+
+      if (res.success) {
+        setEmailSent(true)
+      } else {
+        setEmailError(res.error || "Gagal mengirimkan email struk.")
+      }
+    } catch (err: any) {
+      setEmailError(err?.message || "Terjadi kendala saat mengirim email.")
+    } finally {
+      setIsSendingEmail(false)
+    }
   }
 
   // Aksi: Lanjutkan ke transaksi berikutnya
@@ -552,20 +588,31 @@ export function PosPaymentModal({
                     onChange={(e) => {
                       setCustomerEmail(e.target.value)
                       setEmailSent(false)
+                      setEmailError("")
                     }}
-                    className="h-9.5 text-xs font-mono bg-background border-border"
+                    className="h-9.5 text-xs font-mono bg-card border-border"
                     autoFocus
                   />
                   <Button
                     type="button"
                     size="sm"
                     onClick={handleSendEmail}
-                    disabled={!customerEmail.trim() || emailSent}
+                    disabled={!customerEmail.trim() || isSendingEmail || emailSent}
                     className="h-9.5 px-3.5 text-xs font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:bg-slate-800 shrink-0 cursor-pointer"
                   >
-                    Kirim
+                    {isSendingEmail ? (
+                      <>
+                        <Loader2 className="size-3.5 animate-spin mr-1.5" />
+                        <span>Mengirim...</span>
+                      </>
+                    ) : (
+                      <span>Kirim</span>
+                    )}
                   </Button>
                 </div>
+                {emailError && (
+                  <p className="text-[11px] text-destructive font-medium pt-0.5">{emailError}</p>
+                )}
               </div>
             )}
 
