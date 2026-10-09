@@ -10,10 +10,17 @@ import {
   Download,
   CheckCircle2,
   XCircle,
+  MoreVertical,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import {
   DataTable,
   StatusBadge,
@@ -357,34 +364,45 @@ export function ContactsModule() {
     },
     {
       id: "actions",
-      header: () => <div className="text-right pr-2">Aksi</div>,
-      size: 80,
-      minSize: 80,
+      header: () => null,
+      size: 42,
+      minSize: 40,
+      maxSize: 45,
       cell: ({ row }) => (
-        <div className="flex items-center justify-end gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => handleOpenEdit(row.original)}
-            className="h-7 w-7 p-0 text-muted-foreground hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 cursor-pointer"
-            title="Edit Rekanan"
-          >
-            <Pencil className="size-3.5" />
-            <span className="sr-only">Edit</span>
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setContactToDelete(row.original)
-              setIsDeleteDialogOpen(true)
-            }}
-            className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
-            title="Hapus Rekanan"
-          >
-            <Trash2 className="size-3.5" />
-            <span className="sr-only">Hapus</span>
-          </Button>
+        <div className="flex items-center justify-center">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <button
+                  type="button"
+                  className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                  aria-label="Opsi tindakan rekanan"
+                />
+              }
+            >
+              <MoreVertical className="size-4" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-36">
+              <DropdownMenuItem
+                onClick={() => handleOpenEdit(row.original)}
+                className="cursor-pointer text-xs gap-2"
+              >
+                <Pencil className="size-3.5" />
+                <span>Edit Rekanan</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={() => {
+                  setContactToDelete(row.original)
+                  setIsDeleteDialogOpen(true)
+                }}
+                className="cursor-pointer text-xs gap-2 text-destructive focus:text-destructive"
+              >
+                <Trash2 className="size-3.5" />
+                <span>Hapus Rekanan</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       ),
       enableSorting: false,
