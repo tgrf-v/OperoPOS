@@ -5,6 +5,9 @@ import {
   ArrowUpDown,
   KeyRound,
   ShieldCheck,
+  Download,
+  CheckCircle2,
+  XCircle,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -18,6 +21,7 @@ import { EmployeeFormPage } from "./EmployeeFormPage"
 import type { ExtendedEmployee } from "./types"
 import { employeesService } from "@/services/employeesService"
 import { useAuth } from "@/contexts/AuthContext"
+import { exportToCsv } from "@/lib/spreadsheet"
 
 export function EmployeesModule() {
   const { user, loginAsDemoUser } = useAuth()
@@ -95,6 +99,30 @@ export function EmployeesModule() {
 
     setIsPinModalOpen(false)
     setNewPin("")
+  }
+
+  const handleBulkExport = (selected: ExtendedEmployee[]) => {
+    exportToCsv(
+      `Daftar_Karyawan_Terpilih_${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        { key: "employeeCode", label: "Kode Karyawan" },
+        { key: "name", label: "Nama Lengkap" },
+        { key: "jobTitle", label: "Jabatan" },
+        { key: "department", label: "Departemen" },
+        { key: "email", label: "Email" },
+        { key: "phone", label: "Telepon" },
+        { key: "role", label: "Peran Akses" },
+        { key: "status", label: "Status" },
+      ],
+      selected
+    )
+  }
+
+  const handleBulkStatusChange = (selected: ExtendedEmployee[], status: "active" | "on_leave") => {
+    const ids = selected.map((e) => e.id)
+    setEmployees((prev) =>
+      prev.map((e) => (ids.includes(e.id) ? { ...e, status } : e))
+    )
   }
 
   const handleOpenCreateForm = () => {
@@ -401,6 +429,43 @@ export function EmployeesModule() {
             searchKey="name"
             searchPlaceholder="Cari nama staf atau jabatan..."
             isLoading={isLoading}
+            renderBulkActions={(selectedRows, clearSelection) => (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleBulkExport(selectedRows)}
+                  className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
+                >
+                  <Download className="size-3.5 mr-1.5 text-muted-foreground" />
+                  Ekspor Terpilih
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    handleBulkStatusChange(selectedRows, "active")
+                    clearSelection()
+                  }}
+                  className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
+                >
+                  <CheckCircle2 className="size-3.5 mr-1.5 text-emerald-600" />
+                  Set Aktif
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    handleBulkStatusChange(selectedRows, "on_leave")
+                    clearSelection()
+                  }}
+                  className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
+                >
+                  <XCircle className="size-3.5 mr-1.5 text-muted-foreground" />
+                  Set Cuti
+                </Button>
+              </>
+            )}
           />
         </div>
       )}
