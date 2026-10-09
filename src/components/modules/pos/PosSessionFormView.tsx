@@ -9,10 +9,12 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { StatusBadge } from "@/components/common/StatusBadge"
-import { DocumentChatter, type ChatterLogItem } from "@/components/common"
+import { DocumentChatter, ActionModal, type ChatterLogItem } from "@/components/common"
 import type { PosSession, PosPaymentRecord } from "./types"
 import { posService } from "@/services/posService"
 import { GENERATED_ORDERS_DATA, type OrderRowData } from "./PosOrdersListTab"
+import { PosZReportThermalReceipt } from "./PosZReportThermalReceipt"
+import { useSettings } from "@/hooks/useSettings"
 
 interface PosSessionFormViewProps {
   session: PosSession
@@ -27,9 +29,11 @@ export function PosSessionFormView({
   onContinueSelling,
   onCloseSession,
 }: PosSessionFormViewProps) {
+  const settings = useSettings()
   const [activeTab, setActiveTab] = React.useState<"orders" | "payments" | "notes">("orders")
   const [orders, setOrders] = React.useState<OrderRowData[]>([])
   const [payments, setPayments] = React.useState<PosPaymentRecord[]>([])
+  const [isZReportModalOpen, setIsZReportModalOpen] = React.useState(false)
 
   React.useEffect(() => {
     async function loadData() {
@@ -193,7 +197,7 @@ export function PosSessionFormView({
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => window.print()}
+            onClick={() => setIsZReportModalOpen(true)}
             className="h-8 text-xs font-medium cursor-pointer border-border hover:bg-muted"
           >
             <Printer className="size-3.5 mr-1.5" />
@@ -583,6 +587,33 @@ export function PosSessionFormView({
           initialLogs={initialChatterLogs}
         />
       </div>
+
+      {/* Modal Pratinjau Cetak Struk Thermal Z-Report */}
+      <ActionModal
+        open={isZReportModalOpen}
+        onOpenChange={setIsZReportModalOpen}
+        title="Laporan Penutupan Kasir (Z-Report)"
+        confirmLabel="Cetak Struk Thermal"
+        onConfirm={() => window.print()}
+        cancelLabel="Tutup"
+        size="md"
+      >
+        <div className="flex flex-col items-center">
+          <div className="w-full max-h-[70vh] overflow-y-auto p-3 bg-neutral-100 dark:bg-neutral-900 rounded-lg flex justify-center">
+            <PosZReportThermalReceipt
+              session={session}
+              orders={orders}
+              payments={payments}
+              pharmacyName={settings.receipt?.headerLine || settings.company?.name || "OperoPOS Farma"}
+              pharmacyAddress={settings.company?.address || "Jalan Wonorejo Selatan I Kav 102"}
+              pharmacyPhone={settings.company?.phone || "081245712002"}
+            />
+          </div>
+          <p className="text-[11px] text-muted-foreground pt-3 text-center">
+            Format cetak roll thermal kasir (58mm/80mm). Klik tombol Cetak untuk mengirim dokumen ke mesin pencetak struk kasir.
+          </p>
+        </div>
+      </ActionModal>
     </div>
   )
 }
