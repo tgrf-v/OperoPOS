@@ -48,7 +48,21 @@ Setiap AI yang bekerja pada codebase ini **WAJIB** mematuhi aturan berikut tanpa
 - **Dilarang membungkus ikon di dalam kotak background/border tersendiri** jika sudah berada di dalam tombol, kartu, atau baris list.
 - **Ikon harus langsung diletakkan berdampingan secara alami dengan teks atau angkanya** tanpa bingkai tambahan.
 
-### F. Standar Tampilan Formulir: Read-Only vs Input Interaktif
+### F. Standar Kolom Aksi Tabel (Hanya Ikon Titik Tiga / 3-Dots Dropdown Menu)
+- **Dilarang keras menaruh tombol aksi terbuka/berjejer langsung di dalam baris atau sel tabel** (misal tombol Edit dan Hapus berdampingan secara telanjang).
+- **Wajib menggunakan tombol titik tiga (`MoreVertical`)** berukuran ringkas (`size: 42`, `p-1`) yang memicu popup dropdown menu (`<DropdownMenu>`).
+- Komponen dropdown menu menggunakan `@/components/ui/dropdown-menu` dengan item:
+  - Tindakan utama: `<DropdownMenuItem onClick={...} className="cursor-pointer text-xs gap-2"><Pencil className="size-3.5" /> <span>Edit ...</span></DropdownMenuItem>`
+  - Tindakan destruktif: `<DropdownMenuItem variant="destructive" onClick={...} className="cursor-pointer text-xs gap-2 text-destructive focus:text-destructive"><Trash2 className="size-3.5" /> <span>Hapus ...</span></DropdownMenuItem>`
+
+### G. Standar Bilah Aksi Massal (Floating Bottom Bulk Actions Dock)
+- **Dilarang keras menyisipkan bilah aksi massal secara statis di atas tabel** karena menyebabkan *layout shift* yang mendorong tabel ke bawah saat baris dicentang.
+- **Wajib menggunakan Floating Bottom Dock** yang melayang di bagian bawah tengah layar (`fixed bottom-6 left-1/2 -translate-x-1/2 z-50`):
+  - Wadah dock kapsul bersih: `bg-card border border-border shadow-2xl rounded-full px-4 py-2 flex items-center gap-3`.
+  - Dilengkapi badge hitungan item terpilih (`bg-emerald-500/10 text-emerald-600 font-semibold`).
+  - Dilengkapi tombol silang/batal (`<X className="size-3.5" />`) untuk membatalkan seluruh centang seleksi secara instan.
+
+### H. Standar Tampilan Formulir: Read-Only vs Input Interaktif
 1. **Field Read-Only / Informasi Statis:**
    - Dilarang keras membungkus nilai read-only, teks panduan/instruksi kasir, atau informasi statis di dalam kotak berbingkai border atau background abu-abu yang menyerupai input form (seperti disabled input atau container box).
    - Wajib ditampilkan sebagai teks polos biasa yang bersih, tegas, dan mudah dibaca tepat di bawah labelnya atau di bawah kartunya.
