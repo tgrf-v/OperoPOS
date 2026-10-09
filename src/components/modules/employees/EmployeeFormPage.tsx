@@ -2,7 +2,6 @@ import * as React from "react"
 import {
   ArrowLeft,
   Save,
-  KeyRound,
   Briefcase,
   ShieldCheck,
   User,
@@ -14,8 +13,6 @@ import {
   FileText,
   Camera,
   Trash2,
-  Eye,
-  EyeOff,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -78,8 +75,7 @@ export function EmployeeFormPage({
   }, [])
 
   const [role, setRole] = React.useState<string>(employee?.role || "pharmacist")
-  const [pin, setPin] = React.useState(employee?.pin || "")
-  const [showPin, setShowPin] = React.useState(false)
+  const [nameError, setNameError] = React.useState("")
   const [status, setStatus] = React.useState<"active" | "on_leave">(
     employee?.status || "active"
   )
@@ -163,7 +159,7 @@ export function EmployeeFormPage({
 
   const handleSave = () => {
     if (!name.trim()) {
-      alert("Nama staf karyawan wajib diisi!")
+      setNameError("Nama staf karyawan wajib diisi!")
       return
     }
 
@@ -179,7 +175,6 @@ export function EmployeeFormPage({
       managerName: managerId === "none" ? undefined : selectedManager?.name,
       email: email || `${name.toLowerCase().replace(/[^a-z0-9]/g, ".")}@operopos.id`,
       phone: phone || "0812-xxxx-xxxx",
-      pin: pin.trim() ? pin.trim() : undefined,
       role,
       status,
       photo,
@@ -310,10 +305,16 @@ export function EmployeeFormPage({
               </label>
               <Input
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value)
+                  if (nameError) setNameError("")
+                }}
                 placeholder="Contoh: apt. Nurul Aini, S.Farm"
-                className="h-10 text-sm font-semibold"
+                className={`h-10 text-sm font-semibold ${nameError ? "border-destructive focus-visible:ring-destructive" : ""}`}
               />
+              {nameError && (
+                <p className="text-xs text-destructive font-medium pt-0.5">{nameError}</p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-0.5">
@@ -506,30 +507,7 @@ export function EmployeeFormPage({
                 )}
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                  <KeyRound className="size-3.5 text-muted-foreground" />
-                  PIN Otorisasi Kasir (Opsional - 4 Digit)
-                </label>
-                <div className="relative">
-                  <Input
-                    type={showPin ? "text" : "password"}
-                    maxLength={4}
-                    value={pin}
-                    onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-                    placeholder="Kosongkan jika tanpa PIN"
-                    className="h-9 text-xs font-mono tracking-widest font-bold pr-9"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPin(!showPin)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
-                    title={showPin ? "Sembunyikan PIN" : "Tampilkan PIN"}
-                  >
-                    {showPin ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-                  </button>
-                </div>
-              </div>
+
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground">

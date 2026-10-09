@@ -3,7 +3,6 @@ import type { ColumnDef } from "@tanstack/react-table"
 import {
   Plus,
   ArrowUpDown,
-  KeyRound,
   ShieldCheck,
   Download,
   CheckCircle2,
@@ -12,7 +11,6 @@ import {
   Pencil,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   DropdownMenu,
@@ -23,7 +21,6 @@ import {
 import {
   DataTable,
   StatusBadge,
-  ActionModal,
 } from "@/components/common"
 import { EmployeeFormPage } from "./EmployeeFormPage"
 import type { ExtendedEmployee } from "./types"
@@ -68,46 +65,7 @@ export function EmployeesModule() {
     loadEmployees()
   }, [])
 
-  // PIN quick modal states
-  const [selectedEmployeeForPin, setSelectedEmployeeForPin] = React.useState<ExtendedEmployee | null>(null)
-  const [isPinModalOpen, setIsPinModalOpen] = React.useState(false)
-  const [newPin, setNewPin] = React.useState("")
 
-  const handleUpdatePin = async () => {
-    if (!selectedEmployeeForPin) return
-    const trimmed = newPin.trim()
-    if (trimmed && trimmed.length !== 4) {
-      alert("Jika diisi, PIN harus berupa 4 digit angka!")
-      return
-    }
-
-    const pinValue = trimmed || null
-
-    // 1. Simpan PIN ke Supabase
-    await employeesService.updatePin(selectedEmployeeForPin.id, pinValue)
-
-    // 2. Perbarui state lokal
-    setEmployees((prev) =>
-      prev.map((emp) =>
-        emp.id === selectedEmployeeForPin.id ? { ...emp, pin: pinValue || undefined } : emp
-      )
-    )
-
-    // 3. Sinkronkan sesi login aktif jika staf ini adalah user yang sedang aktif
-    if (
-      user &&
-      (user.id === selectedEmployeeForPin.id ||
-        user.email.toLowerCase() === selectedEmployeeForPin.email.toLowerCase())
-    ) {
-      loginAsDemoUser({
-        ...user,
-        pin: pinValue || undefined,
-      })
-    }
-
-    setIsPinModalOpen(false)
-    setNewPin("")
-  }
 
   const handleBulkExport = (selected: ExtendedEmployee[]) => {
     exportToCsv(
@@ -313,26 +271,6 @@ export function EmployeesModule() {
       ),
     },
     {
-      accessorKey: "pin",
-      header: "Akses PIN Kasir",
-      size: 130,
-      minSize: 110,
-      cell: ({ row }) => (
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setSelectedEmployeeForPin(row.original)
-            setIsPinModalOpen(true)
-          }}
-          className="h-6 px-2 text-[11px] font-mono flex items-center gap-1 border-dashed"
-        >
-          <KeyRound className="size-3 text-muted-foreground" />
-          <span>{row.getValue("pin") ? "**** (Aktif)" : "Tanpa PIN"}</span>
-        </Button>
-      ),
-    },
-    {
       accessorKey: "status",
       header: "Status Kerja",
       size: 110,
@@ -373,16 +311,6 @@ export function EmployeesModule() {
               >
                 <Pencil className="size-3.5" />
                 <span>Edit Karyawan</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => {
-                  setSelectedEmployeeForPin(row.original)
-                  setIsPinModalOpen(true)
-                }}
-                className="cursor-pointer text-xs gap-2"
-              >
-                <KeyRound className="size-3.5" />
-                <span>Atur PIN Kasir</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -562,60 +490,12 @@ export function EmployeesModule() {
                 </span>
                 <h4 className="font-semibold text-xs text-foreground mt-2">{sub.name}</h4>
                 <p className="text-[11px] text-muted-foreground">{sub.jobTitle}</p>
-                <div className="mt-2 pt-2 border-t border-border/40 text-[10px] text-muted-foreground font-mono">
-                  PIN Kasir: {sub.pin ? "****" : "Tanpa PIN"}
-                </div>
               </div>
             ))}
           </div>
         </div>
       ))}
       </div>
-
-      {/* Quick PIN Change Modal */}
-      {selectedEmployeeForPin && (
-        <ActionModal
-          open={isPinModalOpen}
-          onOpenChange={setIsPinModalOpen}
-          title="Pengaturan PIN Akses Kasir POS"
-          description={`Karyawan: ${selectedEmployeeForPin.name} (${selectedEmployeeForPin.jobTitle})`}
-          confirmLabel="Simpan PIN"
-          onConfirm={handleUpdatePin}
-        >
-          <div className="space-y-3">
-            <div className="text-xs text-muted-foreground">
-              PIN kasir 4-digit digunakan untuk verifikasi cepat saat kasir berganti shift di terminal Point of Sale tanpa harus logout akun email.
-            </div>
-
-            <div className="p-2.5 rounded-lg border border-border bg-card text-xs flex items-center justify-between">
-              <span className="text-muted-foreground">Status PIN saat ini:</span>
-              <span className="font-mono font-bold text-foreground">
-                {selectedEmployeeForPin.pin ? "Terpasang (****)" : "Tanpa PIN"}
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <label className="text-xs font-semibold text-foreground">
-                {selectedEmployeeForPin.pin
-                  ? "Ubah PIN Baru (4 Digit - Kosongkan jika ingin menghapus PIN)"
-                  : "Nomor PIN Baru (4 Digit - Opsional)"}
-              </label>
-              <Input
-                type="password"
-                maxLength={4}
-                value={newPin}
-                onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ""))}
-                placeholder={
-                  selectedEmployeeForPin.pin
-                    ? "Kosongkan lalu Simpan untuk menghapus PIN"
-                    : "Kosongkan jika tanpa PIN"
-                }
-                className="h-10 text-center tracking-widest font-mono text-lg font-bold"
-              />
-            </div>
-          </div>
-        </ActionModal>
-      )}
     </div>
   )
 }
