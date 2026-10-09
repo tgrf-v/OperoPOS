@@ -2,7 +2,6 @@ import * as React from "react"
 import type { ColumnDef } from "@tanstack/react-table"
 import { ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import { DataTable, StatusBadge } from "@/components/common"
 import { posService } from "@/services/posService"
 import type { PosPaymentRecord, PaymentMethodType } from "./types"
@@ -37,29 +36,6 @@ export function PosPaymentsListTab() {
 
   const columns = React.useMemo<ColumnDef<PosPaymentRecord>[]>(
     () => [
-      {
-        id: "select",
-        header: ({ table }) => (
-          <Checkbox
-            checked={table.getIsAllPageRowsSelected()}
-            indeterminate={table.getIsSomePageRowsSelected()}
-            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-            aria-label="Pilih semua baris"
-            className="translate-y-[2px]"
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            checked={row.getIsSelected()}
-            onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label="Pilih baris"
-            className="translate-y-[2px]"
-          />
-        ),
-        enableSorting: false,
-        enableHiding: false,
-        size: 40,
-      },
       {
         accessorKey: "paymentDate",
         header: ({ column }) => (
