@@ -470,6 +470,45 @@ export function PurchasingModule() {
     }
   }
 
+  const handleBulkExportPo = (selected: PurchaseOrder[]) => {
+    exportToCsv(
+      `pesanan_pembelian_${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        { key: "orderNumber", label: "Nomor PO" },
+        { key: "vendorName", label: "Pemasok PBF" },
+        { key: "orderDate", label: "Tanggal Pesan" },
+        { key: "expectedArrival", label: "Perkiraan Tiba" },
+        { key: "totalAmount", label: "Total Nominal" },
+        { key: "status", label: "Status PO" },
+        { key: "receiptStatus", label: "Status Penerimaan" },
+        { key: "billingStatus", label: "Status Tagihan" },
+        {
+          key: "items",
+          label: "Jumlah Item",
+          format: (_v, row) => row.items?.length || 0,
+        },
+      ],
+      selected
+    )
+  }
+
+  const handleBulkConfirmPo = async (selected: PurchaseOrder[]) => {
+    const draftOrders = selected.filter((o) => o.status === "draft" || o.status === "sent")
+    if (draftOrders.length === 0) return
+
+    for (const ord of draftOrders) {
+      await purchasesService.updatePurchaseOrder(ord.id, {
+        status: "po_confirmed",
+      })
+    }
+
+    setOrders((prev) =>
+      prev.map((o) =>
+        draftOrders.some((d) => d.id === o.id) ? { ...o, status: "po_confirmed" } : o
+      )
+    )
+  }
+
   const columns: ColumnDef<PurchaseOrder>[] = [
     {
       id: "select",
@@ -704,6 +743,31 @@ export function PurchasingModule() {
           searchKey="vendorName"
           searchPlaceholder="Cari berdasarkan nama pemasok PBF atau nomor PO..."
           isLoading={isLoading}
+          renderBulkActions={(selectedRows, clearSelection) => (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleBulkExportPo(selectedRows)}
+                className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
+              >
+                <Download className="size-3.5 mr-1.5 text-muted-foreground" />
+                Ekspor Terpilih
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  await handleBulkConfirmPo(selectedRows)
+                  clearSelection()
+                }}
+                className="h-7 text-xs bg-white dark:bg-card border-border text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 cursor-pointer"
+              >
+                <Check className="size-3.5 mr-1.5" />
+                Konfirmasi PO ({selectedRows.length})
+              </Button>
+            </>
+          )}
         />
       </div>
 
