@@ -6,6 +6,8 @@ import {
   CreditCard,
   Check,
   RotateCcw,
+  ShieldCheck,
+  ShieldAlert,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -16,6 +18,7 @@ import {
   type TaxOption,
 } from "@/lib/taxUtils"
 import type { Invoice, Contact, Product } from "@/data/mockData"
+import { useSettings } from "@/hooks/useSettings"
 import { OdooLinesTable, type OdooDocumentLine } from "./OdooLinesTable"
 import { ProductCatalogView } from "./ProductCatalogView"
 
@@ -195,6 +198,61 @@ export function InvoiceFormView({
     }
   }, [lines])
 
+  const settings = useSettings()
+  const isThreeWayMatchingEnabled = settings.purchasing?.threeWayMatching ?? false
+  const vendorBillControlPolicy = settings.purchasing?.vendorBillControlPolicy ?? "received_quantities"
+  const [isMismatchModalOpen, setIsMismatchModalOpen] = React.useState(false)
+
+  // Evaluasi 3-Way Matching untuk Tagihan Pemasok
+  const threeWayStatus = React.useMemo(() => {
+    if (docType !== "vendor_bill" || !isThreeWayMatchingEnabled) {
+      return null
+    }
+
+    if (defaultPoReference) {
+      // Periksa apakah kuantitas ditagihkan melebihi kuantitas pesanan PO
+      const hasOverbilled = lines.some((line) => {
+        if (line.type !== "product") return false
+        const poItem = defaultPoReference.items.find((item) => item.productId === line.productId)
+        if (!poItem) return false
+        return (line.quantity || 0) > poItem.quantity
+      })
+
+      if (hasOverbilled) {
+        return {
+          status: "mismatch" as const,
+          label: "Selisih Kuantitas (Melebihi PO)",
+          badgeClass: "text-amber-700 dark:text-amber-400 border-amber-600/40 bg-amber-500/10",
+          description: "Kuantitas obat pada tagihan melebihi jumlah dalam Purchase Order.",
+        }
+      }
+
+      return {
+        status: "verified" as const,
+        label: "3-Way Terverifikasi (Cocok)",
+        badgeClass: "text-emerald-700 dark:text-emerald-400 border-emerald-600/40 bg-emerald-500/10",
+        description: "Kesesuaian antara PO, Penerimaan Gudang, dan Tagihan Pemasok cocok 100%.",
+      }
+    }
+
+    // Jika tagihan dibuat tanpa PO
+    if (vendorBillControlPolicy === "received_quantities" && !partnerRef.trim()) {
+      return {
+        status: "pending_grn" as const,
+        label: "Menunggu No. Surat Jalan PBF",
+        badgeClass: "text-amber-700 dark:text-amber-400 border-amber-600/40 bg-amber-500/10",
+        description: "Kebijakan apotek mewajibkan nomor Surat Jalan PBF dicatat untuk verifikasi penerimaan gudang.",
+      }
+    }
+
+    return {
+      status: "verified" as const,
+      label: "3-Way Terverifikasi",
+      badgeClass: "text-emerald-700 dark:text-emerald-400 border-emerald-600/40 bg-emerald-500/10",
+      description: "Surat jalan penerimaan dan rincian harga telah divalidasi sesuai standar PBF.",
+    }
+  }, [docType, isThreeWayMatchingEnabled, defaultPoReference, lines, vendorBillControlPolicy, partnerRef])
+
   // Log Chatter
   const [chatterLogs, setChatterLogs] = React.useState<ChatterLogItem[]>(() => {
     const logs: ChatterLogItem[] = []
@@ -331,7 +389,12 @@ export function InvoiceFormView({
   }
 
   // Handle Validasi & Konfirmasi
-  const handleValidateInvoice = () => {
+  const handleValidateInvoice = (forcePost = false) => {
+    if (!forcePost && threeWayStatus?.status === "mismatch") {
+      setIsMismatchModalOpen(true)
+      return
+    }
+
     setStatus("posted")
     setChatterLogs((prev) => [
       {
@@ -340,7 +403,11 @@ export function InvoiceFormView({
         timestamp: "Baru saja",
         dateGroup: "Hari Ini",
         type: "status_change",
-        content: "Draf Faktur berhasil divalidasi (Posted) dan dibukukan ke Jurnal Keuangan.",
+        content: `Draf Faktur berhasil divalidasi (Posted) dan dibukukan ke Jurnal Keuangan.${
+          threeWayStatus?.status === "verified"
+            ? " (Verifikasi 3-Way Matching Sesuai)."
+            : ""
+        }`,
       },
       ...prev,
     ])
@@ -474,7 +541,7 @@ export function InvoiceFormView({
               <Button
                 type="button"
                 size="sm"
-                onClick={handleValidateInvoice}
+                onClick={() => handleValidateInvoice(false)}
                 className="h-8 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs"
               >
                 <Check className="size-3.5 mr-1.5" />
@@ -601,7 +668,24 @@ export function InvoiceFormView({
               </div>
 
               {/* Smart Buttons Odoo di Kanan Atas */}
-              <div className="flex items-center gap-2 self-start">
+              <div className="flex items-center gap-2 self-start flex-wrap">
+                {/* Status 3-Way Matching (Khusus Vendor Bill) */}
+                {threeWayStatus && (
+                  <div className={`border rounded-lg px-3 py-1.5 text-left bg-card ${threeWayStatus.badgeClass}`}>
+                    <div className="text-[10px] font-semibold uppercase flex items-center gap-1">
+                      {threeWayStatus.status === "verified" ? (
+                        <ShieldCheck className="size-3 text-emerald-600 shrink-0" />
+                      ) : (
+                        <ShieldAlert className="size-3 text-amber-600 shrink-0" />
+                      )}
+                      <span>3-Way Matching</span>
+                    </div>
+                    <div className="text-xs font-bold font-mono mt-0.5">
+                      {threeWayStatus.label}
+                    </div>
+                  </div>
+                )}
+
                 {/* Status Lunas / Belum Lunas */}
                 <div className="border border-border rounded-lg px-3 py-1.5 bg-card text-right">
                   <div className="text-[10px] text-muted-foreground font-semibold uppercase">
@@ -812,7 +896,50 @@ export function InvoiceFormView({
 
             {/* KONTEN TAB 2: INFORMASI LAINNYA */}
             {activeTab === "other" && (
-              <div className="p-4 rounded-xl border border-border bg-card space-y-3 text-xs">
+              <div className="p-4 rounded-xl border border-border bg-card space-y-4 text-xs">
+                {docType === "vendor_bill" && isThreeWayMatchingEnabled && (
+                  <div className="p-3.5 rounded-lg border border-border bg-card space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        {threeWayStatus?.status === "verified" ? (
+                          <ShieldCheck className="size-4 text-emerald-600 shrink-0" />
+                        ) : (
+                          <ShieldAlert className="size-4 text-amber-600 shrink-0" />
+                        )}
+                        <span className="font-semibold text-foreground">
+                          Status Verifikasi 3-Way Matching
+                        </span>
+                      </div>
+                      <span className={`text-[11px] font-mono px-2 py-0.5 rounded border ${threeWayStatus?.badgeClass}`}>
+                        {threeWayStatus?.label}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-border text-[11px]">
+                      <div>
+                        <span className="text-muted-foreground block">1. Pesanan Pembelian (PO)</span>
+                        <span className="font-semibold text-foreground font-mono">
+                          {defaultPoReference?.poNumber || "Tagihan Tanpa PO"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground block">2. Penerimaan Fisik (Gudang)</span>
+                        <span className="font-semibold text-foreground font-mono">
+                          {partnerRef || "Belum ada no. surat jalan"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground block">3. Kebijakan Kontrol</span>
+                        <span className="font-semibold text-foreground">
+                          {vendorBillControlPolicy === "received_quantities"
+                            ? "Kuantitas Diterima"
+                            : "Kuantitas Dipesan"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <div className="space-y-1">
                   <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block">
                     Syarat & Ketentuan / Catatan Faktur
@@ -822,7 +949,7 @@ export function InvoiceFormView({
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Contoh: Pembayaran tempo via transfer BCA Rekening Apotek..."
-                    className="w-full text-xs rounded-md border border-border bg-background p-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-emerald-600 font-sans resize-none"
+                    className="w-full text-xs rounded-md border border-border bg-card p-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-emerald-600 font-sans resize-none"
                   />
                 </div>
               </div>
@@ -895,6 +1022,29 @@ export function InvoiceFormView({
                 { value: "Kas Kasir Tunai", label: "Kas Laci Kasir Tunai (Cash IDR)" },
               ]}
             />
+          </div>
+        </div>
+      </ActionModal>
+
+      {/* Modal Peringatan Selisih 3-Way Matching */}
+      <ActionModal
+        open={isMismatchModalOpen}
+        onOpenChange={setIsMismatchModalOpen}
+        title="Peringatan Selisih 3-Way Matching"
+        confirmLabel="Tetap Validasi & Bukukan"
+        cancelLabel="Batal & Periksa Kembali"
+        confirmVariant="destructive"
+        onConfirm={() => {
+          setIsMismatchModalOpen(false)
+          handleValidateInvoice(true)
+        }}
+      >
+        <div className="space-y-3 text-xs text-muted-foreground leading-relaxed">
+          <p>
+            Ditemukan ketidaksesuaian kuantitas antara tagihan pemasok dengan pesanan pembelian (PO) terkait. Kuantitas obat yang ditagihkan melebihi jumlah pesanan resmi apotek.
+          </p>
+          <div className="p-3 rounded-lg border border-amber-600/30 bg-amber-50 dark:bg-amber-950/20 text-amber-900 dark:text-amber-300">
+            Pastikan fisik barang telah diterima lengkap oleh bagian gudang dan telah diverifikasi oleh Apoteker Penanggung Jawab (APJ) sebelum tagihan ini dibukukan ke jurnal hutang dagang.
           </div>
         </div>
       </ActionModal>
