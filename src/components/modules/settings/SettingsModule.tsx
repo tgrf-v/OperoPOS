@@ -20,7 +20,7 @@ import { ReceiptTab } from "./ReceiptTab"
 import { InventoryTab } from "./InventoryTab"
 import { PurchasingTab } from "./PurchasingTab"
 import { RolesTab } from "./RolesTab"
-import { ResponsiveTabs } from "@/components/common"
+import { ResponsiveTabs, ActionModal } from "@/components/common"
 import { cn } from "@/lib/utils"
 
 type TabKey = "company" | "pos" | "payments" | "receipt" | "inventory" | "purchasing" | "roles"
@@ -48,6 +48,7 @@ export function SettingsModule() {
   const [activeTab, setActiveTab] = React.useState<TabKey>("company")
   const [hasChanges, setHasChanges] = React.useState(false)
   const [saveSuccess, setSaveSuccess] = React.useState(false)
+  const [isResetModalOpen, setIsResetModalOpen] = React.useState(false)
 
   // Tangani perpindahan tab dari modul lain (misal pintasan dari data karyawan)
   React.useEffect(() => {
@@ -133,14 +134,13 @@ export function SettingsModule() {
     }
   }
 
-  const handleReset = () => {
-    if (window.confirm("Kembalikan seluruh pengaturan ke standar awal apotek?")) {
-      setSettings(defaultSettings)
-      settingsService.saveSettings(defaultSettings)
-      setHasChanges(false)
-      setSaveSuccess(true)
-      setTimeout(() => setSaveSuccess(false), 3000)
-    }
+  const handleConfirmReset = () => {
+    setSettings(defaultSettings)
+    settingsService.saveSettings(defaultSettings)
+    setHasChanges(false)
+    setSaveSuccess(true)
+    setIsResetModalOpen(false)
+    setTimeout(() => setSaveSuccess(false), 3000)
   }
 
   return (
@@ -165,7 +165,7 @@ export function SettingsModule() {
             <Button
               variant="outline"
               size="sm"
-              onClick={handleReset}
+              onClick={() => setIsResetModalOpen(true)}
               className="text-xs h-9 text-muted-foreground hover:text-foreground cursor-pointer"
             >
               <RotateCcw className="size-3.5 mr-1.5" />
@@ -219,6 +219,21 @@ export function SettingsModule() {
         )}
         {activeTab === "roles" && <RolesTab />}
       </div>
+
+      {/* Modal Konfirmasi Reset Pengaturan */}
+      <ActionModal
+        open={isResetModalOpen}
+        onOpenChange={setIsResetModalOpen}
+        title="Reset Pengaturan ke Standar Awal"
+        confirmLabel="Ya, Kembalikan ke Standar"
+        cancelLabel="Batal"
+        confirmVariant="destructive"
+        onConfirm={handleConfirmReset}
+      >
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Apakah Anda yakin ingin mengembalikan seluruh pengaturan operasional apotek (profil bisnis, aturan kasir POS, metode pembayaran, format struk, persediaan, dan pembelian) ke konfigurasi standar awal sistem?
+        </p>
+      </ActionModal>
     </div>
   )
 }

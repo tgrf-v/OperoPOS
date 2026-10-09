@@ -29,6 +29,7 @@ export function RolesTab() {
   const [roles, setRoles] = React.useState<AppRole[]>(() => rolesService.getRoles())
   const [isModalOpen, setIsModalOpen] = React.useState(false)
   const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false)
+  const [isResetModalOpen, setIsResetModalOpen] = React.useState(false)
   const [targetDeleteRole, setTargetDeleteRole] = React.useState<AppRole | null>(null)
   const [editingRole, setEditingRole] = React.useState<AppRole | null>(null)
 
@@ -186,12 +187,7 @@ export function RolesTab() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => {
-              if (confirm("Kembalikan semua peran ke setelan awal sistem?")) {
-                rolesService.resetRolesToDefault()
-                reloadRoles()
-              }
-            }}
+            onClick={() => setIsResetModalOpen(true)}
             className="h-8 text-xs cursor-pointer"
           >
             <RotateCcw className="size-3.5 mr-1.5" />
@@ -463,6 +459,26 @@ export function RolesTab() {
           </div>
         </ActionModal>
       )}
+
+      {/* Modal Konfirmasi Reset Peran Bawaan */}
+      <ActionModal
+        open={isResetModalOpen}
+        onOpenChange={setIsResetModalOpen}
+        size="sm"
+        title="Reset Peran ke Standar Awal"
+        confirmLabel="Ya, Kembalikan ke Standar"
+        cancelLabel="Batal"
+        confirmVariant="destructive"
+        onConfirm={() => {
+          rolesService.resetRolesToDefault()
+          reloadRoles()
+          setIsResetModalOpen(false)
+        }}
+      >
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Apakah Anda yakin ingin mengembalikan seluruh daftar peran pengguna ke setelan awal sistem apotek? Seluruh penyesuaian hak akses yang telah diubah akan disetel ulang ke konfigurasi bawaan.
+        </p>
+      </ActionModal>
     </div>
   )
 }
