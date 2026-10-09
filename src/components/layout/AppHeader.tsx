@@ -1,7 +1,8 @@
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Button } from "@/components/ui/button"
-import { Bell, Settings } from "lucide-react"
+import { Settings } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
+import { NotificationCenter } from "@/components/common"
 import type { PageId } from "./AppSidebar"
 
 interface AppHeaderProps {
@@ -39,15 +40,7 @@ export function AppHeader({ activePage, onSelectPage }: AppHeaderProps) {
       </div>
 
       <div className="flex items-center gap-1.5">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
-          title="Notifikasi"
-        >
-          <Bell className="size-4" />
-          <span className="sr-only">Notifikasi</span>
-        </Button>
+        <NotificationCenter onNavigate={onSelectPage} />
 
         {/* Tombol Pengaturan Cepat jika berhak */}
         {canAccessPage("settings") && (
