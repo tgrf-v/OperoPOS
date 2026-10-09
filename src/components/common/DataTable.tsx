@@ -104,11 +104,6 @@ export function DataTable<TData, TValue>({
         ) : <div />}
 
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          {table.getFilteredSelectedRowModel().rows.length > 0 && (
-            <span className="font-mono px-2 py-1 rounded bg-muted border border-border text-foreground font-medium">
-              {table.getFilteredSelectedRowModel().rows.length} terpilih
-            </span>
-          )}
           <span>Total {table.getFilteredRowModel().rows.length} baris</span>
         </div>
       </div>
