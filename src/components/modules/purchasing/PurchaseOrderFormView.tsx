@@ -10,14 +10,19 @@ import {
   Star,
   Check,
   Lock,
+  ShieldCheck,
+  ShieldAlert,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { FormSelect, DatePicker, DocumentChatter, type ChatterLogItem } from "@/components/common"
+import { FormSelect, DatePicker, DocumentChatter, ActionModal, type ChatterLogItem } from "@/components/common"
 import type { PurchaseOrder, Contact, Product } from "@/data/mockData"
 import { settingsService } from "@/services/settingsService"
 import { PurchaseOrderLinesTable } from "./PurchaseOrderLinesTable"
 import { PurchaseOrderPrintDocument } from "./PurchaseOrderPrintDocument"
+import { useAuth } from "@/contexts/AuthContext"
+import { useSettings } from "@/hooks/useSettings"
+import { cn } from "@/lib/utils"
 
 interface PurchaseOrderFormViewProps {
   order: PurchaseOrder | null
@@ -204,6 +209,20 @@ export function PurchaseOrderFormView({
   )
   const grandTotal = subtotalBeforeTax + taxAmount
 
+  const { user } = useAuth()
+  const settings = useSettings()
+
+  const poApprovalRequired = settings.purchasing?.poApprovalRequired ?? false
+  const poApprovalLimit = settings.purchasing?.poApprovalLimit ?? 10000000
+  const isExceedingApprovalLimit = poApprovalRequired && grandTotal > poApprovalLimit
+  const isAuthorizedApprover =
+    user?.role === "admin" ||
+    user?.role === "pharmacist" ||
+    user?.role === "owner" ||
+    user?.role === "manager"
+
+  const [isApprovalNoticeOpen, setIsApprovalNoticeOpen] = React.useState(false)
+
   // Handle baris obat
   const handleAddLine = () => {
     const prod = products[0]
@@ -258,14 +277,24 @@ export function PurchaseOrderFormView({
 
   // Aksi Konfirmasi PO Resmi
   const handleConfirmOrder = () => {
+    if (isExceedingApprovalLimit && !isAuthorizedApprover) {
+      setIsApprovalNoticeOpen(true)
+      return
+    }
+
     setStatus("po_confirmed")
+    const authorName = user?.name || "Apoteker (Admin)"
+    const approvalText = isExceedingApprovalLimit
+      ? ` [Otorisasi Approval APJ disahkan oleh ${authorName}]`
+      : ""
+
     const newLog: ChatterLogItem = {
       id: `log-confirm-${Date.now()}`,
-      author: "Apoteker (Admin)",
+      author: authorName,
       timestamp: "Baru saja",
       dateGroup: "Hari ini",
       type: "status_change",
-      content: "Permintaan Penawaran dikonfirmasi menjadi Order Pembelian Resmi (PO)",
+      content: `Permintaan Penawaran dikonfirmasi menjadi Order Pembelian Resmi (PO)${approvalText}`,
     }
     setChatterLogs([newLog, ...chatterLogs])
 
@@ -453,10 +482,29 @@ export function PurchaseOrderFormView({
                 type="button"
                 size="sm"
                 onClick={handleConfirmOrder}
-                className="h-8 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs"
+                className={cn(
+                  "h-8 text-xs font-bold text-white cursor-pointer shadow-xs",
+                  isExceedingApprovalLimit && !isAuthorizedApprover
+                    ? "bg-amber-600 hover:bg-amber-700"
+                    : "bg-emerald-600 hover:bg-emerald-700"
+                )}
               >
-                <Check className="size-3.5 mr-1.5" />
-                <span>Konfirmasi PO</span>
+                {isExceedingApprovalLimit && !isAuthorizedApprover ? (
+                  <>
+                    <ShieldAlert className="size-3.5 mr-1.5" />
+                    <span>Minta Approval APJ</span>
+                  </>
+                ) : isExceedingApprovalLimit && isAuthorizedApprover ? (
+                  <>
+                    <ShieldCheck className="size-3.5 mr-1.5" />
+                    <span>Setujui & Konfirmasi PO (APJ)</span>
+                  </>
+                ) : (
+                  <>
+                    <Check className="size-3.5 mr-1.5" />
+                    <span>Konfirmasi PO</span>
+                  </>
+                )}
               </Button>
             )}
 
@@ -522,6 +570,39 @@ export function PurchaseOrderFormView({
             </div>
           )}
         </div>
+
+        {/* Banner Otorisasi Approval APJ */}
+        {isExceedingApprovalLimit && (
+          <div
+            className={cn(
+              "text-xs p-3 rounded-lg border flex items-center justify-between gap-3 flex-wrap",
+              isAuthorizedApprover
+                ? "bg-card border-emerald-600/40 text-emerald-800 dark:text-emerald-300"
+                : "bg-card border-amber-500/40 text-amber-900 dark:text-amber-300"
+            )}
+          >
+            <div className="flex items-center gap-2.5">
+              {isAuthorizedApprover ? (
+                <ShieldCheck className="size-4 text-emerald-600 shrink-0" />
+              ) : (
+                <ShieldAlert className="size-4 text-amber-600 shrink-0" />
+              )}
+              <div>
+                <span className="font-semibold">
+                  {isAuthorizedApprover
+                    ? "Wewenang APJ Aktif: "
+                    : "Persetujuan APJ Diperlukan: "}
+                </span>
+                <span>
+                  Total pesanan (Rp {grandTotal.toLocaleString("id-ID")}) melebihi batas limit PO (Rp {poApprovalLimit.toLocaleString("id-ID")}).{" "}
+                  {isAuthorizedApprover
+                    ? "Anda memiliki hak otorisasi untuk menyetujui dokumen ini."
+                    : "Hanya APJ atau Manajemen yang berhak menyetujui pesanan ini."}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Notifikasi feedback email */}
         {emailNotice && (
@@ -805,7 +886,7 @@ export function PurchaseOrderFormView({
                     rows={3}
                     placeholder="Tulis ketentuan faktur, nomor izin edar, atau faktur pajak jika diperlukan..."
                     defaultValue="Barang obat harus memiliki masa kedaluwarsa (ED) minimal 18 bulan sejak tanggal penerimaan fisik di gudang."
-                    className="w-full text-xs rounded-md border border-border bg-background p-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-emerald-600 font-sans resize-none"
+                    className="w-full text-xs rounded-md border border-border bg-card p-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-emerald-600 font-sans resize-none"
                   />
                 </div>
               </div>
@@ -825,6 +906,30 @@ export function PurchaseOrderFormView({
           />
         </div>
       </div>
+
+      {/* Modal Peringatan Butuh Approval APJ */}
+      <ActionModal
+        open={isApprovalNoticeOpen}
+        onOpenChange={setIsApprovalNoticeOpen}
+        title="Otorisasi APJ Diperlukan"
+        confirmLabel="Saya Mengerti"
+        cancelLabel="Tutup"
+        onConfirm={() => setIsApprovalNoticeOpen(false)}
+      >
+        <div className="text-xs text-muted-foreground leading-relaxed">
+          Total pesanan pembelian ini mencapai{" "}
+          <strong className="text-foreground font-mono">
+            Rp {grandTotal.toLocaleString("id-ID")}
+          </strong>
+          , melebihi batas wewenang staf reguler (
+          <span className="font-mono">
+            Rp {poApprovalLimit.toLocaleString("id-ID")}
+          </span>
+          ). Pesanan ini harus disetujui dan dikonfirmasi langsung oleh Apoteker
+          Pengelola Apotek (APJ) atau Manajemen sebelum pesanan resmi diterbitkan
+          ke pemasok.
+        </div>
+      </ActionModal>
     </div>
     </>
   )
