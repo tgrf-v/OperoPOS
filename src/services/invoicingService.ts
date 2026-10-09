@@ -147,4 +147,26 @@ export const invoicingService = {
     memoryCache.invalidate("invoices")
     return { id: String(invoiceId) }
   },
+
+  // Perbarui status faktur (draf -> posted/cancelled)
+  async updateInvoiceStatus(
+    invoiceId: string | number,
+    status: Invoice["status"]
+  ): Promise<boolean> {
+    const numericId = Number(invoiceId)
+    if (isNaN(numericId)) return false
+
+    const { error } = await supabase
+      .from("faktur_tagihan")
+      .update({ status_faktur: status })
+      .eq("id", numericId)
+
+    if (error) {
+      console.error("Gagal memperbarui status faktur:", error.message)
+      return false
+    }
+
+    memoryCache.invalidate("invoices")
+    return true
+  },
 }

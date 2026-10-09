@@ -7,6 +7,7 @@ import {
   Plus,
   Download,
   Upload,
+  Check,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -379,6 +380,42 @@ export function InvoicingModule() {
     )
   }
 
+  const handleBulkExportInvoices = (selected: Invoice[]) => {
+    exportToCsv(
+      `faktur_terpilih_${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        { key: "invoiceNumber", label: "Nomor Faktur" },
+        {
+          key: "type",
+          label: "Tipe",
+          format: (v) => (v === "customer_invoice" ? "Faktur Pelanggan" : "Tagihan PBF"),
+        },
+        { key: "partnerName", label: "Rekanan" },
+        { key: "invoiceDate", label: "Tanggal Faktur" },
+        { key: "dueDate", label: "Jatuh Tempo" },
+        { key: "totalAmount", label: "Total Nominal" },
+        { key: "paidAmount", label: "Sudah Dibayar" },
+        { key: "status", label: "Status" },
+      ],
+      selected
+    )
+  }
+
+  const handleBulkValidateInvoices = async (selected: Invoice[]) => {
+    const draftInvoices = selected.filter((i) => i.status === "draft")
+    if (draftInvoices.length === 0) return
+
+    for (const inv of draftInvoices) {
+      await invoicingService.updateInvoiceStatus(inv.id, "posted")
+    }
+
+    setInvoices((prev) =>
+      prev.map((i) =>
+        draftInvoices.some((d) => d.id === i.id) ? { ...i, status: "posted" } : i
+      )
+    )
+  }
+
   const columns: ColumnDef<Invoice>[] = [
     {
       id: "select",
@@ -644,6 +681,31 @@ export function InvoicingModule() {
           searchKey="partnerName"
           searchPlaceholder="Cari berdasarkan nama rekanan atau nomor faktur..."
           isLoading={isLoading}
+          renderBulkActions={(selectedRows, clearSelection) => (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleBulkExportInvoices(selectedRows)}
+                className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
+              >
+                <Download className="size-3.5 mr-1.5 text-muted-foreground" />
+                Ekspor Terpilih
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  await handleBulkValidateInvoices(selectedRows)
+                  clearSelection()
+                }}
+                className="h-7 text-xs bg-white dark:bg-card border-border text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 cursor-pointer"
+              >
+                <Check className="size-3.5 mr-1.5" />
+                Validasi ({selectedRows.length})
+              </Button>
+            </>
+          )}
         />
       </div>
 
