@@ -33,7 +33,9 @@ export function PosOrdersScreen({
     const matchesSearch =
       order.orderNumber.includes(searchQuery) ||
       order.customerName.toLowerCase().includes(searchQuery.toLowerCase())
-    return matchesSearch
+    const matchesStatus =
+      statusFilter === "all" || (statusFilter === "active" && order.items.length > 0)
+    return matchesSearch && matchesStatus
   })
 
   // Selected order details
@@ -65,7 +67,7 @@ export function PosOrdersScreen({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari Pesanan..."
-              className="w-full h-8 pl-8 pr-3 text-xs rounded-md border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring transition-colors"
+              className="w-full h-8 pl-8 pr-3 text-xs rounded-md border border-input bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring transition-colors"
             />
           </div>
 

@@ -1,11 +1,12 @@
 import * as React from "react"
 import type { ColumnDef } from "@tanstack/react-table"
-import { Receipt, ArrowUpDown } from "lucide-react"
+import { Receipt, ArrowUpDown, Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { DataTable, StatusBadge, ActionModal } from "@/components/common"
 import { PosThermalReceipt } from "./PosThermalReceipt"
 import { settingsService } from "@/services/settingsService"
+import { exportToCsv } from "@/lib/spreadsheet"
 
 export interface OrderRowData {
   id: string
@@ -766,6 +767,29 @@ export function PosOrdersListTab() {
     setReceiptModalOpen(true)
   }
 
+  const handleBulkExport = (selected: OrderRowData[]) => {
+    exportToCsv(
+      `Riwayat_Order_POS_Terpilih_${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        { key: "orderNumber", label: "Referensi Order" },
+        { key: "receiptNumber", label: "Nomor Struk" },
+        { key: "sessionId", label: "Sesi Kasir" },
+        { key: "createdAt", label: "Tanggal & Jam" },
+        { key: "cashierName", label: "Kasir" },
+        { key: "customerName", label: "Pelanggan" },
+        {
+          key: "pricingMode",
+          label: "Tarif",
+          format: (v) => (v === "resep" ? "Resep Dokter" : "Non-Resep"),
+        },
+        { key: "paymentMethod", label: "Metode Bayar" },
+        { key: "totalAmount", label: "Total (Rp)" },
+        { key: "status", label: "Status" },
+      ],
+      selected
+    )
+  }
+
   const columns = React.useMemo<ColumnDef<OrderRowData>[]>(
     () => [
       {
@@ -939,6 +963,17 @@ export function PosOrdersListTab() {
           searchKey="orderNumber"
           searchPlaceholder="Cari nomor order atau referensi..."
           defaultPageSize={20}
+          renderBulkActions={(selectedRows) => (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleBulkExport(selectedRows)}
+              className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
+            >
+              <Download className="size-3.5 mr-1.5 text-muted-foreground" />
+              Ekspor {selectedRows.length} Order Terpilih
+            </Button>
+          )}
         />
       </div>
 
@@ -954,21 +989,52 @@ export function PosOrdersListTab() {
         >
           <div className="flex justify-center p-2 bg-neutral-100 dark:bg-neutral-900 rounded-lg">
             <PosThermalReceipt
-              items={[]}
+              items={[
+                {
+                  product: {
+                    id: "prod-item-1",
+                    name:
+                      selectedOrder.pricingMode === "resep"
+                        ? "Racikan Resep Dokter / Obat Keras"
+                        : "Obat Bebas & Kebutuhan Farmasi",
+                    sku: "MED-001",
+                    barcode: "",
+                    category: "Farmasi",
+                    uom: "Pcs",
+                    buyPrice: Math.round(selectedOrder.totalAmount * 0.7),
+                    sellPrice: selectedOrder.totalAmount,
+                    stock: 100,
+                    minStock: 10,
+                    maxStock: 500,
+                    location: "Rak Utama",
+                    status: "available",
+                  },
+                  qty: 1,
+                  unitPrice: selectedOrder.totalAmount,
+                  discountPercent: 0,
+                },
+              ]}
               subtotal={selectedOrder.totalAmount}
               tax={0}
               total={selectedOrder.totalAmount}
               orderNumber={selectedOrder.orderNumber}
               receiptNumber={selectedOrder.receiptNumber}
+              date={selectedOrder.createdAt}
               cashierName={selectedOrder.cashierName}
               customerName={selectedOrder.customerName}
               pricingMode={selectedOrder.pricingMode}
-              paymentMethod={selectedOrder.paymentMethod.toLowerCase().includes("tunai") ? "cash" : "card"}
+              paymentMethod={
+                selectedOrder.paymentMethod.toLowerCase().includes("tunai") ? "cash" : "card"
+              }
               cashTendered={selectedOrder.totalAmount}
               changeDue={0}
-              pharmacyName={settings.company?.name || "Apotek OperoPOS"}
-              pharmacyAddress={settings.company?.address || "Jakarta Selatan"}
-              pharmacyPhone={settings.company?.phone || "021-7258901"}
+              pharmacyName={
+                settings.receipt?.headerLine || settings.company?.name || "OperoPOS Farma"
+              }
+              pharmacyAddress={
+                settings.company?.address || "Jalan Wonorejo Selatan I Kav 102"
+              }
+              pharmacyPhone={settings.company?.phone || "081245712002"}
               showLogo={settings.receipt?.showLogo ?? true}
               logoUrl={settings.receipt?.logoUrl || settings.company?.logoUrl}
             />
