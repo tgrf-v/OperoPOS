@@ -52,6 +52,8 @@ export function ProductsModule() {
   const [editingProduct, setEditingProduct] = React.useState<Product | null>(null)
   const [deleteCandidate, setDeleteCandidate] = React.useState<Product | null>(null)
   const [isDeleteOpen, setIsDeleteOpen] = React.useState(false)
+  const [bulkDeleteProducts, setBulkDeleteProducts] = React.useState<Product[]>([])
+  const [isBulkDeleteOpen, setIsBulkDeleteOpen] = React.useState(false)
   const [isDeleting, setIsDeleting] = React.useState(false)
   const [isImportOpen, setIsImportOpen] = React.useState(false)
 
@@ -407,6 +409,42 @@ export function ProductsModule() {
     }
   }
 
+  const handleBulkExport = (selected: Product[]) => {
+    exportToCsv(
+      `produk_terpilih_${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        { key: "sku", label: "Kode SKU" },
+        { key: "barcode", label: "Barcode" },
+        { key: "name", label: "Nama Produk" },
+        { key: "category", label: "Kategori" },
+        { key: "uom", label: "Satuan" },
+        { key: "buyPrice", label: "Modal (Beli)" },
+        { key: "buyPriceWithPpn", label: "Modal + PPN" },
+        { key: "sellPrice", label: "Harga Jual" },
+        { key: "prescriptionPrice", label: "Harga Resep" },
+        { key: "stock", label: "Stok" },
+        { key: "location", label: "Lokasi" },
+        { key: "status", label: "Status" },
+      ],
+      selected
+    )
+  }
+
+  const handleConfirmBulkDelete = async () => {
+    if (bulkDeleteProducts.length === 0) return
+    setIsDeleting(true)
+    try {
+      for (const p of bulkDeleteProducts) {
+        await productsService.deleteProduct(p.id)
+      }
+      setProducts((prev) => prev.filter((p) => !bulkDeleteProducts.some((b) => b.id === p.id)))
+      setIsBulkDeleteOpen(false)
+      setBulkDeleteProducts([])
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
   const columns: ColumnDef<Product>[] = [
     {
       id: "select",
@@ -716,6 +754,34 @@ export function ProductsModule() {
           searchKey="name"
           searchPlaceholder="Cari nama produk obat (contoh: Paracetamol)..."
           isLoading={isLoading}
+          renderBulkActions={(selectedRows, clearSelection) => (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  handleBulkExport(selectedRows)
+                  clearSelection()
+                }}
+                className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
+              >
+                <Download className="size-3.5 mr-1.5 text-muted-foreground" />
+                Ekspor Terpilih
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setBulkDeleteProducts(selectedRows)
+                  setIsBulkDeleteOpen(true)
+                }}
+                className="h-7 text-xs bg-white dark:bg-card border-border text-destructive hover:bg-destructive/10 cursor-pointer"
+              >
+                <Trash2 className="size-3.5 mr-1.5" />
+                Hapus ({selectedRows.length})
+              </Button>
+            </>
+          )}
         />
       </div>
 
@@ -1018,6 +1084,37 @@ export function ProductsModule() {
           "Stok Fisik",
         ]}
       />
+
+      {/* Modal Konfirmasi Hapus Produk Massal */}
+      <ActionModal
+        open={isBulkDeleteOpen}
+        onOpenChange={setIsBulkDeleteOpen}
+        title="Hapus Produk Terpilih Secara Massal"
+        confirmLabel={isDeleting ? "Menghapus..." : "Hapus Produk"}
+        confirmVariant="destructive"
+        cancelLabel="Batal"
+        confirmDisabled={isDeleting}
+        onConfirm={handleConfirmBulkDelete}
+      >
+        <div className="space-y-2 text-xs text-foreground leading-relaxed">
+          <p>
+            Apakah Anda yakin ingin menghapus{" "}
+            <strong>{bulkDeleteProducts.length} produk obat terpilih</strong>? Tindakan ini akan menghapus data produk dari katalog master apotek secara permanen.
+          </p>
+          <div className="max-h-36 overflow-y-auto rounded border border-border p-2 bg-muted/30 font-mono text-[11px] space-y-1">
+            {bulkDeleteProducts.slice(0, 10).map((p) => (
+              <div key={p.id} className="truncate">
+                • {p.name} ({p.sku})
+              </div>
+            ))}
+            {bulkDeleteProducts.length > 10 && (
+              <div className="text-muted-foreground italic">
+                ...dan {bulkDeleteProducts.length - 10} produk lainnya
+              </div>
+            )}
+          </div>
+        </div>
+      </ActionModal>
     </div>
   )
 }
