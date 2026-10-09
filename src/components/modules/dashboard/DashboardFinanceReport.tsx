@@ -11,13 +11,18 @@ import { StatusBadge } from "@/components/common"
 import { invoicingService } from "@/services"
 import type { Invoice } from "@/data/mockData"
 import type { PageId } from "@/components/layout/AppSidebar"
+import { isDateInPeriod } from "@/lib/dateUtils"
 
 interface DashboardFinanceReportProps {
   timeRange?: "today" | "week" | "month"
+  periodFilter?: string
   onNavigate: (page: PageId) => void
 }
 
-export function DashboardFinanceReport({ onNavigate }: DashboardFinanceReportProps) {
+export function DashboardFinanceReport({
+  periodFilter = "90d",
+  onNavigate,
+}: DashboardFinanceReportProps) {
   const [invoices, setInvoices] = React.useState<Invoice[]>([])
 
   React.useEffect(() => {
@@ -40,14 +45,21 @@ export function DashboardFinanceReport({ onNavigate }: DashboardFinanceReportPro
       maximumFractionDigits: 0,
     }).format(val)
 
+  // Filter faktur berdasarkan periode yang dipilih di header
+  const filteredInvoices = React.useMemo(() => {
+    return invoices.filter((inv) => isDateInPeriod(inv.invoiceDate, periodFilter))
+  }, [invoices, periodFilter])
+
   // Metrik KPI Riil
   const totalInvoiced = React.useMemo(() => {
-    return invoices.reduce((sum, inv) => sum + (inv.totalAmount || 0), 0)
-  }, [invoices])
+    return filteredInvoices.reduce((sum, inv) => sum + (inv.totalAmount || 0), 0)
+  }, [filteredInvoices])
 
   const avgInvoice = React.useMemo(() => {
-    return invoices.length > 0 ? Math.round(totalInvoiced / invoices.length) : 0
-  }, [invoices, totalInvoiced])
+    return filteredInvoices.length > 0
+      ? Math.round(totalInvoiced / filteredInvoices.length)
+      : 0
+  }, [filteredInvoices, totalInvoiced])
 
   const scorecards = [
     {
@@ -116,7 +128,7 @@ export function DashboardFinanceReport({ onNavigate }: DashboardFinanceReportPro
     })
   }, [invoices])
 
-  const topInvoices = invoices.slice(0, 5)
+  const topInvoices = filteredInvoices.slice(0, 5)
 
   return (
     <div className="flex flex-col gap-6">

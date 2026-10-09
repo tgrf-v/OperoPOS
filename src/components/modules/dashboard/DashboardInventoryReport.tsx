@@ -15,11 +15,15 @@ import { purchasesService } from "@/services/purchasesService"
 import type { PageId } from "@/components/layout/AppSidebar"
 
 interface DashboardInventoryReportProps {
-  timeRange: "today" | "week" | "month"
+  timeRange?: "today" | "week" | "month"
+  periodFilter?: string
   onNavigate: (page: PageId) => void
 }
 
-export function DashboardInventoryReport({ timeRange: _timeRange, onNavigate }: DashboardInventoryReportProps) {
+export function DashboardInventoryReport({
+  periodFilter: _periodFilter = "90d",
+  onNavigate,
+}: DashboardInventoryReportProps) {
   const [products, setProducts] = React.useState<Product[]>([])
   const [orders, setOrders] = React.useState<PurchaseOrder[]>([])
 
@@ -150,9 +154,7 @@ export function DashboardInventoryReport({ timeRange: _timeRange, onNavigate }: 
               <CardContent className="p-3.5 flex flex-col justify-between h-full">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-muted-foreground">{m.title}</span>
-                  <div className="size-7 rounded-md bg-muted/40 flex items-center justify-center text-muted-foreground">
-                    <Icon className="size-4" />
-                  </div>
+                  <Icon className="size-4 text-muted-foreground" />
                 </div>
                 <div className="mt-2.5">
                   <div className="text-lg font-bold font-mono tracking-tight text-foreground">

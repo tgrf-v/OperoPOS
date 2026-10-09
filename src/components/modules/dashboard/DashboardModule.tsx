@@ -69,22 +69,21 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
           />
         </div>
 
-        {/* Right Section: Filter Controls when POS tab is active */}
-        {activeTab === "pos" && (
-          <DashboardPosFilterBar
-            periodFilter={periodFilter}
-            setPeriodFilter={setPeriodFilter}
-            sessionFilter={sessionFilter}
-            setSessionFilter={setSessionFilter}
-            posTerminalFilter={posTerminalFilter}
-            setPosTerminalFilter={setPosTerminalFilter}
-            responsibleFilter={responsibleFilter}
-            setResponsibleFilter={setResponsibleFilter}
-            productFilter={productFilter}
-            setProductFilter={setProductFilter}
-            onResetFilters={handleResetFilters}
-          />
-        )}
+        {/* Right Section: Filter Controls tampil di seluruh tab */}
+        <DashboardPosFilterBar
+          periodFilter={periodFilter}
+          setPeriodFilter={setPeriodFilter}
+          sessionFilter={sessionFilter}
+          setSessionFilter={setSessionFilter}
+          posTerminalFilter={posTerminalFilter}
+          setPosTerminalFilter={setPosTerminalFilter}
+          responsibleFilter={responsibleFilter}
+          setResponsibleFilter={setResponsibleFilter}
+          productFilter={productFilter}
+          setProductFilter={setProductFilter}
+          onResetFilters={handleResetFilters}
+          showSecondaryFilters={activeTab === "pos"}
+        />
       </div>
 
       {/* Render Active Dashboard Sub-View */}
@@ -101,19 +100,35 @@ export function DashboardModule({ onNavigate }: DashboardModuleProps) {
         )}
 
         {activeTab === "invoicing" && (
-          <DashboardFinanceReport timeRange={timeRange} onNavigate={onNavigate} />
+          <DashboardFinanceReport
+            periodFilter={periodFilter}
+            timeRange={timeRange}
+            onNavigate={onNavigate}
+          />
         )}
 
         {activeTab === "purchase" && (
-          <DashboardPurchaseReport timeRange={timeRange} onNavigate={onNavigate} />
+          <DashboardPurchaseReport
+            periodFilter={periodFilter}
+            timeRange={timeRange}
+            onNavigate={onNavigate}
+          />
         )}
 
         {activeTab === "vendors" && (
-          <DashboardVendorsReport timeRange={timeRange} onNavigate={onNavigate} />
+          <DashboardVendorsReport
+            periodFilter={periodFilter}
+            timeRange={timeRange}
+            onNavigate={onNavigate}
+          />
         )}
 
         {activeTab === "inventory" && (
-          <DashboardInventoryReport timeRange={timeRange} onNavigate={onNavigate} />
+          <DashboardInventoryReport
+            periodFilter={periodFilter}
+            timeRange={timeRange}
+            onNavigate={onNavigate}
+          />
         )}
       </div>
     </div>

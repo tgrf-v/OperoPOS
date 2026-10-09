@@ -25,6 +25,7 @@ export interface DashboardPosFilterBarProps {
   productFilter: string
   setProductFilter: (val: string) => void
   onResetFilters: () => void
+  showSecondaryFilters?: boolean
 }
 
 const periodLabelMap: Record<string, string> = {
@@ -68,6 +69,7 @@ export function DashboardPosFilterBar({
   productFilter,
   setProductFilter,
   onResetFilters,
+  showSecondaryFilters = true,
 }: DashboardPosFilterBarProps) {
   const [isPopoverOpen, setIsPopoverOpen] = React.useState(false)
 
@@ -110,7 +112,8 @@ export function DashboardPosFilterBar({
   }, [sessionFilter, posTerminalFilter, responsibleFilter, productFilter, setSessionFilter, setPosTerminalFilter, setResponsibleFilter, setProductFilter])
 
   const activeCount = activeFilters.length
-  const hasAnyFilterActive = activeCount > 0 || periodFilter !== "90d"
+  const hasAnyFilterActive =
+    (showSecondaryFilters && activeCount > 0) || periodFilter !== "90d"
 
   const handleClearSecondaryFilters = () => {
     setSessionFilter("all")
@@ -143,134 +146,136 @@ export function DashboardPosFilterBar({
           </SelectContent>
         </Select>
 
-        {/* Tombol Popover Filter Terpadu */}
-        <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
-          <PopoverTrigger
-            render={(props) => (
-              <Button
-                {...props}
-                variant="outline"
-                size="sm"
-                className={`h-8 text-xs font-medium bg-white dark:bg-card border-border hover:bg-muted/40 gap-1.5 px-3 transition-colors ${
-                  activeCount > 0
-                    ? "border-emerald-600 text-emerald-700 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/20 font-semibold"
-                    : "text-foreground"
-                }`}
-              >
-                <SlidersHorizontal
-                  className={`size-3.5 ${
-                    activeCount > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"
+        {/* Tombol Popover Filter Terpadu (Hanya untuk POS) */}
+        {showSecondaryFilters && (
+          <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
+            <PopoverTrigger
+              render={(props) => (
+                <Button
+                  {...props}
+                  variant="outline"
+                  size="sm"
+                  className={`h-8 text-xs font-medium bg-white dark:bg-card border-border hover:bg-muted/40 gap-1.5 px-3 transition-colors ${
+                    activeCount > 0
+                      ? "border-emerald-600 text-emerald-700 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/20 font-semibold"
+                      : "text-foreground"
                   }`}
-                />
-                <span>{activeCount > 0 ? `Filter (${activeCount})` : "Filter"}</span>
-              </Button>
-            )}
-          />
-
-          <PopoverContent
-            align="end"
-            sideOffset={6}
-            className="w-80 p-4 bg-white dark:bg-card border border-border shadow-xl rounded-xl space-y-3.5 z-60"
-          >
-            <div className="flex items-center justify-between pb-2 border-b border-border/70">
-              <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                <SlidersHorizontal className="size-3.5 text-emerald-600" />
-                Filter Laporan POS
-              </span>
-              {activeCount > 0 && (
-                <button
-                  type="button"
-                  onClick={handleClearSecondaryFilters}
-                  className="text-[11px] text-muted-foreground hover:text-destructive font-medium cursor-pointer transition-colors"
                 >
-                  Reset Filter
-                </button>
+                  <SlidersHorizontal
+                    className={`size-3.5 ${
+                      activeCount > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"
+                    }`}
+                  />
+                  <span>{activeCount > 0 ? `Filter (${activeCount})` : "Filter"}</span>
+                </Button>
               )}
-            </div>
+            />
 
-            {/* Filter Sesi Kasir */}
-            <div className="space-y-1">
-              <label className="text-[11px] font-medium text-muted-foreground">Sesi Kasir</label>
-              <Select value={sessionFilter} onValueChange={(val) => setSessionFilter(val ?? "all")}>
-                <SelectTrigger className="w-full h-8 text-xs bg-white dark:bg-card">
-                  <span className="font-medium text-foreground">
-                    {sessionFilter === "all" ? "Semua Sesi" : sessionFilter}
-                  </span>
-                </SelectTrigger>
-                <SelectContent className="z-[80]">
-                  <SelectItem value="all" className="text-xs">Semua Sesi</SelectItem>
-                  <SelectItem value="POS/00375" className="text-xs">POS/00375</SelectItem>
-                  <SelectItem value="POS/00341" className="text-xs">POS/00341</SelectItem>
-                  <SelectItem value="POS/00444" className="text-xs">POS/00444</SelectItem>
-                  <SelectItem value="POS/00474" className="text-xs">POS/00474</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            <PopoverContent
+              align="end"
+              sideOffset={6}
+              className="w-80 p-4 bg-white dark:bg-card border border-border shadow-xl rounded-xl space-y-3.5 z-60"
+            >
+              <div className="flex items-center justify-between pb-2 border-b border-border/70">
+                <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <SlidersHorizontal className="size-3.5 text-emerald-600" />
+                  Filter Laporan POS
+                </span>
+                {activeCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleClearSecondaryFilters}
+                    className="text-[11px] text-muted-foreground hover:text-destructive font-medium cursor-pointer transition-colors"
+                  >
+                    Reset Filter
+                  </button>
+                )}
+              </div>
 
-            {/* Filter Terminal POS */}
-            <div className="space-y-1">
-              <label className="text-[11px] font-medium text-muted-foreground">Terminal POS</label>
-              <Select value={posTerminalFilter} onValueChange={(val) => setPosTerminalFilter(val ?? "all")}>
-                <SelectTrigger className="w-full h-8 text-xs bg-white dark:bg-card">
-                  <span className="font-medium text-foreground">
-                    {posLabelMap[posTerminalFilter] || "Semua POS"}
-                  </span>
-                </SelectTrigger>
-                <SelectContent className="z-[80]">
-                  <SelectItem value="all" className="text-xs">Semua POS</SelectItem>
-                  <SelectItem value="shop_main" className="text-xs">Shop (Kasir Utama)</SelectItem>
-                  <SelectItem value="shop_resep" className="text-xs">Shop (Kasir Resep)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+              {/* Filter Sesi Kasir */}
+              <div className="space-y-1">
+                <label className="text-[11px] font-medium text-muted-foreground">Sesi Kasir</label>
+                <Select value={sessionFilter} onValueChange={(val) => setSessionFilter(val ?? "all")}>
+                  <SelectTrigger className="w-full h-8 text-xs bg-white dark:bg-card">
+                    <span className="font-medium text-foreground">
+                      {sessionFilter === "all" ? "Semua Sesi" : sessionFilter}
+                    </span>
+                  </SelectTrigger>
+                  <SelectContent className="z-[80]">
+                    <SelectItem value="all" className="text-xs">Semua Sesi</SelectItem>
+                    <SelectItem value="POS/00375" className="text-xs">POS/00375</SelectItem>
+                    <SelectItem value="POS/00341" className="text-xs">POS/00341</SelectItem>
+                    <SelectItem value="POS/00444" className="text-xs">POS/00444</SelectItem>
+                    <SelectItem value="POS/00474" className="text-xs">POS/00474</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-            {/* Filter Kasir / Penanggung Jawab */}
-            <div className="space-y-1">
-              <label className="text-[11px] font-medium text-muted-foreground">Penanggung Jawab / Kasir</label>
-              <Select value={responsibleFilter} onValueChange={(val) => setResponsibleFilter(val ?? "all")}>
-                <SelectTrigger className="w-full h-8 text-xs bg-white dark:bg-card">
-                  <span className="font-medium text-foreground">
-                    {responsibleLabelMap[responsibleFilter] || "Semua Kasir"}
-                  </span>
-                </SelectTrigger>
-                <SelectContent className="z-[80]">
-                  <SelectItem value="all" className="text-xs">Semua Kasir</SelectItem>
-                  <SelectItem value="admin" className="text-xs">Administrator</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+              {/* Filter Terminal POS */}
+              <div className="space-y-1">
+                <label className="text-[11px] font-medium text-muted-foreground">Terminal POS</label>
+                <Select value={posTerminalFilter} onValueChange={(val) => setPosTerminalFilter(val ?? "all")}>
+                  <SelectTrigger className="w-full h-8 text-xs bg-white dark:bg-card">
+                    <span className="font-medium text-foreground">
+                      {posLabelMap[posTerminalFilter] || "Semua POS"}
+                    </span>
+                  </SelectTrigger>
+                  <SelectContent className="z-[80]">
+                    <SelectItem value="all" className="text-xs">Semua POS</SelectItem>
+                    <SelectItem value="shop_main" className="text-xs">Shop (Kasir Utama)</SelectItem>
+                    <SelectItem value="shop_resep" className="text-xs">Shop (Kasir Resep)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-            {/* Filter Produk */}
-            <div className="space-y-1">
-              <label className="text-[11px] font-medium text-muted-foreground">Produk Obat</label>
-              <Select value={productFilter} onValueChange={(val) => setProductFilter(val ?? "all")}>
-                <SelectTrigger className="w-full h-8 text-xs bg-white dark:bg-card">
-                  <span className="font-medium text-foreground">
-                    {productLabelMap[productFilter] || "Semua Produk"}
-                  </span>
-                </SelectTrigger>
-                <SelectContent className="z-[80]">
-                  <SelectItem value="all" className="text-xs">Semua Produk</SelectItem>
-                  <SelectItem value="paracetamol" className="text-xs">Paracetamol 500mg</SelectItem>
-                  <SelectItem value="amoxicillin" className="text-xs">Amoxicillin 500mg</SelectItem>
-                  <SelectItem value="antasida" className="text-xs">Antasida Doen</SelectItem>
-                  <SelectItem value="cetirizine" className="text-xs">Cetirizine 10mg</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+              {/* Filter Kasir / Penanggung Jawab */}
+              <div className="space-y-1">
+                <label className="text-[11px] font-medium text-muted-foreground">Penanggung Jawab / Kasir</label>
+                <Select value={responsibleFilter} onValueChange={(val) => setResponsibleFilter(val ?? "all")}>
+                  <SelectTrigger className="w-full h-8 text-xs bg-white dark:bg-card">
+                    <span className="font-medium text-foreground">
+                      {responsibleLabelMap[responsibleFilter] || "Semua Kasir"}
+                    </span>
+                  </SelectTrigger>
+                  <SelectContent className="z-[80]">
+                    <SelectItem value="all" className="text-xs">Semua Kasir</SelectItem>
+                    <SelectItem value="admin" className="text-xs">Administrator</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-            <div className="pt-1">
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => setIsPopoverOpen(false)}
-                className="w-full h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
-              >
-                Terapkan Filter
-              </Button>
-            </div>
-          </PopoverContent>
-        </Popover>
+              {/* Filter Produk */}
+              <div className="space-y-1">
+                <label className="text-[11px] font-medium text-muted-foreground">Produk Obat</label>
+                <Select value={productFilter} onValueChange={(val) => setProductFilter(val ?? "all")}>
+                  <SelectTrigger className="w-full h-8 text-xs bg-white dark:bg-card">
+                    <span className="font-medium text-foreground">
+                      {productLabelMap[productFilter] || "Semua Produk"}
+                    </span>
+                  </SelectTrigger>
+                  <SelectContent className="z-[80]">
+                    <SelectItem value="all" className="text-xs">Semua Produk</SelectItem>
+                    <SelectItem value="paracetamol" className="text-xs">Paracetamol 500mg</SelectItem>
+                    <SelectItem value="amoxicillin" className="text-xs">Amoxicillin 500mg</SelectItem>
+                    <SelectItem value="antasida" className="text-xs">Antasida Doen</SelectItem>
+                    <SelectItem value="cetirizine" className="text-xs">Cetirizine 10mg</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="pt-1">
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => setIsPopoverOpen(false)}
+                  className="w-full h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
+                >
+                  Terapkan Filter
+                </Button>
+              </div>
+            </PopoverContent>
+          </Popover>
+        )}
 
         {/* Tombol Reset Global */}
         {hasAnyFilterActive && (
@@ -286,8 +291,8 @@ export function DashboardPosFilterBar({
         )}
       </div>
 
-      {/* Baris Chip Filter Aktif (Hanya muncul jika ada filter yang sedang dipakai) */}
-      {activeFilters.length > 0 && (
+      {/* Baris Chip Filter Aktif (Hanya muncul jika ada filter yang sedang dipakai dan showSecondaryFilters aktif) */}
+      {showSecondaryFilters && activeFilters.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 justify-start sm:justify-end pt-0.5">
           {activeFilters.map((f) => (
             <span

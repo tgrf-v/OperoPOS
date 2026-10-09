@@ -14,13 +14,18 @@ import { contactsService } from "@/services/contactsService"
 import { purchasesService } from "@/services/purchasesService"
 import { invoicingService } from "@/services/invoicingService"
 import type { PageId } from "@/components/layout/AppSidebar"
+import { isDateInPeriod } from "@/lib/dateUtils"
 
 interface DashboardVendorsReportProps {
-  timeRange: "today" | "week" | "month"
+  timeRange?: "today" | "week" | "month"
+  periodFilter?: string
   onNavigate: (page: PageId) => void
 }
 
-export function DashboardVendorsReport({ timeRange: _timeRange, onNavigate }: DashboardVendorsReportProps) {
+export function DashboardVendorsReport({
+  periodFilter = "90d",
+  onNavigate,
+}: DashboardVendorsReportProps) {
   const [contacts, setContacts] = React.useState<Contact[]>([])
   const [orders, setOrders] = React.useState<PurchaseOrder[]>([])
   const [invoices, setInvoices] = React.useState<Invoice[]>([])
@@ -50,16 +55,24 @@ export function DashboardVendorsReport({ timeRange: _timeRange, onNavigate }: Da
       maximumFractionDigits: 0,
     }).format(val)
 
+  const filteredOrders = React.useMemo(() => {
+    return orders.filter((o) => isDateInPeriod(o.orderDate, periodFilter))
+  }, [orders, periodFilter])
+
+  const filteredInvoices = React.useMemo(() => {
+    return invoices.filter((inv) => isDateInPeriod(inv.invoiceDate, periodFilter))
+  }, [invoices, periodFilter])
+
   const vendorContacts = React.useMemo(() => {
     return contacts.filter((c) => c.role === "vendor" || c.role === "both")
   }, [contacts])
 
   // Hitung total hutang pemasok dari faktur tipe vendor_bill yang belum lunas
   const unpaidVendorBills = React.useMemo(() => {
-    return invoices.filter(
+    return filteredInvoices.filter(
       (inv) => inv.type === "vendor_bill" && inv.status !== "paid"
     )
-  }, [invoices])
+  }, [filteredInvoices])
 
   const totalVendorDebt = React.useMemo(() => {
     return unpaidVendorBills.reduce(
@@ -83,7 +96,7 @@ export function DashboardVendorsReport({ timeRange: _timeRange, onNavigate }: Da
     },
     {
       title: "Rata-rata Waktu Kedatangan Barang",
-      value: orders.length > 0 ? "2-3 Hari" : "0 Hari",
+      value: filteredOrders.length > 0 ? "2-3 Hari" : "0 Hari",
       subtext: "Dari PO terbit hingga barang tiba",
       icon: Clock,
     },
@@ -97,9 +110,9 @@ export function DashboardVendorsReport({ timeRange: _timeRange, onNavigate }: Da
 
   // Top Vendors dihitung dari akumulasi PO riil
   const topVendors = React.useMemo(() => {
-    const totalAllSpend = orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0)
+    const totalAllSpend = filteredOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0)
     return vendorContacts.map((v) => {
-      const vOrders = orders.filter((o) => o.vendorId === v.id || o.vendorName === v.name)
+      const vOrders = filteredOrders.filter((o) => o.vendorId === v.id || o.vendorName === v.name)
       const spend = vOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0)
       const share = totalAllSpend > 0 ? Math.round((spend / totalAllSpend) * 100) : 0
       return {
@@ -112,7 +125,7 @@ export function DashboardVendorsReport({ timeRange: _timeRange, onNavigate }: Da
         phone: v.phone || "-",
       }
     }).sort((a, b) => b.spend - a.spend)
-  }, [vendorContacts, orders])
+  }, [vendorContacts, filteredOrders])
 
   return (
     <div className="flex flex-col gap-6">
@@ -125,9 +138,7 @@ export function DashboardVendorsReport({ timeRange: _timeRange, onNavigate }: Da
               <CardContent className="p-3.5 flex flex-col justify-between h-full">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-muted-foreground">{m.title}</span>
-                  <div className="size-7 rounded-md bg-muted/40 flex items-center justify-center text-muted-foreground">
-                    <Icon className="size-4" />
-                  </div>
+                  <Icon className="size-4 text-muted-foreground" />
                 </div>
                 <div className="mt-2.5">
                   <div className="text-lg font-bold font-mono tracking-tight text-foreground">

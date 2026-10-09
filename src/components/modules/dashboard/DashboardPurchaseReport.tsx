@@ -13,13 +13,18 @@ import { StatusBadge } from "@/components/common"
 import type { PurchaseOrder } from "@/data/mockData"
 import { purchasesService } from "@/services/purchasesService"
 import type { PageId } from "@/components/layout/AppSidebar"
+import { isDateInPeriod } from "@/lib/dateUtils"
 
 interface DashboardPurchaseReportProps {
-  timeRange: "today" | "week" | "month"
+  timeRange?: "today" | "week" | "month"
+  periodFilter?: string
   onNavigate: (page: PageId) => void
 }
 
-export function DashboardPurchaseReport({ timeRange: _timeRange, onNavigate }: DashboardPurchaseReportProps) {
+export function DashboardPurchaseReport({
+  periodFilter = "90d",
+  onNavigate,
+}: DashboardPurchaseReportProps) {
   const [orders, setOrders] = React.useState<PurchaseOrder[]>([])
 
   React.useEffect(() => {
@@ -42,26 +47,31 @@ export function DashboardPurchaseReport({ timeRange: _timeRange, onNavigate }: D
       maximumFractionDigits: 0,
     }).format(val)
 
+  // Filter orders berdasarkan periode yang dipilih di header
+  const filteredOrders = React.useMemo(() => {
+    return orders.filter((o) => isDateInPeriod(o.orderDate, periodFilter))
+  }, [orders, periodFilter])
+
   // Metrik Pengadaan Riil
   const totalSpend = React.useMemo(() => {
-    return orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0)
-  }, [orders])
+    return filteredOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0)
+  }, [filteredOrders])
 
   const avgOrderSpend = React.useMemo(() => {
-    return orders.length > 0 ? Math.round(totalSpend / orders.length) : 0
-  }, [orders, totalSpend])
+    return filteredOrders.length > 0 ? Math.round(totalSpend / filteredOrders.length) : 0
+  }, [filteredOrders, totalSpend])
 
   const pendingDeliveryCount = React.useMemo(() => {
-    return orders.filter(
+    return filteredOrders.filter(
       (o) => o.receiptStatus === "pending" || o.receiptStatus === "partial"
     ).length
-  }, [orders])
+  }, [filteredOrders])
 
   const metrics = [
     {
       title: "Total Pengeluaran Pengadaan (PO)",
       value: formatRupiah(totalSpend),
-      subtext: `${orders.length} pesanan pembelian tercatat`,
+      subtext: `${filteredOrders.length} pesanan pembelian tercatat`,
       icon: DollarSign,
     },
     {
@@ -133,9 +143,7 @@ export function DashboardPurchaseReport({ timeRange: _timeRange, onNavigate }: D
               <CardContent className="p-3.5 flex flex-col justify-between h-full">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-muted-foreground">{m.title}</span>
-                  <div className="size-7 rounded-md bg-muted/40 flex items-center justify-center text-muted-foreground">
-                    <Icon className="size-4" />
-                  </div>
+                  <Icon className="size-4 text-muted-foreground" />
                 </div>
                 <div className="mt-2.5">
                   <div className="text-lg font-bold font-mono tracking-tight text-foreground">
@@ -209,13 +217,13 @@ export function DashboardPurchaseReport({ timeRange: _timeRange, onNavigate }: D
               </div>
             </CardHeader>
             <CardContent className="p-3 space-y-2">
-              {orders.length === 0 ? (
+              {filteredOrders.length === 0 ? (
                 <div className="py-8 text-center text-xs text-muted-foreground">
                   <Inbox className="size-6 mx-auto mb-1 text-muted-foreground/60" />
-                  Belum ada pesanan pembelian (PO) yang diterbitkan.
+                  Belum ada pesanan pembelian (PO) pada periode ini.
                 </div>
               ) : (
-                orders.slice(0, 4).map((po) => (
+                filteredOrders.slice(0, 4).map((po) => (
                   <div
                     key={po.id}
                     className="flex items-center justify-between p-2.5 rounded-md border border-border/60 text-xs bg-card"
