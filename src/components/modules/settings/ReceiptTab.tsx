@@ -1,3 +1,4 @@
+import * as React from "react"
 import { ReceiptText, Printer, Eye, Upload, Trash2 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -17,15 +18,18 @@ interface ReceiptTabProps {
 }
 
 export function ReceiptTab({ data, companyName, onChange }: ReceiptTabProps) {
+  const [logoError, setLogoError] = React.useState("")
+
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
 
     if (file.size > 2 * 1024 * 1024) {
-      alert("Ukuran berkas logo maksimal 2MB")
+      setLogoError("Ukuran berkas logo maksimal 2MB.")
       return
     }
 
+    setLogoError("")
     const reader = new FileReader()
     reader.onload = (event) => {
       const base64Url = event.target?.result as string
@@ -130,6 +134,9 @@ export function ReceiptTab({ data, companyName, onChange }: ReceiptTabProps) {
                       onChange={handleLogoUpload}
                     />
                   </label>
+                )}
+                {logoError && (
+                  <p className="text-xs text-destructive font-medium pt-1">{logoError}</p>
                 )}
               </div>
             )}

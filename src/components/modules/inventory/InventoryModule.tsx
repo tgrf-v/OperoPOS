@@ -35,6 +35,7 @@ export function InventoryModule() {
   const [products, setProducts] = React.useState<Product[]>([])
   const [receipts, setReceipts] = React.useState<StockReceipt[]>([])
   const [adjustments, setAdjustments] = React.useState<StockAdjustmentItem[]>([])
+  const [isAdjustmentSuccessOpen, setIsAdjustmentSuccessOpen] = React.useState(false)
   const [isLoading, setIsLoading] = React.useState(true)
 
   // Muat data produk dan penerimaan dari Supabase (dengan in-memory caching)
@@ -190,7 +191,7 @@ export function InventoryModule() {
         return p
       })
     )
-    alert("Penyesuaian stok opname berhasil dibukukan ke saldo gudang!")
+    setIsAdjustmentSuccessOpen(true)
   }
 
   // Ekspor Saldo Stok Fisik
@@ -929,6 +930,19 @@ export function InventoryModule() {
         onImportData={handleImportOpname}
         requiredHeaders={["Kode SKU", "Hasil Hitung Fisik"]}
       />
+
+      {/* Stock Opname Success Modal */}
+      <ActionModal
+        open={isAdjustmentSuccessOpen}
+        onOpenChange={setIsAdjustmentSuccessOpen}
+        title="Penyesuaian Stok Opname Berhasil"
+        confirmLabel="Selesai"
+        onConfirm={() => setIsAdjustmentSuccessOpen(false)}
+      >
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Hasil penyesuaian stok opname fisik apotek telah berhasil dibukukan dan disinkronkan ke saldo gudang serta database obat.
+        </p>
+      </ActionModal>
     </div>
   )
 }

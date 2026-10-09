@@ -1,3 +1,4 @@
+import * as React from "react"
 import { Building2, FileText, Phone, Mail, MapPin, UserCheck, FileSpreadsheet, Upload, Trash2 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -15,15 +16,18 @@ interface CompanyTabProps {
 }
 
 export function CompanyTab({ data, onChange }: CompanyTabProps) {
+  const [logoError, setLogoError] = React.useState("")
+
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
 
     if (file.size > 2 * 1024 * 1024) {
-      alert("Ukuran berkas logo maksimal 2MB")
+      setLogoError("Ukuran berkas logo maksimal 2MB.")
       return
     }
 
+    setLogoError("")
     const reader = new FileReader()
     reader.onload = (event) => {
       const base64Url = event.target?.result as string
@@ -101,6 +105,9 @@ export function CompanyTab({ data, onChange }: CompanyTabProps) {
                   onChange={handleLogoUpload}
                 />
               </label>
+            )}
+            {logoError && (
+              <p className="text-xs text-destructive font-medium pt-1">{logoError}</p>
             )}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

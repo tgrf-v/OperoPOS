@@ -146,13 +146,16 @@ export function RolesTab() {
     reloadRoles()
   }
 
+  const [deleteError, setDeleteError] = React.useState("")
+
   const handleConfirmDelete = () => {
     if (!targetDeleteRole) return
     const res = rolesService.deleteRole(targetDeleteRole.id)
     if (!res.success) {
-      alert(res.error || "Gagal menghapus peran.")
+      setDeleteError(res.error || "Gagal menghapus peran.")
       return
     }
+    setDeleteError("")
     setIsDeleteModalOpen(false)
     setTargetDeleteRole(null)
     reloadRoles()
@@ -257,6 +260,7 @@ export function RolesTab() {
                         size="sm"
                         onClick={() => {
                           setTargetDeleteRole(role)
+                          setDeleteError("")
                           setIsDeleteModalOpen(true)
                         }}
                         className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive cursor-pointer"
@@ -453,6 +457,9 @@ export function RolesTab() {
             <p className="text-muted-foreground text-[11px]">
               Karyawan yang saat ini menggunakan peran ini perlu dialihkan ke peran lain.
             </p>
+            {deleteError && (
+              <p className="text-xs text-destructive font-medium pt-1">{deleteError}</p>
+            )}
           </div>
         </ActionModal>
       )}
