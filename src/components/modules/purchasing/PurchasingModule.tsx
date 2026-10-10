@@ -305,7 +305,7 @@ export function PurchasingModule() {
         invoiceDate: new Date().toISOString().slice(0, 10),
         dueDate: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
         totalAmount: target.totalAmount,
-        status: "posted",
+        status: "draft",
         purchaseOrderId: Number(target.id) || undefined,
         threeWayMatched: target.receiptStatus === "received",
         items: target.items.map((it) => ({

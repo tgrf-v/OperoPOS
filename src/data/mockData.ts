@@ -78,6 +78,7 @@ export interface StockReceipt {
     batchNumber?: string
     expiryDate?: string
   }[]
+  isBilled?: boolean
 }
 
 export interface StockAdjustmentItem {
