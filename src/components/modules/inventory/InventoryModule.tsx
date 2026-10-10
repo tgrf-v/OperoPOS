@@ -5,9 +5,20 @@ import {
   PackageCheck,
   Download,
   Upload,
+  MoreVertical,
+  Receipt,
+  Eye,
+  CheckCircle2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu"
 import {
   DataTable,
   StatusBadge,
@@ -25,6 +36,7 @@ import {
 } from "@/data/mockData"
 import { inventoryService } from "@/services/inventoryService"
 import { productsService } from "@/services/productsService"
+import { invoicingService } from "@/services/invoicingService"
 import { useSettings } from "@/hooks/useSettings"
 
 export function InventoryModule() {
@@ -107,9 +119,72 @@ export function InventoryModule() {
   }
   const [selectedReceipt, setSelectedReceipt] = React.useState<StockReceipt | null>(null)
   const [isValidateOpen, setIsValidateOpen] = React.useState(false)
+  const [isCreatingBill, setIsCreatingBill] = React.useState(false)
   const [isStockImportOpen, setIsStockImportOpen] = React.useState(false)
   const [isOpnameImportOpen, setIsOpnameImportOpen] = React.useState(false)
   const [validationItems, setValidationItems] = React.useState<ValidationItemState[]>([])
+
+  const handleOpenValidateReceipt = (receipt: StockReceipt) => {
+    setSelectedReceipt(receipt)
+    setValidationItems(
+      receipt.items.map((it) => ({
+        productId: it.productId,
+        productName: it.productName,
+        demandQty: it.demandQty,
+        doneQty: it.doneQty > 0 ? it.doneQty : it.demandQty,
+        uom: it.uom,
+        batchNumber: it.batchNumber || `BATCH-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
+        expiryDate: it.expiryDate || new Date(Date.now() + 730 * 86400000).toISOString().slice(0, 10),
+      }))
+    )
+    setIsValidateOpen(true)
+  }
+
+  // Buat Tagihan Vendor Langsung dari Surat Jalan yang Diterima (Status Draf)
+  const handleCreateBillFromReceipt = async (receipt: StockReceipt) => {
+    setIsCreatingBill(true)
+    try {
+      const now = new Date()
+      const billNumber = `BILL/${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(Date.now()).slice(-4)}`
+
+      const billItems = receipt.items.map((it) => {
+        const prod = products.find(
+          (p) => String(p.id) === String(it.productId) || p.name.toLowerCase() === it.productName.toLowerCase()
+        )
+        const unitPrice = prod?.buyPrice || 15000
+        const qty = it.doneQty > 0 ? it.doneQty : it.demandQty
+        return {
+          productId: Number(it.productId) || undefined,
+          productName: it.productName,
+          quantity: qty,
+          unitPrice,
+          subtotal: qty * unitPrice,
+        }
+      })
+
+      const totalAmount = billItems.reduce((acc, it) => acc + it.subtotal, 0)
+
+      await invoicingService.createInvoice({
+        invoiceNumber: billNumber,
+        type: "vendor_bill",
+        partnerName: receipt.vendorName,
+        invoiceDate: receipt.date || now.toISOString().slice(0, 10),
+        dueDate: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+        totalAmount,
+        status: "draft",
+        threeWayMatched: true,
+        items: billItems,
+      })
+
+      setReceipts((prev) =>
+        prev.map((r) => (r.id === receipt.id ? { ...r, isBilled: true } : r))
+      )
+    } catch (err) {
+      console.error("Gagal membuat tagihan vendor dari surat jalan:", err)
+    } finally {
+      setIsCreatingBill(false)
+    }
+  }
 
   // Validate receiving goods (dengan Batch Number & Expired Date Farmasi per obat)
   const handleValidateReceipt = async () => {
@@ -599,35 +674,68 @@ export function InventoryModule() {
     },
     {
       id: "actions",
-      header: "Aksi",
-      size: 110,
-      minSize: 90,
+      header: () => null,
+      size: 42,
+      minSize: 40,
+      maxSize: 45,
       cell: ({ row }) => {
         const isDone = row.original.status === "done"
+        const isBilled = Boolean(row.original.isBilled)
         return (
-          <Button
-            size="sm"
-            variant={isDone ? "outline" : "default"}
-            disabled={isDone}
-            onClick={() => {
-              setSelectedReceipt(row.original)
-              setValidationItems(
-                row.original.items.map((it) => ({
-                  productId: it.productId,
-                  productName: it.productName,
-                  demandQty: it.demandQty,
-                  doneQty: it.doneQty > 0 ? it.doneQty : it.demandQty,
-                  uom: it.uom,
-                  batchNumber: it.batchNumber || `BATCH-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
-                  expiryDate: it.expiryDate || new Date(Date.now() + 730 * 86400000).toISOString().slice(0, 10),
-                }))
-              )
-              setIsValidateOpen(true)
-            }}
-            className={cn("h-7 px-2.5 text-[11px]", !isDone && "bg-emerald-600 hover:bg-emerald-700 text-white")}
-          >
-            {isDone ? "Terverifikasi" : "Validasi Fisik"}
-          </Button>
+          <div className="flex items-center justify-center">
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <button
+                    type="button"
+                    className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                    aria-label="Opsi surat jalan penerimaan"
+                  />
+                }
+              >
+                <MoreVertical className="size-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                {!isDone ? (
+                  <DropdownMenuItem
+                    onClick={() => handleOpenValidateReceipt(row.original)}
+                    className="cursor-pointer text-xs gap-2"
+                  >
+                    <PackageCheck className="size-3.5 text-emerald-600" />
+                    <span>Validasi Fisik Barang</span>
+                  </DropdownMenuItem>
+                ) : (
+                  <>
+                    {!isBilled ? (
+                      <DropdownMenuItem
+                        onClick={() => handleCreateBillFromReceipt(row.original)}
+                        disabled={isCreatingBill}
+                        className="cursor-pointer text-xs gap-2 text-emerald-600 focus:text-emerald-600 font-medium"
+                      >
+                        <Receipt className="size-3.5" />
+                        <span>Buat Tagihan Vendor</span>
+                      </DropdownMenuItem>
+                    ) : (
+                      <DropdownMenuItem
+                        disabled
+                        className="text-xs gap-2 text-muted-foreground opacity-60 cursor-default"
+                      >
+                        <CheckCircle2 className="size-3.5 text-emerald-600" />
+                        <span>Tagihan Telah Dibuat</span>
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem
+                      onClick={() => handleOpenValidateReceipt(row.original)}
+                      className="cursor-pointer text-xs gap-2"
+                    >
+                      <Eye className="size-3.5 text-muted-foreground" />
+                      <span>Lihat Rincian Barang</span>
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         )
       },
     },
@@ -820,7 +928,7 @@ export function InventoryModule() {
         )}
       </div>
 
-      {/* Validate Receipt Modal */}
+      {/* Validate Receipt / Detail Modal */}
       {selectedReceipt && (
         <ActionModal
           open={isValidateOpen}
@@ -829,16 +937,35 @@ export function InventoryModule() {
           title={
             <div className="flex items-center gap-2 pr-8">
               <PackageCheck className="size-4 text-emerald-600" />
-              <span className="text-sm font-semibold">Validasi Barang Masuk Gudang</span>
+              <span className="text-sm font-semibold">
+                {selectedReceipt.status === "done" ? "Rincian Barang Masuk Gudang" : "Validasi Barang Masuk Gudang"}
+              </span>
             </div>
           }
           description={`Surat Jalan: ${selectedReceipt.receiptNumber} dari ${selectedReceipt.vendorName}`}
-          confirmLabel="Validasi & Masukkan ke Stok"
-          onConfirm={handleValidateReceipt}
+          confirmLabel={
+            selectedReceipt.status === "done"
+              ? !selectedReceipt.isBilled
+                ? "Buat Tagihan Vendor (Draf)"
+                : "Tutup"
+              : "Validasi & Masukkan ke Stok"
+          }
+          onConfirm={
+            selectedReceipt.status === "done"
+              ? !selectedReceipt.isBilled
+                ? () => {
+                    handleCreateBillFromReceipt(selectedReceipt)
+                    setIsValidateOpen(false)
+                  }
+                : () => setIsValidateOpen(false)
+              : handleValidateReceipt
+          }
         >
           <div className="space-y-3.5 pt-1">
             <div className="text-xs text-muted-foreground">
-              Periksa fisik barang dari distributor. Masukkan kuantiti riil yang diterima, nomor batch pabrikan, dan tanggal kedaluwarsa untuk tiap item obat:
+              {selectedReceipt.status === "done"
+                ? "Penerimaan barang fisik dari distributor telah selesai divalidasi dan tercatat ke dalam stok persediaan apotek:"
+                : "Periksa fisik barang dari distributor. Masukkan kuantiti riil yang diterima, nomor batch pabrikan, dan tanggal kedaluwarsa untuk tiap item obat:"}
             </div>
 
             <div className="border border-border rounded-md overflow-hidden">
@@ -862,41 +989,59 @@ export function InventoryModule() {
                         {item.demandQty} {item.uom}
                       </td>
                       <td className="p-2.5 text-center">
-                        <Input
-                          type="number"
-                          min={0}
-                          value={item.doneQty}
-                          onChange={(e) => {
-                            const val = Number(e.target.value)
-                            setValidationItems((prev) =>
-                              prev.map((it, i) => (i === idx ? { ...it, doneQty: val } : it))
-                            )
-                          }}
-                          className="h-8 text-center font-mono text-xs w-full"
-                        />
+                        {selectedReceipt.status === "done" ? (
+                          <span className="font-mono font-semibold text-emerald-600">
+                            {item.doneQty} {item.uom}
+                          </span>
+                        ) : (
+                          <Input
+                            type="number"
+                            min={0}
+                            value={item.doneQty}
+                            onChange={(e) => {
+                              const val = Number(e.target.value)
+                              setValidationItems((prev) =>
+                                prev.map((it, i) => (i === idx ? { ...it, doneQty: val } : it))
+                              )
+                            }}
+                            className="h-8 text-center font-mono text-xs w-full bg-card"
+                          />
+                        )}
                       </td>
                       <td className="p-2.5">
-                        <Input
-                          value={item.batchNumber}
-                          onChange={(e) => {
-                            const val = e.target.value
-                            setValidationItems((prev) =>
-                              prev.map((it, i) => (i === idx ? { ...it, batchNumber: val } : it))
-                            )
-                          }}
-                          placeholder="BATCH-..."
-                          className="h-8 font-mono text-xs w-full"
-                        />
+                        {selectedReceipt.status === "done" ? (
+                          <span className="font-mono text-xs text-foreground">
+                            {item.batchNumber || "-"}
+                          </span>
+                        ) : (
+                          <Input
+                            value={item.batchNumber}
+                            onChange={(e) => {
+                              const val = e.target.value
+                              setValidationItems((prev) =>
+                                prev.map((it, i) => (i === idx ? { ...it, batchNumber: val } : it))
+                              )
+                            }}
+                            placeholder="BATCH-..."
+                            className="h-8 font-mono text-xs w-full bg-card"
+                          />
+                        )}
                       </td>
                       <td className="p-2.5">
-                        <DatePicker
-                          value={item.expiryDate}
-                          onChange={(val) => {
-                            setValidationItems((prev) =>
-                              prev.map((it, i) => (i === idx ? { ...it, expiryDate: val } : it))
-                            )
-                          }}
-                        />
+                        {selectedReceipt.status === "done" ? (
+                          <span className="font-mono text-xs text-muted-foreground">
+                            {item.expiryDate || "-"}
+                          </span>
+                        ) : (
+                          <DatePicker
+                            value={item.expiryDate}
+                            onChange={(val) => {
+                              setValidationItems((prev) =>
+                                prev.map((it, i) => (i === idx ? { ...it, expiryDate: val } : it))
+                              )
+                            }}
+                          />
+                        )}
                       </td>
                     </tr>
                   ))}
