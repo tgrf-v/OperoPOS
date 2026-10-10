@@ -76,9 +76,9 @@ export const SYSTEM_MODULES: ModulePermissionInfo[] = [
 
 export const defaultAppRoles: AppRole[] = [
   {
-    id: "admin",
-    name: "Administrator Sistem",
-    description: "Akses penuh tanpa batas ke seluruh modul operasional, finansial, dan pengaturan sistem.",
+    id: "pharmacist",
+    name: "Apoteker",
+    description: "Apoteker Pengelola Apotek (APA/APJ) dengan akses penuh ke seluruh modul operasional, finansial, dan manajerial.",
     allowedPages: [
       "dashboard",
       "pos",
@@ -95,9 +95,9 @@ export const defaultAppRoles: AppRole[] = [
     isSystem: true,
   },
   {
-    id: "pharmacist",
-    name: "Apoteker Pengelola",
-    description: "Akses manajemen kefarmasian, pembelian ke PBF, penagihan, stok obat, dan kasir.",
+    id: "employee",
+    name: "Karyawan",
+    description: "Karyawan dan staf operasional apotek dengan akses penuh untuk menjalankan aktivitas pelayanan dan transaksi harian.",
     allowedPages: [
       "dashboard",
       "pos",
@@ -106,29 +106,16 @@ export const defaultAppRoles: AppRole[] = [
       "purchasing",
       "inventory",
       "invoicing",
+      "employees",
+      "settings",
+      "design-system",
     ],
-    defaultPage: "dashboard",
-    isSystem: false,
-  },
-  {
-    id: "cashier",
-    name: "Kasir POS",
-    description: "Fokus pelayanan kasir: register penjualan, katalog obat, dan cetak struk.",
-    allowedPages: ["pos", "products"],
     defaultPage: "pos",
-    isSystem: false,
-  },
-  {
-    id: "warehouse",
-    name: "Staf Logistik & Gudang",
-    description: "Fokus penerimaan barang PBF, kontrol stok persediaan, dan kontak supplier.",
-    allowedPages: ["inventory", "purchasing", "products", "contacts"],
-    defaultPage: "inventory",
     isSystem: false,
   },
 ]
 
-const ROLES_STORAGE_KEY = "operopos_custom_roles_v1"
+const ROLES_STORAGE_KEY = "operopos_custom_roles_v2"
 
 // Event listener custom agar pembaruan role langsung tersinkron lintas tab/komponen
 const ROLE_UPDATED_EVENT = "operopos_roles_changed"
@@ -227,17 +214,25 @@ export const rolesService = {
   getRoleAllowedPages(roleId: string): PageId[] {
     const role = this.getRole(roleId)
     if (role) return role.allowedPages
-    // Fallback: jika role tidak ditemukan atau default
-    if (roleId === "admin") return defaultAppRoles[0].allowedPages
-    if (roleId === "cashier") return ["pos", "products"]
-    return ["pos", "products"]
+    // Fallback: seluruh modul dibuka penuh tanpa batasan
+    return [
+      "dashboard",
+      "pos",
+      "products",
+      "contacts",
+      "purchasing",
+      "inventory",
+      "invoicing",
+      "employees",
+      "settings",
+      "design-system",
+    ]
   },
 
   getRoleDefaultPage(roleId: string): PageId {
     const role = this.getRole(roleId)
     if (role) return role.defaultPage
-    if (roleId === "cashier") return "pos"
-    if (roleId === "warehouse") return "inventory"
+    if (roleId === "employee" || roleId === "cashier") return "pos"
     return "dashboard"
   },
 

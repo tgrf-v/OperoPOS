@@ -135,15 +135,14 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
     }
     switch (role) {
       case "admin":
-        return { label: "Admin", bg: "bg-slate-800 text-slate-200 border-slate-700" }
       case "pharmacist":
         return { label: "Apoteker", bg: "bg-emerald-950/70 text-emerald-300 border-emerald-800/80" }
+      case "employee":
       case "cashier":
-        return { label: "Kasir", bg: "bg-sky-950/70 text-sky-300 border-sky-800/80" }
       case "warehouse":
-        return { label: "Gudang", bg: "bg-amber-950/70 text-amber-300 border-amber-800/80" }
+        return { label: "Karyawan", bg: "bg-slate-800 text-slate-200 border-slate-700" }
       default:
-        return { label: "Staff", bg: "bg-slate-800 text-slate-300 border-slate-700" }
+        return { label: "Karyawan", bg: "bg-slate-800 text-slate-300 border-slate-700" }
     }
   }, [user?.role])
 

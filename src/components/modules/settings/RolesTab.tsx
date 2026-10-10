@@ -55,7 +55,7 @@ export function RolesTab() {
     setFormName("")
     setFormDescription("")
     setFormDefaultPage("pos")
-    setFormAllowedPages(["pos", "products"])
+    setFormAllowedPages(SYSTEM_MODULES.map((m) => m.id))
     setFormError("")
     setIsModalOpen(true)
   }
