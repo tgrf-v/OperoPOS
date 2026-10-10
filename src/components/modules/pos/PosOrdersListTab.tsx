@@ -12,6 +12,7 @@ import {
 import { DataTable, StatusBadge, ActionModal } from "@/components/common"
 import { PosThermalReceipt } from "./PosThermalReceipt"
 import { settingsService } from "@/services/settingsService"
+import { posService } from "@/services/posService"
 import { exportToCsv } from "@/lib/spreadsheet"
 
 export interface OrderRowData {
@@ -27,6 +28,7 @@ export interface OrderRowData {
   totalAmount: number
   status: "paid" | "draft" | "cancelled"
   itemsCount: number
+  rawItems?: any[]
 }
 
 // 52 data transaksi riwayat nota order kasir yang realistis
@@ -762,11 +764,66 @@ export const GENERATED_ORDERS_DATA: OrderRowData[] = [
 ]
 
 export function PosOrdersListTab() {
-  const [orders] = React.useState<OrderRowData[]>(GENERATED_ORDERS_DATA)
+  const [orders, setOrders] = React.useState<OrderRowData[]>(GENERATED_ORDERS_DATA)
+  const [isLoading, setIsLoading] = React.useState(false)
   const [selectedOrder, setSelectedOrder] = React.useState<OrderRowData | null>(null)
   const [receiptModalOpen, setReceiptModalOpen] = React.useState(false)
 
   const settings = settingsService.getSettings()
+
+  React.useEffect(() => {
+    async function loadTransactions() {
+      try {
+        setIsLoading(true)
+        const realData = await posService.getTransactions()
+        if (realData && realData.length > 0) {
+          const mappedReal: OrderRowData[] = realData.map((t: any) => {
+            const rawDate = t.created_at || t.dibuat_pada
+            const d = rawDate ? new Date(rawDate) : new Date()
+            const dateStr = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`
+
+            const lines = Array.isArray(t.baris_transaksi_kasir) ? t.baris_transaksi_kasir : []
+            return {
+              id: String(t.id),
+              orderNumber: t.nomor_order || `POS-${t.id}`,
+              receiptNumber: t.nomor_struk || `POS/${t.id}`,
+              sessionId: t.sesi_id || "POS/2026/10/00376",
+              createdAt: dateStr,
+              cashierName: t.nama_kasir || "Kasir Apotek",
+              customerName: t.nama_pelanggan || "Pelanggan Umum",
+              pricingMode: t.mode_tarif === "resep" ? "resep" : "non_resep",
+              paymentMethod:
+                t.metode_bayar === "cash"
+                  ? "Tunai (Cash)"
+                  : t.metode_bayar === "qris"
+                  ? "QRIS Apotek"
+                  : t.metode_bayar === "transfer"
+                  ? "Transfer Bank (BCA)"
+                  : t.metode_bayar || "Non-Tunai",
+              totalAmount: Number(t.total_belanja || 0),
+              status: "paid",
+              itemsCount:
+                lines.length > 0
+                  ? lines.reduce((acc: number, l: any) => acc + Number(l.jumlah_item || 1), 0)
+                  : 1,
+              rawItems: lines,
+            }
+          })
+          setOrders([
+            ...mappedReal,
+            ...GENERATED_ORDERS_DATA.filter(
+              (g) => !mappedReal.some((m) => m.orderNumber === g.orderNumber)
+            ),
+          ])
+        }
+      } catch (err) {
+        console.warn("Gagal memuat transaksi kasir dari Supabase:", err)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+    loadTransactions()
+  }, [])
 
   const handleOpenReceipt = (order: OrderRowData) => {
     setSelectedOrder(order)
@@ -983,6 +1040,7 @@ export function PosOrdersListTab() {
           searchKey="orderNumber"
           searchPlaceholder="Cari nomor order atau referensi..."
           defaultPageSize={20}
+          isLoading={isLoading}
           renderBulkActions={(selectedRows) => (
             <Button
               variant="outline"
@@ -1009,31 +1067,54 @@ export function PosOrdersListTab() {
         >
           <div className="flex justify-center p-2 bg-neutral-100 dark:bg-neutral-900 rounded-lg">
             <PosThermalReceipt
-              items={[
-                {
-                  product: {
-                    id: "prod-item-1",
-                    name:
-                      selectedOrder.pricingMode === "resep"
-                        ? "Racikan Resep Dokter / Obat Keras"
-                        : "Obat Bebas & Kebutuhan Farmasi",
-                    sku: "MED-001",
-                    barcode: "",
-                    category: "Farmasi",
-                    uom: "Pcs",
-                    buyPrice: Math.round(selectedOrder.totalAmount * 0.7),
-                    sellPrice: selectedOrder.totalAmount,
-                    stock: 100,
-                    minStock: 10,
-                    maxStock: 500,
-                    location: "Rak Utama",
-                    status: "available",
-                  },
-                  qty: 1,
-                  unitPrice: selectedOrder.totalAmount,
-                  discountPercent: 0,
-                },
-              ]}
+              items={
+                selectedOrder.rawItems && selectedOrder.rawItems.length > 0
+                  ? selectedOrder.rawItems.map((it: any) => ({
+                      product: {
+                        id: String(it.produk_id || it.id || "prod-item"),
+                        name: it.nama_produk || "Obat Farmasi",
+                        sku: "MED-001",
+                        barcode: "",
+                        category: "Farmasi",
+                        uom: it.satuan_uom || "Pcs",
+                        buyPrice: Math.round(Number(it.harga_satuan || 0) * 0.7),
+                        sellPrice: Number(it.harga_satuan || 0),
+                        stock: 100,
+                        minStock: 10,
+                        maxStock: 500,
+                        location: "Rak Utama",
+                        status: "available" as const,
+                      },
+                      qty: Number(it.jumlah_item || 1),
+                      unitPrice: Number(it.harga_satuan || 0),
+                      discountPercent: Number(it.diskon_persen || 0),
+                    }))
+                  : [
+                      {
+                        product: {
+                          id: "prod-item-1",
+                          name:
+                            selectedOrder.pricingMode === "resep"
+                              ? "Racikan Resep Dokter / Obat Keras"
+                              : "Obat Bebas & Kebutuhan Farmasi",
+                          sku: "MED-001",
+                          barcode: "",
+                          category: "Farmasi",
+                          uom: "Pcs",
+                          buyPrice: Math.round(selectedOrder.totalAmount * 0.7),
+                          sellPrice: selectedOrder.totalAmount,
+                          stock: 100,
+                          minStock: 10,
+                          maxStock: 500,
+                          location: "Rak Utama",
+                          status: "available" as const,
+                        },
+                        qty: 1,
+                        unitPrice: selectedOrder.totalAmount,
+                        discountPercent: 0,
+                      },
+                    ]
+              }
               subtotal={selectedOrder.totalAmount}
               tax={0}
               total={selectedOrder.totalAmount}
