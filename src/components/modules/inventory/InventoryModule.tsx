@@ -17,7 +17,6 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
 import {
   DataTable,
@@ -28,7 +27,6 @@ import {
   ResponsiveTabs,
 } from "@/components/common"
 import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
-import { cn } from "@/lib/utils"
 import {
   type Product,
   type StockReceipt,
