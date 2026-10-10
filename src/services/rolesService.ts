@@ -61,6 +61,12 @@ export const SYSTEM_MODULES: ModulePermissionInfo[] = [
     category: "Manajemen",
   },
   {
+    id: "reports",
+    name: "Laporan Terpadu",
+    description: "Laba rugi P&L, umur hutang PBF (aged payables), analisis pengadaan, dan rekap shift/resep.",
+    category: "Manajemen",
+  },
+  {
     id: "employees",
     name: "Manajemen Karyawan",
     description: "Bagan organisasi staf, shift kerja, dan data staf apotek.",
@@ -87,6 +93,7 @@ export const defaultAppRoles: AppRole[] = [
       "purchasing",
       "inventory",
       "invoicing",
+      "reports",
       "employees",
       "settings",
       "design-system",
@@ -106,6 +113,7 @@ export const defaultAppRoles: AppRole[] = [
       "purchasing",
       "inventory",
       "invoicing",
+      "reports",
       "employees",
       "settings",
       "design-system",
@@ -127,7 +135,12 @@ export const rolesService = {
       if (saved) {
         const parsed = JSON.parse(saved) as AppRole[]
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed
+          return parsed.map((r) => {
+            if (!r.allowedPages.includes("reports" as PageId)) {
+              return { ...r, allowedPages: [...r.allowedPages, "reports" as PageId] }
+            }
+            return r
+          })
         }
       }
     } catch (err) {

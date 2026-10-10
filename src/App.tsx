@@ -12,6 +12,7 @@ import {
   PurchasingModule,
   InventoryModule,
   InvoicingModule,
+  ReportsModule,
   EmployeesModule,
   SettingsModule,
   DesignSystemModule,
@@ -41,6 +42,7 @@ function AppContent() {
       "purchasing",
       "inventory",
       "invoicing",
+      "reports",
       "employees",
       "settings",
       "design-system",
@@ -75,6 +77,7 @@ function AppContent() {
         "purchasing",
         "inventory",
         "invoicing",
+        "reports",
         "employees",
         "settings",
         "design-system",
@@ -141,6 +144,7 @@ function AppContent() {
               {activePage === "purchasing" && <PurchasingModule />}
               {activePage === "inventory" && <InventoryModule />}
               {activePage === "invoicing" && <InvoicingModule />}
+              {activePage === "reports" && <ReportsModule onNavigate={setActivePage} />}
               {activePage === "employees" && <EmployeesModule />}
               {activePage === "settings" && <SettingsModule />}
               {activePage === "design-system" && <DesignSystemModule />}

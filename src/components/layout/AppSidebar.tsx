@@ -7,6 +7,7 @@ import {
   Truck,
   Boxes,
   Receipt,
+  FileBarChart2,
   UserCheck,
   Settings,
 } from "lucide-react"
@@ -41,6 +42,7 @@ export type PageId =
   | "purchasing"
   | "inventory"
   | "invoicing"
+  | "reports"
   | "employees"
   | "settings"
   | "design-system"
@@ -95,6 +97,11 @@ export function AppSidebar({ activePage, onSelectPage }: AppSidebarProps) {
       id: "invoicing" as PageId,
       title: "Penagihan",
       icon: Receipt,
+    },
+    {
+      id: "reports" as PageId,
+      title: "Laporan",
+      icon: FileBarChart2,
     },
     {
       id: "employees" as PageId,

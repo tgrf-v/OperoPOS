@@ -18,6 +18,7 @@ const pageTitles: Record<PageId, { title: string }> = {
   purchasing: { title: "Pembelian" },
   inventory: { title: "Persediaan" },
   invoicing: { title: "Penagihan" },
+  reports: { title: "Laporan Terpadu" },
   employees: { title: "Karyawan" },
   settings: { title: "Pengaturan Sistem" },
   "design-system": { title: "Design System Showcase & AST" },
