@@ -38,11 +38,41 @@ Dokumen ini mendokumentasikan status implementasi fitur dan rencana pengembangan
 - Klik pada nama rekanan langsung membuka modal dalam mode edit dengan data terisi.
 - Sinkronisasi pembaruan data dan penghapusan ke database Supabase via `contactsService.updateContact()` dan `deleteContact()`.
 
-### 1.5 Bilah Aksi Massal (Bulk Actions Toolbar)
-- Komponen `DataTable` kini mendukung `renderBulkActions` otomatis saat satu atau lebih baris dicentang:
+### 1.5 Bilah Aksi Massal (Floating Bottom Bulk Actions Dock)
+- Komponen `DataTable` kini mendukung `renderBulkActions` mengambang (*dock capsule*) di bagian bawah tengah layar (`fixed bottom-6`):
   - **Modul Kontak Rekanan:** Ekspor data terpilih ke CSV/Excel, aktivasi massal, penonaktifan massal, dan hapus massal dengan dialog konfirmasi.
   - **Modul Manajemen Karyawan:** Ekspor staf terpilih ke CSV/Excel, ubah status kerja aktif massal, dan ubah status cuti massal.
   - **Modul Riwayat Order POS:** Ekspor baris pesanan terpilih ke CSV/Excel dan kelengkapan data pratinjau struk thermal.
+
+### 1.6 Penyederhanaan Peran Pengguna (Apoteker & Karyawan)
+- Menyederhanakan peran sistem menjadi 2 peran utama:
+  - **Apoteker (APJ / APA):** Bertanggung jawab atas pengelolaan kefarmasian, pembelian obat, penagihan, stok gudang, dan manajerial.
+  - **Karyawan (Kasir & Staf Operasional):** Staf pelaksana kegiatan pelayanan apotek harian.
+- Hak akses seluruh modul dibuka penuh tanpa batasan agar staf operasional apotek dapat bekerja tanpa kendala hak akses yang rumit.
+
+### 1.7 Alur Tagihan Vendor Draf dari Surat Jalan (Persediaan) & Pembelian (PO)
+- **Status Draf Standar Odoo:** Pembuatan tagihan vendor dari PO di modul Pembelian kini berstatus `"draft"` di modul Penagihan (bukan langsung terposting/lunas).
+- **Aksi Buat Tagihan di Surat Jalan:** Surat Jalan penerimaan barang yang telah divalidasi fisik (`status: done`) kini memiliki opsi **"Buat Tagihan Vendor"** (baik via tombol titik tiga baris tabel maupun di modal rincian barang), otomatis menghitung kuantiti obat dan harga modal beli ke modul Penagihan.
+
+### 1.8 Fitur Kalkulasi Laba Rugi & Margin Otomatis
+- Menambahkan perhitungan otomatis di Dashboard Keuangan:
+  - **Omzet Penjualan (Revenue):** Total transaksi kasir POS dan faktur penjualan pada periode aktif.
+  - **Harga Pokok Penjualan (HPP):** Beban modal beli obat terjual dihitung dari kuantiti dikalikan harga beli PBF.
+  - **Laba Kotor (Gross Profit):** Selisih keuntungan bersih (Revenue - HPP) disorot warna emerald solid.
+  - **Margin Keuntungan (%):** Rasio margin keuntungan terhadap omzet penjualan secara real-time.
+- Ditampilkan dalam format scorecard mandiri berlatar putih solid bersih (`bg-card`).
+
+### 1.9 Dinamisasi Riwayat Nota Kasir POS dari Database Riil Supabase
+- Menggantikan data statis/dummy pada tabel Riwayat Order POS (`PosOrdersListTab.tsx`) dengan koneksi data riil ke tabel Supabase `transaksi_kasir` dan `baris_transaksi_kasir`.
+- Modal pratinjau dan cetak struk kasir thermal kini membaca daftar obat asli yang dibeli dalam transaksi tersebut.
+
+### 1.10 Dinamisasi Metrik Ringkasan & Top 5 Produk di Dashboard Overview
+- Menggantikan angka statis/hardcoded di Dashboard Utama dengan perhitungan dinamis:
+  - Omzet penjualan kasir dihitung berdasarkan periode waktu (Hari Ini, Pekan Ini, Bulan Ini).
+  - Nilai aset stok farmasi dihitung dari total stok fisik dikalikan harga beli master produk.
+  - Hutang vendor dihitung dari total tagihan belum lunas di modul Penagihan.
+  - Peringatan stok kritis dihitung dari produk dengan stok di bawah stok minimum.
+  - Top 5 produk terlaris diagregasikan dari baris transaksi kasir riil.
 
 ---
 

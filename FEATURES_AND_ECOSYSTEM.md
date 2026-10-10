@@ -300,6 +300,18 @@ Tersedia dalam 5 tab pengaturan utama:
 - **Tampilkan Ejaan Terbilang:** Mencantumkan kalimat ejaan rupiah otomatis pada dokumen transaksi.
 - **Pembayaran Pemasok Massal (Batch Payments):** Mengizinkan pembayaran beberapa tagihan PBF sekaligus dalam satu transaksi transfer.
 
+#### 6. Hak Akses & Peran Karyawan (`RolesTab.tsx`)
+- **Struktur Peran Pengguna Sederhana:**
+  - **Apoteker (APJ / APA):** Bertanggung jawab atas pengelolaan kefarmasian, pembelian obat, penagihan, stok gudang, dan manajerial.
+  - **Karyawan (Kasir & Staf Operasional):** Staf pelaksana kegiatan pelayanan apotek harian.
+- **Kebijakan Akses Penuh:** Hak akses kedua peran ini dibuka penuh ke seluruh modul sistem untuk kemudahan operasional apotek ritel tanpa hambatan perizinan yang membingungkan staf.
+
+#### 7. Fitur Laba Rugi Otomatis & Dinamisasi Sistem
+- **Kalkulasi Laba Kotor & Margin Otomatis (`DashboardFinanceReport.tsx`):** Menghitung real-time Revenue (penjualan kasir), HPP/COGS (modal beli obat dari PBF), Laba Kotor (Gross Profit), dan Margin Keuntungan (%) dengan kartu scorecard putih solid bersih (`bg-card`).
+- **Alur Surat Jalan Gudang -> Tagihan Draf (`InventoryModule.tsx` & `PurchasingModule.tsx`):** Surat Jalan yang selesai divalidasi fisik (`done`) dapat langsung dikonversikan menjadi Tagihan Vendor berstatus Draf di modul Penagihan, begitu juga pesanan pembelian (PO).
+- **Riwayat Nota Kasir Dinamis (`PosOrdersListTab.tsx`):** Terhubung langsung ke tabel Supabase `transaksi_kasir` dan `baris_transaksi_kasir`, serta mencetak struk thermal obat riil.
+- **Dinamisasi Ringkasan Dashboard Overview (`DashboardOverview.tsx`):** KPI omzet kasir, nilai aset persediaan stok gudang, hutang jatuh tempo vendor, dan daftar 5 produk terlaris dihitung otomatis dari database riil.
+
 ---
 
 ### J. Modul Sistem Desain (`src/components/modules/design-system/`)
