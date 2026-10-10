@@ -168,7 +168,7 @@ Manajemen pengadaan obat dari Pedagang Besar Farmasi (PBF).
 ---
 
 ### E. Modul Persediaan Gudang & Mutasi Stok (`src/components/modules/inventory/`)
-Manajemen tata letak gudang, penerimaan kiriman obat dari PBF, dan audit fisik rak obat.
+Manajemen tata letak gudang, penerimaan kiriman obat dari PBF, kartu stok mutasi, dan audit fisik rak obat.
 
 1. **Tab 1: Stok di Tangan (On Hand Stock):**
    - Monitoring stok fisik obat di seluruh lokasi penyimpanan apotek (Etalase Depan, Rak Obat Keras, Chiller Dingin, Lemari Narkotika).
@@ -179,12 +179,24 @@ Manajemen tata letak gudang, penerimaan kiriman obat dari PBF, dan audit fisik r
    - Pencocokan jumlah permintaan (`demandQty`) dengan jumlah fisik yang diterima (`doneQty`).
    - Input nomor Batch/Lot dan Tanggal Kedaluwarsa (Expired Date) obat masuk.
    - Validasi penerimaan otomatis menambah saldo stok fisik produk dan memperbarui status 3-Way Matching pada PO.
+   - Opsi langsung **"Buat Tagihan Vendor"** pada surat jalan yang berstatus selesai.
 3. **Tab 3: Stock Opname (Penyesuaian Fisik / Audit Stok):**
    - Sensus fisik obat berkala di rak apotek.
    - Tabel perbandingan: Stok Sistem vs Stok Fisik Riil.
    - Kalkulasi otomatis selisih jumlah dan nilai rupiah selisih.
-   - Pencatatan alasan selisih (rusak, pecah, selisih hitung, expired).
    - Validasi penyesuaian untuk langsung merekonsiliasi kartu stok sistem.
+   - Impor dan ekspor lembar hitung fisik via spreadsheet CSV/Excel.
+4. **Tab 4: Kartu Stok (Buku Mutasi Barang / Stock Ledger):**
+   - Rekam jejak kronologis seluruh mutasi obat: Penerimaan PO dari PBF, Penjualan Kasir POS, Saldo Awal, dan Penyesuaian Opname.
+   - Menampilkan tanggal, SKU, nama produk obat, nomor referensi dokumen, mutasi masuk (+), mutasi keluar (-), saldo akhir berjalan (*running balance*), lokasi rak, dan petugas.
+   - Filter pencarian cepat per produk obat tertentu dan filter jenis mutasi via komponen `Select`.
+   - Ekspor buku mutasi kartu stok ke format CSV/Excel untuk audit farmasi Dinkes/BPOM.
+5. **Tab 5: Monitoring Kedaluwarsa Obat (FEFO - First Expired, First Out):**
+   - Pemantauan otomatis masa kedaluwarsa obat dengan hitungan mundur sisa hari (*days remaining countdown*).
+   - Klasifikasi status FEFO: Kedaluwarsa (<0 hari), Kritis (<30 hari), Perhatian (30-90 hari), dan Aman (>90 hari).
+   - 4 Scorecard KPI ringkasan lot batch dipantau.
+   - Aksi 3-dots dropdown menu untuk **Karantina Obat** (mengeluarkan dari rak penjualan agar tidak terjual di POS) dan **Ajukan Retur PBF** via `ActionModal`.
+   - Ekspor monitoring kedaluwarsa FEFO ke format CSV/Excel.
 
 ---
 
@@ -230,7 +242,30 @@ Manajemen staf apotek dan otorisasi keamanan POS.
 
 ---
 
-### I. Modul Pengaturan Terpadu (`src/components/modules/settings/`)
+### I. Modul Laporan Manajerial & Eksekutif (`src/components/modules/reports/`)
+Pusat analitik eksekutif terpadu untuk pengawasan profitabilitas, umur hutang supplier PBF, analisis pengadaan, dan audit shift kasir.
+
+1. **Tab 1: Laba Rugi Eksekutif (P&L - Profit & Loss):**
+   - 4 Scorecard KPI Real-Time: Omzet Penjualan (Revenue), Modal Pokok Beli (HPP / COGS), Laba Kotor Usaha, dan Margin Keuntungan (%).
+   - Filter Periode: Hari Ini, 30 Hari, 90 Hari, dan Tahun Ini.
+   - Tabel Breakdown Kategori Obat: Rincian laba kotor per kategori (Obat Bebas, Obat Keras, Suplemen, Sirup, Alkes) dengan jumlah SKU, omzet penjualan, HPP modal, laba kotor, dan margin %.
+   - Ekspor Laporan Laba Rugi ke format CSV/Excel.
+2. **Tab 2: Umur Hutang Pemasok (Aged Payables / Hutang PBF):**
+   - 4 Scorecard KPI: Total Saldo Hutang PBF, Belum Jatuh Tempo, Jatuh Tempo Pekan Ini, dan Terlewat Jatuh Tempo (Overdue).
+   - Rekapitulasi Aging Buckets per Distributor PBF sesuai standar Odoo ERP: Belum Tempo, Lewat 1-15 Hari, Lewat 16-30 Hari, Lewat >30 Hari, dan Total Sisa Hutang.
+   - Tombol pintasan langsung ke Modul Penagihan dan ekspor CSV/Excel umur hutang PBF.
+3. **Tab 3: Rekap Belanja PBF (Purchase Analysis):**
+   - 4 Scorecard KPI: Total Belanja Pengadaan, Jumlah Dokumen PO, Mitra PBF Aktif, dan Rata-rata Nilai per PO.
+   - Tabel Riwayat Pesanan Pembelian Pengadaan: Nomor PO, Pemasok PBF, Tanggal Pesan, Nilai Belanja, Status Penerimaan Barang, dan Status Penagihan.
+   - Tombol pintasan langsung membuka dokumen PO di modul Pembelian dan ekspor CSV/Excel rekap belanja PBF.
+4. **Tab 4: Rekap Shift Kasir & Audit (Z-Report):**
+   - 4 Scorecard KPI: Total Omzet Kasir Shift, Omzet Kas Tunai, Omzet Non-Tunai (QRIS / EDC), dan Total Sesi Kasir Terjadwal.
+   - Buku Catatan Sesi Kasir (Z-Report Audit): Nomor Sesi, Kasir Bertugas, Meja Kasir, Waktu Buka, Penjualan Tunai, Penjualan Non-Tunai, Total Omzet, Selisih Kas Fisik, dan Status Sesi.
+   - Tombol pintasan langsung membuka Terminal POS dan ekspor CSV/Excel rekap shift kasir.
+
+---
+
+### J. Modul Pengaturan Terpadu (`src/components/modules/settings/`)
 Pusat kendali konfigurasi operasional, kebijakan farmasi, dan aturan sistem.
 
 Tersedia dalam 5 tab pengaturan utama:

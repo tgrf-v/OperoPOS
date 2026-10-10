@@ -74,6 +74,47 @@ Dokumen ini mendokumentasikan status implementasi fitur dan rencana pengembangan
   - Peringatan stok kritis dihitung dari produk dengan stok di bawah stok minimum.
   - Top 5 produk terlaris diagregasikan dari baris transaksi kasir riil.
 
+### 1.11 Modul Laporan Manajerial & Eksekutif Terpadu di Sidebar
+- **Navigasi Menu Sidebar Terpusat:** Menambahkan menu "Laporan" (`reports`) di sidebar utama lengkap dengan integrasi routing, kontrol hak akses peran (RBAC), dan prefetch data.
+- **Tab 1 - Laba Rugi Eksekutif (P&L):**
+  - Scorecard real-time untuk Omzet Penjualan (Revenue), Modal Pokok Beli (HPP / COGS), Laba Kotor Usaha, dan Margin Keuntungan (%).
+  - Filter periode waktu: Hari Ini, 30 Hari, 90 Hari, dan Tahun Ini.
+  - Rincian laba kotor per kategori obat (Obat Bebas, Obat Keras, Suplemen, Sirup, Alkes, dll.) lengkap dengan jumlah SKU, omzet, HPP, laba kotor, dan margin %.
+  - Fitur ekspor berkas CSV/Excel laporan laba rugi.
+- **Tab 2 - Umur Hutang Pemasok (Aged Payables):**
+  - Scorecard total saldo hutang PBF, belum jatuh tempo, jatuh tempo pekan ini, dan terlewat jatuh tempo (overdue).
+  - Rekapitulasi umur hutang per distributor PBF berdasarkan aging buckets standar Odoo (Belum Tempo, Lewat 1-15 Hari, Lewat 16-30 Hari, Lewat >30 Hari, dan Total Hutang).
+  - Tombol navigasi cepat ke Modul Penagihan dan ekspor CSV/Excel umur hutang PBF.
+- **Tab 3 - Rekap Belanja PBF (Purchase Analysis):**
+  - Scorecard total belanja pengadaan, jumlah dokumen PO, mitra distributor aktif, dan rata-rata nilai per PO.
+  - Tabel rekapitulasi surat pesanan PO dengan status barang dan status penagihan.
+  - Tombol aksi cepat untuk melihat dokumen PO di modul Pembelian dan ekspor CSV/Excel belanja PBF.
+- **Tab 4 - Rekap Shift Kasir & Audit (Z-Report):**
+  - Scorecard total omzet shift kasir, omzet kas tunai, omzet non-tunai (QRIS/EDC), dan jumlah sesi kasir.
+  - Buku catatan rekonsiliasi sesi kasir per tanggal, kasir bertugas, meja kasir, kas awal, penjualan, selisih kas fisik, dan status sesi.
+  - Tombol navigasi cepat ke terminal POS dan ekspor CSV/Excel rekap shift kasir.
+
+### 1.12 Tab Kartu Stok (Buku Mutasi Barang) di Modul Persediaan
+- **Tampilan Buku Mutasi Riil:** Menambahkan tab baru "Kartu Stok (Buku Mutasi)" di modul Persediaan (`InventoryModule.tsx`).
+- **Alur Pergerakan Barang Kronologis:** Menggabungkan mutasi barang masuk dari Surat Jalan PO distributor, mutasi barang keluar dari transaksi penjualan kasir POS, saldo awal bulan, dan penyesuaian stock opname fisik.
+- **Filter Cepat Dropdown:** Filter per produk obat tertentu dan filter berdasarkan jenis mutasi (Barang Masuk, Barang Keluar, Penyesuaian) menggunakan komponen Base UI/shadcn `Select`.
+- **Informasi Lengkap:** Menampilkan tanggal, SKU, nama produk obat, nomor dokumen referensi, kuantiti masuk (+), kuantiti keluar (-), saldo akhir on-hand, dan petugas operator.
+- **Ekspor Dokumen:** Tombol unduh laporan kartu stok ke CSV/Excel untuk kebutuhan audit farmasi BPOM/Dinas Kesehatan.
+
+### 1.13 Tab Monitoring Kedaluwarsa Obat (FEFO) di Modul Persediaan
+- **Penerapan Prinsip FEFO:** Menambahkan tab "Monitoring Kedaluwarsa FEFO" di modul Persediaan untuk memantau obat yang paling mendekati masa kadaluarsa (*First Expired, First Out*).
+- **Perhitungan Sisa Hari Otomatis:** Menghitung sisa hari menuju tanggal kedaluwarsa (misal: "Lewat X Hari", "15 Hari Lagi", "45 Hari Lagi").
+- **Kategori Status Visual FEFO:**
+  - **Kedaluwarsa (<0 Hari):** Badge merah tegas, prioritas penarikan dari rak display.
+  - **Kritis (<30 Hari):** Badge merah/oranye, prioritas retur distributor atau pengeluaran resep dokter.
+  - **Perhatian (30-90 Hari):** Badge amber, pemantauan laju rotasi stok.
+  - **Aman (>90 Hari):** Badge hijau emerald, stok dalam batas aman konsumsi.
+- **4 Scorecard Ringkasan:** Menampilkan total batch dipantau, batch kedaluwarsa, batch kritis, dan batch perhatian.
+- **Aksi Cepat via 3-Dots Dropdown:**
+  - **Karantina Obat:** Memindahkan obat kedaluwarsa/rusak ke rak karantina via `ActionModal` agar otomatis tidak dapat dijual di kasir POS.
+  - **Pengajuan Retur PBF:** Membuat draf nota pengajuan retur pembelian ke distributor rekanan via `ActionModal`.
+- **Ekspor Dokumen:** Tombol unduh rekapitulasi monitoring kedaluwarsa FEFO ke CSV/Excel.
+
 ---
 
 ## 2. Fitur yang Ditangguhkan Sementara (Sesuai Permintaan Pengguna)
