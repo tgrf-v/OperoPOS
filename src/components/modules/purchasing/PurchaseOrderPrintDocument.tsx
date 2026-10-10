@@ -100,8 +100,7 @@ export function PurchaseOrderPrintDocument({
   return (
     <div
       id="purchase-order-printable"
-      className="hidden print:block w-full max-w-[210mm] mx-auto bg-white text-black p-8 font-sans leading-relaxed text-[11px]"
-      style={{ minHeight: "297mm" }}
+      className="hidden print:block w-full max-w-[190mm] mx-auto bg-white text-black p-4 sm:p-6 font-sans leading-relaxed text-[11px] box-border"
     >
       {/* KOP SURAT APOTEK RESMI */}
       <div className="flex items-center justify-between pb-4 border-b-2 border-black">
