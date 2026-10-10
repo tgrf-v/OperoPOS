@@ -5,9 +5,6 @@ import {
   ArrowRight,
   Inbox,
   TrendingUp,
-  Percent,
-  Wallet,
-  ReceiptText,
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -226,73 +223,75 @@ export function DashboardFinanceReport({
         })}
       </div>
 
-      {/* Ringkasan Analisis Laba Rugi Otomatis */}
-      <Card className="border-border bg-card">
-        <CardHeader className="p-4 sm:p-5 border-b border-border/60 flex flex-row items-center justify-between">
-          <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
-            <TrendingUp className="size-4 text-emerald-600" />
-            <span>Kalkulasi Laba Rugi & Keuntungan Penjualan</span>
-          </CardTitle>
-          <span className="text-xs font-mono font-medium text-emerald-600">
-            Margin: {profitLossData.marginPercent.toFixed(1)}%
-          </span>
-        </CardHeader>
-        <CardContent className="p-4 sm:p-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-3.5 rounded-lg border border-border bg-background/50">
-              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                <ReceiptText className="size-3.5 text-foreground" />
-                <span>Omzet Penjualan (Revenue)</span>
-              </div>
-              <div className="mt-2 text-xl font-bold font-mono text-foreground">
+      {/* 4 Scorecard Kalkulasi Laba Rugi Otomatis (Clean Solid White bg-card) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="border-border bg-card">
+          <CardContent className="p-4 flex flex-col justify-between h-full">
+            <span className="text-xs font-medium text-muted-foreground">
+              Omzet Penjualan (Revenue)
+            </span>
+            <div className="mt-2">
+              <div className="text-2xl font-bold font-mono tracking-tight text-foreground">
                 {formatRupiah(profitLossData.revenue)}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-1">
-                Total perolehan penjualan apotek
+              <div className="text-xs text-muted-foreground mt-1.5">
+                Total perolehan kasir & faktur
               </div>
             </div>
+          </CardContent>
+        </Card>
 
-            <div className="p-3.5 rounded-lg border border-border bg-background/50">
-              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                <Wallet className="size-3.5 text-muted-foreground" />
-                <span>HPP / Beban Modal Beli</span>
-              </div>
-              <div className="mt-2 text-xl font-bold font-mono text-muted-foreground">
+        <Card className="border-border bg-card">
+          <CardContent className="p-4 flex flex-col justify-between h-full">
+            <span className="text-xs font-medium text-muted-foreground">
+              HPP / Modal Beli Obat
+            </span>
+            <div className="mt-2">
+              <div className="text-2xl font-bold font-mono tracking-tight text-foreground">
                 {formatRupiah(profitLossData.cogs)}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-1">
-                Modal dasar pembelian obat (PBF)
+              <div className="text-xs text-muted-foreground mt-1.5">
+                Beban pokok pembelian PBF
               </div>
             </div>
+          </CardContent>
+        </Card>
 
-            <div className="p-3.5 rounded-lg border border-emerald-500/30 bg-emerald-500/5">
-              <div className="flex items-center gap-2 text-xs font-medium text-emerald-600">
-                <TrendingUp className="size-3.5" />
-                <span>Laba Kotor (Gross Profit)</span>
-              </div>
-              <div className="mt-2 text-xl font-bold font-mono text-emerald-600">
+        <Card className="border-border bg-card">
+          <CardContent className="p-4 flex flex-col justify-between h-full">
+            <span className="text-xs font-medium text-muted-foreground">
+              Laba Kotor (Gross Profit)
+            </span>
+            <div className="mt-2">
+              <div className="text-2xl font-bold font-mono tracking-tight text-emerald-600">
                 {formatRupiah(profitLossData.grossProfit)}
               </div>
-              <div className="text-[11px] text-emerald-600/80 mt-1">
-                Keuntungan kotor apotek
+              <div className="flex items-center gap-1 mt-1.5 text-xs">
+                <span className="inline-flex items-center font-medium text-emerald-600">
+                  <TrendingUp className="size-3.5 mr-0.5" />
+                  Keuntungan Bersih Apotek
+                </span>
               </div>
             </div>
+          </CardContent>
+        </Card>
 
-            <div className="p-3.5 rounded-lg border border-border bg-background/50">
-              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                <Percent className="size-3.5 text-foreground" />
-                <span>Margin Keuntungan</span>
-              </div>
-              <div className="mt-2 text-xl font-bold font-mono text-foreground">
+        <Card className="border-border bg-card">
+          <CardContent className="p-4 flex flex-col justify-between h-full">
+            <span className="text-xs font-medium text-muted-foreground">
+              Margin Keuntungan
+            </span>
+            <div className="mt-2">
+              <div className="text-2xl font-bold font-mono tracking-tight text-emerald-600">
                 {profitLossData.marginPercent.toFixed(1)}%
               </div>
-              <div className="text-[11px] text-muted-foreground mt-1">
+              <div className="text-xs text-muted-foreground mt-1.5">
                 Rasio laba terhadap omzet
               </div>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Faktur berdasarkan Bulan (Chart) */}
       <Card className="border-border">
