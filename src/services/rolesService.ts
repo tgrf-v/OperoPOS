@@ -82,6 +82,26 @@ export const SYSTEM_MODULES: ModulePermissionInfo[] = [
 
 export const defaultAppRoles: AppRole[] = [
   {
+    id: "admin",
+    name: "Administrator",
+    description: "Administrator sistem dengan akses penuh ke seluruh modul operasional, finansial, dan manajerial.",
+    allowedPages: [
+      "dashboard",
+      "pos",
+      "products",
+      "contacts",
+      "purchasing",
+      "inventory",
+      "invoicing",
+      "reports",
+      "employees",
+      "settings",
+      "design-system",
+    ],
+    defaultPage: "dashboard",
+    isSystem: true,
+  },
+  {
     id: "pharmacist",
     name: "Apoteker",
     description: "Apoteker Pengelola Apotek (APA/APJ) dengan akses penuh ke seluruh modul operasional, finansial, dan manajerial.",
@@ -135,12 +155,16 @@ export const rolesService = {
       if (saved) {
         const parsed = JSON.parse(saved) as AppRole[]
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.map((r) => {
+          const mapped = parsed.map((r) => {
             if (!r.allowedPages.includes("reports" as PageId)) {
               return { ...r, allowedPages: [...r.allowedPages, "reports" as PageId] }
             }
             return r
           })
+          if (!mapped.some((r) => r.id === "admin")) {
+            mapped.unshift(defaultAppRoles[0])
+          }
+          return mapped
         }
       }
     } catch (err) {
@@ -151,7 +175,10 @@ export const rolesService = {
 
   getRole(id: string): AppRole | undefined {
     const roles = this.getRoles()
-    return roles.find((r) => r.id === id)
+    const found = roles.find((r) => r.id === id)
+    if (found) return found
+    if (id === "admin") return defaultAppRoles[0]
+    return undefined
   },
 
   saveRole(roleData: Omit<AppRole, "createdAt"> & { createdAt?: string }): { success: boolean; error?: string } {
@@ -236,6 +263,7 @@ export const rolesService = {
       "purchasing",
       "inventory",
       "invoicing",
+      "reports",
       "employees",
       "settings",
       "design-system",
