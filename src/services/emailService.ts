@@ -140,8 +140,29 @@ export const emailService = {
    */
   async sendReceiptEmail(params: SendReceiptEmailParams): Promise<SendEmailResult> {
     const settings = settingsService.getSettings()
-    const senderEmail = settings.company?.email || "apotek@operopos.id"
-    const senderName = settings.receipt?.headerLine || settings.company?.name || "OperoPOS Farma"
+    const emailConfig = settings.email
+
+    if (emailConfig && !emailConfig.enabled) {
+      return {
+        success: false,
+        message: "Pengiriman struk email sedang dinonaktifkan di Pengaturan.",
+        error: "Pengiriman struk email dinonaktifkan.",
+      }
+    }
+
+    const senderEmail = emailConfig?.senderEmail || settings.company?.email || ""
+    const senderName = emailConfig?.senderName || settings.receipt?.headerLine || settings.company?.name || "OperoPOS Farma"
+    const gmailAppPassword = (emailConfig?.gmailAppPassword || "").replace(/\s+/g, "")
+
+    if (!senderEmail || !gmailAppPassword) {
+      console.warn("Kredensial Gmail SMTP belum diisi di Pengaturan, beralih ke simulasi log lokal.")
+      this.saveLocalEmailLog(params, "simulated")
+      return {
+        success: true,
+        simulated: true,
+        message: `Struk dicatat lokal (Gmail pengirim atau Sandi Aplikasi belum diatur di menu Pengaturan).`,
+      }
+    }
 
     const htmlContent = this.generateReceiptHtml({
       ...params,
@@ -151,44 +172,115 @@ export const emailService = {
     })
 
     try {
-      // 1. Coba panggil Supabase Edge Function 'send-receipt-email' jika tersedia
-      const { error } = await supabase.functions.invoke("send-receipt-email", {
+      // Panggil Supabase Edge Function 'send-receipt-email'
+      const { data, error } = await supabase.functions.invoke("send-receipt-email", {
         body: {
           to: params.to,
           subject: `Struk Pembelian Apotek #${params.orderNumber} - ${senderName}`,
           html: htmlContent,
           senderEmail,
           senderName,
+          gmailAppPassword,
           orderNumber: params.orderNumber,
           receiptNumber: params.receiptNumber,
           total: params.total,
         },
       })
 
-      if (error) {
-        // Fallback anggun: jika fungsi edge belum di-deploy di cloud, log ke local storage
-        console.warn("Supabase Edge Function belum aktif, menyimpan log pengiriman lokal:", error.message)
+      if (error || (data && data.error)) {
+        const errorMsg = error?.message || data?.error || "Gagal mengirimkan email."
+        console.warn("Gagal kirim email via Edge Function:", errorMsg)
         this.saveLocalEmailLog(params, "simulated")
         return {
-          success: true,
-          simulated: true,
-          message: `Struk dijadwalkan dan disiapkan untuk dikirim ke ${params.to}.`,
+          success: false,
+          error: errorMsg,
+          message: `Gagal mengirim email: ${errorMsg}`,
         }
       }
 
       this.saveLocalEmailLog(params, "sent")
       return {
         success: true,
-        message: `Struk berhasil dikirimkan ke ${params.to}.`,
+        message: `Struk berhasil dikirimkan ke ${params.to} melalui Gmail ${senderEmail}.`,
         simulated: false,
       }
     } catch (err: any) {
       console.warn("Koneksi pengiriman email:", err)
       this.saveLocalEmailLog(params, "queued")
       return {
+        success: false,
+        error: err?.message || "Kendala koneksi pengiriman email.",
+        message: `Gagal menghubungkan ke server pengirim email.`,
+      }
+    }
+  },
+
+  /**
+   * Mengirim email tes untuk memastikan kredensial Gmail SMTP valid
+   */
+  async testEmailConnection(toEmail: string): Promise<SendEmailResult> {
+    const settings = settingsService.getSettings()
+    const emailConfig = settings.email
+    const senderEmail = emailConfig?.senderEmail || settings.company?.email || ""
+    const senderName = emailConfig?.senderName || settings.company?.name || "OperoPOS Farma"
+    const gmailAppPassword = (emailConfig?.gmailAppPassword || "").replace(/\s+/g, "")
+
+    if (!senderEmail || !gmailAppPassword) {
+      return {
+        success: false,
+        error: "Alamat Gmail dan Sandi Aplikasi (16 digit) wajib diisi terlebih dahulu.",
+        message: "Alamat Gmail dan Sandi Aplikasi (16 digit) wajib diisi terlebih dahulu.",
+      }
+    }
+
+    const testHtml = `
+      <!DOCTYPE html>
+      <html>
+      <body style="font-family: sans-serif; background: #f8fafc; padding: 24px; color: #1e293b;">
+        <div style="max-width: 460px; margin: 0 auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 20px;">
+          <h2 style="color: #059669; margin-top: 0;">Uji Coba Koneksi Gmail SMTP Berhasil</h2>
+          <p>Halo, ini adalah email uji coba dari sistem <strong>OperoPOS</strong> apotek Anda.</p>
+          <div style="background: #f1f5f9; padding: 12px; border-radius: 6px; font-size: 13px; line-height: 1.6;">
+            <div><strong>Nama Pengirim:</strong> ${senderName}</div>
+            <div><strong>Email Pengirim:</strong> ${senderEmail}</div>
+            <div><strong>Waktu Pengujian:</strong> ${new Date().toLocaleString("id-ID")}</div>
+          </div>
+          <p style="font-size: 13px; color: #64748b; margin-bottom: 0;">Koneksi Gmail SMTP apotek Anda sudah aktif dan siap mengirimkan struk kasir digital ke pelanggan!</p>
+        </div>
+      </body>
+      </html>
+    `
+
+    try {
+      const { data, error } = await supabase.functions.invoke("send-receipt-email", {
+        body: {
+          to: toEmail,
+          subject: `[Uji Coba Berhasil] Koneksi Gmail SMTP OperoPOS - ${senderName}`,
+          html: testHtml,
+          senderEmail,
+          senderName,
+          gmailAppPassword,
+        },
+      })
+
+      if (error || (data && data.error)) {
+        const errorMsg = error?.message || data?.error || "Gagal menghubungkan ke Gmail SMTP."
+        return {
+          success: false,
+          error: errorMsg,
+          message: errorMsg,
+        }
+      }
+
+      return {
         success: true,
-        simulated: true,
-        message: `Struk berhasil dicatat untuk dikirim ke ${params.to}.`,
+        message: `Email uji coba berhasil dikirim ke ${toEmail}! Koneksi Gmail SMTP apotek aktif.`,
+      }
+    } catch (err: any) {
+      return {
+        success: false,
+        error: err?.message || "Gagal mengirim email uji coba.",
+        message: err?.message || "Gagal mengirim email uji coba.",
       }
     }
   },

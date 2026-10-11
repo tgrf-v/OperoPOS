@@ -78,6 +78,15 @@ export interface PharmacySettings {
     displayAmountInWords: boolean
     batchVendorPayments: boolean
   }
+
+  // 6. Integrasi Email & Struk Digital (Gmail SMTP)
+  email: {
+    enabled: boolean
+    senderEmail: string
+    senderName: string
+    gmailAppPassword: string
+    autoEmailReceipt: boolean
+  }
 }
 
 export const defaultSettings: PharmacySettings = {
@@ -141,6 +150,13 @@ export const defaultSettings: PharmacySettings = {
     taxIncludedInPrice: true,
     displayAmountInWords: true,
     batchVendorPayments: true,
+  },
+  email: {
+    enabled: true,
+    senderEmail: "",
+    senderName: "OperoPOS Farma",
+    gmailAppPassword: "",
+    autoEmailReceipt: false,
   },
 }
 
@@ -255,6 +271,7 @@ export const settingsService = {
           company: { ...defaultSettings.company, ...(parsed.company || {}) },
           pos: { ...defaultSettings.pos, ...(parsed.pos || {}) },
           receipt: { ...defaultSettings.receipt, ...(parsed.receipt || {}) },
+          email: { ...defaultSettings.email, ...(parsed.email || {}) },
           inventory: { ...defaultSettings.inventory, ...(parsed.inventory || {}) },
           purchasing: { ...defaultSettings.purchasing, ...(parsed.purchasing || {}) },
         }

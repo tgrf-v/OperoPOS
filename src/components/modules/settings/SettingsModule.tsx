@@ -7,6 +7,7 @@ import {
   Truck,
   ShieldCheck,
   CreditCard,
+  Mail,
   Save,
   RotateCcw,
   Check,
@@ -17,13 +18,14 @@ import { CompanyTab } from "./CompanyTab"
 import { PosTab } from "./PosTab"
 import { PaymentMethodsTab } from "./PaymentMethodsTab"
 import { ReceiptTab } from "./ReceiptTab"
+import { EmailTab } from "./EmailTab"
 import { InventoryTab } from "./InventoryTab"
 import { PurchasingTab } from "./PurchasingTab"
 import { RolesTab } from "./RolesTab"
 import { ResponsiveTabs, ActionModal } from "@/components/common"
 import { cn } from "@/lib/utils"
 
-type TabKey = "company" | "pos" | "payments" | "receipt" | "inventory" | "purchasing" | "roles"
+type TabKey = "company" | "pos" | "payments" | "receipt" | "email" | "inventory" | "purchasing" | "roles"
 
 interface TabOption {
   key: TabKey
@@ -36,6 +38,7 @@ const tabs: TabOption[] = [
   { key: "pos", label: "Kasir & POS", icon: ShoppingCart },
   { key: "payments", label: "Metode Pembayaran", icon: CreditCard },
   { key: "receipt", label: "Struk Thermal", icon: ReceiptText },
+  { key: "email", label: "Email (Gmail SMTP)", icon: Mail },
   { key: "inventory", label: "Persediaan & Obat", icon: Boxes },
   { key: "purchasing", label: "Pembelian & Pajak", icon: Truck },
   { key: "roles", label: "Hak Akses & Peran", icon: ShieldCheck },
@@ -96,6 +99,18 @@ export function SettingsModule() {
       ...prev,
       receipt: { ...prev.receipt, [field]: value },
       company: field === "logoUrl" ? { ...prev.company, logoUrl: value as string } : prev.company,
+    }))
+    setHasChanges(true)
+    setSaveSuccess(false)
+  }
+
+  const updateEmail = <K extends keyof PharmacySettings["email"]>(
+    field: K,
+    value: PharmacySettings["email"][K]
+  ) => {
+    setSettings((prev) => ({
+      ...prev,
+      email: { ...prev.email, [field]: value },
     }))
     setHasChanges(true)
     setSaveSuccess(false)
@@ -209,6 +224,15 @@ export function SettingsModule() {
             data={settings.receipt}
             companyName={settings.company.name}
             onChange={updateReceipt}
+          />
+        )}
+        {activeTab === "email" && (
+          <EmailTab
+            data={settings.email}
+            companyEmail={settings.company.email}
+            companyName={settings.company.name}
+            onChange={updateEmail}
+            onSave={handleSave}
           />
         )}
         {activeTab === "inventory" && (
