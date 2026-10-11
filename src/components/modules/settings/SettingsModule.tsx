@@ -11,6 +11,7 @@ import {
   Save,
   RotateCcw,
   Check,
+  Database,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { settingsService, defaultSettings, type PharmacySettings } from "@/services"
@@ -22,10 +23,11 @@ import { EmailTab } from "./EmailTab"
 import { InventoryTab } from "./InventoryTab"
 import { PurchasingTab } from "./PurchasingTab"
 import { RolesTab } from "./RolesTab"
+import { BackupTab } from "./BackupTab"
 import { ResponsiveTabs, ActionModal } from "@/components/common"
 import { cn } from "@/lib/utils"
 
-type TabKey = "company" | "pos" | "payments" | "receipt" | "email" | "inventory" | "purchasing" | "roles"
+type TabKey = "company" | "pos" | "payments" | "receipt" | "email" | "inventory" | "purchasing" | "roles" | "backup"
 
 interface TabOption {
   key: TabKey
@@ -42,6 +44,7 @@ const tabs: TabOption[] = [
   { key: "inventory", label: "Persediaan & Obat", icon: Boxes },
   { key: "purchasing", label: "Pembelian & Pajak", icon: Truck },
   { key: "roles", label: "Hak Akses & Peran", icon: ShieldCheck },
+  { key: "backup", label: "Cadangkan & Pulihkan", icon: Database },
 ]
 
 export function SettingsModule() {
@@ -168,7 +171,7 @@ export function SettingsModule() {
           </h2>
         </div>
 
-        {activeTab !== "roles" && (
+        {activeTab !== "roles" && activeTab !== "backup" && (
           <div className="flex items-center gap-2.5">
             {saveSuccess && (
               <div className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 rounded-md border border-emerald-200 dark:border-emerald-800">
@@ -242,6 +245,7 @@ export function SettingsModule() {
           <PurchasingTab data={settings.purchasing} onChange={updatePurchasing} />
         )}
         {activeTab === "roles" && <RolesTab />}
+        {activeTab === "backup" && <BackupTab />}
       </div>
 
       {/* Modal Konfirmasi Reset Pengaturan */}
