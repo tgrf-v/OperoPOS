@@ -1,6 +1,6 @@
 import * as React from "react"
 import type { ColumnDef } from "@tanstack/react-table"
-import { Receipt, ArrowUpDown, Download, MoreVertical } from "lucide-react"
+import { Receipt, ArrowUpDown, Download, Upload, MoreVertical } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -9,11 +9,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { DataTable, StatusBadge, ActionModal } from "@/components/common"
+import { DataTable, StatusBadge, ActionModal, ImportModal } from "@/components/common"
 import { PosThermalReceipt } from "./PosThermalReceipt"
 import { settingsService } from "@/services/settingsService"
 import { posService } from "@/services/posService"
-import { exportToCsv } from "@/lib/spreadsheet"
+import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
 
 export interface OrderRowData {
   id: string
@@ -768,6 +768,7 @@ export function PosOrdersListTab() {
   const [isLoading, setIsLoading] = React.useState(false)
   const [selectedOrder, setSelectedOrder] = React.useState<OrderRowData | null>(null)
   const [receiptModalOpen, setReceiptModalOpen] = React.useState(false)
+  const [isImportOpen, setIsImportOpen] = React.useState(false)
 
   const settings = settingsService.getSettings()
 
@@ -851,6 +852,144 @@ export function PosOrdersListTab() {
       ],
       selected
     )
+  }
+
+  // Ekspor Seluruh Riwayat Order Kasir ke Spreadsheet CSV / Excel
+  const handleExportAllOrders = () => {
+    const today = new Date().toISOString().slice(0, 10)
+    exportToCsv(
+      `Riwayat_Order_POS_Semua_${today}.csv`,
+      [
+        { key: "orderNumber", label: "Referensi Order" },
+        { key: "receiptNumber", label: "Nomor Struk" },
+        { key: "sessionId", label: "Sesi Kasir" },
+        { key: "createdAt", label: "Tanggal & Jam" },
+        { key: "cashierName", label: "Kasir" },
+        { key: "customerName", label: "Pelanggan" },
+        {
+          key: "pricingMode",
+          label: "Tarif",
+          format: (v) => (v === "resep" ? "Resep Dokter" : "Non-Resep"),
+        },
+        { key: "paymentMethod", label: "Metode Bayar" },
+        { key: "totalAmount", label: "Total (Rp)" },
+        { key: "status", label: "Status" },
+      ],
+      orders
+    )
+  }
+
+  // Unduh Template Format CSV untuk Impor Riwayat Transaksi Kasir
+  const handleDownloadTemplate = () => {
+    downloadTemplate(
+      "template_riwayat_order_pos.csv",
+      [
+        { key: "orderNumber", label: "Referensi Order", sample: "POS-2001", required: true },
+        { key: "receiptNumber", label: "Nomor Struk", sample: "POS/20261011-2001" },
+        { key: "cashierName", label: "Nama Kasir", sample: "Siti Rahma (Kasir Shift 2)", required: true },
+        { key: "customerName", label: "Pelanggan", sample: "Pelanggan Umum" },
+        { key: "pricingMode", label: "Mode Tarif", sample: "non_resep", description: "non_resep / resep" },
+        { key: "paymentMethod", label: "Metode Bayar", sample: "cash", description: "cash / qris / transfer" },
+        { key: "totalAmount", label: "Total Belanja", sample: 75000, required: true },
+        { key: "date", label: "Tanggal & Jam", sample: "11/10/2026 14:30" },
+      ]
+    )
+  }
+
+  // Impor Riwayat Transaksi Kasir dari Berkas CSV / Odoo pos.order
+  const handleImportOrders = async (rows: Record<string, string>[]) => {
+    const newItems: Array<{
+      orderNumber: string
+      receiptNumber: string
+      cashierName: string
+      customerName: string
+      pricingMode?: "non_resep" | "resep"
+      paymentMethod?: string
+      subtotal: number
+      tax?: number
+      totalAmount: number
+      createdAt?: string
+    }> = []
+
+    for (const row of rows) {
+      const orderNumber = (
+        row["Referensi Order"] ||
+        row["nomor_order"] ||
+        row["orderNumber"] ||
+        row["pos_reference"] ||
+        `POS-${Date.now().toString().slice(-4)}`
+      ).trim()
+
+      const receiptNumber = (
+        row["Nomor Struk"] ||
+        row["nomor_struk"] ||
+        row["receiptNumber"] ||
+        `POS/${orderNumber}`
+      ).trim()
+
+      const cashierName = (row["Nama Kasir"] || row["Kasir"] || row["cashier"] || row["user_id"] || "Kasir Apotek").trim()
+      const customerName = (row["Pelanggan"] || row["Nama Pelanggan"] || row["partner_id"] || "Pelanggan Umum").trim()
+      const rawMode = (row["Mode Tarif"] || row["Tarif"] || row["pricingMode"] || "").toLowerCase()
+      const pricingMode: "non_resep" | "resep" = rawMode.includes("resep") ? "resep" : "non_resep"
+      const rawMethod = (row["Metode Bayar"] || row["Metode"] || row["paymentMethod"] || "cash").toLowerCase()
+      const paymentMethod = rawMethod.includes("qris") ? "qris" : rawMethod.includes("transfer") ? "transfer" : "cash"
+      const totalAmount = Number(row["Total Belanja"] || row["Total"] || row["totalAmount"] || row["amount_total"] || 0)
+      const rawDate = (row["Tanggal & Jam"] || row["Tanggal"] || row["date_order"] || "").trim()
+
+      newItems.push({
+        orderNumber,
+        receiptNumber,
+        cashierName,
+        customerName,
+        pricingMode,
+        paymentMethod,
+        subtotal: totalAmount,
+        tax: 0,
+        totalAmount,
+        createdAt: rawDate ? new Date(rawDate).toISOString() : new Date().toISOString(),
+      })
+    }
+
+    if (newItems.length > 0) {
+      const success = await posService.importTransactionsBulk(newItems)
+      if (success) {
+        const realData = await posService.getTransactions()
+        if (realData && realData.length > 0) {
+          const mappedReal: OrderRowData[] = realData.map((t: any) => {
+            const rawDate = t.created_at || t.dibuat_pada
+            const d = rawDate ? new Date(rawDate) : new Date()
+            const dateStr = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`
+            const lines = Array.isArray(t.baris_transaksi_kasir) ? t.baris_transaksi_kasir : []
+            return {
+              id: String(t.id),
+              orderNumber: t.nomor_order || `POS-${t.id}`,
+              receiptNumber: t.nomor_struk || `POS/${t.id}`,
+              sessionId: t.sesi_id || "POS/2026/10/00376",
+              createdAt: dateStr,
+              cashierName: t.nama_kasir || "Kasir Apotek",
+              customerName: t.nama_pelanggan || "Pelanggan Umum",
+              pricingMode: t.mode_tarif === "resep" ? "resep" : "non_resep",
+              paymentMethod:
+                t.metode_bayar === "cash"
+                  ? "Tunai (Cash)"
+                  : t.metode_bayar === "qris"
+                  ? "QRIS Apotek"
+                  : t.metode_bayar === "transfer"
+                  ? "Transfer Bank (BCA)"
+                  : t.metode_bayar || "Non-Tunai",
+              totalAmount: Number(t.total_belanja || 0),
+              status: "paid",
+              itemsCount: lines.length > 0 ? lines.reduce((acc: number, l: any) => acc + Number(l.jumlah_item || 1), 0) : 1,
+              rawItems: lines,
+            }
+          })
+          setOrders([
+            ...mappedReal,
+            ...GENERATED_ORDERS_DATA.filter((g) => !mappedReal.some((m) => m.orderNumber === g.orderNumber)),
+          ])
+        }
+      }
+    }
   }
 
   const columns = React.useMemo<ColumnDef<OrderRowData>[]>(
@@ -1030,6 +1169,28 @@ export function PosOrdersListTab() {
             Daftar Order Penjualan Kasir (POS Orders)
           </h2>
         </div>
+
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsImportOpen(true)}
+            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+            title="Impor riwayat order kasir dari berkas CSV/Excel"
+          >
+            <Upload className="size-3.5" />
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportAllOrders}
+            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+            title="Ekspor seluruh riwayat order POS ke spreadsheet CSV"
+          >
+            <Download className="size-3.5" />
+          </Button>
+        </div>
       </div>
 
       {/* Main Reusable DataTable dengan Resizable Column */}
@@ -1142,6 +1303,18 @@ export function PosOrdersListTab() {
           </div>
         </ActionModal>
       )}
+
+      {/* Import Modal */}
+      <ImportModal
+        open={isImportOpen}
+        onOpenChange={setIsImportOpen}
+        title="Impor Riwayat Order Kasir POS"
+        description="Unggah berkas CSV atau spreadsheet Excel untuk menambahkan rekaman riwayat transaksi penjualan kasir (pos.order)."
+        templateFilename="template_riwayat_order_pos.csv"
+        onDownloadTemplate={handleDownloadTemplate}
+        onImportData={handleImportOrders}
+        requiredHeaders={["Referensi Order", "Total Belanja"]}
+      />
     </div>
   )
 }

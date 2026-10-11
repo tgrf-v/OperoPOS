@@ -516,4 +516,48 @@ export const posService = {
     memoryCache.set("pos_transactions", data)
     return data
   },
+
+  // Impor riwayat transaksi penjualan kasir secara massal (dari Odoo pos.order)
+  async importTransactionsBulk(
+    orders: Array<{
+      orderNumber: string
+      receiptNumber: string
+      cashierName: string
+      customerName: string
+      pricingMode?: "non_resep" | "resep"
+      paymentMethod?: string
+      subtotal: number
+      tax?: number
+      totalAmount: number
+      createdAt?: string
+    }>
+  ): Promise<boolean> {
+    if (!orders || orders.length === 0) return true
+
+    const payload = orders.map((o) => ({
+      nomor_order: o.orderNumber,
+      nomor_struk: o.receiptNumber,
+      nama_kasir: o.cashierName || "Kasir Apotek",
+      nama_pelanggan: o.customerName || "Pelanggan Umum",
+      mode_tarif: o.pricingMode || "non_resep",
+      metode_bayar: o.paymentMethod || "cash",
+      subtotal: o.subtotal || o.totalAmount,
+      pajak_ppn: o.tax || 0,
+      total_belanja: o.totalAmount,
+      total_dibayar: o.totalAmount,
+      uang_kembali: 0,
+      status_transaksi: "paid",
+      created_at: o.createdAt || new Date().toISOString(),
+    }))
+
+    const { error } = await supabase.from("transaksi_kasir").insert(payload)
+
+    if (error) {
+      console.error("Gagal mengimpor transaksi POS massal ke Supabase:", error.message)
+      return false
+    }
+
+    memoryCache.invalidate("pos_transactions")
+    return true
+  },
 }
