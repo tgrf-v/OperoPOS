@@ -318,3 +318,33 @@ Komponen navigasi tab responsif (pola *Responsive Tab-to-Select*). Menampilkan d
   onTabChange={setActiveTab}
 />
 ```
+
+---
+
+### 14. ImportModal
+Dialog universal untuk alur impor berkas spreadsheet CSV ke sistem OperoPOS. Dilengkapi fasilitas unduh template format CSV resmi Odoo, pratinjau data parsed dengan deteksi header, validasi kolom wajib, dan pelacakan progress impor real-time.
+
+- **File**: `src/components/common/ImportModal.tsx`
+- **Props**:
+  - `open`: `boolean`
+  - `onOpenChange`: `(open: boolean) => void`
+  - `title`: `string`
+  - `description?`: `string`
+  - `templateFilename`: `string`
+  - `onDownloadTemplate`: `() => void`
+  - `onImportData`: `(rows: Record<string, string>[]) => Promise<void> | void`
+  - `requiredHeaders?`: `string[]`
+
+```tsx
+<ImportModal
+  open={isImportOpen}
+  onOpenChange={setIsImportOpen}
+  title="Impor Kontak Rekanan"
+  description="Unggah berkas CSV daftar pemasok atau pelanggan farmasi."
+  templateFilename="template_kontak_rekanan.csv"
+  onDownloadTemplate={handleDownloadTemplate}
+  onImportData={handleImportData}
+  requiredHeaders={["Nama Mitra / Rekanan"]}
+/>
+```
+

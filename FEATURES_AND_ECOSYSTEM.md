@@ -23,6 +23,7 @@ Dokumen ini adalah ringkasan teknis dan fungsional komprehensif (*Single Source 
    - **Transisi Antarmuka Halus (Odoo Owl-Fade):** Seluruh navigasi modul utama dan perpindahan antar-tab dilengkapi animasi entrance halus 200ms (`animate-in fade-in-0 duration-200 ease-out`) yang menjaga ritme transisi tetap cepat tanpa kesan kaku.
    - **Sidebar Footer Profile:** Dropdown profil dan tombol keluar (Logout) diposisikan rapi di footer sidebar dengan palet gelap menyatu dan penanganan warna aksi yang aman.
    - **Tab Navigasi Seragam:** Seluruh navigasi tab di semua modul menggunakan model *underline* minimalis tanpa pembungkus garis tebal.
+   - **Konektivitas Jaringan & Cloudflare Tunnel:** Mendukung integrasi terowongan aman *Cloudflare Tunnel* (`cloudflared`) untuk membuka akses publik HTTPS ke server lokal tanpa memerlukan konfigurasi port-forwarding router atau IP publik statis.
 
 ---
 
@@ -123,6 +124,10 @@ Antarmuka kasir cepat berstandar farmasi yang ramah sentuh (*touchscreen-friendl
    - **Ejaan Terbilang Otomatis Bahasa Indonesia** (contoh: *"Seratus Enam Puluh Ribu Rupiah"* via utility `terbilang.ts`).
    - Rincian metode pembayaran, uang diterima, dan nominal kembalian.
    - Footer apotek: *"Terima kasih Sudah Berbelanja"* dan *"Semoga lekas sembuh"*.
+7. **Riwayat Order Penjualan Kasir (`PosOrdersListTab.tsx`):**
+   - Tabel riwayat transaksi penjualan kasir terintegrasi real-time dengan Supabase `transaksi_kasir`.
+   - **Ekspor Riwayat Order:** Mengunduh seluruh riwayat nota penjualan kasir (*Riwayat_Order_POS_Semua_YYYY-MM-DD.csv*) atau transaksi terseleksi ke format CSV Excel.
+   - **Impor Riwayat Order Odoo (`pos.order`):** Membaca berkas riwayat order masa lalu hasil ekspor Odoo via dialog *ImportModal* dengan unduhan template resmi (`template_riwayat_order_pos.csv`) dan langsung menyimpannya ke basis data apotek.
 
 ---
 
@@ -226,6 +231,9 @@ Buku direktori rekanan apotek terintegrasi.
    - **Dokter Perujuk:** Nama dokter spesialis/umum, nomor SIP Dokter, klinik/RS tempat praktik.
    - **Klinik Rekanan:** Instansi atau faskes mitra yang bekerja sama dengan apotek.
 2. **Fitur:** Pencarian mitra, filter kategori mitra, profil kontak, dan riwayat transaksi terkait.
+3. **Ekspor & Impor Rekanan (Odoo `res.partner`):**
+   - **Ekspor Kontak:** Mengunduh seluruh kontak rekanan aktif ke berkas CSV (*Kontak_Rekanan_Semua_YYYY-MM-DD.csv*) atau baris terpilih melalui Floating Bulk Actions Dock.
+   - **Impor Kontak Massal:** Dialog `ImportModal` dengan unduhan template resmi (`template_kontak_rekanan.csv`) yang memetakan kolom standar Odoo `res.partner` (nama mitra, tipe rekanan, status perusahaan/perorangan, telepon, email, alamat, kota, NPWP, dan nomor rekening) dan menyimpannya langsung ke tabel Supabase `kontak_rekanan`.
 
 ---
 
@@ -239,6 +247,9 @@ Manajemen staf apotek dan otorisasi keamanan POS.
 2. **Otorisasi & Keamanan POS:**
    - **PIN Kasir (6 digit):** Digunakan untuk membuka sesi dan transaksi kasir POS.
    - **PIN Manajer / Apoteker:** Digunakan untuk otorisasi pembatalan (*void*) transaksi kasir dan otorisasi selisih kas penutupan yang melebihi batas toleransi.
+3. **Ekspor & Impor Staf Apotek (Odoo `hr.employee`):**
+   - **Ekspor Data Staf:** Mengunduh daftar seluruh staf apotek ke berkas CSV (*Karyawan_OperoPOS_Semua_YYYY-MM-DD.csv*) atau karyawan terpilih.
+   - **Impor Staf Massal:** Dialog `ImportModal` dengan template resmi (`template_karyawan.csv`) yang memetakan kolom Odoo `hr.employee` (nomor identitas/NIP, nama lengkap, jabatan, departemen, email kerja, nomor telepon, PIN kasir, dan peran sistem) ke tabel Supabase `karyawan`.
 
 ---
 
@@ -268,7 +279,7 @@ Pusat analitik eksekutif terpadu untuk pengawasan profitabilitas, umur hutang su
 ### J. Modul Pengaturan Terpadu (`src/components/modules/settings/`)
 Pusat kendali konfigurasi operasional, kebijakan farmasi, dan aturan sistem.
 
-Tersedia dalam 5 tab pengaturan utama:
+Tersedia dalam 9 tab pengaturan utama:
 
 #### 1. Profil & Legalitas Apotek (`CompanyTab.tsx`)
 - **Nama Apotek:** Nama dagang apotek (contoh: *Apotek Opero Sehat*).
@@ -296,14 +307,24 @@ Tersedia dalam 5 tab pengaturan utama:
 - **Jejak Audit Kasir Ketat (Audit Trail):** Merekam riwayat seluruh aksi kasir secara mendalam untuk keamanan keuangan.
 - **Akun Jurnal Kas & Bank:** Pemetaan akun jurnal akuntansi untuk laci kas tunai dan EDC bank BCA.
 
-#### 3. Struk Kasir Thermal (`ReceiptTab.tsx`)
+#### 3. Metode Pembayaran (`PaymentMethodsTab.tsx`)
+- Konfigurasi kanal pembayaran kasir: Kas Tunai, Bank Transfer, QRIS Statis/Dinamis, dan Mesin EDC Kartu Debit/Kredit.
+- Pemetaan akun jurnal akuntansi per metode pembayaran dan pengaturan status aktif/nonaktif di terminal POS kasir.
+
+#### 4. Struk Kasir Thermal (`ReceiptTab.tsx`)
 - **Header Baris Utama & Teks Header Lengkap:** Format teks nama apotek, alamat, telepon, serta nomor SIA & SIPA di bagian atas struk.
 - **Teks Footer Struk:** Kebijakan retur obat dan pesan kesembuhan (*"Semoga lekas sembuh"*).
 - **Ukuran Lebar Kertas Struk:** Pilihan standar printer thermal `80mm` (standar apotek) atau `58mm` (mini printer mobile).
 - **Tampilkan Logo Apotek:** Opsi menampilkan logo monokrom apotek pada struk.
 - **Cetak Otomatis:** Opsi memicu dialog cetak printer secara otomatis begitu transaksi lunas diselesaikan.
 
-#### 4. Persediaan & Gudang Farmasi (`InventoryTab.tsx`)
+#### 5. Email Notifikasi - Gmail SMTP (`EmailTab.tsx`)
+- **Konfigurasi Akun Pengirim:** Alamat email Gmail (`user@gmail.com`), Nama Pengirim (Sender Name), dan Sandi Aplikasi Google 16 karakter (*App Password*).
+- **Opsi Port & Keamanan:** Port SSL (465) atau Port TLS (587).
+- **Tes Pengiriman Email Langsung:** Tombol uji coba pengiriman email tes verifikasi langsung dari formulir web.
+- **Pemberitahuan Otomatis:** Pengiriman otomatis tembusan PO ke distributor PBF dan notifikasi faktur tagihan.
+
+#### 6. Persediaan & Gudang Farmasi (`InventoryTab.tsx`)
 - **Lacak Nomor Batch / Lot:** Wajib pencatatan nomor batch obat dari pabrik.
 - **Strategi Pengeluaran Obat:**
   - **FEFO (First Expired, First Out):** Mengeluarkan obat dengan masa kedaluwarsa terdekat lebih dulu (standar wajib BPOM).
@@ -321,7 +342,7 @@ Tersedia dalam 5 tab pengaturan utama:
   - Kulkas Chiller Medis (Suhu Dingin 2°C - 8°C, Vaksin, Serum & Insulin)
   - Lemari Narkotika & Psikotropika (Kunci Ganda Khusus, Suhu Terkendali)
 
-#### 5. Pembelian & Perpajakan (`PurchasingTab.tsx`)
+#### 7. Pembelian & Perpajakan (`PurchasingTab.tsx`)
 - **Sistem 3-Way Matching:** Mengaktifkan validasi pencocokan PO vs Penerimaan Barang vs Tagihan PBF.
 - **Kebijakan Kontrol Tagihan Pemasok:**
   - Berdasarkan Jumlah Diterima (*Received Quantities*): Tagihan hanya bisa diterbitkan untuk barang yang sudah lolos penerimaan fisik gudang.
@@ -335,21 +356,20 @@ Tersedia dalam 5 tab pengaturan utama:
 - **Tampilkan Ejaan Terbilang:** Mencantumkan kalimat ejaan rupiah otomatis pada dokumen transaksi.
 - **Pembayaran Pemasok Massal (Batch Payments):** Mengizinkan pembayaran beberapa tagihan PBF sekaligus dalam satu transaksi transfer.
 
-#### 6. Hak Akses & Peran Karyawan (`RolesTab.tsx`)
+#### 8. Hak Akses & Peran Karyawan (`RolesTab.tsx`)
 - **Struktur Peran Pengguna Sederhana:**
   - **Apoteker (APJ / APA):** Bertanggung jawab atas pengelolaan kefarmasian, pembelian obat, penagihan, stok gudang, dan manajerial.
   - **Karyawan (Kasir & Staf Operasional):** Staf pelaksana kegiatan pelayanan apotek harian.
 - **Kebijakan Akses Penuh:** Hak akses kedua peran ini dibuka penuh ke seluruh modul sistem untuk kemudahan operasional apotek ritel tanpa hambatan perizinan yang membingungkan staf.
 
-#### 7. Fitur Laba Rugi Otomatis & Dinamisasi Sistem
-- **Kalkulasi Laba Kotor & Margin Otomatis (`DashboardFinanceReport.tsx`):** Menghitung real-time Revenue (penjualan kasir), HPP/COGS (modal beli obat dari PBF), Laba Kotor (Gross Profit), dan Margin Keuntungan (%) dengan kartu scorecard putih solid bersih (`bg-card`).
-- **Alur Surat Jalan Gudang -> Tagihan Draf (`InventoryModule.tsx` & `PurchasingModule.tsx`):** Surat Jalan yang selesai divalidasi fisik (`done`) dapat langsung dikonversikan menjadi Tagihan Vendor berstatus Draf di modul Penagihan, begitu juga pesanan pembelian (PO).
-- **Riwayat Nota Kasir Dinamis (`PosOrdersListTab.tsx`):** Terhubung langsung ke tabel Supabase `transaksi_kasir` dan `baris_transaksi_kasir`, serta mencetak struk thermal obat riil.
-- **Dinamisasi Ringkasan Dashboard Overview (`DashboardOverview.tsx`):** KPI omzet kasir, nilai aset persediaan stok gudang, hutang jatuh tempo vendor, dan daftar 5 produk terlaris dihitung otomatis dari database riil.
+#### 9. Cadangkan & Pulihkan Sistem Menyeluruh (`BackupTab.tsx`)
+- **Pencadangan Total (Full JSON Archive):** Mengunduh berkas arsip lengkap `operopos-backup-YYYY-MM-DD.json` yang merangkum seluruh 19 tabel basis data Supabase (Master Obat, Stok, Transaksi POS, PO, Tagihan, Kontak, Karyawan) dan preferensi lokal sistem.
+- **Pemulihan Data Terverifikasi (Restore):** Membaca berkas `.json`, memeriksa struktur data dan hitungan entitas, menyediakan opsi pemulihan parsial/penuh (Database, Preferensi, atau Keduanya), dan mengeksekusi upsert secara aman.
+- **Log Riwayat Pemulihan:** Merekam tanggal, waktu, ukuran berkas, dan status hasil pemulihan secara lokal.
 
 ---
 
-### J. Modul Sistem Desain (`src/components/modules/design-system/`)
+### K. Modul Sistem Desain (`src/components/modules/design-system/`)
 Halaman panduan dan katalog visual komponen UI untuk memastikan kepatuhan desain seluruh sistem terhadap prinsip *Clean Monochromatic*, tombol emerald solid, font monospaced angka, dan Base UI.
 
 ---
@@ -365,13 +385,16 @@ Sistem menerapkan arsitektur komponen modular yang dapat digunakan lintas halama
 6. `DocumentChatter.tsx`: Kolom log percakapan, catatan internal dokumen, dan tracking aktivitas Odoo-style.
 7. `FeatureCard.tsx`: Kartu ringkasan metrik statistik dengan indikator tren.
 8. `FormSelect.tsx`: Dropdown select seragam Base UI berlatar putih bersih (pengganti tag `<select>` native).
-9. `KeyValueRow.tsx`: Baris informasi pasangan label dan nilai (clean read-only text, tanpa border input abu-abu).
-10. `MarkdownRenderer.tsx`: Renderer teks markdown yang aman dan konsisten.
-11. `OperoLogo.tsx` & `OperoIcon`: Logo resmi OperoPOS vektor dengan warna slate dan emerald.
-12. `OrderItemRow.tsx`: Baris item transaksi kasir dan pesanan.
-13. `SearchInput.tsx`: Input pencarian seragam dengan icon kaca pembesar dan tombol reset.
-14. `SideDrawer.tsx`: Panel geser samping untuk melihat atau mengedit detail record tanpa berpindah halaman.
-15. `StatusBadge.tsx`: Badge status berwarna solid (emerald untuk lunas/aktif, amber untuk pending, slate untuk draft, rose untuk dibatalkan).
+9. `ImportModal.tsx`: Dialog universal impor berkas CSV kompatibel Odoo dilengkapi tombol unduh format template CSV resmi, pratinjau data parsed, dan pelacakan progress impor real-time.
+10. `KeyValueRow.tsx`: Baris informasi pasangan label dan nilai (clean read-only text, tanpa border input abu-abu).
+11. `MarkdownRenderer.tsx`: Renderer teks markdown yang aman dan konsisten.
+12. `NotificationCenter.tsx`: Panel notifikasi mengambang (popover) untuk merekam aktivitas dan peringatan sistem.
+13. `OperoLogo.tsx` & `OperoIcon`: Logo resmi OperoPOS vektor dengan warna slate dan emerald.
+14. `OrderItemRow.tsx`: Baris item transaksi kasir dan pesanan.
+15. `ResponsiveTabs.tsx`: Komponen navigasi tab responsif (desktop: deretan tab bergaris bawah; mobile: dropdown kompak otomatis).
+16. `SearchInput.tsx`: Input pencarian seragam dengan icon kaca pembesar dan tombol reset.
+17. `SideDrawer.tsx`: Panel geser samping untuk melihat atau mengedit detail record tanpa berpindah halaman.
+18. `StatusBadge.tsx`: Badge status berwarna solid (emerald untuk lunas/aktif, amber untuk pending, slate untuk draft, rose untuk dibatalkan).
 
 ---
 

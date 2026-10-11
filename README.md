@@ -45,9 +45,32 @@ OperoPOS adalah aplikasi Single Page Application (SPA) modern yang dibangun khus
 - Pengaturan 4-digit PIN rahasia untuk otorisasi akses dan pergantian kasir di modul POS.
 - Visualisasi struktur hierarki pelaporan apotek (Organization Chart).
 
-### 8. Dashboard Operasional
-- Ringkasan indikator kinerja utama (KPI): Omzet Penjualan Harian/Mingguan/Bulanan, Total Nilai Aset Obat, Jumlah SKU Menipis, dan Tagihan PBF Jatuh Tempo.
-- Tabel pemantauan faktur mendekati jatuh tempo dan daftar produk dengan stok kritis.
+### 8. Laporan Manajerial & Eksekutif (Reports)
+- **Laba Rugi Eksekutif (P&L):** Analitik omzet penjualan kasir (revenue), modal pokok HPP/COGS, laba kotor usaha, dan margin keuntungan (%) dengan filter periode (Hari Ini, 30 Hari, 90 Hari, Tahun Ini) serta breakdown per kategori sediaan obat.
+- **Umur Hutang Pemasok (Aged Payables):** Analisis tempo hutang distributor farmasi PBF berbasis interval jatuh tempo Odoo (Belum Tempo, Lewat 1-15 Hari, Lewat 16-30 Hari, Lewat >30 Hari).
+- **Rekap Belanja Pengadaan (Purchase Analysis):** Pemantauan volume pengadaan PO, belanja per distributor PBF, dan status pemenuhan gudang.
+- **Audit Shift Kasir (Z-Report):** Rekapitulasi per sesi kasir: modal kas awal, total penjualan tunai, transaksi non-tunai (QRIS & EDC), kas fisik akhir, dan selisih rekonsiliasi kas.
+
+### 9. Pengaturan Terpadu (Settings)
+- Pusat kendali konfigurasi apotek mencakup 9 tab: Profil & Legalitas (SIA/SIPA), Kasir & POS, Metode Pembayaran, Struk Thermal, Email Notifikasi (Gmail SMTP), Persediaan & Gudang (kebijakan FEFO), Pembelian & Pajak (PPN 11% & 3-way matching), Peran & Hak Akses, serta Cadangkan & Pulihkan.
+
+### 10. Fitur Impor & Ekspor Dua Arah Kompatibel Odoo 20
+- Terintegrasi penuh pada 7 modul operasional utama:
+  1. Master Obat & Produk (`product.template`)
+  2. Stok Persediaan & Lembar Audit Opname (`stock.quant` / `stock.inventory`)
+  3. Surat Pesanan Pembelian / PO (`purchase.order`)
+  4. Faktur Pelanggan & Tagihan Vendor (`account.move`)
+  5. Kontak Rekanan PBF & Pasien (`res.partner`)
+  6. Karyawan & Staf Apotek (`hr.employee`)
+  7. Riwayat Order Penjualan Kasir POS (`pos.order`)
+- Dilengkapi template spreadsheet resmi Odoo dan validasi kolom otomatis via `ImportModal`.
+
+### 11. Cadangkan & Pulihkan Sistem Menyeluruh (Full Backup & Restore)
+- Unduh snapshot seluruh data apotek (19 tabel Supabase dan preferensi aplikasi) ke berkas arsip `.json` terenkapsulasi.
+- Fasilitas pemulihan selektif berverifikasi dengan pratinjau jumlah baris data sebelum dieksekusi ke basis data.
+
+### 12. Konektivitas Cloudflare Tunnel
+- Integrasi bawaan dengan daemon `cloudflared` untuk menyediakan akses publik HTTPS instan ke server pengujian lokal tanpa memerlukan konfigurasi router atau IP statis.
 
 ---
 
