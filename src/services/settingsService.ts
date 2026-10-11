@@ -26,12 +26,11 @@ export interface PharmacySettings {
   // 2. Kasir & POS
   pos: {
     multiCashier: boolean
-    requireManagerPinForVoid: boolean
     cashRounding: boolean
     cashRoundingUnit: number
     cashRoundingMethod: "up" | "down" | "half_up"
     cashClosingMaxDifference: number
-    cashClosingAction: "manager_pin" | "warning_only" | "block_close"
+    cashClosingAction: "warning_only" | "block_close"
     restrictPriceModification: boolean
     fastPaymentButtons: boolean
     showProductImages: boolean
@@ -106,12 +105,11 @@ export const defaultSettings: PharmacySettings = {
   },
   pos: {
     multiCashier: true,
-    requireManagerPinForVoid: true,
     cashRounding: true,
     cashRoundingUnit: 500,
     cashRoundingMethod: "half_up",
     cashClosingMaxDifference: 10000,
-    cashClosingAction: "manager_pin",
+    cashClosingAction: "warning_only",
     restrictPriceModification: true,
     fastPaymentButtons: true,
     showProductImages: false,
@@ -269,7 +267,14 @@ export const settingsService = {
           ...defaultSettings,
           ...parsed,
           company: { ...defaultSettings.company, ...(parsed.company || {}) },
-          pos: { ...defaultSettings.pos, ...(parsed.pos || {}) },
+          pos: {
+            ...defaultSettings.pos,
+            ...(parsed.pos || {}),
+            cashClosingAction:
+              parsed.pos?.cashClosingAction === "manager_pin"
+                ? "warning_only"
+                : parsed.pos?.cashClosingAction || defaultSettings.pos.cashClosingAction,
+          },
           receipt: { ...defaultSettings.receipt, ...(parsed.receipt || {}) },
           email: { ...defaultSettings.email, ...(parsed.email || {}) },
           inventory: { ...defaultSettings.inventory, ...(parsed.inventory || {}) },

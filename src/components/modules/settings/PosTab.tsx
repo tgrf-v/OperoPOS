@@ -1,4 +1,4 @@
-import { Users, Coins, ShieldAlert, Lock, Landmark, Zap } from "lucide-react"
+import { Coins, ShieldAlert, Lock, Landmark, Zap } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -45,43 +45,6 @@ export function PosTab({ data, onChange }: PosTabProps) {
             <Switch
               checked={data.showProductImages}
               onCheckedChange={(val) => onChange("showProductImages", val)}
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Multi-Kasir & Keamanan PIN */}
-      <Card className="border-border bg-card">
-        <CardHeader className="pb-4">
-          <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <Users className="size-4 text-emerald-600" />
-            Manajemen Sesi Kasir & Keamanan PIN
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between py-2 border-b border-border/50">
-            <div className="space-y-0.5 pr-4">
-              <label className="text-sm font-medium text-foreground">Mode Multi-Kasir per Sesi</label>
-              <p className="text-xs text-muted-foreground">
-                Izinkan staf kasir berganti sesi dengan cepat menggunakan PIN 4 digit tanpa logout aplikasi.
-              </p>
-            </div>
-            <Switch
-              checked={data.multiCashier}
-              onCheckedChange={(val) => onChange("multiCashier", val)}
-            />
-          </div>
-
-          <div className="flex items-center justify-between py-2">
-            <div className="space-y-0.5 pr-4">
-              <label className="text-sm font-medium text-foreground">Wajib PIN Apoteker untuk Pembatalan (Void)</label>
-              <p className="text-xs text-muted-foreground">
-                Penghapusan item transaksi atau pembatalan nota kasir memerlukan otorisasi PIN Apoteker/Supervisor.
-              </p>
-            </div>
-            <Switch
-              checked={data.requireManagerPinForVoid}
-              onCheckedChange={(val) => onChange("requireManagerPinForVoid", val)}
             />
           </div>
         </CardContent>
@@ -171,12 +134,11 @@ export function PosTab({ data, onChange }: PosTabProps) {
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-foreground">Tindakan Jika Selisih Melebihi Toleransi</label>
               <FormSelect
-                value={data.cashClosingAction}
+                value={data.cashClosingAction || "warning_only"}
                 onValueChange={(val) =>
-                  onChange("cashClosingAction", val as "manager_pin" | "warning_only" | "block_close")
+                  onChange("cashClosingAction", val as "warning_only" | "block_close")
                 }
                 options={[
-                  { value: "manager_pin", label: "Wajib PIN Apoteker" },
                   { value: "warning_only", label: "Catat Selisih & Lanjutkan" },
                   { value: "block_close", label: "Kunci Sesi Kasir" },
                 ]}
