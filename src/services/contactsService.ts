@@ -63,6 +63,35 @@ export const contactsService = {
     return !error
   },
 
+  // Tambah kontak rekanan massal (dari impor berkas CSV / Odoo)
+  async createContactsBulk(contacts: Omit<Contact, "id">[]): Promise<boolean> {
+    if (!contacts || contacts.length === 0) return true
+
+    const payload = contacts.map((contact) => ({
+      nama_lengkap: contact.name,
+      apakah_perusahaan: contact.isCompany,
+      peran: contact.role,
+      email: contact.email || null,
+      nomor_telepon: contact.phone || null,
+      kota: contact.city || null,
+      alamat: contact.address || null,
+      nomor_npwp: contact.taxId || null,
+      nama_bank: contact.bankName || null,
+      nomor_rekening_bank: contact.bankAccount || null,
+      status_aktif: contact.status || "active",
+    }))
+
+    const { error } = await supabase.from("kontak_rekanan").insert(payload)
+
+    if (error) {
+      console.error("Gagal menambahkan kontak massal ke Supabase:", error.message)
+      return false
+    }
+
+    memoryCache.invalidate("contacts")
+    return true
+  },
+
   // Perbarui kontak rekanan
   async updateContact(id: string, contact: Partial<Contact>): Promise<boolean> {
     const updatePayload: KontakUpdate = {}

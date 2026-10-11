@@ -8,6 +8,7 @@ import {
   Pencil,
   Trash2,
   Download,
+  Upload,
   CheckCircle2,
   XCircle,
   MoreVertical,
@@ -25,17 +26,19 @@ import {
   DataTable,
   StatusBadge,
   ActionModal,
+  ImportModal,
   FormSelect,
 } from "@/components/common"
 import type { Contact } from "@/data/mockData"
 import { contactsService } from "@/services/contactsService"
-import { exportToCsv } from "@/lib/spreadsheet"
+import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
 
 export function ContactsModule() {
   const [contacts, setContacts] = React.useState<Contact[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
   const [roleFilter, setRoleFilter] = React.useState<"all" | "vendor" | "customer">("all")
   const [isModalOpen, setIsModalOpen] = React.useState(false)
+  const [isImportOpen, setIsImportOpen] = React.useState(false)
 
   // Edit & Delete state
   const [editingContact, setEditingContact] = React.useState<Contact | null>(null)
@@ -223,12 +226,112 @@ export function ContactsModule() {
         { key: "isCompany", label: "Tipe", format: (v) => (v ? "Badan Usaha" : "Perorangan") },
         { key: "phone", label: "Telepon" },
         { key: "email", label: "Email" },
+        { key: "address", label: "Alamat" },
         { key: "city", label: "Kota" },
         { key: "taxId", label: "NPWP" },
+        { key: "bankName", label: "Nama Bank" },
+        { key: "bankAccount", label: "Nomor Rekening" },
         { key: "status", label: "Status" },
       ],
       selected
     )
+  }
+
+  // Ekspor Seluruh Kontak ke Spreadsheet CSV / Excel
+  const handleExportAllContacts = () => {
+    const today = new Date().toISOString().slice(0, 10)
+    exportToCsv(
+      `Kontak_Rekanan_Semua_${today}.csv`,
+      [
+        { key: "name", label: "Nama Rekanan" },
+        {
+          key: "role",
+          label: "Peran",
+          format: (v) => (v === "vendor" ? "Pemasok" : v === "customer" ? "Pelanggan" : "Mitra Keduanya"),
+        },
+        { key: "isCompany", label: "Tipe", format: (v) => (v ? "Badan Usaha" : "Perorangan") },
+        { key: "phone", label: "Telepon" },
+        { key: "email", label: "Email" },
+        { key: "address", label: "Alamat" },
+        { key: "city", label: "Kota" },
+        { key: "taxId", label: "NPWP" },
+        { key: "bankName", label: "Nama Bank" },
+        { key: "bankAccount", label: "Nomor Rekening" },
+        { key: "status", label: "Status", format: (v) => (v === "active" ? "Aktif" : "Nonaktif") },
+      ],
+      filteredContacts
+    )
+  }
+
+  // Unduh Template Format CSV untuk Impor Kontak
+  const handleDownloadTemplate = () => {
+    downloadTemplate(
+      "template_kontak_rekanan.csv",
+      [
+        { key: "name", label: "Nama Rekanan", sample: "PT Anugrah Argon Medica (PBF)", required: true },
+        { key: "role", label: "Peran", sample: "Pemasok", required: true, description: "Pemasok / Pelanggan / Mitra Keduanya" },
+        { key: "isCompany", label: "Tipe", sample: "Badan Usaha", description: "Badan Usaha / Perorangan" },
+        { key: "phone", label: "Telepon", sample: "021-89901234" },
+        { key: "email", label: "Email", sample: "order@argon.co.id" },
+        { key: "address", label: "Alamat", sample: "Jl. Industri Raya No. 45" },
+        { key: "city", label: "Kota", sample: "Jakarta Timur" },
+        { key: "taxId", label: "NPWP", sample: "01.234.567.8-012.000" },
+        { key: "bankName", label: "Nama Bank", sample: "BCA" },
+        { key: "bankAccount", label: "Nomor Rekening", sample: "7880192831" },
+      ]
+    )
+  }
+
+  // Impor Data Kontak Rekanan dari Berkas CSV
+  const handleImportContacts = async (rows: Record<string, string>[]) => {
+    const newItems: Omit<Contact, "id">[] = []
+
+    for (const row of rows) {
+      const name = (row["Nama Rekanan"] || row["Nama"] || row["name"] || row["Name"] || row["partner_name"] || "").trim()
+      if (!name) continue
+
+      const rawRole = (row["Peran"] || row["Role"] || row["role"] || row["Tipe Rekanan"] || "").toLowerCase()
+      let role: Contact["role"] = "customer"
+      if (rawRole.includes("pemasok") || rawRole.includes("vendor") || rawRole.includes("supplier") || rawRole.includes("pbf")) {
+        role = "vendor"
+      } else if (rawRole.includes("kedua") || rawRole.includes("both")) {
+        role = "both"
+      }
+
+      const rawType = (row["Tipe"] || row["Type"] || row["is_company"] || row["Badan Usaha"] || "").toLowerCase()
+      const isCompany = rawType.includes("badan") || rawType.includes("pt") || rawType.includes("cv") || rawType.includes("true") || rawType.includes("1") || name.startsWith("PT") || name.startsWith("CV")
+
+      const phone = (row["Telepon"] || row["No Telepon"] || row["Phone"] || row["phone"] || row["mobile"] || "").trim()
+      const email = (row["Email"] || row["email"] || "").trim()
+      const address = (row["Alamat"] || row["Address"] || row["address"] || row["street"] || "").trim()
+      const city = (row["Kota"] || row["City"] || row["city"] || "").trim()
+      const taxId = (row["NPWP"] || row["npwp"] || row["Vat"] || row["vat"] || "").trim()
+      const bankName = (row["Nama Bank"] || row["Bank"] || row["bank"] || "").trim()
+      const bankAccount = (row["Nomor Rekening"] || row["Rekening"] || row["bank_account"] || "").trim()
+
+      newItems.push({
+        name,
+        isCompany,
+        role,
+        phone,
+        email,
+        address,
+        city,
+        taxId: taxId || undefined,
+        bankName: bankName || undefined,
+        bankAccount: bankAccount || undefined,
+        totalTransactions: 0,
+        status: "active",
+      })
+    }
+
+    if (newItems.length > 0) {
+      const success = await contactsService.createContactsBulk(newItems)
+      if (success) {
+        const reloaded = await contactsService.getContacts()
+        setContacts(reloaded)
+      }
+    }
   }
 
   const columns: ColumnDef<Contact>[] = [
@@ -421,6 +524,26 @@ export function ContactsModule() {
         </div>
 
         <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsImportOpen(true)}
+            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+            title="Impor kontak rekanan dari berkas CSV/Excel"
+          >
+            <Upload className="size-3.5" />
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportAllContacts}
+            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+            title="Ekspor seluruh kontak ke spreadsheet CSV"
+          >
+            <Download className="size-3.5" />
+          </Button>
+
           <Button
             size="sm"
             onClick={handleOpenCreate}
@@ -692,6 +815,18 @@ export function ContactsModule() {
           Apakah Anda yakin ingin menghapus <strong className="font-semibold text-foreground">{bulkDeleteContacts.length} rekanan terpilih</strong>? Tindakan ini akan menghapus data tersebut secara permanen.
         </p>
       </ActionModal>
+
+      {/* Import Modal */}
+      <ImportModal
+        open={isImportOpen}
+        onOpenChange={setIsImportOpen}
+        title="Impor Kontak Rekanan & Mitra"
+        description="Unggah berkas CSV atau spreadsheet Excel untuk menambahkan direktori rekanan, pemasok PBF, atau pasien secara massal."
+        templateFilename="template_kontak_rekanan.csv"
+        onDownloadTemplate={handleDownloadTemplate}
+        onImportData={handleImportContacts}
+        requiredHeaders={["Nama Rekanan"]}
+      />
     </div>
   )
 }
