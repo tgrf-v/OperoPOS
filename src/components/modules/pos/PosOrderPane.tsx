@@ -9,7 +9,6 @@ import {
   Coins,
   ArrowRight,
   Lock,
-  ShieldAlert,
 } from "lucide-react"
 import {
   DropdownMenu,
@@ -17,11 +16,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Input } from "@/components/ui/input"
-import { ActionModal } from "@/components/common"
 import type { PosOrder, PricingMode } from "./types"
 import { useSettings } from "@/hooks/useSettings"
-import { employeesService } from "@/services/employeesService"
 
 interface PosOrderPaneProps {
   order: PosOrder
@@ -60,49 +56,13 @@ export function PosOrderPane({
   const settings = useSettings()
   const taxRate = settings.purchasing?.defaultSalesTaxRate ?? 11
   const restrictPrice = settings.pos?.restrictPriceModification ?? false
-  const requireManagerPin = settings.pos?.requireManagerPinForVoid ?? false
-
-  // State otorisasi PIN untuk void / hapus item
-  const [isVoidPinModalOpen, setIsVoidPinModalOpen] = React.useState(false)
-  const [voidTarget, setVoidTarget] = React.useState<{ type: "item" | "clear"; index?: number } | null>(null)
-  const [managerPin, setManagerPin] = React.useState("")
-  const [pinError, setPinError] = React.useState("")
 
   const requestRemoveItem = (index: number) => {
-    if (requireManagerPin) {
-      setVoidTarget({ type: "item", index })
-      setManagerPin("")
-      setPinError("")
-      setIsVoidPinModalOpen(true)
-    } else {
-      onRemoveItem(index)
-    }
+    onRemoveItem(index)
   }
 
   const requestClearOrder = () => {
-    if (requireManagerPin) {
-      setVoidTarget({ type: "clear" })
-      setManagerPin("")
-      setPinError("")
-      setIsVoidPinModalOpen(true)
-    } else {
-      onClearOrder()
-    }
-  }
-
-  const handleConfirmVoidPin = async () => {
-    const isValid = await employeesService.verifyManagerPin(managerPin)
-    if (!isValid) {
-      setPinError("PIN Apoteker / Supervisor tidak valid atau salah.")
-      return
-    }
-    if (voidTarget?.type === "item" && voidTarget.index !== undefined) {
-      onRemoveItem(voidTarget.index)
-    } else if (voidTarget?.type === "clear") {
-      onClearOrder()
-    }
-    setIsVoidPinModalOpen(false)
-    setVoidTarget(null)
+    onClearOrder()
   }
 
   // Calculations
@@ -500,46 +460,6 @@ export function PosOrderPane({
           <ArrowRight className="size-4.5" />
         </button>
       </div>
-
-      {/* Modal Otorisasi PIN Supervisor / Apoteker untuk Void */}
-      <ActionModal
-        open={isVoidPinModalOpen}
-        onOpenChange={setIsVoidPinModalOpen}
-        title="Otorisasi PIN Pembatalan (Void)"
-        confirmLabel="Verifikasi & Batalkan"
-        confirmVariant="destructive"
-        onConfirm={handleConfirmVoidPin}
-      >
-        <div className="space-y-3">
-          <div className="text-xs text-muted-foreground flex items-center gap-2 p-2.5 rounded-lg border border-border bg-muted/30">
-            <ShieldAlert className="size-4 text-amber-600 shrink-0" />
-            <span>
-              Pengaturan apotek mewajibkan otorisasi PIN Apoteker/Supervisor untuk menghapus produk atau mengosongkan transaksi kasir.
-            </span>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-foreground">
-              Masukkan 4 Digit PIN Apoteker / Supervisor
-            </label>
-            <Input
-              type="password"
-              maxLength={4}
-              value={managerPin}
-              onChange={(e) => {
-                setManagerPin(e.target.value.replace(/\D/g, ""))
-                setPinError("")
-              }}
-              placeholder="••••"
-              className="h-10 text-center tracking-widest font-mono text-lg font-bold bg-card"
-              autoFocus
-            />
-            {pinError && (
-              <p className="text-[11px] text-destructive font-medium">{pinError}</p>
-            )}
-          </div>
-        </div>
-      </ActionModal>
     </div>
   )
 }
