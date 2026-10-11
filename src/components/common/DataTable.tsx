@@ -271,6 +271,8 @@ export function DataTable<TData, TValue>({
             onClick={() => table.setPageIndex(0)}
             disabled={!table.getCanPreviousPage()}
             className="h-8 w-8 p-0"
+            aria-label="Halaman pertama"
+            title="Halaman pertama"
           >
             <ChevronsLeft className="size-4" />
           </Button>
@@ -280,6 +282,8 @@ export function DataTable<TData, TValue>({
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
             className="h-8 w-8 p-0"
+            aria-label="Halaman sebelumnya"
+            title="Halaman sebelumnya"
           >
             <ChevronLeft className="size-4" />
           </Button>
@@ -289,6 +293,8 @@ export function DataTable<TData, TValue>({
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
             className="h-8 w-8 p-0"
+            aria-label="Halaman berikutnya"
+            title="Halaman berikutnya"
           >
             <ChevronRight className="size-4" />
           </Button>
@@ -298,6 +304,8 @@ export function DataTable<TData, TValue>({
             onClick={() => table.setPageIndex(table.getPageCount() - 1)}
             disabled={!table.getCanNextPage()}
             className="h-8 w-8 p-0"
+            aria-label="Halaman terakhir"
+            title="Halaman terakhir"
           >
             <ChevronsRight className="size-4" />
           </Button>
