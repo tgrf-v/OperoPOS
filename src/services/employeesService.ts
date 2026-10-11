@@ -81,6 +81,31 @@ export const employeesService = {
     }
   },
 
+  // Tambah staf karyawan secara massal (dari impor CSV / Odoo hr.employee)
+  async createEmployeesBulk(employees: Omit<Employee, "id">[]): Promise<boolean> {
+    if (!employees || employees.length === 0) return true
+
+    const payload = employees.map((emp) => ({
+      kode_karyawan: emp.employeeCode,
+      nama_karyawan: emp.name,
+      email_kantor: emp.email || null,
+      nomor_telepon: emp.phone || null,
+      kode_pin_kasir: emp.pin || null,
+      peran: emp.role || "cashier",
+      status: emp.status || "active",
+    }))
+
+    const { error } = await supabase.from("karyawan").insert(payload)
+
+    if (error) {
+      console.error("Gagal menambahkan karyawan massal ke Supabase:", error.message)
+      return false
+    }
+
+    memoryCache.invalidate("employees")
+    return true
+  },
+
   // Perbarui data staf karyawan di Supabase
   async updateEmployee(
     id: string | number,

@@ -5,6 +5,7 @@ import {
   ArrowUpDown,
   ShieldCheck,
   Download,
+  Upload,
   CheckCircle2,
   XCircle,
   MoreVertical,
@@ -21,12 +22,13 @@ import {
 import {
   DataTable,
   StatusBadge,
+  ImportModal,
 } from "@/components/common"
 import { EmployeeFormPage } from "./EmployeeFormPage"
 import type { ExtendedEmployee } from "./types"
 import { employeesService } from "@/services/employeesService"
 import { useAuth } from "@/contexts/AuthContext"
-import { exportToCsv } from "@/lib/spreadsheet"
+import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
 
 export function EmployeesModule() {
   const { user, loginAsDemoUser } = useAuth()
@@ -35,6 +37,7 @@ export function EmployeesModule() {
   const [viewMode, setViewMode] = React.useState<"list" | "org-chart">("list")
   const [isFormOpen, setIsFormOpen] = React.useState(false)
   const [editingEmployee, setEditingEmployee] = React.useState<ExtendedEmployee | null>(null)
+  const [isImportOpen, setIsImportOpen] = React.useState(false)
 
   // Ambil data karyawan riil dari Supabase
   React.useEffect(() => {
@@ -82,6 +85,137 @@ export function EmployeesModule() {
       ],
       selected
     )
+  }
+
+  // Ekspor Seluruh Karyawan ke Spreadsheet CSV / Excel
+  const handleExportAllEmployees = () => {
+    const today = new Date().toISOString().slice(0, 10)
+    exportToCsv(
+      `Karyawan_OperoPOS_Semua_${today}.csv`,
+      [
+        { key: "employeeCode", label: "Kode Karyawan" },
+        { key: "name", label: "Nama Lengkap" },
+        { key: "jobTitle", label: "Jabatan" },
+        { key: "department", label: "Departemen" },
+        { key: "email", label: "Email" },
+        { key: "phone", label: "Telepon" },
+        {
+          key: "role",
+          label: "Peran Akses",
+          format: (v) =>
+            v === "admin"
+              ? "Administrator"
+              : v === "pharmacist"
+              ? "Apoteker (Pharmacist)"
+              : v === "cashier"
+              ? "Kasir POS"
+              : "Staf",
+        },
+        {
+          key: "status",
+          label: "Status",
+          format: (v) => (v === "active" ? "Aktif" : v === "on_leave" ? "Cuti" : "Nonaktif"),
+        },
+      ],
+      employees
+    )
+  }
+
+  // Unduh Template Format CSV untuk Impor Karyawan
+  const handleDownloadTemplate = () => {
+    downloadTemplate(
+      "template_karyawan.csv",
+      [
+        { key: "employeeCode", label: "Kode Karyawan", sample: "EMP-010", required: true },
+        { key: "name", label: "Nama Lengkap", sample: "apt. Annisa Zahra, S.Farm", required: true },
+        { key: "jobTitle", label: "Jabatan", sample: "Apoteker Pendamping (APING)" },
+        { key: "department", label: "Departemen", sample: "Pelayanan Farmasi" },
+        { key: "role", label: "Peran Akses", sample: "pharmacist", description: "admin / pharmacist / cashier / staff" },
+        { key: "email", label: "Email", sample: "annisa@apotek.com" },
+        { key: "phone", label: "Telepon", sample: "081234567890" },
+        { key: "pin", label: "PIN Kasir", sample: "1234" },
+        { key: "status", label: "Status", sample: "active", description: "active / on_leave / inactive" },
+      ]
+    )
+  }
+
+  // Impor Data Karyawan dari Berkas CSV
+  const handleImportEmployees = async (rows: Record<string, string>[]) => {
+    const newItems: Omit<ExtendedEmployee, "id">[] = []
+
+    for (const row of rows) {
+      const name = (row["Nama Lengkap"] || row["Nama"] || row["name"] || row["Name"] || "").trim()
+      if (!name) continue
+
+      const employeeCode = (
+        row["Kode Karyawan"] ||
+        row["NIP"] ||
+        row["Kode"] ||
+        row["employeeCode"] ||
+        row["identification_id"] ||
+        `EMP-${Date.now().toString().slice(-4)}`
+      ).trim()
+
+      const jobTitle = (row["Jabatan"] || row["jobTitle"] || row["job_id"] || "Staff Kasir").trim()
+      const department = (row["Departemen"] || row["department"] || row["department_id"] || "Pelayanan Farmasi").trim()
+      const email = (row["Email"] || row["email"] || row["work_email"] || "").trim()
+      const phone = (row["Telepon"] || row["phone"] || row["work_phone"] || row["mobile"] || "").trim()
+      const pin = (row["PIN Kasir"] || row["PIN"] || row["pin"] || "").trim()
+
+      const rawRole = (row["Peran Akses"] || row["Peran"] || row["Role"] || row["role"] || "").toLowerCase()
+      let role: ExtendedEmployee["role"] = "cashier"
+      if (rawRole.includes("admin")) {
+        role = "admin"
+      } else if (rawRole.includes("apoteker") || rawRole.includes("pharmacist")) {
+        role = "pharmacist"
+      } else if (rawRole.includes("staff") || rawRole.includes("staf")) {
+        role = "staff"
+      }
+
+      const rawStatus = (row["Status"] || row["status"] || "").toLowerCase()
+      let status: ExtendedEmployee["status"] = "active"
+      if (rawStatus.includes("cuti") || rawStatus.includes("leave")) {
+        status = "on_leave"
+      }
+
+      newItems.push({
+        employeeCode,
+        name,
+        jobTitle,
+        department,
+        email,
+        phone,
+        pin: pin || undefined,
+        role,
+        status,
+        shiftType: "fleksibel",
+        joinDate: new Date().toISOString().slice(0, 10),
+        permissions: {
+          canVoidTransaction: role === "pharmacist" || role === "admin",
+          canGiveDiscount: role === "pharmacist" || role === "admin",
+          canOpenCashDrawer: true,
+        },
+      })
+    }
+
+    if (newItems.length > 0) {
+      const success = await employeesService.createEmployeesBulk(newItems)
+      if (success) {
+        const reloaded = await employeesService.getEmployees()
+        setEmployees(
+          reloaded.map((emp) => ({
+            ...emp,
+            shiftType: "fleksibel",
+            joinDate: "2026-10-01",
+            permissions: {
+              canVoidTransaction: emp.role === "pharmacist" || emp.role === "admin",
+              canGiveDiscount: emp.role === "pharmacist" || emp.role === "admin",
+              canOpenCashDrawer: true,
+            },
+          }))
+        )
+      }
+    }
   }
 
   const handleBulkStatusChange = (selected: ExtendedEmployee[], status: "active" | "on_leave") => {
@@ -350,6 +484,26 @@ export function EmployeesModule() {
           <Button
             variant="outline"
             size="sm"
+            onClick={() => setIsImportOpen(true)}
+            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+            title="Impor data karyawan dari berkas CSV/Excel"
+          >
+            <Upload className="size-3.5" />
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportAllEmployees}
+            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+            title="Ekspor seluruh data karyawan ke spreadsheet CSV"
+          >
+            <Download className="size-3.5" />
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => {
               window.location.hash = "settings"
               window.dispatchEvent(
@@ -494,8 +648,21 @@ export function EmployeesModule() {
             ))}
           </div>
         </div>
-      ))}
+      )
+    )}
       </div>
+
+      {/* Import Modal */}
+      <ImportModal
+        open={isImportOpen}
+        onOpenChange={setIsImportOpen}
+        title="Impor Data Karyawan & Staf"
+        description="Unggah berkas CSV atau spreadsheet Excel untuk menambahkan data pegawai, apoteker, dan kasir secara massal."
+        templateFilename="template_karyawan.csv"
+        onDownloadTemplate={handleDownloadTemplate}
+        onImportData={handleImportEmployees}
+        requiredHeaders={["Nama Lengkap"]}
+      />
     </div>
   )
 }
