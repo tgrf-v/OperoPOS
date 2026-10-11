@@ -9,7 +9,6 @@ interface AuthContextType {
   login: (identifier: string, password: string) => Promise<{ success: boolean; error?: string }>
   loginAsDemoUser: (demoUser: AuthUser) => void
   logout: () => void
-  switchCashier: (pin: string) => Promise<{ success: boolean; error?: string }>
   canAccessPage: (pageId: PageId) => boolean
   hasRole: (...roles: string[]) => boolean
 }
@@ -57,15 +56,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null)
   }, [])
 
-  const switchCashier = React.useCallback(async (pin: string) => {
-    const res = await authService.switchCashierByPin(pin)
-    if (res.user) {
-      setUser(res.user)
-      return { success: true }
-    }
-    return { success: false, error: res.error || "PIN tidak valid." }
-  }, [])
-
   const canAccessPage = React.useCallback(
     (pageId: PageId): boolean => {
       if (!user) return false
@@ -92,11 +82,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       login,
       loginAsDemoUser,
       logout,
-      switchCashier,
       canAccessPage,
       hasRole,
     }),
-    [user, isLoading, login, loginAsDemoUser, logout, switchCashier, canAccessPage, hasRole]
+    [user, isLoading, login, loginAsDemoUser, logout, canAccessPage, hasRole]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

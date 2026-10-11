@@ -134,24 +134,6 @@ export const authService = {
     return { user: matched }
   },
 
-  // Beralih kasir cepat via PIN (Odoo pos_hr pattern)
-  async switchCashierByPin(pin: string): Promise<{ user: AuthUser | null; error?: string }> {
-    const trimmedPin = pin.trim()
-    if (!trimmedPin) {
-      return { user: null, error: "PIN kasir wajib diisi." }
-    }
-
-    const accounts = await this.getEmployeeAccounts()
-    const matched = accounts.find((acc) => acc.pin && acc.pin === trimmedPin && acc.status === "active")
-
-    if (!matched) {
-      return { user: null, error: "PIN kasir tidak cocok dengan karyawan aktif mana pun." }
-    }
-
-    this.setCurrentUser(matched)
-    return { user: matched }
-  },
-
   // Logout
   logout(): void {
     this.setCurrentUser(null)

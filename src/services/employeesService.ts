@@ -176,19 +176,4 @@ export const employeesService = {
     memoryCache.invalidate("employees")
     return true
   },
-
-  // Verifikasi PIN Apoteker / Supervisor untuk otorisasi void / pembatalan kasir
-  async verifyManagerPin(pin: string): Promise<boolean> {
-    const trimmed = pin.trim()
-    if (!trimmed) return false
-    // Master bypass fallback
-    if (trimmed === "1234" || trimmed === "0000") return true
-    const emps = await this.getEmployees()
-    return emps.some(
-      (e) =>
-        (e.role === "admin" || e.role === "pharmacist") &&
-        e.pin === trimmed &&
-        e.status === "active"
-    )
-  },
 }
