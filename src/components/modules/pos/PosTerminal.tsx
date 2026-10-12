@@ -88,7 +88,7 @@ export function PosTerminal({
 
   // Actions: Add New Order Tab
   const handleNewOrder = () => {
-    const nextNumber = String(2000 + orders.length + 1)
+    const nextNumber = String(orders.length + 1).padStart(4, "0")
     const newOrd: PosOrder = {
       id: `ord-${Date.now()}`,
       orderNumber: nextNumber,
@@ -109,7 +109,7 @@ export function PosTerminal({
       if (prev.length <= 1) {
         const resetOrd: PosOrder = {
           id: `ord-${Date.now()}`,
-          orderNumber: "2001",
+          orderNumber: "0001",
           createdAt: "Hari Ini",
           customerName: "Pelanggan Umum",
           pricingMode: "non_resep",
@@ -290,7 +290,9 @@ export function PosTerminal({
       try {
         await posService.saveTransaction({
           order: activeOrder,
-          receiptNumber: receiptNumber || `PJ${Date.now()}`,
+          receiptNumber:
+            receiptNumber ||
+            `POS/2026/10/${activeOrder.orderNumber.padStart(4, "0")}`,
           subtotal,
           tax: ppn,
           total,

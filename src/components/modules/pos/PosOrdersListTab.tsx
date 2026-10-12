@@ -1030,16 +1030,25 @@ export function PosOrdersListTab() {
             <ArrowUpDown className="ml-1.5 size-3 text-muted-foreground" />
           </Button>
         ),
-        cell: ({ row }) => (
-          <button
-            type="button"
-            onClick={() => handleOpenReceipt(row.original)}
-            className="font-mono text-xs font-semibold text-foreground hover:text-emerald-600 hover:underline cursor-pointer text-left transition-colors"
-          >
-            {row.original.orderNumber}
-          </button>
-        ),
-        size: 130,
+        cell: ({ row }) => {
+          const ref = row.original.receiptNumber || row.original.orderNumber
+          const queueNum = row.original.orderNumber.replace(/^(POS-|ORD-)/, "")
+          return (
+            <button
+              type="button"
+              onClick={() => handleOpenReceipt(row.original)}
+              className="font-mono text-xs font-semibold text-foreground hover:text-emerald-600 hover:underline cursor-pointer text-left transition-colors flex items-center gap-1.5"
+            >
+              <span>{ref}</span>
+              {queueNum && queueNum !== ref && (
+                <span className="font-sans text-[10px] px-1.5 py-0.2 rounded border border-border text-muted-foreground font-normal">
+                  #{queueNum}
+                </span>
+              )}
+            </button>
+          )
+        },
+        size: 160,
       },
       {
         accessorKey: "sessionId",
