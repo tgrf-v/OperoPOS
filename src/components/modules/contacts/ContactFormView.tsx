@@ -182,39 +182,42 @@ export function ContactFormView({
 
         {/* Sisi Kanan: Odoo Smart Buttons Box & Pager */}
         <div className="flex items-center gap-2 flex-wrap self-end sm:self-auto">
-          {/* Smart Button: Peluang */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-card text-xs">
-            <TrendingUp className="size-3.5 text-muted-foreground" />
-            <div>
-              <div className="font-bold text-foreground leading-none">0</div>
-              <div className="text-[10px] text-muted-foreground">Peluang</div>
+          {/* Smart Buttons Group (Disatukan dalam 1 Container Terpadu) */}
+          <div className="inline-flex items-stretch rounded-lg border border-border divide-x divide-border bg-card overflow-hidden shadow-xs">
+            {/* Smart Button: Peluang */}
+            <div className="flex items-center gap-2 px-3 py-1.5 text-xs hover:bg-muted/40 transition-colors select-none">
+              <TrendingUp className="size-3.5 text-muted-foreground" />
+              <div>
+                <div className="font-bold text-foreground leading-none">0</div>
+                <div className="text-[10px] text-muted-foreground">Peluang</div>
+              </div>
             </div>
-          </div>
 
-          {/* Smart Button: Penjualan */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-card text-xs">
-            <ShoppingCart className="size-3.5 text-muted-foreground" />
-            <div>
-              <div className="font-bold text-foreground leading-none">0</div>
-              <div className="text-[10px] text-muted-foreground">Sales</div>
+            {/* Smart Button: Penjualan */}
+            <div className="flex items-center gap-2 px-3 py-1.5 text-xs hover:bg-muted/40 transition-colors select-none">
+              <ShoppingCart className="size-3.5 text-muted-foreground" />
+              <div>
+                <div className="font-bold text-foreground leading-none">0</div>
+                <div className="text-[10px] text-muted-foreground">Sales</div>
+              </div>
             </div>
-          </div>
 
-          {/* Smart Button: Ditagih */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-card text-xs">
-            <Receipt className="size-3.5 text-muted-foreground" />
-            <div>
-              <div className="font-bold text-foreground leading-none">Rp 0</div>
-              <div className="text-[10px] text-muted-foreground">Ditagih</div>
+            {/* Smart Button: Ditagih */}
+            <div className="flex items-center gap-2 px-3 py-1.5 text-xs hover:bg-muted/40 transition-colors select-none">
+              <Receipt className="size-3.5 text-muted-foreground" />
+              <div>
+                <div className="font-bold text-foreground leading-none">Rp 0</div>
+                <div className="text-[10px] text-muted-foreground">Ditagih</div>
+              </div>
             </div>
-          </div>
 
-          {/* Smart Button: Karyawan */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-card text-xs">
-            <Users className="size-3.5 text-muted-foreground" />
-            <div>
-              <div className="font-bold text-foreground leading-none">1</div>
-              <div className="text-[10px] text-muted-foreground">Karyawan</div>
+            {/* Smart Button: Karyawan */}
+            <div className="flex items-center gap-2 px-3 py-1.5 text-xs hover:bg-muted/40 transition-colors select-none">
+              <Users className="size-3.5 text-muted-foreground" />
+              <div>
+                <div className="font-bold text-foreground leading-none">1</div>
+                <div className="text-[10px] text-muted-foreground">Karyawan</div>
+              </div>
             </div>
           </div>
 
