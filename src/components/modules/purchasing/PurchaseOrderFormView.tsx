@@ -19,6 +19,7 @@ import { FormSelect, DatePicker, DocumentChatter, ActionModal, type ChatterLogIt
 import type { PurchaseOrder, Contact, Product } from "@/data/mockData"
 import { settingsService } from "@/services/settingsService"
 import { PurchaseOrderLinesTable } from "./PurchaseOrderLinesTable"
+import { ProductCatalogModal } from "./ProductCatalogModal"
 import { PurchaseOrderPrintDocument } from "./PurchaseOrderPrintDocument"
 import { useAuth } from "@/contexts/AuthContext"
 import { useSettings } from "@/hooks/useSettings"
@@ -89,6 +90,7 @@ export function PurchaseOrderFormView({
     order?.billingStatus === "billed"
   const [activeTab, setActiveTab] = React.useState<"products" | "other">("products")
   const [emailNotice, setEmailNotice] = React.useState(false)
+  const [isCatalogOpen, setIsCatalogOpen] = React.useState(false)
 
   // Dynamic default purchase tax rate from settings
   const defaultPurchaseTaxRate = React.useMemo(() => {
@@ -271,8 +273,61 @@ export function PurchaseOrderFormView({
   }
 
   const handleRemoveLine = (index: number) => {
-    if (lines.length <= 1) return
     setLines(lines.filter((_, i) => i !== index))
+  }
+
+  // Handler Integrasi Katalog Produk Obat ala Odoo ERP
+  const handleAddProductFromCatalog = (product: Product, quantity = 1) => {
+    setLines((prev) => {
+      const existingIndex = prev.findIndex((l) => l.productId === product.id)
+      if (existingIndex >= 0) {
+        const next = [...prev]
+        const current = next[existingIndex]
+        const newQty = current.quantity + quantity
+        next[existingIndex] = {
+          ...current,
+          quantity: newQty,
+          subtotal: newQty * current.unitPrice,
+        }
+        return next
+      } else {
+        const newLine: FormLineItem = {
+          id: `line-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          productId: product.id,
+          productName: product.name,
+          quantity: quantity,
+          receivedQty: 0,
+          billedQty: 0,
+          uom: product.uom,
+          unitPrice: product.buyPrice,
+          taxRate: defaultPurchaseTaxRate,
+          subtotal: quantity * product.buyPrice,
+        }
+        return [...prev, newLine]
+      }
+    })
+  }
+
+  const handleUpdateQuantityFromCatalog = (productId: string, newQty: number) => {
+    setLines((prev) => {
+      if (newQty <= 0) {
+        return prev.filter((l) => l.productId !== productId)
+      }
+      return prev.map((l) => {
+        if (l.productId === productId) {
+          return {
+            ...l,
+            quantity: newQty,
+            subtotal: newQty * l.unitPrice,
+          }
+        }
+        return l
+      })
+    })
+  }
+
+  const handleRemoveProductFromCatalog = (productId: string) => {
+    setLines((prev) => prev.filter((l) => l.productId !== productId))
   }
 
   // Aksi Konfirmasi PO Resmi
@@ -826,7 +881,7 @@ export function PurchaseOrderFormView({
                   onUpdateLine={handleUpdateLine}
                   onRemoveLine={handleRemoveLine}
                   onAddLine={handleAddLine}
-                  onOpenCatalog={handleAddLine}
+                  onOpenCatalog={() => setIsCatalogOpen(true)}
                 />
 
                 {/* Kalkulasi Total (Untaxed, PPN, Grand Total) */}
@@ -930,6 +985,18 @@ export function PurchaseOrderFormView({
           ke pemasok.
         </div>
       </ActionModal>
+
+      {/* Modal Katalog Produk Obat ala Odoo 17/20 ERP */}
+      <ProductCatalogModal
+        open={isCatalogOpen}
+        onOpenChange={setIsCatalogOpen}
+        products={products}
+        lines={lines}
+        defaultTaxRate={defaultPurchaseTaxRate}
+        onAddProduct={handleAddProductFromCatalog}
+        onUpdateQuantity={handleUpdateQuantityFromCatalog}
+        onRemoveProduct={handleRemoveProductFromCatalog}
+      />
     </div>
     </>
   )
