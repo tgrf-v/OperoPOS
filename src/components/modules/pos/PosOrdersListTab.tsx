@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { DataTable, StatusBadge, ActionModal, ImportModal } from "@/components/common"
 import { PosThermalReceipt } from "./PosThermalReceipt"
-import { settingsService } from "@/services/settingsService"
+import { useSettings } from "@/hooks/useSettings"
 import { posService } from "@/services/posService"
 import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
 
@@ -770,7 +770,8 @@ export function PosOrdersListTab() {
   const [receiptModalOpen, setReceiptModalOpen] = React.useState(false)
   const [isImportOpen, setIsImportOpen] = React.useState(false)
 
-  const settings = settingsService.getSettings()
+  const settings = useSettings()
+  const allowImportExport = settings.company?.allowExcelImportExport ?? true
 
   React.useEffect(() => {
     async function loadTransactions() {
@@ -1179,27 +1180,29 @@ export function PosOrdersListTab() {
           </h2>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsImportOpen(true)}
-            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-            title="Impor riwayat order kasir dari berkas CSV/Excel"
-          >
-            <Upload className="size-3.5" />
-          </Button>
+        {allowImportExport && (
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsImportOpen(true)}
+              className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+              title="Impor riwayat order kasir dari berkas CSV/Excel"
+            >
+              <Upload className="size-3.5" />
+            </Button>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportAllOrders}
-            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-            title="Ekspor seluruh riwayat order POS ke spreadsheet CSV"
-          >
-            <Download className="size-3.5" />
-          </Button>
-        </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportAllOrders}
+              className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+              title="Ekspor seluruh riwayat order POS ke spreadsheet CSV"
+            >
+              <Download className="size-3.5" />
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Main Reusable DataTable dengan Resizable Column */}
@@ -1211,17 +1214,19 @@ export function PosOrdersListTab() {
           searchPlaceholder="Cari nomor order atau referensi..."
           defaultPageSize={20}
           isLoading={isLoading}
-          renderBulkActions={(selectedRows) => (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleBulkExport(selectedRows)}
-              className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
-            >
-              <Download className="size-3.5 mr-1.5 text-muted-foreground" />
-              Ekspor {selectedRows.length} Order Terpilih
-            </Button>
-          )}
+          renderBulkActions={(selectedRows) =>
+            allowImportExport ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleBulkExport(selectedRows)}
+                className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
+              >
+                <Download className="size-3.5 mr-1.5 text-muted-foreground" />
+                Ekspor {selectedRows.length} Order Terpilih
+              </Button>
+            ) : null
+          }
         />
       </div>
 

@@ -31,8 +31,11 @@ import type { Contact } from "@/data/mockData"
 import { contactsService } from "@/services/contactsService"
 import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
 import { ContactFormView } from "./ContactFormView"
+import { useSettings } from "@/hooks/useSettings"
 
 export function ContactsModule() {
+  const settings = useSettings()
+  const allowImportExport = settings.company?.allowExcelImportExport ?? true
   const [contacts, setContacts] = React.useState<Contact[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
   const [viewMode, setViewMode] = React.useState<"list" | "form">("list")
@@ -497,25 +500,29 @@ export function ContactsModule() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsImportOpen(true)}
-            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-            title="Impor kontak rekanan dari berkas CSV/Excel"
-          >
-            <Upload className="size-3.5" />
-          </Button>
+          {allowImportExport && (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsImportOpen(true)}
+                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                title="Impor kontak rekanan dari berkas CSV/Excel"
+              >
+                <Upload className="size-3.5" />
+              </Button>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportAllContacts}
-            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-            title="Ekspor seluruh kontak ke spreadsheet CSV"
-          >
-            <Download className="size-3.5" />
-          </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExportAllContacts}
+                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                title="Ekspor seluruh kontak ke spreadsheet CSV"
+              >
+                <Download className="size-3.5" />
+              </Button>
+            </>
+          )}
 
           <Button
             size="sm"
@@ -575,15 +582,17 @@ export function ContactsModule() {
           isLoading={isLoading}
           renderBulkActions={(selectedRows, clearSelection) => (
             <>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleBulkExport(selectedRows)}
-                className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
-              >
-                <Download className="size-3.5 mr-1.5 text-muted-foreground" />
-                Ekspor Terpilih
-              </Button>
+              {allowImportExport && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleBulkExport(selectedRows)}
+                  className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
+                >
+                  <Download className="size-3.5 mr-1.5 text-muted-foreground" />
+                  Ekspor Terpilih
+                </Button>
+              )}
               <Button
                 variant="outline"
                 size="sm"

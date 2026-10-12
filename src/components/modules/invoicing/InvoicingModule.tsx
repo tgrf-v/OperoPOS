@@ -683,15 +683,17 @@ export function InvoicingModule() {
           isLoading={isLoading}
           renderBulkActions={(selectedRows, clearSelection) => (
             <>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleBulkExportInvoices(selectedRows)}
-                className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
-              >
-                <Download className="size-3.5 mr-1.5 text-muted-foreground" />
-                Ekspor Terpilih
-              </Button>
+              {allowImportExport && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleBulkExportInvoices(selectedRows)}
+                  className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
+                >
+                  <Download className="size-3.5 mr-1.5 text-muted-foreground" />
+                  Ekspor Terpilih
+                </Button>
+              )}
               <Button
                 variant="outline"
                 size="sm"

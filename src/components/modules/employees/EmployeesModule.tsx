@@ -28,9 +28,12 @@ import { EmployeeFormPage } from "./EmployeeFormPage"
 import type { ExtendedEmployee } from "./types"
 import { employeesService } from "@/services/employeesService"
 import { useAuth } from "@/contexts/AuthContext"
+import { useSettings } from "@/hooks/useSettings"
 import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
 
 export function EmployeesModule() {
+  const settings = useSettings()
+  const allowImportExport = settings.company?.allowExcelImportExport ?? true
   const { user, loginAsDemoUser } = useAuth()
   const [employees, setEmployees] = React.useState<ExtendedEmployee[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
@@ -481,25 +484,29 @@ export function EmployeesModule() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsImportOpen(true)}
-            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-            title="Impor data karyawan dari berkas CSV/Excel"
-          >
-            <Upload className="size-3.5" />
-          </Button>
+          {allowImportExport && (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsImportOpen(true)}
+                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                title="Impor data karyawan dari berkas CSV/Excel"
+              >
+                <Upload className="size-3.5" />
+              </Button>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportAllEmployees}
-            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-            title="Ekspor seluruh data karyawan ke spreadsheet CSV"
-          >
-            <Download className="size-3.5" />
-          </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExportAllEmployees}
+                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                title="Ekspor seluruh data karyawan ke spreadsheet CSV"
+              >
+                <Download className="size-3.5" />
+              </Button>
+            </>
+          )}
 
           <Button
             variant="outline"
@@ -566,15 +573,17 @@ export function EmployeesModule() {
             isLoading={isLoading}
             renderBulkActions={(selectedRows, clearSelection) => (
               <>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleBulkExport(selectedRows)}
-                  className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
-                >
-                  <Download className="size-3.5 mr-1.5 text-muted-foreground" />
-                  Ekspor Terpilih
-                </Button>
+                {allowImportExport && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleBulkExport(selectedRows)}
+                    className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
+                  >
+                    <Download className="size-3.5 mr-1.5 text-muted-foreground" />
+                    Ekspor Terpilih
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   size="sm"

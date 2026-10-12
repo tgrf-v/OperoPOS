@@ -19,6 +19,7 @@ import {
   FormSelect,
 } from "@/components/common"
 import { exportToCsv } from "@/lib/spreadsheet"
+import { useSettings } from "@/hooks/useSettings"
 import {
   invoicingService,
   posService,
@@ -36,6 +37,8 @@ interface ReportsModuleProps {
 type ReportTab = "pnl" | "aged-payables" | "purchasing-analysis" | "pos-shifts"
 
 export function ReportsModule({ onNavigate }: ReportsModuleProps) {
+  const settings = useSettings()
+  const allowImportExport = settings.company?.allowExcelImportExport ?? true
   const [activeTab, setActiveTab] = React.useState<ReportTab>("pnl")
   const [periodFilter, setPeriodFilter] = React.useState<string>("90d")
 
@@ -728,52 +731,56 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
             </div>
           )}
 
-          {activeTab === "pnl" && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExportPnl}
-              className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-              title="Ekspor Laba Rugi ke CSV"
-            >
-              <Download className="size-3.5" />
-            </Button>
-          )}
+          {allowImportExport && (
+            <>
+              {activeTab === "pnl" && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExportPnl}
+                  className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                  title="Ekspor Laba Rugi ke CSV"
+                >
+                  <Download className="size-3.5" />
+                </Button>
+              )}
 
-          {activeTab === "aged-payables" && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExportAgedPayables}
-              className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-              title="Ekspor Umur Hutang PBF ke CSV"
-            >
-              <Download className="size-3.5" />
-            </Button>
-          )}
+              {activeTab === "aged-payables" && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExportAgedPayables}
+                  className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                  title="Ekspor Umur Hutang PBF ke CSV"
+                >
+                  <Download className="size-3.5" />
+                </Button>
+              )}
 
-          {activeTab === "purchasing-analysis" && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExportPurchases}
-              className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-              title="Ekspor Rekap Belanja ke CSV"
-            >
-              <Download className="size-3.5" />
-            </Button>
-          )}
+              {activeTab === "purchasing-analysis" && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExportPurchases}
+                  className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                  title="Ekspor Rekap Belanja ke CSV"
+                >
+                  <Download className="size-3.5" />
+                </Button>
+              )}
 
-          {activeTab === "pos-shifts" && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExportSessions}
-              className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-              title="Ekspor Rekap Shift Kasir ke CSV"
-            >
-              <Download className="size-3.5" />
-            </Button>
+              {activeTab === "pos-shifts" && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExportSessions}
+                  className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                  title="Ekspor Rekap Shift Kasir ke CSV"
+                >
+                  <Download className="size-3.5" />
+                </Button>
+              )}
+            </>
           )}
         </div>
       </div>

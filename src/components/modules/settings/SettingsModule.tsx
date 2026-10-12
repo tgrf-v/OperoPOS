@@ -197,7 +197,6 @@ export function SettingsModule() {
               <span>Simpan</span>
             </Button>
           </div>
-        )}
       </div>
 
       {/* Floating Toast Notification */}
