@@ -1,7 +1,7 @@
 import * as React from "react"
-import { Plus, Store, CheckCircle2, Clock, AlertTriangle } from "lucide-react"
+import { Plus, Store, AlertTriangle } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { SearchInput, ActionModal } from "@/components/common"
+import { SearchInput, ActionModal, FormSelect } from "@/components/common"
 import { PosRegisterCard } from "./PosRegisterCard"
 import { NewRegisterModal } from "./NewRegisterModal"
 import { OpenSessionModal } from "./OpenSessionModal"
@@ -119,46 +119,18 @@ export function PosDashboard({
 
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-        {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1.5 p-1 rounded-lg border border-border bg-card self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={() => setFilterStatus("all")}
-            className={`px-3 py-1 text-xs rounded-md font-medium transition-colors ${
-              filterStatus === "all"
-                ? "bg-foreground text-background font-semibold shadow-xs"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted"
-            }`}
-          >
-            <span>Semua</span>
-            <span className="ml-1.5 text-[10px] opacity-80">({registers.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterStatus("opened")}
-            className={`px-3 py-1 text-xs rounded-md font-medium transition-colors flex items-center gap-1.5 ${
-              filterStatus === "opened"
-                ? "bg-foreground text-background font-semibold shadow-xs"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted"
-            }`}
-          >
-            <CheckCircle2 className="size-3 text-emerald-500" />
-            <span>Sesi Aktif</span>
-            <span className="text-[10px] opacity-80">({countOpened})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterStatus("closed")}
-            className={`px-3 py-1 text-xs rounded-md font-medium transition-colors flex items-center gap-1.5 ${
-              filterStatus === "closed"
-                ? "bg-foreground text-background font-semibold shadow-xs"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted"
-            }`}
-          >
-            <Clock className="size-3 text-slate-400" />
-            <span>Ditutup</span>
-            <span className="text-[10px] opacity-80">({countClosed})</span>
-          </button>
+        {/* Integrated Status Filter Dropdown */}
+        <div className="w-full sm:w-56">
+          <FormSelect
+            value={filterStatus}
+            onValueChange={(val) => setFilterStatus(val as FilterStatus)}
+            options={[
+              { value: "all", label: `Status: Semua (${registers.length})` },
+              { value: "opened", label: `Status: Sesi Aktif (${countOpened})` },
+              { value: "closed", label: `Status: Ditutup (${countClosed})` },
+            ]}
+            className="h-9 text-xs bg-card"
+          />
         </div>
 
         {/* Search Register Input */}

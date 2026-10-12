@@ -3,7 +3,6 @@ import type { ColumnDef } from "@tanstack/react-table"
 import {
   Download,
   MoreVertical,
-  CalendarDays,
   ArrowRight,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -17,6 +16,7 @@ import {
   DataTable,
   StatusBadge,
   ResponsiveTabs,
+  FormSelect,
 } from "@/components/common"
 import { exportToCsv } from "@/lib/spreadsheet"
 import {
@@ -713,53 +713,18 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
 
         <div className="flex items-center gap-2">
           {activeTab === "pnl" && (
-            <div className="flex items-center gap-1.5 bg-card border border-border rounded-md px-2.5 py-1 text-xs text-muted-foreground shadow-xs">
-              <CalendarDays className="size-3.5 text-muted-foreground" />
-              <span>Periode:</span>
-              <button
-                type="button"
-                onClick={() => setPeriodFilter("today")}
-                className={`px-1.5 py-0.5 rounded cursor-pointer transition-colors ${
-                  periodFilter === "today"
-                    ? "bg-foreground text-background font-medium"
-                    : "hover:bg-muted text-muted-foreground"
-                }`}
-              >
-                Hari Ini
-              </button>
-              <button
-                type="button"
-                onClick={() => setPeriodFilter("30d")}
-                className={`px-1.5 py-0.5 rounded cursor-pointer transition-colors ${
-                  periodFilter === "30d"
-                    ? "bg-foreground text-background font-medium"
-                    : "hover:bg-muted text-muted-foreground"
-                }`}
-              >
-                30 Hari
-              </button>
-              <button
-                type="button"
-                onClick={() => setPeriodFilter("90d")}
-                className={`px-1.5 py-0.5 rounded cursor-pointer transition-colors ${
-                  periodFilter === "90d"
-                    ? "bg-foreground text-background font-medium"
-                    : "hover:bg-muted text-muted-foreground"
-                }`}
-              >
-                90 Hari
-              </button>
-              <button
-                type="button"
-                onClick={() => setPeriodFilter("year")}
-                className={`px-1.5 py-0.5 rounded cursor-pointer transition-colors ${
-                  periodFilter === "year"
-                    ? "bg-foreground text-background font-medium"
-                    : "hover:bg-muted text-muted-foreground"
-                }`}
-              >
-                Tahun Ini
-              </button>
+            <div className="w-48">
+              <FormSelect
+                value={periodFilter}
+                onValueChange={(val) => setPeriodFilter(val)}
+                options={[
+                  { value: "today", label: "Periode: Hari Ini" },
+                  { value: "30d", label: "Periode: 30 Hari" },
+                  { value: "90d", label: "Periode: 90 Hari" },
+                  { value: "year", label: "Periode: Tahun Ini" },
+                ]}
+                className="h-8 text-xs bg-card"
+              />
             </div>
           )}
 

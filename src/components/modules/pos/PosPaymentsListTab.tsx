@@ -2,7 +2,7 @@ import * as React from "react"
 import type { ColumnDef } from "@tanstack/react-table"
 import { ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { DataTable, StatusBadge } from "@/components/common"
+import { DataTable, StatusBadge, FormSelect } from "@/components/common"
 import { posService } from "@/services/posService"
 import type { PosPaymentRecord, PaymentMethodType } from "./types"
 
@@ -139,32 +139,24 @@ export function PosPaymentsListTab() {
             Buku Pembayaran POS (POS Payments)
           </h2>
         </div>
-      </div>
 
-      {/* Filter Channel Pembayaran */}
-      <div className="flex items-center gap-1.5 p-1 rounded-lg border border-border bg-card w-fit text-xs">
-        {[
-          { id: "all", label: "Semua Channel" },
-          { id: "cash", label: "Tunai" },
-          { id: "qris", label: "QRIS" },
-          { id: "transfer", label: "Transfer BCA" },
-          { id: "halodoc", label: "Halodoc" },
-          { id: "bu_doctor", label: "Bu Doctor" },
-          { id: "bu_apotek", label: "Bu Apotek" },
-        ].map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            onClick={() => setMethodFilter(m.id)}
-            className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
-              methodFilter === m.id
-                ? "bg-foreground text-background font-semibold shadow-xs"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted"
-            }`}
-          >
-            {m.label}
-          </button>
-        ))}
+        {/* Integrated Channel Filter Dropdown */}
+        <div className="w-full sm:w-56">
+          <FormSelect
+            value={methodFilter}
+            onValueChange={(val) => setMethodFilter(val)}
+            options={[
+              { value: "all", label: "Channel: Semua Channel" },
+              { value: "cash", label: "Channel: Tunai" },
+              { value: "qris", label: "Channel: QRIS" },
+              { value: "transfer", label: "Channel: Transfer BCA" },
+              { value: "halodoc", label: "Channel: Halodoc" },
+              { value: "bu_doctor", label: "Channel: Bu Doctor" },
+              { value: "bu_apotek", label: "Channel: Bu Apotek" },
+            ]}
+            className="h-8.5 text-xs bg-card"
+          />
+        </div>
       </div>
 
       {/* Main Reusable DataTable dengan Resizable Column */}
