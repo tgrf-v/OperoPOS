@@ -10,6 +10,7 @@ import {
   RotateCcw,
   Download,
   Upload,
+  Loader2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -55,6 +56,7 @@ export function ProductsModule() {
   const [bulkDeleteProducts, setBulkDeleteProducts] = React.useState<Product[]>([])
   const [isBulkDeleteOpen, setIsBulkDeleteOpen] = React.useState(false)
   const [isDeleting, setIsDeleting] = React.useState(false)
+  const [isSaving, setIsSaving] = React.useState(false)
   const [isImportOpen, setIsImportOpen] = React.useState(false)
 
   // Ambil data produk riil dari Supabase
@@ -316,83 +318,88 @@ export function ProductsModule() {
   const handleSaveProduct = async () => {
     if (!newName.trim() || !newSku.trim()) return
 
-    if (editingProduct) {
-      const updatedProd: Product = {
-        ...editingProduct,
-        name: newName,
-        sku: newSku,
-        barcode: newBarcode || editingProduct.barcode,
-        category: newCategory,
-        uom: newUom,
-        buyPrice: Number(newBuyPrice),
-        buyPriceWithPpn: Number(newBuyPriceWithPpn),
-        marginPercent: Number(newMarginPercent),
-        sellPrice: Number(newSellPrice),
-        marginPrescriptionPercent: Number(newMarginPrescriptionPercent),
-        prescriptionPrice: Number(newPrescriptionPrice),
-        stock: Number(newStock),
-        location: newLocation,
-        status: Number(newStock) > 15 ? "available" : Number(newStock) > 0 ? "low_stock" : "out_of_stock",
+    try {
+      setIsSaving(true)
+      if (editingProduct) {
+        const updatedProd: Product = {
+          ...editingProduct,
+          name: newName,
+          sku: newSku,
+          barcode: newBarcode || editingProduct.barcode,
+          category: newCategory,
+          uom: newUom,
+          buyPrice: Number(newBuyPrice),
+          buyPriceWithPpn: Number(newBuyPriceWithPpn),
+          marginPercent: Number(newMarginPercent),
+          sellPrice: Number(newSellPrice),
+          marginPrescriptionPercent: Number(newMarginPrescriptionPercent),
+          prescriptionPrice: Number(newPrescriptionPrice),
+          stock: Number(newStock),
+          location: newLocation,
+          status: Number(newStock) > 15 ? "available" : Number(newStock) > 0 ? "low_stock" : "out_of_stock",
+        }
+
+        await productsService.updateProduct(editingProduct.id, {
+          nama_produk: newName,
+          kode_sku: newSku,
+          kode_barcode: newBarcode || editingProduct.barcode,
+          satuan_uom: newUom,
+          harga_modal: Number(newBuyPrice),
+          harga_modal_ppn: Number(newBuyPriceWithPpn),
+          margin_persen: Number(newMarginPercent),
+          harga_jual: Number(newSellPrice),
+          margin_resep_persen: Number(newMarginPrescriptionPercent),
+          harga_resep: Number(newPrescriptionPrice),
+          stok: Number(newStock),
+          lokasi_rak: newLocation,
+        })
+
+        setProducts((prev) => prev.map((p) => (p.id === editingProduct.id ? updatedProd : p)))
+        setIsDrawerOpen(false)
+        setEditingProduct(null)
+      } else {
+        const finalBarcode = newBarcode.trim() || ""
+        const newProd: Product = {
+          id: `prod-${Date.now()}`,
+          sku: newSku,
+          barcode: finalBarcode,
+          name: newName,
+          category: newCategory,
+          uom: newUom,
+          buyPrice: Number(newBuyPrice),
+          buyPriceWithPpn: Number(newBuyPriceWithPpn),
+          marginPercent: Number(newMarginPercent),
+          sellPrice: Number(newSellPrice),
+          marginPrescriptionPercent: Number(newMarginPrescriptionPercent),
+          prescriptionPrice: Number(newPrescriptionPrice),
+          stock: Number(newStock),
+          minStock: 15,
+          maxStock: 200,
+          location: newLocation,
+          status: Number(newStock) > 15 ? "available" : Number(newStock) > 0 ? "low_stock" : "out_of_stock",
+        }
+
+        await productsService.createProduct({
+          nama_produk: newName,
+          kode_sku: newSku,
+          kode_barcode: finalBarcode || null,
+          satuan_uom: newUom,
+          harga_modal: Number(newBuyPrice),
+          harga_modal_ppn: Number(newBuyPriceWithPpn),
+          margin_persen: Number(newMarginPercent),
+          harga_jual: Number(newSellPrice),
+          margin_resep_persen: Number(newMarginPrescriptionPercent),
+          harga_resep: Number(newPrescriptionPrice),
+          stok: Number(newStock),
+          lokasi_rak: newLocation,
+          aktif_di_kasir: true,
+        })
+
+        setProducts([newProd, ...products])
+        setIsDrawerOpen(false)
       }
-
-      await productsService.updateProduct(editingProduct.id, {
-        nama_produk: newName,
-        kode_sku: newSku,
-        kode_barcode: newBarcode || editingProduct.barcode,
-        satuan_uom: newUom,
-        harga_modal: Number(newBuyPrice),
-        harga_modal_ppn: Number(newBuyPriceWithPpn),
-        margin_persen: Number(newMarginPercent),
-        harga_jual: Number(newSellPrice),
-        margin_resep_persen: Number(newMarginPrescriptionPercent),
-        harga_resep: Number(newPrescriptionPrice),
-        stok: Number(newStock),
-        lokasi_rak: newLocation,
-      })
-
-      setProducts((prev) => prev.map((p) => (p.id === editingProduct.id ? updatedProd : p)))
-      setIsDrawerOpen(false)
-      setEditingProduct(null)
-    } else {
-      const finalBarcode = newBarcode.trim() || ""
-      const newProd: Product = {
-        id: `prod-${Date.now()}`,
-        sku: newSku,
-        barcode: finalBarcode,
-        name: newName,
-        category: newCategory,
-        uom: newUom,
-        buyPrice: Number(newBuyPrice),
-        buyPriceWithPpn: Number(newBuyPriceWithPpn),
-        marginPercent: Number(newMarginPercent),
-        sellPrice: Number(newSellPrice),
-        marginPrescriptionPercent: Number(newMarginPrescriptionPercent),
-        prescriptionPrice: Number(newPrescriptionPrice),
-        stock: Number(newStock),
-        minStock: 15,
-        maxStock: 200,
-        location: newLocation,
-        status: Number(newStock) > 15 ? "available" : Number(newStock) > 0 ? "low_stock" : "out_of_stock",
-      }
-
-      await productsService.createProduct({
-        nama_produk: newName,
-        kode_sku: newSku,
-        kode_barcode: finalBarcode || null,
-        satuan_uom: newUom,
-        harga_modal: Number(newBuyPrice),
-        harga_modal_ppn: Number(newBuyPriceWithPpn),
-        margin_persen: Number(newMarginPercent),
-        harga_jual: Number(newSellPrice),
-        margin_resep_persen: Number(newMarginPrescriptionPercent),
-        harga_resep: Number(newPrescriptionPrice),
-        stok: Number(newStock),
-        lokasi_rak: newLocation,
-        aktif_di_kasir: true,
-      })
-
-      setProducts([newProd, ...products])
-      setIsDrawerOpen(false)
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -808,11 +815,18 @@ export function ProductsModule() {
             <Button
               variant="default"
               size="sm"
+              disabled={isSaving}
               onClick={handleSaveProduct}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white min-w-[145px] h-9 cursor-pointer flex items-center justify-center transition-all disabled:opacity-70"
             >
-              <CheckCircle2 className="size-4 mr-1.5" />
-              {editingProduct ? "Perbarui Produk" : "Simpan Produk"}
+              {isSaving ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <>
+                  <CheckCircle2 className="size-4 mr-1.5" />
+                  <span>{editingProduct ? "Perbarui Produk" : "Simpan Produk"}</span>
+                </>
+              )}
             </Button>
           </div>
         }
