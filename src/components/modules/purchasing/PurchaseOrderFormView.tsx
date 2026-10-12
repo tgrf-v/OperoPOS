@@ -449,6 +449,7 @@ export function PurchaseOrderFormView({
         onUpdateQuantity={handleUpdateQuantityFromCatalog}
         onRemoveProduct={handleRemoveProductFromCatalog}
         onBackToOrder={() => setIsCatalogView(false)}
+        onBackToList={onBack}
       />
     )
   }

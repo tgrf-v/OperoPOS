@@ -10,7 +10,7 @@ import {
   Trash2,
   ChevronLeft,
   ChevronRight,
-  Pill,
+  ShoppingCart,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -39,6 +39,7 @@ export interface ProductCatalogPageViewProps {
   onUpdateQuantity: (productId: string, newQuantity: number) => void
   onRemoveProduct: (productId: string) => void
   onBackToOrder: () => void
+  onBackToList?: () => void
 }
 
 interface CatalogQuantityInputProps {
@@ -74,7 +75,11 @@ function CatalogQuantityInput({
       return
     }
     const num = parseInt(trimmed, 10)
-    if (isNaN(num) || num <= 0) {
+    if (isNaN(num)) {
+      setVal(String(quantity))
+      return
+    }
+    if (num <= 0) {
       onRemove(productId)
     } else {
       onChangeQuantity(productId, num)
@@ -103,7 +108,7 @@ function CatalogQuantityInput({
         }
       }}
       onClick={(e) => e.stopPropagation()}
-      className="h-7 w-14 text-center text-xs font-mono font-bold bg-card border-border px-1"
+      className="h-7 w-14 text-center text-xs font-mono font-bold bg-card border-border px-1 focus:ring-1 focus:ring-emerald-600"
       title="Ubah kuantitas pesanan obat"
     />
   )
@@ -113,10 +118,10 @@ const ITEMS_PER_PAGE = 24
 
 /**
  * Halaman Tersendiri Katalog Produk Pembelian ala Odoo 17/20 ERP.
- * Menggantikan modal pop-up dengan tampilan halaman penuh (full-page) yang memuat:
- * 1. Bar navigasi atas (Breadcrumbs, tombol kembali ke pesanan, search box, pagination Odoo).
- * 2. Sidebar kiri (Ringkasan PO, total belanja real-time, dan filter kategori vertikal).
- * 3. Konten utama kanban grid (Kartu produk obat interaktif dengan status pesanan & stepper kuantitas).
+ * Menyediakan tampilan halaman penuh (full-page) yang memuat:
+ * 1. Bar navigasi atas ringkas & terpadu (Breadcrumbs, search input di tengah, toggle pesanan, pagination Odoo).
+ * 2. Sidebar kiri sticky (Nomor PO, total pesanan transparan, dan panel kategori vertikal Odoo).
+ * 3. Konten utama kanban grid (Kartu produk obat dengan layout ala Odoo dan stepper kuantitas responsif).
  */
 export function ProductCatalogPageView({
   orderNumber,
@@ -129,6 +134,7 @@ export function ProductCatalogPageView({
   onUpdateQuantity,
   onRemoveProduct,
   onBackToOrder,
+  onBackToList,
 }: ProductCatalogPageViewProps) {
   const [searchQuery, setSearchQuery] = React.useState("")
   const [selectedCategory, setSelectedCategory] = React.useState("Semua")
@@ -226,12 +232,12 @@ export function ProductCatalogPageView({
   return (
     <div className="space-y-4 animate-in fade-in-0 duration-200 ease-out">
       {/* =========================================================
-          1. HEADER ATAS ALA ODOO: BREADCRUMBS, SEARCH, PAGINATION
+          1. HEADER ATAS ALA ODOO: BREADCRUMBS, SEARCH CENTER, PAGINATION
           ========================================================= */}
-      <div className="bg-card border border-border rounded-xl p-3 sm:p-4 shadow-2xs space-y-3">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="bg-card border border-border rounded-xl p-3 sm:p-3.5 shadow-2xs">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Breadcrumb Navigasi Kiri */}
-          <div className="flex items-center gap-2 text-xs sm:text-sm flex-wrap">
+          <div className="flex items-center gap-2 text-xs sm:text-sm shrink-0 flex-wrap">
             <Button
               type="button"
               variant="outline"
@@ -240,14 +246,14 @@ export function ProductCatalogPageView({
               className="h-8 px-2.5 text-xs font-semibold cursor-pointer border-border hover:bg-muted"
             >
               <ArrowLeft className="size-3.5 mr-1 text-foreground" />
-              <span>Kembali ke Pesanan</span>
+              <span>Kembali</span>
             </Button>
 
             <span className="text-muted-foreground">/</span>
 
             <button
               type="button"
-              onClick={onBackToOrder}
+              onClick={onBackToList || onBackToOrder}
               className="text-muted-foreground hover:text-foreground cursor-pointer text-xs font-medium transition-colors"
             >
               Pembelian
@@ -270,8 +276,30 @@ export function ProductCatalogPageView({
             </span>
           </div>
 
+          {/* Search Box Terintegrasi di Tengah (Ala Odoo 17/20 Search Bar) */}
+          <div className="relative flex-1 max-w-md w-full">
+            <Search className="size-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari obat, SKU, atau barcode..."
+              className="h-8 pl-8.5 pr-8 text-xs bg-card border-border shadow-2xs w-full"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                title="Hapus pencarian"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
+          </div>
+
           {/* Sisi Kanan: Quick Toggle Di Pesanan, Pagination & Tombol Selesai */}
-          <div className="flex items-center gap-2.5 self-end lg:self-auto flex-wrap">
+          <div className="flex items-center gap-2 shrink-0 self-end md:self-auto flex-wrap">
             {/* Quick Toggle: Di Pesanan */}
             <Button
               type="button"
@@ -322,53 +350,31 @@ export function ProductCatalogPageView({
               </div>
             </div>
 
-            {/* Tombol CTA Selesai & Kembali */}
+            {/* Tombol CTA Selesai Memilih */}
             <Button
               type="button"
               size="sm"
               onClick={onBackToOrder}
               className="h-8 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs"
             >
-              <Check className="size-3.5 mr-1.5" />
+              <Check className="size-3.5 mr-1" />
               <span>Selesai Memilih</span>
             </Button>
           </div>
         </div>
-
-        {/* Baris Input Pencarian */}
-        <div className="relative pt-1 border-t border-border/80">
-          <Search className="size-3.5 text-muted-foreground absolute left-3 top-1/2 translate-y-0.5 pointer-events-none" />
-          <Input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari nama produk obat, SKU, kategori, atau barcode..."
-            className="h-8.5 pl-8.5 pr-8 text-xs bg-card border-border shadow-2xs"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 translate-y-0.5 text-muted-foreground hover:text-foreground cursor-pointer"
-              title="Hapus pencarian"
-            >
-              <X className="size-3.5" />
-            </button>
-          )}
-        </div>
       </div>
 
       {/* =========================================================
-          2. KONTEN DUA KOLOM: SIDEBAR KIRI (280px) + KANBAN GRID
+          2. KONTEN DUA KOLOM: SIDEBAR KIRI STICKY + KANBAN GRID
           ========================================================= */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* -------------------------------------------------------
-            SIDEBAR KIRI: RINGKASAN PO & FILTER KATEGORI (3 KOLOM)
+            SIDEBAR KIRI STICKY: PANEL TUNGGAL ALA ODOO (3 KOLOM)
             ------------------------------------------------------- */}
-        <div className="lg:col-span-3 space-y-4">
-          {/* Card Ringkasan Dokumen Pesanan */}
-          <div className="bg-card border border-border rounded-xl p-4 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-border/80">
+        <div className="lg:col-span-3 lg:sticky lg:top-4 space-y-4">
+          <div className="bg-card border border-border rounded-xl p-4 shadow-2xs space-y-4">
+            {/* Header Dokumen PO */}
+            <div className="flex items-center justify-between pb-3 border-b border-border">
               <span className="font-mono text-xs font-bold text-foreground">
                 {orderNumber}
               </span>
@@ -379,22 +385,22 @@ export function ProductCatalogPageView({
 
             {vendorName && (
               <div className="text-xs">
-                <span className="text-[11px] text-muted-foreground block">Pemasok (PBF):</span>
+                <span className="text-[11px] text-muted-foreground block">Pemasok:</span>
                 <span className="font-medium text-foreground truncate block">
                   {vendorName}
                 </span>
               </div>
             )}
 
-            {/* Total Belanja Sementara */}
-            <div className="p-3 rounded-lg bg-emerald-500/[0.05] border border-emerald-600/20 space-y-1">
-              <span className="text-[10px] text-muted-foreground uppercase font-semibold block tracking-wider">
-                Total Nilai Pesanan
-              </span>
-              <span className="text-lg font-mono font-bold text-emerald-600 dark:text-emerald-400 block">
-                Rp {grandTotal.toLocaleString("id-ID")}
-              </span>
-              <div className="pt-2 border-t border-emerald-600/10 space-y-1 font-mono text-[11px] text-muted-foreground">
+            {/* Total Nilai Pesanan (Teks Polos Bersih - Sesuai Aturan 2.H) */}
+            <div className="space-y-2 py-2 border-y border-border">
+              <div className="flex items-baseline justify-between">
+                <span className="text-xs font-medium text-muted-foreground">Total Pesanan:</span>
+                <span className="text-base font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                  Rp {grandTotal.toLocaleString("id-ID")}
+                </span>
+              </div>
+              <div className="space-y-1 font-mono text-[11px] text-muted-foreground">
                 <div className="flex justify-between">
                   <span>Subtotal:</span>
                   <span className="text-foreground">
@@ -407,67 +413,70 @@ export function ProductCatalogPageView({
                     Rp {taxAmount.toLocaleString("id-ID")}
                   </span>
                 </div>
-                <div className="flex justify-between pt-1 border-t border-border/40 font-semibold text-foreground">
+                <div className="flex justify-between font-semibold text-foreground pt-1 border-t border-border/40">
                   <span>Item Terpilih:</span>
                   <span>{totalSelectedCount} jenis ({totalQuantityUnits} unit)</span>
                 </div>
               </div>
             </div>
 
-            <Button
-              type="button"
-              onClick={onBackToOrder}
-              className="w-full h-8 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs"
-            >
-              <ArrowLeft className="size-3.5 mr-1.5" />
-              <span>Kembali ke Lembar PO</span>
-            </Button>
-          </div>
+            {/* Menu Filter Kategori Vertikal Odoo Search Panel */}
+            <div className="space-y-2">
+              <span className="text-xs font-bold text-foreground tracking-wide uppercase block">
+                Kategori Produk
+              </span>
 
-          {/* Card Filter Kategori Vertikal Odoo Search Panel */}
-          <div className="bg-card border border-border rounded-xl p-3 shadow-2xs space-y-1">
-            <div className="px-2 py-1.5 text-xs font-bold text-foreground tracking-wide uppercase border-b border-border/60 mb-1">
-              Kategori Produk
-            </div>
+              <div className="space-y-1">
+                {categories.map((cat) => {
+                  const isSelected = selectedCategory === cat
+                  const count =
+                    cat === "Semua"
+                      ? products.length
+                      : products.filter((p) => p.category === cat).length
 
-            <div className="space-y-0.5">
-              {categories.map((cat) => {
-                const isSelected = selectedCategory === cat
-                const count =
-                  cat === "Semua"
-                    ? products.length
-                    : products.filter((p) => p.category === cat).length
-
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => {
-                      setSelectedCategory(cat)
-                      if (filterOnlyInOrder) setFilterOnlyInOrder(false)
-                    }}
-                    className={cn(
-                      "w-full px-2.5 py-1.5 rounded-md text-xs transition-colors cursor-pointer text-left flex items-center justify-between",
-                      isSelected && !filterOnlyInOrder
-                        ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 font-semibold shadow-2xs"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                    )}
-                  >
-                    <span className="truncate mr-2">{cat}</span>
-                    <span
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory(cat)
+                        if (filterOnlyInOrder) setFilterOnlyInOrder(false)
+                      }}
                       className={cn(
-                        "text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0",
+                        "w-full px-2.5 py-1.5 rounded-md text-xs transition-colors cursor-pointer text-left flex items-center justify-between",
                         isSelected && !filterOnlyInOrder
-                          ? "bg-white/20 text-white dark:bg-black/20 dark:text-slate-900"
-                          : "bg-muted text-muted-foreground"
+                          ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 font-semibold shadow-2xs"
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground"
                       )}
                     >
-                      {count}
-                    </span>
-                  </button>
-                )
-              })}
+                      <span className="truncate mr-2">{cat}</span>
+                      <span
+                        className={cn(
+                          "text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0",
+                          isSelected && !filterOnlyInOrder
+                            ? "bg-white/20 text-white dark:bg-black/20 dark:text-slate-900"
+                            : "bg-muted text-muted-foreground"
+                        )}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
             </div>
+
+            {/* Tombol Kembali Cepat di Bawah Sidebar */}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onBackToOrder}
+              className="w-full h-8 text-xs font-semibold cursor-pointer border-border hover:bg-muted"
+            >
+              <ArrowLeft className="size-3.5 mr-1 text-foreground" />
+              <span>Kembali ke Pesanan</span>
+            </Button>
           </div>
         </div>
 
@@ -481,7 +490,7 @@ export function ProductCatalogPageView({
               <span className="font-semibold text-foreground">
                 {filterOnlyInOrder ? "Filter: Hanya Di Pesanan" : `Kategori: ${selectedCategory}`}
               </span>
-              <span>•</span>
+              <span>-</span>
               <span>{filteredProducts.length} produk ditemukan</span>
             </div>
             {filteredProducts.length > 0 && (
@@ -495,12 +504,9 @@ export function ProductCatalogPageView({
           {filteredProducts.length === 0 ? (
             <div className="bg-card border border-border rounded-xl p-12 text-center flex flex-col items-center justify-center text-muted-foreground">
               <Package className="size-12 text-muted-foreground/30 mb-3" />
-              <h3 className="text-sm font-semibold text-foreground">
+              <div className="text-sm font-semibold text-foreground">
                 Tidak ada produk obat yang sesuai
-              </h3>
-              <p className="text-xs text-muted-foreground mt-1 max-w-sm">
-                Coba gunakan kata kunci lain atau pilih kategori yang berbeda pada menu filter di sebelah kiri.
-              </p>
+              </div>
               {(searchQuery || selectedCategory !== "Semua" || filterOnlyInOrder) && (
                 <Button
                   type="button"
@@ -540,33 +546,26 @@ export function ProductCatalogPageView({
                         : "border-border hover:border-emerald-600/60 hover:shadow-2xs"
                     )}
                   >
-                    {/* Bagian Atas Kartu: Nama Obat, Badge Satuan, dan Thumbnail */}
+                    {/* Bagian Atas Kartu: Nama Obat, Badge Satuan & Kategori */}
                     <div>
-                      <div className="flex items-start justify-between gap-2.5 mb-2">
-                        <div className="space-y-1 flex-1 min-w-0">
-                          <h4
-                            className="text-xs font-semibold text-foreground line-clamp-2 leading-snug group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors"
-                            title={p.name}
-                          >
-                            {p.name}
-                          </h4>
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-semibold">
-                              {p.uom}
-                            </span>
-                            <span className="text-[11px] text-muted-foreground truncate">
-                              {p.category}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Thumbnail / Ikon Obat Odoo */}
-                        <div className="size-11 rounded-lg border border-border/70 bg-muted/20 flex items-center justify-center text-muted-foreground/50 shrink-0 group-hover:border-emerald-600/40 transition-colors">
-                          <Pill className="size-5" />
+                      <div className="space-y-1 mb-2">
+                        <h4
+                          className="text-xs font-semibold text-foreground line-clamp-2 leading-snug group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors"
+                          title={p.name}
+                        >
+                          {p.name}
+                        </h4>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-semibold">
+                            {p.uom}
+                          </span>
+                          <span className="text-[11px] text-muted-foreground truncate">
+                            {p.category}
+                          </span>
                         </div>
                       </div>
 
-                      {/* Info Baris: SKU & Barcode jika ada */}
+                      {/* Info Baris: SKU jika ada */}
                       {p.sku && (
                         <div className="text-[10px] font-mono text-muted-foreground/80 mb-2 truncate">
                           SKU: {p.sku}
@@ -598,7 +597,7 @@ export function ProductCatalogPageView({
                       </div>
                     </div>
 
-                    {/* Bagian Bawah Kartu: Stepper Kuantitas atau Tombol Tambah */}
+                    {/* Bagian Bawah Kartu: Stepper Kuantitas atau Tombol Tambah ala Odoo */}
                     <div className="pt-2.5 border-t border-border/60">
                       {isInOrder ? (
                         <div className="space-y-1.5">
@@ -654,30 +653,29 @@ export function ProductCatalogPageView({
                             </div>
                           </div>
 
-                          {/* Subtotal Item & Indikator Klik Tambah Cepat */}
-                          <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground pt-0.5">
-                            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-sans font-medium">
-                              Klik kartu untuk +1
-                            </span>
+                          {/* Subtotal Item */}
+                          <div className="flex items-center justify-end text-[10px] font-mono text-muted-foreground pt-0.5">
                             <span>
                               Subtotal: Rp {(qtyInOrder * p.buyPrice).toLocaleString("id-ID")}
                             </span>
                           </div>
                         </div>
                       ) : (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            onAddProduct(p, 1)
-                          }}
-                          className="w-full h-7 text-xs font-medium cursor-pointer border-border group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 transition-colors"
-                        >
-                          <Plus className="size-3 mr-1 text-emerald-600 group-hover:text-white" />
-                          <span>Tambah ke Pesanan</span>
-                        </Button>
+                        <div className="flex justify-end">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              onAddProduct(p, 1)
+                            }}
+                            className="h-7 px-3 text-xs font-medium cursor-pointer border-border hover:border-emerald-600 hover:bg-emerald-600 hover:text-white transition-colors"
+                          >
+                            <ShoppingCart className="size-3 mr-1 text-emerald-600 group-hover:text-white" />
+                            <span>Tambah</span>
+                          </Button>
+                        </div>
                       )}
                     </div>
                   </div>
