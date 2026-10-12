@@ -165,11 +165,16 @@ export function ReceiptTab({ data, companyName, onChange }: ReceiptTabProps) {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-foreground">Judul Baris Utama (Nama Toko Struk)</label>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-medium text-foreground">Judul Baris Utama (Nama Toko Struk)</label>
+                <span className="text-[11px] text-muted-foreground">
+                  {data.headerLine ? "Kustom" : (companyName ? "Otomatis dari Profil Apotek" : "Belum Diatur")}
+                </span>
+              </div>
               <Input
                 value={data.headerLine}
                 onChange={(e) => onChange("headerLine", e.target.value)}
-                placeholder="APOTEK OPERO SEHAT"
+                placeholder={companyName ? `Otomatis: ${companyName}` : "Nama Apotek Belum Diatur"}
                 className="bg-white dark:bg-card text-sm font-semibold uppercase"
               />
             </div>
@@ -235,7 +240,9 @@ export function ReceiptTab({ data, companyName, onChange }: ReceiptTabProps) {
                     </div>
                   )
                 )}
-                <div className="font-bold text-sm uppercase">{data.headerLine || companyName}</div>
+                <div className="font-bold text-sm uppercase">
+                  {data.headerLine?.trim() || companyName?.trim() || "[NAMA APOTEK BELUM DIATUR]"}
+                </div>
                 <div className="whitespace-pre-line text-slate-600 text-[10px]">
                   {data.headerText}
                 </div>

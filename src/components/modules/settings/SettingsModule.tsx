@@ -173,13 +173,6 @@ export function SettingsModule() {
 
         {activeTab !== "roles" && activeTab !== "backup" && (
           <div className="flex items-center gap-2.5">
-            {saveSuccess && (
-              <div className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 rounded-md border border-emerald-200 dark:border-emerald-800">
-                <Check className="size-3.5" />
-                <span>Pengaturan berhasil disimpan</span>
-              </div>
-            )}
-
             <Button
               variant="outline"
               size="sm"
@@ -195,14 +188,25 @@ export function SettingsModule() {
               onClick={handleSave}
               disabled={!hasChanges && !saveSuccess}
               className={cn(
-                "text-xs h-9 transition-colors text-white font-medium cursor-pointer",
-                hasChanges
+                "text-xs h-9 transition-colors text-white font-medium cursor-pointer min-w-[145px]",
+                saveSuccess
+                  ? "bg-emerald-600 hover:bg-emerald-700"
+                  : hasChanges
                   ? "bg-emerald-600 hover:bg-emerald-700"
                   : "bg-slate-700 hover:bg-slate-800 opacity-90"
               )}
             >
-              <Save className="size-3.5 mr-1.5" />
-              Simpan Perubahan
+              {saveSuccess ? (
+                <>
+                  <Check className="size-3.5 mr-1.5" />
+                  <span>Tersimpan</span>
+                </>
+              ) : (
+                <>
+                  <Save className="size-3.5 mr-1.5" />
+                  <span>Simpan Perubahan</span>
+                </>
+              )}
             </Button>
           </div>
         )}

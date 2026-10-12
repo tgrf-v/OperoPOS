@@ -35,9 +35,9 @@ export function PosThermalReceipt({
   paymentMethod,
   cashTendered,
   changeDue,
-  pharmacyName = "OperoPOS Farma",
-  pharmacyAddress = "Jalan Wonorejo Selatan I Kav 102",
-  pharmacyPhone = "081245712002",
+  pharmacyName = "[Nama Apotek Belum Diatur]",
+  pharmacyAddress = "",
+  pharmacyPhone = "",
   logoUrl,
   showLogo = true,
 }: PosThermalReceiptProps) {
@@ -76,8 +76,12 @@ export function PosThermalReceipt({
       {/* 1. Header Toko Apotek */}
       <div className="text-center space-y-0.5 pb-2">
         <div className="font-bold text-sm tracking-wide uppercase">{pharmacyName}</div>
-        <div className="text-[11px] leading-tight text-neutral-800">{pharmacyAddress}</div>
-        <div className="text-[11px] font-bold text-neutral-800">{pharmacyPhone}</div>
+        {pharmacyAddress ? (
+          <div className="text-[11px] leading-tight text-neutral-800">{pharmacyAddress}</div>
+        ) : null}
+        {pharmacyPhone ? (
+          <div className="text-[11px] font-bold text-neutral-800">{pharmacyPhone}</div>
+        ) : null}
       </div>
 
       {/* 2. Metadata Transaksi Kasir */}

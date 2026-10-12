@@ -567,7 +567,7 @@ export function PosPaymentModal({
                       paymentMethod={paymentMethod}
                       cashTendered={cashTendered}
                       changeDue={changeDue}
-                      pharmacyName={s.receipt.headerLine || s.company.name || (registerName ? `${registerName} Farma` : "OperoPOS Farma")}
+                      pharmacyName={s.receipt.headerLine?.trim() || s.company.name?.trim() || (registerName ? `${registerName} Farma` : "[Nama Apotek Belum Diatur]")}
                       pharmacyAddress={s.company.address || undefined}
                       pharmacyPhone={s.company.phone || undefined}
                       logoUrl={s.receipt.logoUrl || s.company.logoUrl}

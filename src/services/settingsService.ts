@@ -118,7 +118,7 @@ export const defaultSettings: PharmacySettings = {
     bankJournalAccount: "",
   },
   receipt: {
-    headerLine: "APOTEK OPERO SEHAT",
+    headerLine: "",
     headerText: "Jl. Pemuda No. 88, Rawamangun, Jakarta Timur\nTelp: 0812-3456-7890\nSIA: 503/442.1/045/DPMPTSP/2024\nSIPA: SIPA/2024/001 (Administrator)",
     footerText: "Obat yang dibeli tidak dapat ditukar/dikembalikan kecuali cacat produksi.\nTerima kasih, semoga lekas sembuh!",
     paperSize: "80mm",
@@ -275,7 +275,14 @@ export const settingsService = {
                 ? "warning_only"
                 : parsed.pos?.cashClosingAction || defaultSettings.pos.cashClosingAction,
           },
-          receipt: { ...defaultSettings.receipt, ...(parsed.receipt || {}) },
+          receipt: {
+            ...defaultSettings.receipt,
+            ...(parsed.receipt || {}),
+            headerLine:
+              parsed.receipt?.headerLine === "APOTEK OPERO SEHAT"
+                ? ""
+                : parsed.receipt?.headerLine || "",
+          },
           email: { ...defaultSettings.email, ...(parsed.email || {}) },
           inventory: { ...defaultSettings.inventory, ...(parsed.inventory || {}) },
           purchasing: { ...defaultSettings.purchasing, ...(parsed.purchasing || {}) },
