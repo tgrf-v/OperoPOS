@@ -88,8 +88,20 @@ export function PurchaseOrderLinesTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-border/50 font-mono">
-            {lines.map((line, idx) => (
-              <tr key={line.id} className="hover:bg-muted/20 transition-colors">
+            {lines.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={showReceiptCols ? (!isLocked ? 8 : 7) : (!isLocked ? 6 : 5)}
+                  className="py-8 text-center text-xs text-muted-foreground font-sans"
+                >
+                  Belum ada produk obat pada pesanan ini. Gunakan tombol{" "}
+                  <span className="font-semibold text-foreground">Tambahkan baris</span> atau{" "}
+                  <span className="font-semibold text-foreground">Katalog Produk</span> untuk menambahkan obat.
+                </td>
+              </tr>
+            ) : (
+              lines.map((line, idx) => (
+                <tr key={line.id} className="hover:bg-muted/20 transition-colors">
                 {/* Produk Obat */}
                 <td className="p-2 font-sans">
                   {isLocked ? (
@@ -206,8 +218,7 @@ export function PurchaseOrderLinesTable({
                     <button
                       type="button"
                       onClick={() => onRemoveLine(idx)}
-                      disabled={lines.length <= 1}
-                      className="text-muted-foreground hover:text-destructive disabled:opacity-30 cursor-pointer transition-colors p-1 rounded"
+                      className="text-muted-foreground hover:text-destructive cursor-pointer transition-colors p-1 rounded"
                       title="Hapus baris obat"
                     >
                       <Trash2 className="size-3.5" />
@@ -215,8 +226,9 @@ export function PurchaseOrderLinesTable({
                   </td>
                 )}
               </tr>
-            ))}
-          </tbody>
+            ))
+          )}
+        </tbody>
         </table>
       </div>
 
