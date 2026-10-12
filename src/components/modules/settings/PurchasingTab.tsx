@@ -118,17 +118,24 @@ export function PurchasingTab({ data, onChange }: PurchasingTabProps) {
           </div>
 
           {data.poApprovalRequired && (
-            <div className="space-y-1.5 pt-2">
-              <label className="text-xs font-medium text-foreground">Batas Minimal Nilai Pesanan untuk Persetujuan (Rp)</label>
-              <Input
-                type="number"
-                value={data.poApprovalLimit}
-                onChange={(e) => onChange("poApprovalLimit", Number(e.target.value) || 0)}
-                placeholder="5000000"
-                className="bg-white dark:bg-card text-sm font-mono w-full sm:w-72"
-              />
-              <p className="text-[11px] text-muted-foreground">
-                Pesanan di atas nilai ini akan masuk ke status &quot;Menunggu Persetujuan&quot; (To Approve).
+            <div className="space-y-2 pt-2.5">
+              <label className="text-xs font-medium text-foreground block">
+                Batas Minimal Nilai Pesanan untuk Persetujuan
+              </label>
+              <div className="relative max-w-xs">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground select-none pointer-events-none">
+                  Rp
+                </span>
+                <Input
+                  type="number"
+                  value={data.poApprovalLimit || ""}
+                  onChange={(e) => onChange("poApprovalLimit", Number(e.target.value) || 0)}
+                  placeholder="5000000"
+                  className="pl-9 bg-white dark:bg-card text-xs sm:text-sm font-mono h-9"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Pesanan di atas nilai ini akan memerlukan persetujuan Apoteker atau Owner sebelum diterbitkan ke PBF.
               </p>
             </div>
           )}
