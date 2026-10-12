@@ -252,9 +252,9 @@ export function PurchaseOrderLinesTable({
               variant="ghost"
               size="sm"
               onClick={onOpenCatalog}
-              className="h-7 text-xs font-semibold cursor-pointer text-muted-foreground hover:text-foreground"
+              className="h-7 text-xs font-semibold cursor-pointer text-muted-foreground hover:text-foreground hover:bg-muted"
             >
-              <ShoppingCart className="size-3 mr-1" />
+              <ShoppingCart className="size-3 mr-1 text-emerald-600" />
               <span>Katalog Produk</span>
             </Button>
           )}

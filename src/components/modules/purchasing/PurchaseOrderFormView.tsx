@@ -280,6 +280,8 @@ export function PurchaseOrderFormView({
   const handleAddProductFromCatalog = (product: Product, quantity = 1) => {
     setLines((prev) => {
       const existingIndex = prev.findIndex((l) => l.productId === product.id)
+      const emptyIndex = prev.findIndex((l) => !l.productId || l.productId.trim() === "")
+
       if (existingIndex >= 0) {
         const next = [...prev]
         const current = next[existingIndex]
@@ -288,6 +290,20 @@ export function PurchaseOrderFormView({
           ...current,
           quantity: newQty,
           subtotal: newQty * current.unitPrice,
+        }
+        return next
+      } else if (emptyIndex >= 0) {
+        // Gantikan baris kosong placeholder dengan produk yang dipilih
+        const next = [...prev]
+        next[emptyIndex] = {
+          ...next[emptyIndex],
+          productId: product.id,
+          productName: product.name,
+          quantity: quantity,
+          uom: product.uom,
+          unitPrice: product.buyPrice,
+          taxRate: next[emptyIndex].taxRate ?? defaultPurchaseTaxRate,
+          subtotal: quantity * product.buyPrice,
         }
         return next
       } else {
@@ -313,16 +329,24 @@ export function PurchaseOrderFormView({
       if (newQty <= 0) {
         return prev.filter((l) => l.productId !== productId)
       }
-      return prev.map((l) => {
-        if (l.productId === productId) {
-          return {
-            ...l,
-            quantity: newQty,
-            subtotal: newQty * l.unitPrice,
+      let found = false
+      const result: FormLineItem[] = []
+      for (const line of prev) {
+        if (line.productId === productId) {
+          if (!found) {
+            result.push({
+              ...line,
+              quantity: newQty,
+              subtotal: newQty * line.unitPrice,
+            })
+            found = true
           }
+          // Hilangkan baris duplikat lain dari produk yang sama untuk konsistensi
+        } else {
+          result.push(line)
         }
-        return l
-      })
+      }
+      return result
     })
   }
 
