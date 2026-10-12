@@ -12,6 +12,7 @@ import {
   Lock,
   ShieldCheck,
   ShieldAlert,
+  ShoppingCart,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -19,7 +20,7 @@ import { FormSelect, DatePicker, DocumentChatter, ActionModal, type ChatterLogIt
 import type { PurchaseOrder, Contact, Product } from "@/data/mockData"
 import { settingsService } from "@/services/settingsService"
 import { PurchaseOrderLinesTable } from "./PurchaseOrderLinesTable"
-import { ProductCatalogModal } from "./ProductCatalogModal"
+import { ProductCatalogPageView } from "./ProductCatalogPageView"
 import { PurchaseOrderPrintDocument } from "./PurchaseOrderPrintDocument"
 import { useAuth } from "@/contexts/AuthContext"
 import { useSettings } from "@/hooks/useSettings"
@@ -90,7 +91,7 @@ export function PurchaseOrderFormView({
     order?.billingStatus === "billed"
   const [activeTab, setActiveTab] = React.useState<"products" | "other">("products")
   const [emailNotice, setEmailNotice] = React.useState(false)
-  const [isCatalogOpen, setIsCatalogOpen] = React.useState(false)
+  const [isCatalogView, setIsCatalogView] = React.useState(false)
 
   // Dynamic default purchase tax rate from settings
   const defaultPurchaseTaxRate = React.useMemo(() => {
@@ -435,6 +436,23 @@ export function PurchaseOrderFormView({
   const currentVendor = vendors.find((v) => v.id === vendorId) || vendors[0]
   const displayOrderNumber = order?.orderNumber || "PO/2026/10/DRAFT"
 
+  if (isCatalogView) {
+    return (
+      <ProductCatalogPageView
+        orderNumber={displayOrderNumber}
+        orderStatus={status}
+        vendorName={currentVendor?.name || order?.vendorName}
+        products={products}
+        lines={lines}
+        defaultTaxRate={defaultPurchaseTaxRate}
+        onAddProduct={handleAddProductFromCatalog}
+        onUpdateQuantity={handleUpdateQuantityFromCatalog}
+        onRemoveProduct={handleRemoveProductFromCatalog}
+        onBackToOrder={() => setIsCatalogView(false)}
+      />
+    )
+  }
+
   return (
     <>
       {/* Lembar Cetak Dokumen Resmi Surat Pesanan A4 Odoo Farmasi (Hanya aktif saat Window Print) */}
@@ -612,6 +630,20 @@ export function PurchaseOrderFormView({
               <Printer className="size-3.5 mr-1.5" />
               <span>Cetak PO</span>
             </Button>
+
+            {/* Tombol Katalog Produk */}
+            {!isLocked && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setIsCatalogView(true)}
+                className="h-8 text-xs font-medium cursor-pointer border-border hover:bg-muted"
+              >
+                <ShoppingCart className="size-3.5 mr-1.5 text-emerald-600" />
+                <span>Katalog Produk</span>
+              </Button>
+            )}
 
             {/* Tombol Batal */}
             {!isLocked && status !== "cancelled" && (
@@ -905,7 +937,7 @@ export function PurchaseOrderFormView({
                   onUpdateLine={handleUpdateLine}
                   onRemoveLine={handleRemoveLine}
                   onAddLine={handleAddLine}
-                  onOpenCatalog={() => setIsCatalogOpen(true)}
+                  onOpenCatalog={() => setIsCatalogView(true)}
                 />
 
                 {/* Kalkulasi Total (Untaxed, PPN, Grand Total) */}
@@ -1009,18 +1041,6 @@ export function PurchaseOrderFormView({
           ke pemasok.
         </div>
       </ActionModal>
-
-      {/* Modal Katalog Produk Obat ala Odoo 17/20 ERP */}
-      <ProductCatalogModal
-        open={isCatalogOpen}
-        onOpenChange={setIsCatalogOpen}
-        products={products}
-        lines={lines}
-        defaultTaxRate={defaultPurchaseTaxRate}
-        onAddProduct={handleAddProductFromCatalog}
-        onUpdateQuantity={handleUpdateQuantityFromCatalog}
-        onRemoveProduct={handleRemoveProductFromCatalog}
-      />
     </div>
     </>
   )
