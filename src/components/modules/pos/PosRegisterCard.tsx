@@ -4,6 +4,7 @@ import {
   ArrowRight,
   LogOut,
   Settings,
+  Trash2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -22,6 +23,7 @@ interface PosRegisterCardProps {
   onContinueSelling: (register: PosRegister) => void
   onCloseSession: (register: PosRegister) => void
   onEditRegister?: (register: PosRegister) => void
+  onDeleteRegister?: (register: PosRegister) => void
 }
 
 export function PosRegisterCard({
@@ -30,6 +32,7 @@ export function PosRegisterCard({
   onContinueSelling,
   onCloseSession,
   onEditRegister,
+  onDeleteRegister,
 }: PosRegisterCardProps) {
   const isOpened = register.status === "opened"
 
@@ -104,6 +107,16 @@ export function PosRegisterCard({
                 >
                   <Settings className="size-3.5 mr-2" />
                   <span>Pengaturan Kasir</span>
+                </DropdownMenuItem>
+              )}
+              {onDeleteRegister && (
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => onDeleteRegister(register)}
+                  className="cursor-pointer text-xs gap-2 text-destructive focus:text-destructive"
+                >
+                  <Trash2 className="size-3.5" />
+                  <span>Hapus Kasir</span>
                 </DropdownMenuItem>
               )}
             </DropdownMenuContent>

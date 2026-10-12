@@ -1,7 +1,7 @@
 import * as React from "react"
-import { Plus, Store, CheckCircle2, Clock } from "lucide-react"
+import { Plus, Store, CheckCircle2, Clock, AlertTriangle } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { SearchInput } from "@/components/common"
+import { SearchInput, ActionModal } from "@/components/common"
 import { PosRegisterCard } from "./PosRegisterCard"
 import { NewRegisterModal } from "./NewRegisterModal"
 import { OpenSessionModal } from "./OpenSessionModal"
@@ -23,6 +23,7 @@ interface PosDashboardProps {
     notes?: string,
     shouldLogout?: boolean
   ) => void
+  onDeleteRegister?: (registerId: string) => void
 }
 
 type FilterStatus = "all" | "opened" | "closed"
@@ -33,6 +34,7 @@ export function PosDashboard({
   onOpenSession,
   onContinueSelling,
   onCloseSession,
+  onDeleteRegister,
 }: PosDashboardProps) {
   const [searchQuery, setSearchQuery] = React.useState("")
   const [filterStatus, setFilterStatus] = React.useState<FilterStatus>("all")
@@ -41,6 +43,43 @@ export function PosDashboard({
   const [isAddOpen, setIsAddOpen] = React.useState(false)
   const [sessionToOpen, setSessionToOpen] = React.useState<PosRegister | null>(null)
   const [sessionToClose, setSessionToClose] = React.useState<PosRegister | null>(null)
+  const [registerToDelete, setRegisterToDelete] = React.useState<PosRegister | null>(null)
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false)
+  const [deleteWarning, setDeleteWarning] = React.useState<string | null>(null)
+
+  const handleRequestDelete = (reg: PosRegister) => {
+    if (reg.status === "opened") {
+      setDeleteWarning("Meja kasir ini masih memiliki sesi shift yang aktif (Berjalan). Harap tutup sesi kasir terlebih dahulu sebelum menghapus register ini.")
+      setRegisterToDelete(reg)
+      setIsDeleteModalOpen(true)
+      return
+    }
+
+    if (registers.length <= 1) {
+      setDeleteWarning("Apotek memerlukan minimal satu meja kasir utama untuk melayani transaksi. Anda tidak dapat menghapus kasir terakhir.")
+      setRegisterToDelete(reg)
+      setIsDeleteModalOpen(true)
+      return
+    }
+
+    setDeleteWarning(null)
+    setRegisterToDelete(reg)
+    setIsDeleteModalOpen(true)
+  }
+
+  const handleConfirmDelete = () => {
+    if (!registerToDelete || deleteWarning) {
+      setIsDeleteModalOpen(false)
+      setRegisterToDelete(null)
+      setDeleteWarning(null)
+      return
+    }
+
+    onDeleteRegister?.(registerToDelete.id)
+    setIsDeleteModalOpen(false)
+    setRegisterToDelete(null)
+    setDeleteWarning(null)
+  }
 
   const filteredRegisters = registers.filter((reg) => {
     const matchesSearch =
@@ -170,6 +209,7 @@ export function PosDashboard({
               onOpenSession={(r) => setSessionToOpen(r)}
               onContinueSelling={onContinueSelling}
               onCloseSession={(r) => setSessionToClose(r)}
+              onDeleteRegister={handleRequestDelete}
             />
           ))}
         </div>
@@ -203,6 +243,47 @@ export function PosDashboard({
           setSessionToClose(null)
         }}
       />
+
+      {/* Modal Konfirmasi Hapus Kasir */}
+      <ActionModal
+        open={isDeleteModalOpen}
+        onOpenChange={(open) => {
+          setIsDeleteModalOpen(open)
+          if (!open) {
+            setRegisterToDelete(null)
+            setDeleteWarning(null)
+          }
+        }}
+        title="Hapus Meja Kasir"
+        confirmLabel={deleteWarning ? "Mengerti" : "Hapus Kasir"}
+        confirmVariant={deleteWarning ? "secondary" : "destructive"}
+        onConfirm={handleConfirmDelete}
+      >
+        <div className="space-y-3">
+          {deleteWarning ? (
+            <div className="p-3 rounded-lg border border-amber-300 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-xs flex items-start gap-2.5">
+              <AlertTriangle className="size-4 shrink-0 text-amber-600 mt-0.5" />
+              <div className="space-y-1">
+                <span className="font-semibold block">Tidak Dapat Menghapus Kasir</span>
+                <p className="leading-relaxed">{deleteWarning}</p>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-2 text-xs">
+              <p className="text-muted-foreground leading-relaxed">
+                Apakah Anda yakin ingin menghapus meja kasir{" "}
+                <strong className="text-foreground font-semibold">
+                  {registerToDelete?.name}
+                </strong>
+                ?
+              </p>
+              <p className="text-muted-foreground leading-relaxed">
+                Terminal kasir ini akan dihapus dari daftar POS dan tidak lagi dapat digunakan untuk membuka sesi penjualan baru. Riwayat transaksi sebelumnya tetap tersimpan di modul Laporan & Order.
+              </p>
+            </div>
+          )}
+        </div>
+      </ActionModal>
     </div>
   )
 }

@@ -46,7 +46,18 @@ export function PosModule() {
 
   // Add new cashier / register
   const handleAddRegister = (newRegister: PosRegister) => {
-    setRegisters((prev) => [newRegister, ...prev])
+    posService.createRegister(newRegister).catch((e) => {
+      console.error("Error creating register:", e)
+    })
+    setRegisters((prev) => [newRegister, ...prev.filter((r) => r.id !== newRegister.id)])
+  }
+
+  // Delete cashier / register
+  const handleDeleteRegister = (registerId: string) => {
+    posService.deleteRegister(registerId).catch((e) => {
+      console.error("Error deleting register:", e)
+    })
+    setRegisters((prev) => prev.filter((r) => r.id !== registerId))
   }
 
   // Open session
@@ -166,6 +177,7 @@ export function PosModule() {
             onOpenSession={handleOpenSession}
             onContinueSelling={handleContinueSelling}
             onCloseSession={handleCloseSession}
+            onDeleteRegister={handleDeleteRegister}
           />
         )}
 

@@ -150,6 +150,16 @@ export const posService = {
       .order("id", { ascending: true })
 
     if (error || !data || data.length === 0) {
+      try {
+        const saved = localStorage.getItem("opero_pos_registers")
+        if (saved) {
+          const parsed = JSON.parse(saved)
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            memoryCache.set("pos_registers", parsed)
+            return parsed
+          }
+        }
+      } catch {}
       const fallback: PosRegister[] = [
         {
           id: "1",
@@ -558,6 +568,57 @@ export const posService = {
     }
 
     memoryCache.invalidate("pos_transactions")
+    return true
+  },
+
+  // Buat register kasir baru
+  async createRegister(newReg: PosRegister): Promise<PosRegister> {
+    try {
+      const { data, error } = await supabase
+        .from("pengaturan_kasir")
+        .insert({
+          nama_terminal_kasir: newReg.name,
+          nama_penanggung_jawab: newReg.responsibleName,
+          status_aktif: newReg.status || "closed",
+          saldo_awal_default: newReg.currentOpeningBalance || 200000,
+        })
+        .select()
+        .single()
+
+      if (!error && data) {
+        newReg.id = String(data.id)
+      }
+    } catch (e) {
+      console.warn("Gagal simpan register ke Supabase:", e)
+    }
+
+    const current = await this.getRegisters()
+    const updated = [newReg, ...current.filter((r) => r.id !== newReg.id)]
+    try {
+      localStorage.setItem("opero_pos_registers", JSON.stringify(updated))
+    } catch {}
+    memoryCache.set("pos_registers", updated)
+    return newReg
+  },
+
+  // Hapus register kasir
+  async deleteRegister(registerId: string): Promise<boolean> {
+    const numericId = Number(registerId)
+    if (!isNaN(numericId)) {
+      try {
+        await supabase.from("sesi_kasir").delete().eq("pengaturan_kasir_id", numericId)
+        await supabase.from("pengaturan_kasir").delete().eq("id", numericId)
+      } catch (e) {
+        console.warn("Gagal hapus register di Supabase:", e)
+      }
+    }
+
+    const current = await this.getRegisters()
+    const updated = current.filter((r) => r.id !== registerId)
+    try {
+      localStorage.setItem("opero_pos_registers", JSON.stringify(updated))
+    } catch {}
+    memoryCache.set("pos_registers", updated)
     return true
   },
 }
