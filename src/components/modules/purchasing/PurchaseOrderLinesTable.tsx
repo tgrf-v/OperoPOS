@@ -68,7 +68,7 @@ export function PurchaseOrderLinesTable({
 
   return (
     <div className="space-y-2">
-      <div className="border border-border rounded-lg overflow-hidden bg-background">
+      <div className="border border-border rounded-lg overflow-hidden bg-card">
         <table className="w-full text-xs">
           <thead className="bg-transparent border-b border-border text-muted-foreground font-medium select-none">
             <tr>
@@ -146,7 +146,7 @@ export function PurchaseOrderLinesTable({
                 {showReceiptCols && (
                   <td className="p-2 text-right">
                     {line.billedQty > 0 ? (
-                      <span className="inline-flex items-center justify-end px-2 py-0.5 rounded font-mono font-bold text-xs bg-muted text-foreground border border-border">
+                      <span className="inline-flex items-center justify-end px-2 py-0.5 rounded font-mono font-bold text-xs bg-card text-foreground border border-border">
                         {line.billedQty}
                       </span>
                     ) : (
@@ -166,7 +166,7 @@ export function PurchaseOrderLinesTable({
                       value={line.uom}
                       onValueChange={(val) => onUpdateLine(idx, "uom", val)}
                       options={UOM_OPTIONS}
-                      className="h-8 text-xs w-full"
+                      className="h-8 text-xs w-full bg-card"
                     />
                   )}
                 </td>
@@ -183,14 +183,14 @@ export function PurchaseOrderLinesTable({
                       min="0"
                       value={line.unitPrice}
                       onChange={(e) => onUpdateLine(idx, "unitPrice", e.target.value)}
-                      className="h-8 text-xs text-right font-mono px-2"
+                      className="h-8 text-xs text-right font-mono px-2 bg-card"
                     />
                   )}
                 </td>
 
                 {/* Pajak */}
                 <td className="p-2 text-center">
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-muted text-foreground border border-border">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-card text-foreground border border-border">
                     {line.taxRate ?? defaultTaxRate}%
                   </span>
                 </td>

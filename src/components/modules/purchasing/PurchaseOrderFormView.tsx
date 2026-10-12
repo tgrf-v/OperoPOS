@@ -400,7 +400,7 @@ export function PurchaseOrderFormView({
           </div>
 
           {/* Status Pipeline Tracker Kanan (Odoo Arrow Chevron Statusbar) */}
-          <div className="flex items-center overflow-x-auto self-start lg:self-auto py-0.5 border border-border bg-background rounded-md p-0.5">
+          <div className="flex items-center overflow-x-auto self-start lg:self-auto py-0.5 border border-border bg-card rounded-md p-0.5">
             {/* Stage 1: RFQ / PPW */}
             <button
               type="button"

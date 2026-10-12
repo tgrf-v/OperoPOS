@@ -85,7 +85,7 @@ export function OdooLinesTable({
 
   return (
     <div className="space-y-1.5">
-      <div className="border border-border rounded-lg overflow-hidden bg-background">
+      <div className="border border-border rounded-lg overflow-hidden bg-card">
         <table className="w-full text-xs table-fixed">
           <thead className="bg-transparent border-b border-border text-muted-foreground font-medium select-none">
             <tr>
@@ -264,7 +264,7 @@ export function OdooLinesTable({
         </table>
 
         {/* Baris Tombol Aksi Inline di Bawah Tabel ala Odoo */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2 bg-muted/20 border-t border-border/80">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2 bg-card border-t border-border/80">
           <div className="flex items-center gap-4 text-xs">
             <button
               type="button"
@@ -296,7 +296,7 @@ export function OdooLinesTable({
           <button
             type="button"
             onClick={onOpenCatalog}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md border border-border bg-background hover:bg-muted/50 hover:text-emerald-600 shadow-2xs transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md border border-border bg-card hover:bg-muted/50 hover:text-emerald-600 shadow-2xs transition-colors cursor-pointer"
           >
             <LayoutGrid className="size-3.5 text-emerald-600" />
             <span>Katalog</span>

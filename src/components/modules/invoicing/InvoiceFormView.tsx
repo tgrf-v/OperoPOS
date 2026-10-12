@@ -478,7 +478,7 @@ export function InvoiceFormView({
           </div>
 
           {/* Chevron Alur Tahapan Odoo (Draft -> Posted -> Paid) */}
-          <div className="inline-flex items-center self-start lg:self-auto rounded-md overflow-hidden border border-border bg-background p-0.5 select-none">
+          <div className="inline-flex items-center self-start lg:self-auto rounded-md overflow-hidden border border-border bg-card p-0.5 select-none">
             {/* Stage 1: Draf */}
             <button
               type="button"
