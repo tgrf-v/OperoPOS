@@ -33,6 +33,74 @@ export interface ProductCatalogModalProps {
   onRemoveProduct: (productId: string) => void
 }
 
+interface CatalogQuantityInputProps {
+  productId: string
+  quantity: number
+  onChangeQuantity: (productId: string, newQty: number) => void
+  onRemove: (productId: string) => void
+}
+
+/**
+ * Komponen input kuantitas terisolasi agar pengguna bebas mengetik angka,
+ * backspace, atau memilih nilai tanpa memicu penghapusan instan saat kosong sementara.
+ */
+function CatalogQuantityInput({
+  productId,
+  quantity,
+  onChangeQuantity,
+  onRemove,
+}: CatalogQuantityInputProps) {
+  const [val, setVal] = React.useState(String(quantity))
+  const [isFocused, setIsFocused] = React.useState(false)
+
+  React.useEffect(() => {
+    if (!isFocused) {
+      setVal(String(quantity))
+    }
+  }, [quantity, isFocused])
+
+  const commitValue = (raw: string) => {
+    const trimmed = raw.trim()
+    if (trimmed === "") {
+      setVal(String(quantity))
+      return
+    }
+    const num = parseInt(trimmed, 10)
+    if (isNaN(num) || num <= 0) {
+      onRemove(productId)
+    } else {
+      onChangeQuantity(productId, num)
+    }
+  }
+
+  return (
+    <Input
+      type="number"
+      min="0"
+      value={val}
+      onFocus={(e) => {
+        setIsFocused(true)
+        e.target.select()
+      }}
+      onBlur={() => {
+        setIsFocused(false)
+        commitValue(val)
+      }}
+      onChange={(e) => {
+        setVal(e.target.value)
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.currentTarget.blur()
+        }
+      }}
+      onClick={(e) => e.stopPropagation()}
+      className="h-7 w-14 text-center text-xs font-mono font-bold bg-card border-border px-1"
+      title="Ubah kuantitas obat"
+    />
+  )
+}
+
 /**
  * Modal Katalog Produk Pembelian ala Odoo 17/20 ERP.
  * Membuka katalog produk berbasis kartu visual dengan:
@@ -40,13 +108,14 @@ export interface ProductCatalogModalProps {
  * - Filter kategori & filter cepat "Di Pesanan"
  * - Informasi harga beli, satuan (UoM), dan stok di tangan (on hand)
  * - Kontrol kuantitas instan (+/- dan input angka)
+ * - Interaksi kartu Odoo: klik kartu langsung menambah atau menaikkan kuantitas
  * - Sinkronisasi langsung ke baris pemesanan pembelian (PO lines)
  */
 export function ProductCatalogModal({
   open,
   onOpenChange,
-  products,
-  lines,
+  products = [],
+  lines = [],
   onAddProduct,
   onUpdateQuantity,
   onRemoveProduct,
@@ -231,18 +300,25 @@ export function ProductCatalogModal({
                 return (
                   <div
                     key={p.id}
+                    onClick={() => {
+                      if (!isInOrder) {
+                        onAddProduct(p, 1)
+                      } else {
+                        onUpdateQuantity(p.id, qtyInOrder + 1)
+                      }
+                    }}
                     className={cn(
-                      "flex flex-col justify-between p-3 rounded-lg border transition-all text-xs bg-card",
+                      "group flex flex-col justify-between p-3 rounded-lg border transition-all text-xs bg-card cursor-pointer select-none",
                       isInOrder
-                        ? "border-emerald-600/70 bg-emerald-500/[0.04] shadow-2xs"
-                        : "border-border hover:border-border/80 hover:shadow-2xs"
+                        ? "border-emerald-600 bg-emerald-500/[0.04] shadow-2xs hover:border-emerald-700"
+                        : "border-border hover:border-emerald-600/60 hover:shadow-2xs"
                     )}
                   >
                     {/* Header Kartu: Nama & Satuan */}
                     <div>
                       <div className="flex items-start justify-between gap-1.5 mb-1">
                         <h4
-                          className="text-xs font-semibold text-foreground line-clamp-2 leading-snug"
+                          className="text-xs font-semibold text-foreground line-clamp-2 leading-snug group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors"
                           title={p.name}
                         >
                           {p.name}
@@ -301,7 +377,8 @@ export function ProductCatalogModal({
                                 type="button"
                                 variant="outline"
                                 size="icon"
-                                onClick={() => {
+                                onClick={(e) => {
+                                  e.stopPropagation()
                                   if (qtyInOrder <= 1) {
                                     onRemoveProduct(p.id)
                                   } else {
@@ -318,26 +395,21 @@ export function ProductCatalogModal({
                                 )}
                               </Button>
 
-                              <Input
-                                type="number"
-                                min="0"
-                                value={qtyInOrder}
-                                onChange={(e) => {
-                                  const val = parseInt(e.target.value, 10)
-                                  if (isNaN(val) || val <= 0) {
-                                    onRemoveProduct(p.id)
-                                  } else {
-                                    onUpdateQuantity(p.id, val)
-                                  }
-                                }}
-                                className="h-7 w-14 text-center text-xs font-mono font-bold bg-card border-border px-1"
+                              <CatalogQuantityInput
+                                productId={p.id}
+                                quantity={qtyInOrder}
+                                onChangeQuantity={onUpdateQuantity}
+                                onRemove={onRemoveProduct}
                               />
 
                               <Button
                                 type="button"
                                 variant="outline"
                                 size="icon"
-                                onClick={() => onUpdateQuantity(p.id, qtyInOrder + 1)}
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  onUpdateQuantity(p.id, qtyInOrder + 1)
+                                }}
                                 className="size-7 text-xs bg-card border-border hover:bg-muted cursor-pointer shrink-0"
                                 title="Tambah kuantitas"
                               >
@@ -346,8 +418,9 @@ export function ProductCatalogModal({
                             </div>
                           </div>
 
-                          {/* Subtotal Item */}
-                          <div className="flex justify-end text-[10px] font-mono text-muted-foreground">
+                          {/* Subtotal Item & Indikator Klik */}
+                          <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground pt-0.5">
+                            <span className="text-[10px] text-emerald-600 font-sans font-medium">Klik kartu untuk +1</span>
                             <span>Subtotal: Rp {(qtyInOrder * p.buyPrice).toLocaleString("id-ID")}</span>
                           </div>
                         </div>
@@ -356,10 +429,13 @@ export function ProductCatalogModal({
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => onAddProduct(p, 1)}
-                          className="w-full h-7 text-xs font-medium cursor-pointer border-border hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-colors"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onAddProduct(p, 1)
+                          }}
+                          className="w-full h-7 text-xs font-medium cursor-pointer border-border group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 transition-colors"
                         >
-                          <Plus className="size-3 mr-1 text-emerald-600" />
+                          <Plus className="size-3 mr-1 text-emerald-600 group-hover:text-white" />
                           <span>Tambah ke Pesanan</span>
                         </Button>
                       )}
