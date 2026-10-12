@@ -56,6 +56,19 @@ function getChannelIcon(channel: PaymentChannel) {
   }
 }
 
+function simplifyPaymentMethodLabel(name: string): string {
+  const lower = name.toLowerCase()
+  if (lower.includes("tunai") || lower.includes("cash")) return "Tunai"
+  if (lower.includes("qris")) return "QRIS"
+  if (lower.includes("bca") || lower.includes("transfer")) return "Transfer BCA"
+  if (lower.includes("halodoc")) return "Halodoc"
+  if (lower.includes("doctor")) return "Bu Doctor"
+  if (lower.includes("apotek") && lower.includes("bu")) return "Bu Apotek"
+  const stripped = name.replace(/\s*\([^)]*\)/g, "").trim()
+  const words = stripped.split(" ")
+  return words.slice(0, 2).join(" ")
+}
+
 interface PosPaymentModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -220,7 +233,7 @@ export function PosPaymentModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-3xl p-6 sm:p-7 gap-5 border-border bg-card">
+      <DialogContent className="max-w-full sm:max-w-4xl lg:max-w-5xl p-6 sm:p-7 gap-5 border-border bg-card">
         {step === "animating" ? (
           /* =======================================================
              STEP ANIMASI: MOTION GRAPHIC SUKSES TRANSAKSI KASIR
@@ -242,12 +255,12 @@ export function PosPaymentModal({
              STEP 1: MODAL PEMBAYARAN (TUNAI / KARTU)
              ======================================================= */
           <>
-            {/* Header Modal Tanpa Subtitle / Deskripsi */}
-            <DialogHeader className="flex flex-row items-center justify-between pb-3 border-b border-border">
-              <DialogTitle className="text-xl font-bold text-foreground">
+            {/* Header Modal Tanpa Subtitle / Deskripsi dengan pr-12 agar tombol X tidak tabrakan */}
+            <DialogHeader className="flex flex-row items-center justify-between pb-3 border-b border-border pr-12">
+              <DialogTitle className="text-xl font-bold text-foreground tracking-tight">
                 Pembayaran Transaksi
               </DialogTitle>
-              <div className="text-xs text-muted-foreground font-mono">
+              <div className="text-xs text-muted-foreground font-mono truncate max-w-[220px] sm:max-w-none">
                 Pesanan #{orderNumber} • {customerName}
               </div>
             </DialogHeader>
@@ -286,12 +299,12 @@ export function PosPaymentModal({
               </div>
             </div>
 
-            {/* Pilihan Metode Pembayaran Apotek Terpadu (Dinamis dari Pengaturan) */}
+            {/* Pilihan Metode Pembayaran Apotek Terpadu (Dinamis dari Pengaturan - Rata Tengah & Muat 1 Baris) */}
             <div className="space-y-1.5">
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
                 Pilih Metode Pembayaran
               </span>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
+              <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
                 {activeChannels.map((channel) => {
                   const channelCode = channel.code.toLowerCase()
                   const isSelected =
@@ -317,7 +330,7 @@ export function PosPaymentModal({
                       type="button"
                       key={channel.id}
                       onClick={handleSelect}
-                      className={`h-15 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer p-1 text-center ${
+                      className={`flex-1 min-w-[105px] max-w-[160px] h-14 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer p-1.5 text-center ${
                         isSelected
                           ? "border-emerald-600 bg-emerald-600 text-white font-bold shadow-xs"
                           : "border-border bg-card hover:bg-muted text-foreground font-medium"
@@ -325,7 +338,7 @@ export function PosPaymentModal({
                     >
                       {getChannelIcon(channel)}
                       <span className="text-xs font-bold truncate max-w-full px-1">
-                        {channel.name.replace(/\s*\([^)]*\)/g, "")}
+                        {simplifyPaymentMethodLabel(channel.name)}
                       </span>
                     </button>
                   )
@@ -510,8 +523,8 @@ export function PosPaymentModal({
              STEP 2: MODAL SUKSES "JUMLAH LUNAS" & PREVIEW STRUK THERMAL
              ======================================================= */
           <div className="py-1 space-y-3.5">
-            {/* Header Ringkas Transaksi Lunas */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-border">
+            {/* Header Ringkas Transaksi Lunas dengan pr-12 agar tombol X tidak tabrakan */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-border pr-12">
               <div className="flex items-center gap-2.5">
                 <div className="size-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
                   <Check className="size-5 stroke-[3]" />

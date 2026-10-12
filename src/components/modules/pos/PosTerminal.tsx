@@ -395,6 +395,8 @@ export function PosTerminal({
             setActiveViewMode("daftar")
           }}
           onDeleteOrder={handleDeleteOrder}
+          sessionName={register.name ? `${register.name}/00001` : "Shop Utama/00001"}
+          cashierName={currentCashierName}
         />
       )}
 

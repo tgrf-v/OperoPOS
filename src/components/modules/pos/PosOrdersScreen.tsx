@@ -9,6 +9,7 @@ import {
   ArrowRight,
 } from "lucide-react"
 import type { PosOrder } from "./types"
+import { PosOrderDetailModal } from "./PosOrderDetailModal"
 
 interface PosOrdersScreenProps {
   orders: PosOrder[]
@@ -16,6 +17,8 @@ interface PosOrdersScreenProps {
   onSelectOrder: (orderId: string) => void
   onLoadOrder: (orderId: string) => void
   onDeleteOrder: (orderId: string) => void
+  sessionName?: string
+  cashierName?: string
 }
 
 export function PosOrdersScreen({
@@ -24,9 +27,12 @@ export function PosOrdersScreen({
   onSelectOrder,
   onLoadOrder,
   onDeleteOrder,
+  sessionName = "Shop Utama/00001",
+  cashierName = "Administrator",
 }: PosOrdersScreenProps) {
   const [searchQuery, setSearchQuery] = React.useState("")
-  const [statusFilter, setStatusFilter] = React.useState<"active" | "all">("active")
+  const [statusFilter, setStatusFilter] = React.useState<"all" | "active">("all")
+  const [orderForDetailModal, setOrderForDetailModal] = React.useState<PosOrder | null>(null)
 
   // Filter orders
   const filteredOrders = orders.filter((order) => {
@@ -54,9 +60,9 @@ export function PosOrdersScreen({
   const total = subtotal + tax
 
   return (
-    <div className="flex-1 flex flex-col lg:flex-row overflow-hidden bg-background">
+    <div className="flex-1 flex flex-col lg:flex-row overflow-hidden bg-card">
       {/* Sisi Kiri: Daftar Tabel Pesanan Sedang Proses (70%) */}
-      <div className="flex-1 flex flex-col border-r border-border overflow-hidden">
+      <div className="flex-1 flex flex-col border-r border-border overflow-hidden bg-card">
         {/* Top Filter Bar ala Odoo */}
         <div className="p-2.5 border-b border-border bg-card flex flex-wrap items-center justify-between gap-2 shrink-0">
           {/* Search Pesanan Input */}
@@ -76,11 +82,11 @@ export function PosOrdersScreen({
             <button
               type="button"
               onClick={() =>
-                setStatusFilter((prev) => (prev === "active" ? "all" : "active"))
+                setStatusFilter((prev) => (prev === "all" ? "active" : "all"))
               }
-              className="h-8 px-2.5 rounded-md border border-border bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors cursor-pointer flex items-center gap-1.5"
+              className="h-8 px-2.5 rounded-md border border-border bg-card hover:bg-muted text-xs font-medium text-foreground transition-colors cursor-pointer flex items-center gap-1.5"
             >
-              <span>{statusFilter === "active" ? "Aktif" : "Semua"}</span>
+              <span>{statusFilter === "all" ? "Semua" : "Aktif"}</span>
             </button>
 
             <span className="text-xs font-mono text-muted-foreground px-1">
@@ -88,7 +94,7 @@ export function PosOrdersScreen({
               {orders.length}
             </span>
 
-            <div className="flex items-center gap-0.5 border border-border rounded-md bg-background">
+            <div className="flex items-center gap-0.5 border border-border rounded-md bg-card">
               <button
                 type="button"
                 className="size-8 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors disabled:opacity-40"
@@ -108,7 +114,7 @@ export function PosOrdersScreen({
         </div>
 
         {/* Tabel Baris Pesanan */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto bg-card">
           {filteredOrders.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-64 text-center text-muted-foreground p-6">
               <Package className="size-10 stroke-[1.2] opacity-40 mb-2" />
@@ -133,10 +139,10 @@ export function PosOrdersScreen({
                   <div
                     key={order.id}
                     onClick={() => onSelectOrder(order.id)}
-                    className={`px-4 py-3.5 flex items-center justify-between gap-4 cursor-pointer transition-colors text-xs sm:text-sm select-none ${
+                    className={`px-4 py-3.5 flex items-center justify-between gap-4 cursor-pointer transition-colors text-xs sm:text-sm select-none bg-card ${
                       isSelected
                         ? "bg-slate-100 dark:bg-muted/40 font-medium"
-                        : "hover:bg-muted/20"
+                        : "hover:bg-slate-50 dark:hover:bg-muted/20"
                     }`}
                   >
                     {/* Waktu & Referensi Order */}
@@ -185,9 +191,10 @@ export function PosOrdersScreen({
                         onClick={(e) => {
                           e.stopPropagation()
                           onSelectOrder(order.id)
+                          setOrderForDetailModal(order)
                         }}
                         className="size-8 rounded-lg border border-border/60 hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
-                        title="Rincian Order"
+                        title="Lihat Detail Pesanan"
                       >
                         <Info className="size-4" />
                       </button>
@@ -233,7 +240,7 @@ export function PosOrdersScreen({
         </div>
 
         {/* Daftar Item Pesanan Terpilih */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-2">
+        <div className="flex-1 overflow-y-auto p-4 space-y-1 bg-card">
           {!currentSelected || currentSelected.items.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-48 text-center text-muted-foreground">
               <Package className="size-8 stroke-[1.2] opacity-40 mb-1.5" />
@@ -246,7 +253,7 @@ export function PosOrdersScreen({
               return (
                 <div
                   key={idx}
-                  className="p-2.5 rounded-lg border border-border/80 bg-background flex items-start justify-between gap-2 text-xs"
+                  className="py-2.5 px-1 border-b border-border/60 flex items-start justify-between gap-2 text-xs last:border-b-0 bg-card"
                 >
                   <div className="min-w-0">
                     <div className="font-semibold text-foreground line-clamp-1">
@@ -293,6 +300,15 @@ export function PosOrdersScreen({
           </button>
         </div>
       </div>
+
+      {/* Modal Detail Pesanan (Muncul saat Icon Info Diklik) */}
+      <PosOrderDetailModal
+        open={Boolean(orderForDetailModal)}
+        onOpenChange={(open) => !open && setOrderForDetailModal(null)}
+        order={orderForDetailModal}
+        sessionName={sessionName}
+        cashierName={cashierName}
+      />
     </div>
   )
 }
