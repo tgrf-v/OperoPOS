@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { posService } from "@/services/posService"
 import { useSettings } from "@/hooks/useSettings"
+import { downloadZReportPng } from "./zReportDownloader"
 import type { PosRegister, PosSession } from "./types"
 
 interface CloseSessionModalProps {
@@ -77,6 +78,22 @@ function CloseSessionForm({
 
   const handleClose = (shouldLogout: boolean) => {
     if (!canSubmit) return
+
+    // Otomatis unduh Laporan Z format PNG standar Odoo POS
+    downloadZReportPng({
+      pharmacyName: settings.company?.name || settings.receipt?.headerLine || "OperoPOS Farma",
+      pharmacyEmail: settings.company?.email || "apotek@operopos.id",
+      registerName: register.name,
+      cashierName: register.responsibleName,
+      openingBalance,
+      closingBalance,
+      cashSales,
+      nonCashSales,
+      totalSales: cashSales + nonCashSales,
+      difference,
+      ordersCount: activeSession?.ordersCount,
+    })
+
     onConfirmClose(register.id, closingBalance, notes, shouldLogout)
     onClose()
   }
@@ -139,7 +156,7 @@ function CloseSessionForm({
             onClick={() => setClosingBalance(expectedCash)}
             className="text-[11px] font-medium text-emerald-600 hover:text-emerald-700 cursor-pointer underline"
           >
-            Uang Pas Sesuai Teoretis
+            Sesuai Sistem
           </button>
         </div>
 
@@ -177,7 +194,7 @@ function CloseSessionForm({
           )}
           <span className="font-sans font-semibold">
             {difference === 0
-              ? "Kas Sesuai Sempurna (Pas)"
+              ? "Kas Sesuai (Pas)"
               : difference < 0
               ? "Selisih Kurang Kas Laci"
               : "Selisih Lebih Kas Laci"}
@@ -221,7 +238,7 @@ function CloseSessionForm({
       {/* 4. Catatan Serah Terima Shift */}
       <div className="flex flex-col gap-2">
         <label className="text-xs font-semibold text-foreground">
-          Catatan Shift / Serah Terima (Opsional)
+          Catatan Shift
         </label>
         <Input
           type="text"

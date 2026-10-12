@@ -3,8 +3,6 @@ import {
   ArrowLeft,
   Printer,
   ShoppingCart,
-  CreditCard,
-  Building2,
   Coins,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -70,13 +68,6 @@ export function PosSessionFormView({
     loadData()
   }, [session])
 
-  // Total pembayaran masuk
-  const totalPaymentsAmount = React.useMemo(() => {
-    if (payments.length > 0) {
-      return payments.reduce((sum, p) => sum + p.amount, 0)
-    }
-    return session.totalSales
-  }, [payments, session.totalSales])
 
   // Hitung saldo akhir sistem
   const theoreticalClosing = session.openingBalance + session.cashSales
@@ -227,64 +218,6 @@ export function PosSessionFormView({
               </StatusBadge>
               <span className="text-xs text-muted-foreground">•</span>
               <span className="text-xs text-muted-foreground">{session.registerName}</span>
-            </div>
-          </div>
-
-          {/* Odoo Smart Buttons Box (Stat Buttons Kanan Atas) */}
-          <div className="flex items-center gap-2 self-start flex-wrap">
-            {/* Stat Button: Pesanan */}
-            <button
-              type="button"
-              onClick={() => setActiveTab("orders")}
-              className={`flex items-center gap-3 px-3.5 py-2 rounded-lg border text-left transition-all cursor-pointer ${
-                activeTab === "orders"
-                  ? "border-emerald-600 bg-card shadow-xs ring-1 ring-emerald-600/30"
-                  : "border-border bg-card hover:bg-muted/10"
-              }`}
-            >
-              <ShoppingCart className="size-4 text-emerald-600" />
-              <div>
-                <div className="text-sm font-bold font-mono text-foreground leading-tight">
-                  {session.ordersCount || orders.length}
-                </div>
-                <div className="text-[10px] text-muted-foreground font-medium uppercase">
-                  Pesanan (Orders)
-                </div>
-              </div>
-            </button>
-
-            {/* Stat Button: Pembayaran Masuk */}
-            <button
-              type="button"
-              onClick={() => setActiveTab("payments")}
-              className={`flex items-center gap-3 px-3.5 py-2 rounded-lg border text-left transition-all cursor-pointer ${
-                activeTab === "payments"
-                  ? "border-emerald-600 bg-card shadow-xs ring-1 ring-emerald-600/30"
-                  : "border-border bg-card hover:bg-muted/10"
-              }`}
-            >
-              <CreditCard className="size-4 text-foreground" />
-              <div>
-                <div className="text-sm font-bold font-mono text-foreground leading-tight">
-                  Rp {totalPaymentsAmount.toLocaleString("id-ID")}
-                </div>
-                <div className="text-[10px] text-muted-foreground font-medium uppercase">
-                  Total Bayar (Payments)
-                </div>
-              </div>
-            </button>
-
-            {/* Stat Button: Register Info */}
-            <div className="flex items-center gap-3 px-3.5 py-2 rounded-lg border border-border bg-card">
-              <Building2 className="size-4 text-muted-foreground" />
-              <div>
-                <div className="text-xs font-semibold text-foreground leading-tight">
-                  Reg #{session.registerId}
-                </div>
-                <div className="text-[10px] text-muted-foreground font-medium uppercase">
-                  Pos Register
-                </div>
-              </div>
             </div>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import * as React from "react"
 import type { ColumnDef } from "@tanstack/react-table"
-import { FileText, ArrowUpDown } from "lucide-react"
+import { ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DataTable, StatusBadge } from "@/components/common"
 import { posService } from "@/services/posService"
@@ -118,26 +118,6 @@ export function PosSessionsListTab({
         ),
         size: 130,
         minSize: 110,
-      },
-      {
-        id: "actions",
-        header: () => <div className="text-center">Aksi</div>,
-        cell: ({ row }) => (
-          <div className="text-center">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => handleOpenDetail(row.original)}
-              className="h-7 w-7 p-0 cursor-pointer"
-              title="Buka Lembar Sesi & Rekonsiliasi"
-            >
-              <FileText className="size-3.5 text-foreground" />
-            </Button>
-          </div>
-        ),
-        size: 60,
-        minSize: 60,
       },
     ],
     []
