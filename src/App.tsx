@@ -34,6 +34,7 @@ function AppContent() {
 
   const [activePage, setActivePage] = React.useState<PageId>(() => {
     const hash = window.location.hash.replace("#", "") as PageId
+    const saved = localStorage.getItem("operopos_active_page") as PageId | null
     const validPages: PageId[] = [
       "dashboard",
       "pos",
@@ -47,13 +48,22 @@ function AppContent() {
       "settings",
       "design-system",
     ]
-    return validPages.includes(hash) ? hash : "dashboard"
+    if (validPages.includes(hash)) {
+      localStorage.setItem("operopos_active_page", hash)
+      return hash
+    }
+    if (saved && validPages.includes(saved)) {
+      window.location.hash = saved
+      return saved
+    }
+    return "dashboard"
   })
 
-  // Sinkronisasi hash saat navigasi
+  // Sinkronisasi hash dan localStorage saat navigasi
   const handleSelectPage = React.useCallback((page: PageId) => {
     setActivePage(page)
     window.location.hash = page
+    localStorage.setItem("operopos_active_page", page)
   }, [])
 
   // Auto-redirect jika halaman yang dipilih tidak boleh diakses oleh peranan user
@@ -84,6 +94,7 @@ function AppContent() {
       ]
       if (validPages.includes(hash) && canAccessPage(hash)) {
         setActivePage(hash)
+        localStorage.setItem("operopos_active_page", hash)
       }
     }
 

@@ -13,10 +13,34 @@ export type PosBackendTab = "dashboard" | "orders" | "sessions" | "payments"
 
 export function PosModule() {
   const { logout } = useAuth()
-  const [activeView, setActiveView] = React.useState<"dashboard" | "terminal">("dashboard")
-  const [backendTab, setBackendTab] = React.useState<PosBackendTab>("dashboard")
+  const [activeView, setActiveView] = React.useState<"dashboard" | "terminal">(() => {
+    return (sessionStorage.getItem("operopos_pos_active_view") as "dashboard" | "terminal") || "dashboard"
+  })
+  const [backendTab, setBackendTab] = React.useState<PosBackendTab>(() => {
+    return (sessionStorage.getItem("operopos_pos_backend_tab") as PosBackendTab) || "dashboard"
+  })
   const [registers, setRegisters] = React.useState<PosRegister[]>([])
-  const [activeRegisterId, setActiveRegisterId] = React.useState<string>("")
+  const [activeRegisterId, setActiveRegisterId] = React.useState<string>(() => {
+    return sessionStorage.getItem("operopos_pos_active_register_id") || ""
+  })
+
+  const enterTerminal = (registerId: string) => {
+    setActiveRegisterId(registerId)
+    setActiveView("terminal")
+    sessionStorage.setItem("operopos_pos_active_view", "terminal")
+    sessionStorage.setItem("operopos_pos_active_register_id", registerId)
+  }
+
+  const exitTerminal = () => {
+    setActiveView("dashboard")
+    sessionStorage.removeItem("operopos_pos_active_view")
+    sessionStorage.removeItem("operopos_pos_active_register_id")
+  }
+
+  const handleTabChange = (tab: PosBackendTab) => {
+    setBackendTab(tab)
+    sessionStorage.setItem("operopos_pos_backend_tab", tab)
+  }
 
   // Muat data register riil dari Supabase (dengan in-memory caching)
   React.useEffect(() => {
@@ -94,14 +118,12 @@ export function PosModule() {
         return reg
       })
     )
-    setActiveRegisterId(registerId)
-    setActiveView("terminal")
+    enterTerminal(registerId)
   }
 
   // Continue selling on an already opened register
   const handleContinueSelling = (register: PosRegister) => {
-    setActiveRegisterId(register.id)
-    setActiveView("terminal")
+    enterTerminal(register.id)
   }
 
   // Close session (Skenario A Shift)
@@ -139,9 +161,10 @@ export function PosModule() {
     )
 
     if (shouldLogout) {
+      exitTerminal()
       logout()
     } else {
-      setActiveView("dashboard")
+      exitTerminal()
     }
   }
 
@@ -149,7 +172,7 @@ export function PosModule() {
     return (
       <PosTerminal
         register={activeRegister}
-        onBackToDashboard={() => setActiveView("dashboard")}
+        onBackToDashboard={exitTerminal}
         onCloseSession={(reg) =>
           handleCloseSession(reg.id, reg.lastClosingBalance || 200000)
         }
@@ -168,7 +191,7 @@ export function PosModule() {
           { id: "payments", label: "Pembayaran" },
         ]}
         activeTab={backendTab}
-        onTabChange={(tab) => setBackendTab(tab as PosBackendTab)}
+        onTabChange={(tab) => handleTabChange(tab as PosBackendTab)}
       />
 
       {/* Konten Berdasarkan Tab Aktif */}
