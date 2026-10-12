@@ -1,4 +1,4 @@
-import { Coins, ShieldAlert, Lock, Landmark, Zap } from "lucide-react"
+import { Coins, ShieldAlert, Lock, Zap } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -150,12 +150,12 @@ export function PosTab({ data, onChange }: PosTabProps) {
         </CardContent>
       </Card>
 
-      {/* Pembatasan Harga & Akun Jurnal */}
+      {/* Pembatasan Harga & Audit Trail Kasir */}
       <Card className="border-border bg-card">
         <CardHeader className="pb-4">
           <CardTitle className="text-base font-semibold flex items-center gap-2">
             <Lock className="size-4 text-emerald-600" />
-            Kontrol Harga, Audit Trail & Buku Kas
+            Kontrol Harga & Keamanan Audit Trail Kasir
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -172,7 +172,7 @@ export function PosTab({ data, onChange }: PosTabProps) {
             />
           </div>
 
-          <div className="flex items-center justify-between py-2 border-b border-border/50">
+          <div className="flex items-center justify-between py-2">
             <div className="space-y-0.5 pr-4">
               <label className="text-sm font-medium text-foreground">Kunci Jejak Transaksi Permanen (Audit Trail Ketat)</label>
               <p className="text-xs text-muted-foreground">
@@ -183,34 +183,6 @@ export function PosTab({ data, onChange }: PosTabProps) {
               checked={data.restrictiveAuditTrail}
               onCheckedChange={(val) => onChange("restrictiveAuditTrail", val)}
             />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-foreground">Buku Kas Laci Tunai</label>
-              <div className="relative">
-                <Landmark className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <Input
-                  value={data.cashJournalAccount}
-                  onChange={(e) => onChange("cashJournalAccount", e.target.value)}
-                  placeholder="Kas Laci Utama (IDR)"
-                  className="pl-9 bg-white dark:bg-card text-sm"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-foreground">Buku Kas Pembayaran Kartu (EDC)</label>
-              <div className="relative">
-                <Landmark className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <Input
-                  value={data.bankJournalAccount}
-                  onChange={(e) => onChange("bankJournalAccount", e.target.value)}
-                  placeholder="Bank BCA Operasional (EDC)"
-                  className="pl-9 bg-white dark:bg-card text-sm"
-                />
-              </div>
-            </div>
           </div>
         </CardContent>
       </Card>
