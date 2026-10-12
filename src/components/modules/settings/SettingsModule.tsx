@@ -10,7 +10,6 @@ import {
   Mail,
   Save,
   RotateCcw,
-  Check,
   Database,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -24,7 +23,7 @@ import { InventoryTab } from "./InventoryTab"
 import { PurchasingTab } from "./PurchasingTab"
 import { RolesTab } from "./RolesTab"
 import { BackupTab } from "./BackupTab"
-import { ResponsiveTabs, ActionModal } from "@/components/common"
+import { ResponsiveTabs, ActionModal, Toast } from "@/components/common"
 import { cn } from "@/lib/utils"
 
 type TabKey = "company" | "pos" | "payments" | "receipt" | "email" | "inventory" | "purchasing" | "roles" | "backup"
@@ -171,46 +170,42 @@ export function SettingsModule() {
           </h2>
         </div>
 
-        {activeTab !== "roles" && activeTab !== "backup" && (
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <Button
               variant="outline"
               size="sm"
               onClick={() => setIsResetModalOpen(true)}
-              className="text-xs h-9 text-muted-foreground hover:text-foreground cursor-pointer"
+              className="h-9 w-9 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+              title="Reset ke Pengaturan Default"
+              aria-label="Reset Default"
             >
-              <RotateCcw className="size-3.5 mr-1.5" />
-              Reset Default
+              <RotateCcw className="size-4" />
             </Button>
 
             <Button
               size="sm"
               onClick={handleSave}
-              disabled={!hasChanges && !saveSuccess}
+              disabled={!hasChanges}
               className={cn(
-                "text-xs h-9 transition-colors text-white font-medium cursor-pointer min-w-[145px]",
-                saveSuccess
-                  ? "bg-emerald-600 hover:bg-emerald-700"
-                  : hasChanges
+                "text-xs h-9 px-4 transition-colors text-white font-medium cursor-pointer",
+                hasChanges
                   ? "bg-emerald-600 hover:bg-emerald-700"
                   : "bg-slate-700 hover:bg-slate-800 opacity-90"
               )}
             >
-              {saveSuccess ? (
-                <>
-                  <Check className="size-3.5 mr-1.5" />
-                  <span>Tersimpan</span>
-                </>
-              ) : (
-                <>
-                  <Save className="size-3.5 mr-1.5" />
-                  <span>Simpan Perubahan</span>
-                </>
-              )}
+              <Save className="size-3.5 mr-1.5" />
+              <span>Simpan</span>
             </Button>
           </div>
         )}
       </div>
+
+      {/* Floating Toast Notification */}
+      <Toast
+        open={saveSuccess}
+        onClose={() => setSaveSuccess(false)}
+        message="Pengaturan berhasil disimpan"
+      />
 
       {/* Navigasi Tab Responsif (Dropdown di Mobile, Horizontal di Desktop) */}
       <ResponsiveTabs
