@@ -5,7 +5,7 @@ import { PosOrdersListTab } from "./PosOrdersListTab"
 import { PosSessionsListTab } from "./PosSessionsListTab"
 import { PosPaymentsListTab } from "./PosPaymentsListTab"
 import type { PosRegister } from "./types"
-import { posService } from "@/services/posService"
+import { posService, generateRegisterSalesHistory } from "@/services/posService"
 import { useAuth } from "@/contexts/AuthContext"
 import { ResponsiveTabs } from "@/components/common"
 
@@ -29,7 +29,10 @@ export function PosModule() {
               ...d,
               todaySales: d.todaySales || 0,
               todayOrdersCount: d.todayOrdersCount || 0,
-              salesHistory: d.salesHistory || [],
+              salesHistory:
+                d.salesHistory && d.salesHistory.length > 0
+                  ? d.salesHistory
+                  : generateRegisterSalesHistory(d.id, d.todaySales, d.todayOrdersCount),
             }))
           )
           setActiveRegisterId((prev) => prev || data[0].id)

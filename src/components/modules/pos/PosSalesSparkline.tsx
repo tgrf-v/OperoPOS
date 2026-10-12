@@ -8,31 +8,37 @@ interface PosSalesSparklineProps {
   className?: string
 }
 
+function getDefaultPoints(): SalesDataPoint[] {
+  const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"]
+  const now = new Date()
+  const pts: SalesDataPoint[] = []
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now)
+    d.setDate(d.getDate() - i)
+    const label = `${String(d.getDate()).padStart(2, "0")} ${months[d.getMonth()]}`
+    pts.push({
+      date: i === 0 ? `${label} (Hari ini)` : label,
+      amount: 0,
+      ordersCount: 0,
+    })
+  }
+  return pts
+}
+
 export function PosSalesSparkline({
   data = [],
   status = "opened",
-  height = 85,
+  height = 64,
   className = "",
 }: PosSalesSparklineProps) {
   const [hoveredIndex, setHoveredIndex] = React.useState<number | null>(null)
 
-  // Pastikan selalu ada minimal 7 titik data
-  const points =
-    data && data.length >= 2
-      ? data
-      : [
-          { date: "27 Sep", amount: 0 },
-          { date: "28 Sep", amount: 0 },
-          { date: "29 Sep", amount: 0 },
-          { date: "30 Sep", amount: 0 },
-          { date: "01 Okt", amount: 0 },
-          { date: "02 Okt", amount: 0 },
-          { date: "03 Okt", amount: 0 },
-        ]
+  // Pastikan selalu ada minimal 7 titik data dinamis
+  const points = data && data.length >= 2 ? data : getDefaultPoints()
 
   const width = 400
-  const baselineY = 70
-  const topY = 12
+  const baselineY = 54
+  const topY = 10
 
   const maxVal = Math.max(...points.map((p) => p.amount), 1)
   const minVal = 0
@@ -40,7 +46,7 @@ export function PosSalesSparkline({
   // Kalkulasi titik koordinat X & Y
   const coords = points.map((p, i) => {
     const x = (i / (points.length - 1)) * width
-    const ratio = (p.amount - minVal) / (maxVal - minVal)
+    const ratio = maxVal > minVal ? (p.amount - minVal) / (maxVal - minVal) : 0
     const y = baselineY - ratio * (baselineY - topY)
     return { x, y, data: p }
   })
@@ -68,39 +74,47 @@ export function PosSalesSparkline({
 
   const getTooltipStyle = (index: number): React.CSSProperties => {
     const percent = (coords[index].x / width) * 100
-    // Posisikan tooltip di atas area grafik (-36px) sehingga tidak terpotong dan tidak menimpa garis
+    // Posisikan tooltip mengambang persis di atas kontainer grafik
     if (index === 0) {
       return {
-        top: "-36px",
-        left: "8px",
+        bottom: "100%",
+        left: "4px",
+        marginBottom: "8px",
       }
     }
     if (index === points.length - 1) {
       return {
-        top: "-36px",
-        right: "8px",
+        bottom: "100%",
+        right: "4px",
+        marginBottom: "8px",
       }
     }
     return {
-      top: "-36px",
+      bottom: "100%",
       left: `${percent}%`,
       transform: "translateX(-50%)",
+      marginBottom: "8px",
     }
   }
 
   return (
-    <div className={`relative w-full overflow-visible select-none ${className}`}>
+    <div className={`relative w-full h-16 overflow-visible select-none ${className}`}>
       {/* Tooltip interaktif saat kasir menyorot grafik */}
       {hoveredIndex !== null && coords[hoveredIndex] && (
         <div
-          className="absolute z-20 pointer-events-none bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-[10px] font-mono px-2.5 py-1 rounded-md shadow-md whitespace-nowrap border border-slate-700/50"
+          className="absolute z-30 pointer-events-none bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-[10px] font-mono px-2.5 py-1.5 rounded-md shadow-lg whitespace-nowrap border border-slate-700/50"
           style={getTooltipStyle(hoveredIndex)}
         >
           <div className="text-[10px] text-slate-300 dark:text-slate-600 font-sans leading-none">
             {coords[hoveredIndex].data.date}
           </div>
-          <div className="font-bold text-emerald-400 dark:text-emerald-700 mt-0.5 leading-tight">
-            Rp {coords[hoveredIndex].data.amount.toLocaleString("id-ID")}
+          <div className="font-bold text-emerald-400 dark:text-emerald-700 mt-1 leading-tight flex items-center gap-1.5">
+            <span>Rp {coords[hoveredIndex].data.amount.toLocaleString("id-ID")}</span>
+            {coords[hoveredIndex].data.ordersCount !== undefined && (
+              <span className="text-[9px] text-slate-400 dark:text-slate-500 font-normal">
+                ({coords[hoveredIndex].data.ordersCount} order)
+              </span>
+            )}
           </div>
         </div>
       )}

@@ -196,12 +196,12 @@ export function PosRegisterCard({
       </div>
 
       {/* 3. Bagian Bawah: Chart Penjualan (PosSalesSparkline) Menempel di Dasar Kartu */}
-      <div className="w-full pt-6">
+      <div className="w-full h-16 mt-4">
         <PosSalesSparkline
           data={register.salesHistory}
           status={register.status}
-          height={80}
-          className="w-full"
+          height={64}
+          className="w-full h-full"
         />
       </div>
     </Card>

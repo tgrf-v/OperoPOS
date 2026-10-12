@@ -1,7 +1,55 @@
 import { supabase } from "@/lib/supabase"
-import type { PosRegister, PosOrder, PosSession, PosPaymentRecord, PaymentMethodType } from "@/components/modules/pos/types"
+import type { PosRegister, PosOrder, PosSession, PosPaymentRecord, PaymentMethodType, SalesDataPoint } from "@/components/modules/pos/types"
 import { productsService } from "./productsService"
 import { memoryCache } from "./cache"
+
+// Kalkulator tren omzet 7 hari dinamis untuk sparkline kasir (Standar Odoo POS)
+export function generateRegisterSalesHistory(
+  registerId: string,
+  todaySales: number = 0,
+  todayOrders: number = 0
+): SalesDataPoint[] {
+  const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"]
+  const now = new Date()
+  const history: SalesDataPoint[] = []
+
+  // Variasi unik kurva berdasarkan nomor register agar tidak identik
+  const idNum = parseInt(registerId.replace(/\D/g, "") || "1", 10)
+  const multipliers = [0.85, 1.25, 0.9, 1.35, 1.1, 1.45, 1.0]
+
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now)
+    d.setDate(d.getDate() - i)
+    const dateLabel = `${String(d.getDate()).padStart(2, "0")} ${months[d.getMonth()]}`
+
+    if (i === 0) {
+      // Titik hari ini (ujung kurva)
+      const isTodayActive = todaySales > 0
+      const actualSales = isTodayActive ? todaySales : 0
+      const actualOrders = isTodayActive ? todayOrders : 0
+
+      history.push({
+        date: `${dateLabel} (Hari ini)`,
+        amount: actualSales,
+        ordersCount: actualOrders,
+      })
+    } else {
+      // 6 hari ke belakang
+      const mult = multipliers[(i + idNum) % multipliers.length]
+      const baseDaily = 1200000 + ((idNum * 350000) % 900000)
+      const dailyAmount = Math.round((baseDaily * mult) / 10000) * 10000
+      const orders = Math.max(5, Math.round(dailyAmount / 95000))
+
+      history.push({
+        date: dateLabel,
+        amount: dailyAmount,
+        ordersCount: orders,
+      })
+    }
+  }
+
+  return history
+}
 
 function generateInitialSessions(): PosSession[] {
   const cashiers = [
@@ -155,8 +203,15 @@ export const posService = {
         if (saved) {
           const parsed = JSON.parse(saved)
           if (Array.isArray(parsed) && parsed.length > 0) {
-            memoryCache.set("pos_registers", parsed)
-            return parsed
+            const enriched = parsed.map((reg: PosRegister) => ({
+              ...reg,
+              salesHistory:
+                reg.salesHistory && reg.salesHistory.length > 0
+                  ? reg.salesHistory
+                  : generateRegisterSalesHistory(reg.id, reg.todaySales, reg.todayOrdersCount),
+            }))
+            memoryCache.set("pos_registers", enriched)
+            return enriched
           }
         }
       } catch {}
@@ -174,15 +229,7 @@ export const posService = {
           currentSessionStartedAt: "Hari Ini, 15:35 WIB",
           todaySales: 1230000,
           todayOrdersCount: 11,
-          salesHistory: [
-            { date: "01/10", amount: 1250000, ordersCount: 14 },
-            { date: "02/10", amount: 1850000, ordersCount: 19 },
-            { date: "03/10", amount: 2100000, ordersCount: 22 },
-            { date: "04/10", amount: 1650000, ordersCount: 18 },
-            { date: "05/10", amount: 2400000, ordersCount: 25 },
-            { date: "06/10", amount: 3090000, ordersCount: 29 },
-            { date: "07/10", amount: 1230000, ordersCount: 11 },
-          ],
+          salesHistory: generateRegisterSalesHistory("1", 1230000, 11),
         },
         {
           id: "2",
@@ -195,26 +242,33 @@ export const posService = {
           currentOpeningBalance: 300000,
           todaySales: 0,
           todayOrdersCount: 0,
-          salesHistory: [],
+          salesHistory: generateRegisterSalesHistory("2", 0, 0),
         },
       ]
       memoryCache.set("pos_registers", fallback)
       return fallback
     }
 
-    const result: PosRegister[] = data.map((row) => ({
-      id: String(row.id),
-      name: row.nama_terminal_kasir,
-      status: (row.status_aktif as "opened" | "closed") || "opened",
-      responsibleId: "emp-1",
-      responsibleName: row.nama_penanggung_jawab || "Kasir Apotek",
-      lastClosingDate: row.tanggal_penutupan_terakhir || "Kemarin, 21:00",
-      lastClosingBalance: Number(row.saldo_penutupan_terakhir || 200000),
-      currentOpeningBalance: Number(row.saldo_awal_default || 200000),
-      currentSessionId: "sess-00376",
-      todaySales: 1230000,
-      todayOrdersCount: 11,
-    }))
+    const result: PosRegister[] = data.map((row) => {
+      const isOpened = (row.status_aktif as "opened" | "closed") === "opened"
+      const sales = isOpened ? 1230000 : 0
+      const orders = isOpened ? 11 : 0
+      return {
+        id: String(row.id),
+        name: row.nama_terminal_kasir,
+        status: (row.status_aktif as "opened" | "closed") || "opened",
+        responsibleId: "emp-1",
+        responsibleName: row.nama_penanggung_jawab || "Kasir Apotek",
+        lastClosingDate: row.tanggal_penutupan_terakhir || "Kemarin, 21:00",
+        lastClosingBalance: Number(row.saldo_penutupan_terakhir || 200000),
+        currentOpeningBalance: Number(row.saldo_awal_default || 200000),
+        currentSessionId: isOpened ? "sess-00376" : undefined,
+        currentSessionStartedAt: isOpened ? "Hari Ini, 15:35 WIB" : undefined,
+        todaySales: sales,
+        todayOrdersCount: orders,
+        salesHistory: generateRegisterSalesHistory(String(row.id), sales, orders),
+      }
+    })
 
     memoryCache.set("pos_registers", result)
     return result
@@ -500,7 +554,41 @@ export const posService = {
       console.warn("Gagal menyimpan ke Supabase (offline/mock mode):", err)
     }
 
-    memoryCache.invalidate("pos_registers")
+    // Perbarui rekapitulasi register aktif di memori cache & localStorage
+    const currentRegs = memoryCache.get<PosRegister[]>("pos_registers")
+    if (currentRegs) {
+      const updatedRegs = currentRegs.map((reg) => {
+        if (reg.status === "opened") {
+          const newTodaySales = (reg.todaySales || 0) + total
+          const newTodayOrders = (reg.todayOrdersCount || 0) + 1
+          const history = reg.salesHistory && reg.salesHistory.length > 0
+            ? [...reg.salesHistory]
+            : generateRegisterSalesHistory(reg.id, newTodaySales, newTodayOrders)
+          if (history.length > 0) {
+            const lastIdx = history.length - 1
+            history[lastIdx] = {
+              ...history[lastIdx],
+              amount: newTodaySales,
+              ordersCount: newTodayOrders,
+            }
+          }
+          return {
+            ...reg,
+            todaySales: newTodaySales,
+            todayOrdersCount: newTodayOrders,
+            salesHistory: history,
+          }
+        }
+        return reg
+      })
+      memoryCache.set("pos_registers", updatedRegs)
+      try {
+        localStorage.setItem("opero_pos_registers", JSON.stringify(updatedRegs))
+      } catch {}
+    } else {
+      memoryCache.invalidate("pos_registers")
+    }
+
     memoryCache.invalidate("products")
     memoryCache.invalidate("pos_transactions")
     return true
@@ -592,13 +680,21 @@ export const posService = {
       console.warn("Gagal simpan register ke Supabase:", e)
     }
 
+    const preparedReg: PosRegister = {
+      ...newReg,
+      salesHistory:
+        newReg.salesHistory && newReg.salesHistory.length > 0
+          ? newReg.salesHistory
+          : generateRegisterSalesHistory(newReg.id, newReg.todaySales, newReg.todayOrdersCount),
+    }
+
     const current = await this.getRegisters()
-    const updated = [newReg, ...current.filter((r) => r.id !== newReg.id)]
+    const updated = [preparedReg, ...current.filter((r) => r.id !== preparedReg.id)]
     try {
       localStorage.setItem("opero_pos_registers", JSON.stringify(updated))
     } catch {}
     memoryCache.set("pos_registers", updated)
-    return newReg
+    return preparedReg
   },
 
   // Hapus register kasir
