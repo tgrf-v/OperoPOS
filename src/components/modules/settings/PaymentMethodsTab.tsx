@@ -24,7 +24,6 @@ export function PaymentMethodsTab() {
     settingsService.getPaymentChannels()
   )
 
-  const [filterType, setFilterType] = React.useState<string>("all")
   const [isModalOpen, setIsModalOpen] = React.useState(false)
   const [editingChannel, setEditingChannel] = React.useState<PaymentChannel | null>(null)
 
@@ -109,11 +108,6 @@ export function PaymentMethodsTab() {
     saveToStorage(updated)
   }
 
-  const filteredChannels = channels.filter((c) => {
-    if (filterType === "all") return true
-    return c.type === filterType
-  })
-
   const getChannelIcon = (type: PaymentChannel["type"]) => {
     switch (type) {
       case "cash":
@@ -156,9 +150,6 @@ export function PaymentMethodsTab() {
           <h2 className="text-sm font-semibold text-foreground">
             Kanal & Metode Pembayaran Kasir POS
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Kelola metode pembayaran yang tersedia di kasir. Non-tunai & platform online divalidasi secara manual oleh kasir.
-          </p>
         </div>
         <Button
           type="button"
@@ -171,37 +162,9 @@ export function PaymentMethodsTab() {
         </Button>
       </div>
 
-      {/* Filter Kategori Kanal */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-border pb-2 text-xs">
-        {[
-          { id: "all", label: "Semua Kanal" },
-          { id: "cash", label: "Tunai" },
-          { id: "qris", label: "QRIS" },
-          { id: "bank_transfer", label: "Transfer Bank" },
-          { id: "aggregator", label: "Platform Resep Online" },
-          { id: "insurance", label: "Asuransi TPA" },
-        ].map((f) => {
-          const isActive = filterType === f.id
-          return (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setFilterType(f.id)}
-              className={`px-3 py-1 rounded-md text-xs transition-colors shrink-0 cursor-pointer ${
-                isActive
-                  ? "bg-foreground text-background font-medium"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
-              }`}
-            >
-              {f.label}
-            </button>
-          )
-        })}
-      </div>
-
       {/* Daftar Kartu Kanal Pembayaran */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filteredChannels.map((channel) => (
+        {channels.map((channel) => (
           <Card
             key={channel.id}
             className={`border transition-all ${
