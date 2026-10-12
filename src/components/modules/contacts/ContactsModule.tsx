@@ -14,7 +14,6 @@ import {
   MoreVertical,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   DropdownMenu,
@@ -27,17 +26,17 @@ import {
   StatusBadge,
   ActionModal,
   ImportModal,
-  FormSelect,
 } from "@/components/common"
 import type { Contact } from "@/data/mockData"
 import { contactsService } from "@/services/contactsService"
 import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
+import { ContactFormView } from "./ContactFormView"
 
 export function ContactsModule() {
   const [contacts, setContacts] = React.useState<Contact[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
+  const [viewMode, setViewMode] = React.useState<"list" | "form">("list")
   const [roleFilter, setRoleFilter] = React.useState<"all" | "vendor" | "customer">("all")
-  const [isModalOpen, setIsModalOpen] = React.useState(false)
   const [isImportOpen, setIsImportOpen] = React.useState(false)
 
   // Edit & Delete state
@@ -65,18 +64,6 @@ export function ContactsModule() {
     loadContacts()
   }, [])
 
-  // Form states
-  const [name, setName] = React.useState("")
-  const [isCompany, setIsCompany] = React.useState(true)
-  const [role, setRole] = React.useState<"customer" | "vendor" | "both">("vendor")
-  const [email, setEmail] = React.useState("")
-  const [phone, setPhone] = React.useState("")
-  const [city, setCity] = React.useState("Jakarta")
-  const [address, setAddress] = React.useState("")
-  const [taxId, setTaxId] = React.useState("")
-  const [bankName, setBankName] = React.useState("")
-  const [bankAccount, setBankAccount] = React.useState("")
-
   const filteredContacts = contacts.filter((c) => {
     if (roleFilter === "all") return true
     if (roleFilter === "vendor") return c.role === "vendor" || c.role === "both"
@@ -86,102 +73,70 @@ export function ContactsModule() {
 
   const handleOpenCreate = () => {
     setEditingContact(null)
-    setName("")
-    setIsCompany(true)
-    setRole("vendor")
-    setEmail("")
-    setPhone("")
-    setCity("Jakarta")
-    setAddress("")
-    setTaxId("")
-    setBankName("")
-    setBankAccount("")
-    setIsModalOpen(true)
+    setViewMode("form")
   }
 
   const handleOpenEdit = (contact: Contact) => {
     setEditingContact(contact)
-    setName(contact.name)
-    setIsCompany(contact.isCompany)
-    setRole(contact.role)
-    setEmail(contact.email === "-" ? "" : contact.email)
-    setPhone(contact.phone === "-" ? "" : contact.phone)
-    setCity(contact.city === "-" ? "" : contact.city)
-    setAddress(contact.address === "-" ? "" : contact.address)
-    setTaxId(contact.taxId && contact.taxId !== "-" ? contact.taxId : "")
-    setBankName(contact.bankName && contact.bankName !== "-" ? contact.bankName : "")
-    setBankAccount(contact.bankAccount && contact.bankAccount !== "-" ? contact.bankAccount : "")
-    setIsModalOpen(true)
+    setViewMode("form")
   }
 
-  const handleSaveContact = () => {
-    if (!name.trim()) return
-
-    if (editingContact) {
+  const handleSaveContactFromForm = async (data: Omit<Contact, "id"> & { id?: string }) => {
+    if (data.id) {
+      const existing = contacts.find((c) => c.id === data.id) || editingContact
       const updated: Contact = {
-        ...editingContact,
-        name,
-        isCompany,
-        role,
-        email: email || "-",
-        phone: phone || "-",
-        city: city || "-",
-        address: address || "-",
-        taxId: taxId || "-",
-        bankName: bankName || "-",
-        bankAccount: bankAccount || "-",
+        ...(existing || {} as Contact),
+        ...data,
+        id: data.id,
+        status: existing?.status || "active",
+        totalTransactions: existing?.totalTransactions ?? 0,
       }
-      setContacts((prev) => prev.map((c) => (c.id === editingContact.id ? updated : c)))
-      setIsModalOpen(false)
-      contactsService
-        .updateContact(editingContact.id, {
-          name,
-          isCompany,
-          role,
-          email: email || "-",
-          phone: phone || "-",
-          city: city || "-",
-          address: address || "-",
-          taxId: taxId || undefined,
-          bankName: bankName || undefined,
-          bankAccount: bankAccount || undefined,
+      setContacts((prev) => prev.map((c) => (c.id === data.id ? updated : c)))
+      setEditingContact(updated)
+      try {
+        await contactsService.updateContact(data.id, {
+          name: data.name,
+          isCompany: data.isCompany,
+          role: data.role,
+          email: data.email,
+          phone: data.phone,
+          city: data.city,
+          address: data.address,
+          taxId: data.taxId,
+          bankName: data.bankName,
+          bankAccount: data.bankAccount,
         })
-        .catch((e) => console.error("Error updating contact in Supabase:", e))
+      } catch (err) {
+        console.error("Error updating contact in Supabase:", err)
+      }
     } else {
+      const newId = `cont-${Date.now()}`
       const newContact: Contact = {
-        id: `cont-${Date.now()}`,
-        name,
-        isCompany,
-        role,
-        email: email || "-",
-        phone: phone || "-",
-        city: city || "-",
-        address: address || "-",
-        taxId: taxId || "-",
-        bankName: bankName || "-",
-        bankAccount: bankAccount || "-",
+        ...data,
+        id: newId,
         totalTransactions: 0,
         status: "active",
       }
-
-      setContacts([newContact, ...contacts])
-      setIsModalOpen(false)
-      contactsService
-        .createContact({
-          name,
-          isCompany,
-          role,
-          email: email || "-",
-          phone: phone || "-",
-          city: city || "-",
-          address: address || "-",
-          taxId: taxId || undefined,
-          bankName: bankName || undefined,
-          bankAccount: bankAccount || undefined,
+      setContacts((prev) => [newContact, ...prev])
+      setEditingContact(newContact)
+      try {
+        await contactsService.createContact({
+          name: data.name,
+          isCompany: data.isCompany,
+          role: data.role,
+          email: data.email,
+          phone: data.phone,
+          city: data.city,
+          address: data.address,
+          taxId: data.taxId,
+          bankName: data.bankName,
+          bankAccount: data.bankAccount,
           totalTransactions: 0,
           status: "active",
         })
-        .catch((e) => console.error("Error creating contact in Supabase:", e))
+      } catch (err) {
+        console.error("Error creating contact in Supabase:", err)
+      }
     }
   }
 
@@ -513,6 +468,24 @@ export function ContactsModule() {
     },
   ]
 
+  if (viewMode === "form") {
+    return (
+      <ContactFormView
+        contact={editingContact}
+        allContacts={contacts}
+        onBack={() => {
+          setViewMode("list")
+          setEditingContact(null)
+        }}
+        onSave={handleSaveContactFromForm}
+        onNewContact={handleOpenCreate}
+        onSelectContact={(c) => {
+          setEditingContact(c)
+        }}
+      />
+    )
+  }
+
   return (
     <div className="flex flex-col gap-5">
       {/* Header */}
@@ -651,142 +624,6 @@ export function ContactsModule() {
           )}
         />
       </div>
-
-      {/* Add / Edit Contact Modal */}
-      <ActionModal
-        open={isModalOpen}
-        onOpenChange={setIsModalOpen}
-        size="xl"
-        title={editingContact ? "Edit Data Rekanan Bisnis" : "Tambah Rekanan Bisnis Baru"}
-        confirmLabel={editingContact ? "Simpan Perubahan" : "Simpan Rekanan"}
-        confirmVariant="default"
-        onConfirm={handleSaveContact}
-      >
-        <div className="space-y-4 text-xs">
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => setIsCompany(true)}
-              className={`p-2.5 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                isCompany
-                  ? "bg-foreground text-background border-foreground shadow-xs"
-                  : "border-border text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              <Building2 className="size-3.5" />
-              Badan Usaha / PT / PBF
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsCompany(false)}
-              className={`p-2.5 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                !isCompany
-                  ? "bg-foreground text-background border-foreground shadow-xs"
-                  : "border-border text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              <User className="size-3.5" />
-              Perorangan / Dokter
-            </button>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label className="text-xs font-semibold text-foreground">Nama Rekanan / Perusahaan *</label>
-            <Input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Contoh: PT Anugrah Argon Medica"
-              className="text-xs h-9.5 bg-card"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3.5">
-            <div className="flex flex-col gap-2">
-              <label className="text-xs font-semibold text-foreground">Peran Utama</label>
-              <FormSelect
-                value={role}
-                onValueChange={(val) => setRole(val as "customer" | "vendor" | "both")}
-                className="h-9.5"
-                options={[
-                  { value: "vendor", label: "Pemasok (PBF / Vendor)" },
-                  { value: "customer", label: "Pelanggan / Member" },
-                  { value: "both", label: "Keduanya (Vendor & Pelanggan)" },
-                ]}
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <label className="text-xs font-semibold text-foreground">Kota</label>
-              <Input
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder="Jakarta Pusat"
-                className="text-xs h-9.5 bg-card"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3.5">
-            <div className="flex flex-col gap-2">
-              <label className="text-xs font-semibold text-foreground">Telepon / WhatsApp</label>
-              <Input
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="021-xxxxxxx"
-                className="text-xs h-9.5 font-mono bg-card"
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <label className="text-xs font-semibold text-foreground">Email</label>
-              <Input
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="order@pbf.co.id"
-                className="text-xs h-9.5 bg-card"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label className="text-xs font-semibold text-foreground">Alamat Lengkap</label>
-            <Input
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              placeholder="Jl. Gajah Mada No. 10..."
-              className="text-xs h-9.5 bg-card"
-            />
-          </div>
-
-          <div className="grid grid-cols-3 gap-3">
-            <div className="flex flex-col gap-2">
-              <label className="text-xs font-semibold text-foreground">NPWP (Tax ID)</label>
-              <Input
-                value={taxId}
-                onChange={(e) => setTaxId(e.target.value)}
-                placeholder="01.xxx.xxx.x-xxx.xxx"
-                className="text-xs h-9.5 font-mono bg-card"
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <label className="text-xs font-semibold text-foreground">Nama Bank</label>
-              <Input
-                value={bankName}
-                onChange={(e) => setBankName(e.target.value)}
-                placeholder="BCA / Mandiri"
-                className="text-xs h-9.5 bg-card"
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <label className="text-xs font-semibold text-foreground">Nomor Rekening</label>
-              <Input
-                value={bankAccount}
-                onChange={(e) => setBankAccount(e.target.value)}
-                placeholder="1234567890"
-                className="text-xs h-9.5 font-mono bg-card"
-              />
-            </div>
-          </div>
-        </div>
-      </ActionModal>
 
       {/* Delete Single Contact Confirmation */}
       <ActionModal
