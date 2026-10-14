@@ -70,6 +70,21 @@ Setiap AI yang bekerja pada codebase ini **WAJIB** mematuhi aturan berikut tanpa
    - Seluruh input form interaktif (bisa diklik, diketik, dipilih) **DILARANG KERAS menggunakan background abu-abu (`bg-background` atau `bg-muted`)**.
    - **Wajib menggunakan latar putih solid (`bg-card` / `#ffffff`)** dengan border tipis teratur (`border border-input` atau `border-border`) agar bersih, konsisten, dan seragam dengan dropdown `FormSelect`.
 
+### I. Aturan UI/UX Writing, Penamaan, & Ikon
+1. **Microcopy Ringkas & Natural (UX Writing):**
+   - Gunakan maksimal 1–2 kata untuk semua label tombol dan navigasi. Hindari kata yang boros dan kaku.
+   - Contoh wajib: Gunakan "Masuk" (bukan "Masuk Sistem"), "Daftar" (bukan "Daftarkan Akun Baru"), "Simpan" (bukan "Simpan Perubahan"), "Batal", "Tambah", "Unduh".
+2. **Penamaan Halaman & Menu (Information Architecture):**
+   - Buat judul halaman dan menu navigasi sesingkat mungkin (1–2 kata inti).
+   - Dilarang menggabungkan kata yang maknanya berdekatan dengan tanda "&" (Contoh: Gunakan "Pembelian" bukan "Pengadaan Barang & Pembelian"; gunakan "Laporan" bukan "Laporan Manajerial & Eksekutif").
+3. **Konsistensi Bahasa (Strict Localization):**
+   - Gunakan Bahasa Indonesia yang murni dan natural untuk antarmuka berbahasa Indonesia.
+   - DILARANG KERAS menyisipkan istilah Bahasa Inggris di dalam kurung setelah judul Bahasa Indonesia (Contoh: Jangan pernah menulis "Direktori Kontak (Partners)" atau "Penagihan (Invoicing)", cukup tulis "Kontak" atau "Penagihan").
+4. **Pembatasan Ikon (Anti-Visual Clutter):**
+   - Jangan berikan ikon pada setiap tombol.
+   - Tombol aksi standar pada form atau modal ("Simpan", "Batal", "Masuk", "Daftar") wajib menggunakan teks saja tanpa ikon.
+   - Gunakan ikon hanya pada menu navigasi utama (sidebar) atau tombol aksi kompak di dalam tabel.
+
 ---
 
 ## 3. Standar Pola Antarmuka & Dashboard
