@@ -14,13 +14,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Loader2,
-  CheckCircle2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { DocumentChatter, FormSelect, type ChatterLogItem } from "@/components/common"
-import type { Contact } from "@/data/mockData"
+import { DocumentChatter, FormSelect, StatusBadge, type ChatterLogItem } from "@/components/common"
+import { purchasesService, invoicingService } from "@/services"
+import type { Contact, PurchaseOrder, Invoice } from "@/data/mockData"
 
 interface ContactFormViewProps {
   contact: Contact | null
@@ -73,6 +73,99 @@ export function ContactFormView({
     setBankName(contact?.bankName && contact.bankName !== "-" ? contact.bankName : "")
     setBankAccount(contact?.bankAccount && contact.bankAccount !== "-" ? contact.bankAccount : "")
   }, [contact])
+
+  // Data riil relasi transaksi kontak
+  const [contactPOs, setContactPOs] = React.useState<PurchaseOrder[]>([])
+  const [contactInvoices, setContactInvoices] = React.useState<Invoice[]>([])
+  const [_isLoadingRelated, setIsLoadingRelated] = React.useState(false)
+
+  const formatRupiah = (val: number) =>
+    new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(val)
+
+  React.useEffect(() => {
+    let isMounted = true
+    async function loadRelatedData() {
+      if (!contact) {
+        setContactPOs([])
+        setContactInvoices([])
+        return
+      }
+      setIsLoadingRelated(true)
+      try {
+        const getOrdersFn =
+          typeof (purchasesService as any).getOrders === "function"
+            ? (purchasesService as any).getOrders.bind(purchasesService)
+            : purchasesService.getPurchaseOrders.bind(purchasesService)
+
+        const [allPos, allInvs] = await Promise.all([
+          getOrdersFn(),
+          invoicingService.getInvoices(),
+        ])
+        if (isMounted) {
+          const contactNameLower = (contact.name || "").toLowerCase().trim()
+          const matchedPOs = (allPos || []).filter(
+            (po: PurchaseOrder) =>
+              (contact.id && String(po.vendorId) === String(contact.id)) ||
+              (contactNameLower &&
+                (po.vendorName || "").toLowerCase().trim() === contactNameLower)
+          )
+          const matchedInvs = (allInvs || []).filter(
+            (inv: Invoice) =>
+              contactNameLower &&
+              (inv.partnerName || "").toLowerCase().trim() === contactNameLower
+          )
+          setContactPOs(matchedPOs)
+          setContactInvoices(matchedInvs)
+        }
+      } catch (err) {
+        console.error("Gagal memuat relasi kontak:", err)
+      } finally {
+        if (isMounted) setIsLoadingRelated(false)
+      }
+    }
+    loadRelatedData()
+    return () => {
+      isMounted = false
+    }
+  }, [contact])
+
+  // Perhitungan dinamis metrik smart buttons
+  const opportunityCount = React.useMemo(() => {
+    return contactPOs.filter((po) => po.status === "draft" || po.status === "sent").length
+  }, [contactPOs])
+
+  const salesCount = React.useMemo(() => {
+    return contactPOs.filter(
+      (po) =>
+        po.status === "po_confirmed" ||
+        po.status === "done" ||
+        (po.status as string) === "apj_approved"
+    ).length
+  }, [contactPOs])
+
+  const billedAmount = React.useMemo(() => {
+    if (contactInvoices.length > 0) {
+      return contactInvoices.reduce((sum, inv) => sum + (inv.totalAmount || 0), 0)
+    }
+    return contactPOs
+      .filter((po) => po.billingStatus === "billed" || po.billingStatus === "partial")
+      .reduce((sum, po) => sum + (po.totalAmount || 0), 0)
+  }, [contactInvoices, contactPOs])
+
+  const relatedCount = React.useMemo(() => {
+    if (!contact) return 1
+    const matching = allContacts.filter(
+      (c) =>
+        c.id !== contact.id &&
+        ((contact.city && c.city === contact.city && c.city !== "-") ||
+          (contact.name && c.name.toLowerCase().includes(contact.name.toLowerCase())))
+    )
+    return Math.max(1, matching.length)
+  }, [allContacts, contact])
 
   // Pager index
   const currentIndex = contact ? allContacts.findIndex((c) => c.id === contact.id) : -1
@@ -172,10 +265,7 @@ export function ContactFormView({
             {isSaving ? (
               <Loader2 className="size-4 animate-spin" />
             ) : (
-              <>
-                <CheckCircle2 className="size-3.5 mr-1.5" />
-                <span>{contact ? "Perbarui" : "Simpan Kontak"}</span>
-              </>
+              <span>{contact ? "Perbarui" : "Simpan"}</span>
             )}
           </Button>
         </div>
@@ -188,7 +278,7 @@ export function ContactFormView({
             <div className="flex items-center gap-2 px-3 py-1.5 text-xs hover:bg-muted/40 transition-colors select-none">
               <TrendingUp className="size-3.5 text-muted-foreground" />
               <div>
-                <div className="font-bold text-foreground leading-none">0</div>
+                <div className="font-bold text-foreground leading-none">{opportunityCount}</div>
                 <div className="text-[10px] text-muted-foreground">Peluang</div>
               </div>
             </div>
@@ -197,8 +287,8 @@ export function ContactFormView({
             <div className="flex items-center gap-2 px-3 py-1.5 text-xs hover:bg-muted/40 transition-colors select-none">
               <ShoppingCart className="size-3.5 text-muted-foreground" />
               <div>
-                <div className="font-bold text-foreground leading-none">0</div>
-                <div className="text-[10px] text-muted-foreground">Sales</div>
+                <div className="font-bold text-foreground leading-none">{salesCount}</div>
+                <div className="text-[10px] text-muted-foreground">Penjualan</div>
               </div>
             </div>
 
@@ -206,17 +296,17 @@ export function ContactFormView({
             <div className="flex items-center gap-2 px-3 py-1.5 text-xs hover:bg-muted/40 transition-colors select-none">
               <Receipt className="size-3.5 text-muted-foreground" />
               <div>
-                <div className="font-bold text-foreground leading-none">Rp 0</div>
+                <div className="font-bold text-foreground leading-none">{formatRupiah(billedAmount)}</div>
                 <div className="text-[10px] text-muted-foreground">Ditagih</div>
               </div>
             </div>
 
-            {/* Smart Button: Karyawan */}
+            {/* Smart Button: Rekanan */}
             <div className="flex items-center gap-2 px-3 py-1.5 text-xs hover:bg-muted/40 transition-colors select-none">
               <Users className="size-3.5 text-muted-foreground" />
               <div>
-                <div className="font-bold text-foreground leading-none">1</div>
-                <div className="text-[10px] text-muted-foreground">Karyawan</div>
+                <div className="font-bold text-foreground leading-none">{relatedCount}</div>
+                <div className="text-[10px] text-muted-foreground">Rekanan</div>
               </div>
             </div>
           </div>
@@ -516,20 +606,104 @@ export function ContactFormView({
               )}
 
               {activeTab === "sales_purchase" && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
-                  <div className="space-y-3">
-                    <div className="font-bold text-foreground">Penjualan (Sales)</div>
-                    <div className="space-y-1">
-                      <label className="text-muted-foreground">Syarat Pembayaran Penjualan</label>
-                      <Input value="Pembayaran Segera / Tunai" readOnly className="h-8.5 bg-card text-muted-foreground" />
+                <div className="space-y-6 text-xs">
+                  {/* Ketentuan Pembayaran Standar */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-3">
+                      <div className="font-bold text-foreground">Penjualan (Sales)</div>
+                      <div className="space-y-1">
+                        <label className="text-muted-foreground">Syarat Pembayaran Penjualan</label>
+                        <Input value="Pembayaran Segera / Tunai" readOnly className="h-8.5 bg-card text-muted-foreground" />
+                      </div>
+                    </div>
+                    <div className="space-y-3">
+                      <div className="font-bold text-foreground">Pembelian (Purchasing)</div>
+                      <div className="space-y-1">
+                        <label className="text-muted-foreground">Syarat Pembayaran Vendor</label>
+                        <Input value="Net 30 Hari (Tempo)" readOnly className="h-8.5 bg-card text-muted-foreground" />
+                      </div>
                     </div>
                   </div>
-                  <div className="space-y-3">
-                    <div className="font-bold text-foreground">Pembelian (Purchasing)</div>
-                    <div className="space-y-1">
-                      <label className="text-muted-foreground">Syarat Pembayaran Vendor</label>
-                      <Input value="Net 30 Hari (Tempo)" readOnly className="h-8.5 bg-card text-muted-foreground" />
+
+                  {/* Tabel Riwayat Pesanan Pembelian (PO) Terkait */}
+                  <div className="space-y-3 pt-2 border-t border-border">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-bold text-xs text-foreground">
+                        Riwayat Pesanan Pembelian (PO)
+                      </h4>
+                      <span className="text-[11px] font-mono text-muted-foreground">
+                        {contactPOs.length} Dokumen PO
+                      </span>
                     </div>
+
+                    {contactPOs.length === 0 ? (
+                      <div className="p-6 border border-dashed border-border rounded-lg text-center text-xs text-muted-foreground">
+                        Belum ada riwayat pesanan pembelian (PO) terdaftar untuk mitra ini.
+                      </div>
+                    ) : (
+                      <div className="rounded-lg border border-border overflow-hidden bg-card">
+                        <table className="w-full text-xs">
+                          <thead>
+                            <tr className="border-b border-border bg-muted/40 text-muted-foreground">
+                              <th className="py-2.5 px-3 text-left font-semibold">Nomor PO</th>
+                              <th className="py-2.5 px-3 text-left font-semibold">Tanggal</th>
+                              <th className="py-2.5 px-3 text-right font-semibold">Total</th>
+                              <th className="py-2.5 px-3 text-left font-semibold">Status Barang</th>
+                              <th className="py-2.5 px-3 text-left font-semibold">Status Tagihan</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-border">
+                            {contactPOs.map((po) => (
+                              <tr key={po.id} className="hover:bg-muted/30 transition-colors">
+                                <td className="py-2.5 px-3 font-mono font-semibold text-foreground">
+                                  {po.orderNumber}
+                                </td>
+                                <td className="py-2.5 px-3 text-muted-foreground">
+                                  {po.orderDate || "-"}
+                                </td>
+                                <td className="py-2.5 px-3 text-right font-mono font-bold text-foreground">
+                                  {formatRupiah(po.totalAmount)}
+                                </td>
+                                <td className="py-2.5 px-3">
+                                  <StatusBadge
+                                    variant={
+                                      po.receiptStatus === "received"
+                                        ? "success"
+                                        : po.receiptStatus === "partial"
+                                        ? "warning"
+                                        : "neutral"
+                                    }
+                                  >
+                                    {po.receiptStatus === "received"
+                                      ? "Diterima"
+                                      : po.receiptStatus === "partial"
+                                      ? "Parsial"
+                                      : "Pending"}
+                                  </StatusBadge>
+                                </td>
+                                <td className="py-2.5 px-3">
+                                  <StatusBadge
+                                    variant={
+                                      po.billingStatus === "billed"
+                                        ? "success"
+                                        : po.billingStatus === "partial"
+                                        ? "warning"
+                                        : "neutral"
+                                    }
+                                  >
+                                    {po.billingStatus === "billed"
+                                      ? "Ditagih"
+                                      : po.billingStatus === "partial"
+                                      ? "Parsial"
+                                      : "Belum Ditagih"}
+                                  </StatusBadge>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
