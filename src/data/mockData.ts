@@ -117,7 +117,6 @@ export interface Employee {
   managerName?: string
   email: string
   phone: string
-  pin?: string
   role: "admin" | "pharmacist" | "cashier" | "warehouse" | (string & {})
   status: "active" | "on_leave"
 }

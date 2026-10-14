@@ -8,7 +8,6 @@ export interface AuthUser {
   department: string
   email: string
   phone: string
-  pin?: string
   password?: string
   role: "admin" | "pharmacist" | "cashier" | "warehouse" | (string & {})
   status: "active" | "on_leave"
@@ -79,7 +78,6 @@ export const authService = {
           department: emp.department,
           email: emp.email || `${emp.employeeCode.toLowerCase()}@operopos.id`,
           phone: emp.phone,
-          pin: emp.pin || undefined,
           password: emp.email.toLowerCase() === "admin@gmail.com" ? "admin" : "admin",
           role: emp.role,
           status: emp.status,
@@ -91,7 +89,7 @@ export const authService = {
     return fallbackAuthEmployees
   },
 
-  // Proses login via Email dan Kata Sandi (PIN kasir 4-angka ditiadakan dari form login)
+  // Proses login via Email dan Kata Sandi
   async login(
     identifier: string,
     password: string
@@ -124,7 +122,7 @@ export const authService = {
       return { user: null, error: "Akun sedang nonaktif atau cuti. Hubungi Administrator." }
     }
 
-    // Verifikasi kata sandi murni (tanpa mengecek PIN kasir 4 angka)
+    // Verifikasi kata sandi
     const expectedPassword = matched.password || (matched.email.toLowerCase() === "admin@gmail.com" ? "admin" : "admin")
     if (trimmedPass !== expectedPassword) {
       return { user: null, error: "Kata sandi yang Anda masukkan salah." }

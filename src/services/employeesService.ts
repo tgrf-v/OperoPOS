@@ -31,7 +31,6 @@ export const employeesService = {
       managerId: row.atasan_langsung_id ? String(row.atasan_langsung_id) : undefined,
       email: row.email_kantor || "",
       phone: row.nomor_telepon || "",
-      pin: row.kode_pin_kasir || undefined,
       role: (row.peran as Employee["role"]) || "cashier",
       status: (row.status as Employee["status"]) || "active",
     }))
@@ -49,7 +48,6 @@ export const employeesService = {
         nama_karyawan: employee.name,
         email_kantor: employee.email,
         nomor_telepon: employee.phone,
-        kode_pin_kasir: employee.pin || null,
         peran: employee.role,
         status: employee.status,
       })
@@ -75,7 +73,6 @@ export const employeesService = {
       managerId: data.atasan_langsung_id ? String(data.atasan_langsung_id) : undefined,
       email: data.email_kantor || "",
       phone: data.nomor_telepon || "",
-      pin: data.kode_pin_kasir || undefined,
       role: (data.peran as Employee["role"]) || "cashier",
       status: (data.status as Employee["status"]) || "active",
     }
@@ -90,7 +87,6 @@ export const employeesService = {
       nama_karyawan: emp.name,
       email_kantor: emp.email || null,
       nomor_telepon: emp.phone || null,
-      kode_pin_kasir: emp.pin || null,
       peran: emp.role || "cashier",
       status: emp.status || "active",
     }))
@@ -119,7 +115,6 @@ export const employeesService = {
     if (employee.employeeCode !== undefined) payload.kode_karyawan = employee.employeeCode
     if (employee.email !== undefined) payload.email_kantor = employee.email
     if (employee.phone !== undefined) payload.nomor_telepon = employee.phone
-    if (employee.pin !== undefined) payload.kode_pin_kasir = employee.pin || null
     if (employee.role !== undefined) payload.peran = employee.role
     if (employee.status !== undefined) payload.status = employee.status
 
@@ -130,27 +125,6 @@ export const employeesService = {
 
     if (error) {
       console.error("Gagal memperbarui karyawan di Supabase:", error.message)
-      return false
-    }
-
-    memoryCache.invalidate("employees")
-    return true
-  },
-
-  // Perbarui PIN kasir cepat
-  async updatePin(id: string | number, pin: string | null): Promise<boolean> {
-    const numId = Number(id)
-    if (isNaN(numId)) return false
-
-    const { error } = await supabase
-      .from("karyawan")
-      .update({
-        kode_pin_kasir: pin ? pin.trim() : null,
-      })
-      .eq("id", numId)
-
-    if (error) {
-      console.error("Gagal memperbarui PIN karyawan di Supabase:", error.message)
       return false
     }
 

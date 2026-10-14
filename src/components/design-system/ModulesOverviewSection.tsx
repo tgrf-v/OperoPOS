@@ -52,7 +52,7 @@ export function ModulesOverviewSection() {
       id: "employees",
       name: "Karyawan (HR)",
       icon: Briefcase,
-      description: "Profil staf, bagan organisasi, privasi data, dan autentikasi PIN kasir.",
+      description: "Profil staf, bagan organisasi, privasi data, dan otorisasi hak akses peran.",
       status: "Fase 5",
     },
     {

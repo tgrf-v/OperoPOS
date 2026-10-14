@@ -136,7 +136,6 @@ export function EmployeesModule() {
         { key: "role", label: "Peran Akses", sample: "pharmacist", description: "admin / pharmacist / cashier / staff" },
         { key: "email", label: "Email", sample: "annisa@apotek.com" },
         { key: "phone", label: "Telepon", sample: "081234567890" },
-        { key: "pin", label: "PIN Kasir", sample: "1234" },
         { key: "status", label: "Status", sample: "active", description: "active / on_leave / inactive" },
       ]
     )
@@ -163,7 +162,6 @@ export function EmployeesModule() {
       const department = (row["Departemen"] || row["department"] || row["department_id"] || "Pelayanan Farmasi").trim()
       const email = (row["Email"] || row["email"] || row["work_email"] || "").trim()
       const phone = (row["Telepon"] || row["phone"] || row["work_phone"] || row["mobile"] || "").trim()
-      const pin = (row["PIN Kasir"] || row["PIN"] || row["pin"] || "").trim()
 
       const rawRole = (row["Peran Akses"] || row["Peran"] || row["Role"] || row["role"] || "").toLowerCase()
       let role: ExtendedEmployee["role"] = "cashier"
@@ -188,7 +186,6 @@ export function EmployeesModule() {
         department,
         email,
         phone,
-        pin: pin || undefined,
         role,
         status,
         shiftType: "fleksibel",
@@ -248,7 +245,6 @@ export function EmployeesModule() {
         phone: employeeData.phone,
         role: employeeData.role,
         status: employeeData.status,
-        pin: employeeData.pin,
       })
 
       // 2. Update state memori lokal
@@ -271,7 +267,6 @@ export function EmployeesModule() {
           jobTitle: employeeData.jobTitle,
           department: employeeData.department,
           role: employeeData.role,
-          pin: employeeData.pin,
         })
       }
     } else {
@@ -284,7 +279,6 @@ export function EmployeesModule() {
         managerId: employeeData.managerId,
         email: employeeData.email,
         phone: employeeData.phone,
-        pin: employeeData.pin,
         role: employeeData.role,
         status: employeeData.status,
       })
