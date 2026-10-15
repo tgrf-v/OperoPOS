@@ -51,6 +51,7 @@ export function PosTerminal({
   }, [])
 
   // Multi-order states dimulai dengan 1 pesanan baru yang bersih
+  const [orderCounter, setOrderCounter] = React.useState<number>(1)
   const [orders, setOrders] = React.useState<PosOrder[]>(() => [
     {
       id: "ord-1",
@@ -63,6 +64,25 @@ export function PosTerminal({
     },
   ])
   const [activeOrderId, setActiveOrderId] = React.useState<string>("ord-1")
+
+  React.useEffect(() => {
+    async function initOrderCounter() {
+      try {
+        const trxs = await posService.getTransactions()
+        if (trxs && trxs.length > 0) {
+          const nextCount = trxs.length + 1
+          setOrderCounter(nextCount)
+          setOrders((prev) =>
+            prev.map((o) => ({
+              ...o,
+              orderNumber: String(nextCount).padStart(4, "0"),
+            }))
+          )
+        }
+      } catch {}
+    }
+    initOrderCounter()
+  }, [])
 
   // Active Order Reference
   const activeOrder = orders.find((o) => o.id === activeOrderId) || orders[0]
@@ -287,12 +307,15 @@ export function PosTerminal({
   // Finish Transaction (setelah kasir klik "Lanjutkan" di layar Jumlah Lunas)
   const handleFinishTransaction = async (receiptNumber?: string) => {
     if (activeOrder.items.length > 0) {
+      const now = new Date()
+      const dateStr = now.toISOString().slice(0, 10).replace(/-/g, "")
+      const timeStr = `${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}${String(now.getSeconds()).padStart(2, "0")}`
+      const finalReceipt = receiptNumber || `POS/${dateStr}-${timeStr}-${activeOrder.orderNumber.padStart(4, "0")}`
+
       try {
         await posService.saveTransaction({
           order: activeOrder,
-          receiptNumber:
-            receiptNumber ||
-            `POS/2026/10/${activeOrder.orderNumber.padStart(4, "0")}`,
+          receiptNumber: finalReceipt,
           subtotal,
           tax: ppn,
           total,
@@ -306,7 +329,20 @@ export function PosTerminal({
       }
     }
     setIsPaymentOpen(false)
-    handleClearOrder()
+    const nextNum = orderCounter + 1
+    setOrderCounter(nextNum)
+    setOrders((prev) =>
+      prev.map((order) =>
+        order.id === activeOrderId
+          ? {
+              ...order,
+              orderNumber: String(nextNum).padStart(4, "0"),
+              items: [],
+              selectedItemIndex: 0,
+            }
+          : order
+      )
+    )
   }
 
   // Confirm Close Session (Skenario A Shift)

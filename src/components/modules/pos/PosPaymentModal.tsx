@@ -160,7 +160,10 @@ export function PosPaymentModal({
 
   // Aksi: Kasir menyelesaikan pembayaran -> transisi ke animasi sukses motion graphic lalu ke layar Jumlah Lunas
   const handleProceedPaymentSuccess = () => {
-    const generatedNo = `POS/${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${orderNumber}`
+    const now = new Date()
+    const dateStr = now.toISOString().slice(0, 10).replace(/-/g, "")
+    const timeStr = `${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}${String(now.getSeconds()).padStart(2, "0")}`
+    const generatedNo = `POS/${dateStr}-${timeStr}-${orderNumber}`
     setReceiptNumber(generatedNo)
     setStep("animating")
     setTimeout(() => {
@@ -215,7 +218,10 @@ export function PosPaymentModal({
 
   // Aksi: Lanjutkan ke transaksi berikutnya
   const handleFinish = () => {
-    onFinishTransaction(receiptNumber || `POS-${orderNumber}`)
+    const now = new Date()
+    const dateStr = now.toISOString().slice(0, 10).replace(/-/g, "")
+    const timeStr = `${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}${String(now.getSeconds()).padStart(2, "0")}`
+    onFinishTransaction(receiptNumber || `POS/${dateStr}-${timeStr}-${orderNumber}`)
   }
 
   // Handle open change modal

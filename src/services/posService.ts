@@ -51,138 +51,7 @@ export function generateRegisterSalesHistory(
   return history
 }
 
-function generateInitialSessions(): PosSession[] {
-  const cashiers = [
-    { name: "Apoteker Budi S.", regId: "1", regName: "Shop Utama (Lantai 1)" },
-    { name: "Siti Rahma (Kasir Shift 2)", regId: "1", regName: "Shop Utama (Lantai 1)" },
-    { name: "apt. Dewi Sartika", regId: "2", regName: "Shop Resep & VIP" },
-    { name: "Rian Pratama (Kasir Malam)", regId: "2", regName: "Shop Resep & VIP" },
-    { name: "Nadia Putri (Asisten Apoteker)", regId: "1", regName: "Shop Utama (Lantai 1)" },
-  ]
-  const list: PosSession[] = [
-    {
-      id: "sess-00376",
-      sessionNumber: "POS/2026/10/00376",
-      registerId: "1",
-      registerName: "Shop Utama (Lantai 1)",
-      responsibleName: "Siti Rahma (Kasir Shift 2)",
-      openingDate: "07/10/2026 15:35",
-      openingBalance: 200000,
-      cashSales: 450000,
-      nonCashSales: 780000,
-      totalSales: 1230000,
-      ordersCount: 11,
-      status: "opened",
-      notes: "Shift 2 sedang berjalan.",
-    },
-    {
-      id: "sess-00375",
-      sessionNumber: "POS/2026/10/00375",
-      registerId: "1",
-      registerName: "Shop Utama (Lantai 1)",
-      responsibleName: "Apoteker Budi S.",
-      openingDate: "07/10/2026 08:00",
-      openingBalance: 200000,
-      closingDate: "07/10/2026 15:30",
-      closingBalance: 1450000,
-      cashSales: 1250000,
-      nonCashSales: 1840000,
-      totalSales: 3090000,
-      difference: 0,
-      ordersCount: 24,
-      status: "closed",
-      notes: "Shift 1 selesai. Uang kas fisik sesuai dengan sistem (Pas Rp 0).",
-    },
-  ]
 
-  for (let i = 2; i < 52; i++) {
-    const num = 375 - (i - 1)
-    const cashier = cashiers[i % cashiers.length]
-    const day = Math.max(1, 7 - Math.floor(i / 2))
-    const month = day <= 0 ? 9 : 10
-    const displayDay = day <= 0 ? 30 + day : day
-    const dayStr = String(displayDay).padStart(2, "0")
-    const monthStr = String(month).padStart(2, "0")
-    const isMorning = i % 2 === 0
-    const openTime = isMorning ? "08:00" : "15:30"
-    const closeTime = isMorning ? "15:30" : "22:00"
-    const openBal = cashier.regId === "2" ? 300000 : 200000
-    const cash = 800000 + ((i * 47000) % 1500000)
-    const nonCash = 1200000 + ((i * 83000) % 2500000)
-    const total = cash + nonCash
-    const diff = i % 7 === 0 ? -5000 : 0
-    const closeBal = openBal + cash + diff
-
-    list.push({
-      id: `sess-${String(num).padStart(5, "0")}`,
-      sessionNumber: `POS/2026/${monthStr}/${String(num).padStart(5, "0")}`,
-      registerId: cashier.regId,
-      registerName: cashier.regName,
-      responsibleName: cashier.name,
-      openingDate: `${dayStr}/${monthStr}/2026 ${openTime}`,
-      openingBalance: openBal,
-      closingDate: `${dayStr}/${monthStr}/2026 ${closeTime}`,
-      closingBalance: closeBal,
-      cashSales: cash,
-      nonCashSales: nonCash,
-      totalSales: total,
-      difference: diff,
-      ordersCount: 15 + ((i * 3) % 25),
-      status: "closed",
-      notes: diff === 0 ? "Rekonsiliasi kas pas (Rp 0)." : `Selisih kas: Rp ${diff.toLocaleString("id-ID")}`,
-    })
-  }
-
-  return list
-}
-
-function generateInitialPayments(): PosPaymentRecord[] {
-  const methods: { type: PaymentMethodType; label: string }[] = [
-    { type: "qris", label: "QRIS Apotek" },
-    { type: "cash", label: "Tunai (Laci Kas)" },
-    { type: "transfer", label: "Transfer Bank (BCA)" },
-    { type: "halodoc", label: "Halodoc Merchant" },
-    { type: "bu_doctor", label: "Bu Doctor Telemedicine" },
-    { type: "bu_apotek", label: "Bu Apotek Order" },
-  ]
-  const cashiers = [
-    "Siti Rahma (Kasir Shift 2)",
-    "Apoteker Budi S.",
-    "apt. Dewi Sartika",
-    "Rian Pratama (Kasir Malam)",
-    "Nadia Putri (Asisten Apoteker)",
-  ]
-  const list: PosPaymentRecord[] = []
-
-  for (let i = 0; i < 55; i++) {
-    const orderNum = 1052 - i
-    const method = methods[i % methods.length]
-    const cashier = cashiers[i % cashiers.length]
-    const day = Math.max(1, 7 - Math.floor(i / 8))
-    const dayStr = String(day).padStart(2, "0")
-    const hour = String(19 - (i % 11)).padStart(2, "0")
-    const minute = String((i * 7) % 60).padStart(2, "0")
-    const amount = 35000 + ((i * 29000) % 450000)
-
-    list.push({
-      id: `pay-${152 - i}`,
-      paymentDate: `${dayStr}/10/2026 ${hour}:${minute}`,
-      orderNumber: `POS-${orderNum}`,
-      receiptNumber: `POS/202610${dayStr}-${orderNum}`,
-      method: method.type,
-      methodLabel: method.label,
-      amount,
-      cashierName: cashier,
-      sessionId: `sess-${String(376 - Math.floor(i / 10)).padStart(5, "0")}`,
-      status: "completed",
-    })
-  }
-
-  return list
-}
-
-const INITIAL_SESSIONS: PosSession[] = generateInitialSessions()
-const INITIAL_PAYMENTS: PosPaymentRecord[] = generateInitialPayments()
 
 export const posService = {
   // Ambil data register kasir dari Supabase (dengan in-memory caching)
@@ -219,17 +88,17 @@ export const posService = {
         {
           id: "1",
           name: "Shop Utama (Lantai 1)",
-          status: "opened",
+          status: "closed",
           responsibleId: "emp-1",
-          responsibleName: "Siti Rahma (Kasir Shift 2)",
-          lastClosingDate: "Hari Ini, 15:30",
-          lastClosingBalance: 1450000,
+          responsibleName: "Kasir Apotek",
+          lastClosingDate: "-",
+          lastClosingBalance: 0,
           currentOpeningBalance: 200000,
-          currentSessionId: "sess-00376",
-          currentSessionStartedAt: "Hari Ini, 15:35 WIB",
-          todaySales: 1230000,
-          todayOrdersCount: 11,
-          salesHistory: generateRegisterSalesHistory("1", 1230000, 11),
+          currentSessionId: "",
+          currentSessionStartedAt: "",
+          todaySales: 0,
+          todayOrdersCount: 0,
+          salesHistory: generateRegisterSalesHistory("1", 0, 0),
         },
         {
           id: "2",
@@ -237,8 +106,8 @@ export const posService = {
           status: "closed",
           responsibleId: "emp-2",
           responsibleName: "apt. Dewi Sartika",
-          lastClosingDate: "Kemarin, 21:00",
-          lastClosingBalance: 2750000,
+          lastClosingDate: "-",
+          lastClosingBalance: 0,
           currentOpeningBalance: 300000,
           todaySales: 0,
           todayOrdersCount: 0,
@@ -251,22 +120,20 @@ export const posService = {
 
     const result: PosRegister[] = data.map((row) => {
       const isOpened = (row.status_aktif as "opened" | "closed") === "opened"
-      const sales = isOpened ? 1230000 : 0
-      const orders = isOpened ? 11 : 0
       return {
         id: String(row.id),
         name: row.nama_terminal_kasir,
-        status: (row.status_aktif as "opened" | "closed") || "opened",
+        status: (row.status_aktif as "opened" | "closed") || "closed",
         responsibleId: "emp-1",
         responsibleName: row.nama_penanggung_jawab || "Kasir Apotek",
-        lastClosingDate: row.tanggal_penutupan_terakhir || "Kemarin, 21:00",
-        lastClosingBalance: Number(row.saldo_penutupan_terakhir || 200000),
+        lastClosingDate: row.tanggal_penutupan_terakhir || "-",
+        lastClosingBalance: Number(row.saldo_penutupan_terakhir || 0),
         currentOpeningBalance: Number(row.saldo_awal_default || 200000),
-        currentSessionId: isOpened ? "sess-00376" : undefined,
-        currentSessionStartedAt: isOpened ? "Hari Ini, 15:35 WIB" : undefined,
-        todaySales: sales,
-        todayOrdersCount: orders,
-        salesHistory: generateRegisterSalesHistory(String(row.id), sales, orders),
+        currentSessionId: isOpened ? `sess-${String(row.id).padStart(5, "0")}` : undefined,
+        currentSessionStartedAt: isOpened ? "Hari Ini" : undefined,
+        todaySales: 0,
+        todayOrdersCount: 0,
+        salesHistory: generateRegisterSalesHistory(String(row.id), 0, 0),
       }
     })
 
@@ -391,18 +258,46 @@ export const posService = {
     if (cached) return cached
 
     try {
+      const { data, error } = await supabase
+        .from("sesi_kasir")
+        .select("*")
+        .order("id", { ascending: false })
+
+      if (!error && data && data.length > 0) {
+        const mapped: PosSession[] = data.map((s: any) => ({
+          id: String(s.id),
+          sessionNumber: `POS/SESI/${String(s.id).padStart(5, "0")}`,
+          registerId: String(s.pengaturan_kasir_id || "1"),
+          registerName: "Shop Utama (Kasir 1)",
+          responsibleName: s.nama_kasir || "Kasir Apotek",
+          openingDate: s.waktu_buka ? new Date(s.waktu_buka).toLocaleString("id-ID") : "Hari Ini",
+          openingBalance: Number(s.kas_modal_awal || 0),
+          closingDate: s.waktu_tutup ? new Date(s.waktu_tutup).toLocaleString("id-ID") : undefined,
+          closingBalance: Number(s.kas_penutupan_akhir || 0),
+          cashSales: Number(s.total_penjualan || 0),
+          nonCashSales: 0,
+          totalSales: Number(s.total_penjualan || 0),
+          ordersCount: 0,
+          status: (s.status_sesi as "opened" | "closed") || "opened",
+        }))
+        memoryCache.set("pos_sessions", mapped)
+        return mapped
+      }
+    } catch {}
+
+    try {
       const stored = localStorage.getItem("opero_pos_sessions")
       if (stored) {
         const parsed = JSON.parse(stored)
-        if (Array.isArray(parsed) && parsed.length >= INITIAL_SESSIONS.length) {
+        if (Array.isArray(parsed) && parsed.length > 0) {
           memoryCache.set("pos_sessions", parsed)
           return parsed
         }
       }
     } catch {}
 
-    memoryCache.set("pos_sessions", INITIAL_SESSIONS)
-    return INITIAL_SESSIONS
+    memoryCache.set("pos_sessions", [])
+    return []
   },
 
   // Ambil buku riwayat pembayaran per transaksi kasir (Odoo pos.payment View)
@@ -414,15 +309,15 @@ export const posService = {
       const stored = localStorage.getItem("opero_pos_payments")
       if (stored) {
         const parsed = JSON.parse(stored)
-        if (Array.isArray(parsed) && parsed.length >= INITIAL_PAYMENTS.length) {
+        if (Array.isArray(parsed) && parsed.length > 0) {
           memoryCache.set("pos_payments", parsed)
           return parsed
         }
       }
     } catch {}
 
-    memoryCache.set("pos_payments", INITIAL_PAYMENTS)
-    return INITIAL_PAYMENTS
+    memoryCache.set("pos_payments", [])
+    return []
   },
 
   // Simpan transaksi penjualan kasir lengkap ke Supabase & buku pembayaran
@@ -508,7 +403,7 @@ export const posService = {
 
     // Simpan ke Supabase jika terhubung
     try {
-      const { data: trx } = await supabase
+      const { data: trx, error: trxErr } = await supabase
         .from("transaksi_kasir")
         .insert({
           nomor_struk: receiptNumber,
@@ -529,7 +424,9 @@ export const posService = {
         .select("id")
         .single()
 
-      if (trx) {
+      if (trxErr) {
+        console.warn("Gagal insert transaksi_kasir ke Supabase:", trxErr.message)
+      } else if (trx) {
         for (const item of order.items) {
           const lineSubtotal = item.unitPrice * (1 - item.discountPercent / 100) * item.qty
           const numericProductId = Number(item.product.id)
@@ -553,6 +450,35 @@ export const posService = {
     } catch (err) {
       console.warn("Gagal menyimpan ke Supabase (offline/mock mode):", err)
     }
+
+    // Simpan salinan lokal ke localStorage sebagai cadangan offline/hybrid
+    try {
+      const localTrx = {
+        id: `trx-${Date.now()}`,
+        nomor_struk: receiptNumber,
+        nomor_order: order.orderNumber,
+        nama_pelanggan: order.customerName,
+        nama_kasir: cashierName,
+        mode_tarif: order.pricingMode || "non_resep",
+        subtotal,
+        pajak_ppn: tax,
+        total_belanja: total,
+        total_dibayar: paymentMethod === "cash" ? cashTendered : total,
+        uang_kembali: changeDue,
+        metode_bayar: paymentMethod,
+        created_at: new Date().toISOString(),
+        baris_transaksi_kasir: order.items.map((it) => ({
+          nama_produk: it.product.name,
+          jumlah_item: it.qty,
+          harga_satuan: it.unitPrice,
+          subtotal: it.qty * it.unitPrice * (1 - (it.discountPercent || 0) / 100),
+          satuan_uom: it.product.uom,
+        })),
+      }
+      const savedTrxs = JSON.parse(localStorage.getItem("opero_pos_transactions") || "[]")
+      const updatedTrxs = [localTrx, ...savedTrxs.filter((t: any) => t.nomor_struk !== receiptNumber)]
+      localStorage.setItem("opero_pos_transactions", JSON.stringify(updatedTrxs))
+    } catch {}
 
     // Perbarui rekapitulasi register aktif di memori cache & localStorage
     const currentRegs = memoryCache.get<PosRegister[]>("pos_registers")
@@ -594,25 +520,46 @@ export const posService = {
     return true
   },
 
-  // Ambil data transaksi penjualan kasir (riil dari Supabase)
+  // Ambil data transaksi penjualan kasir (riil dari Supabase + local fallback)
   async getTransactions(): Promise<any[]> {
     const cached = memoryCache.get<any[]>("pos_transactions")
     if (cached) return cached
 
-    const { data, error } = await supabase
-      .from("transaksi_kasir")
-      .select(`
-        *,
-        baris_transaksi_kasir (*)
-      `)
-      .order("created_at", { ascending: false })
+    let remoteList: any[] = []
+    try {
+      const { data, error } = await supabase
+        .from("transaksi_kasir")
+        .select(`
+          *,
+          baris_transaksi_kasir (*)
+        `)
+        .order("created_at", { ascending: false })
 
-    if (error || !data || data.length === 0) {
-      return []
+      if (!error && data) {
+        remoteList = data
+      }
+    } catch (e) {
+      console.warn("Gagal query transaksi_kasir Supabase:", e)
     }
 
-    memoryCache.set("pos_transactions", data)
-    return data
+    let localList: any[] = []
+    try {
+      const saved = localStorage.getItem("opero_pos_transactions")
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        if (Array.isArray(parsed)) localList = parsed
+      }
+    } catch {}
+
+    const merged = [...remoteList]
+    for (const item of localList) {
+      if (!merged.some((m) => m.nomor_struk === item.nomor_struk)) {
+        merged.push(item)
+      }
+    }
+
+    memoryCache.set("pos_transactions", merged)
+    return merged
   },
 
   // Impor riwayat transaksi penjualan kasir secara massal (dari Odoo pos.order)
