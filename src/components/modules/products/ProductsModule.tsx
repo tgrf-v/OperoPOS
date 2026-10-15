@@ -67,9 +67,12 @@ export function ProductsModule() {
         const data = await productsService.getProducts()
         if (data && data.length > 0) {
           setProducts(data)
+        } else {
+          setProducts([])
         }
       } catch (err) {
         console.error("Gagal memuat produk dari Supabase:", err)
+        setProducts([])
       } finally {
         setIsLoading(false)
       }

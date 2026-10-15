@@ -128,35 +128,26 @@ export function InventoryModule() {
               uom: p.uom,
             }))
           )
+        } else {
+          setProducts([])
+          setAdjustments([])
         }
         if (receiptList && receiptList.length > 0) {
           setReceipts(receiptList)
         } else {
-          setReceipts([
-            {
-              id: "rcp-demo-1",
-              receiptNumber: "WH/IN/0001",
-              poNumber: "PO/2026/001",
-              vendorName: "PT Kimia Farma Trading & Distribution",
-              date: "04/10/2026",
-              status: "ready",
-              items: [
-                {
-                  productId: "prod-1",
-                  productName: "Paracetamol 500mg Tablet",
-                  demandQty: 50,
-                  doneQty: 0,
-                  uom: "Strip",
-                },
-              ],
-            },
-          ])
+          setReceipts([])
         }
         if (trxList && trxList.length > 0) {
           setTransactions(trxList)
+        } else {
+          setTransactions([])
         }
       } catch (err) {
         console.error("Gagal memuat data persediaan dari Supabase:", err)
+        setProducts([])
+        setReceipts([])
+        setAdjustments([])
+        setTransactions([])
       } finally {
         setIsLoading(false)
       }

@@ -61,9 +61,12 @@ export function EmployeesModule() {
               },
             }))
           )
+        } else {
+          setEmployees([])
         }
       } catch (err) {
         console.error("Gagal memuat karyawan dari Supabase:", err)
+        setEmployees([])
       } finally {
         setIsLoading(false)
       }

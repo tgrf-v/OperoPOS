@@ -57,9 +57,12 @@ export function ContactsModule() {
         const data = await contactsService.getContacts()
         if (data && data.length > 0) {
           setContacts(data)
+        } else {
+          setContacts([])
         }
       } catch (err) {
         console.error("Gagal memuat kontak dari Supabase:", err)
+        setContacts([])
       } finally {
         setIsLoading(false)
       }
