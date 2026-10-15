@@ -682,7 +682,7 @@ export function ProductsModule() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            Katalog Obat & Produk Farmasi
+            Produk
           </h2>
         </div>
 

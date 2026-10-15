@@ -1237,7 +1237,7 @@ export function PosOrdersListTab() {
           onOpenChange={setReceiptModalOpen}
           title={`Struk Kasir: ${selectedOrder.orderNumber}`}
           description={`Diterbitkan oleh ${selectedOrder.cashierName} • ${selectedOrder.createdAt}`}
-          confirmLabel="Cetak Struk Thermal"
+          confirmLabel="Cetak"
           onConfirm={() => window.print()}
         >
           <div className="flex justify-center p-2 bg-neutral-100 dark:bg-neutral-900 rounded-lg">

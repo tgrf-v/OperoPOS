@@ -18,9 +18,9 @@ const pageTitles: Record<PageId, { title: string }> = {
   purchasing: { title: "Pembelian" },
   inventory: { title: "Persediaan" },
   invoicing: { title: "Penagihan" },
-  reports: { title: "Laporan Terpadu" },
+  reports: { title: "Laporan" },
   employees: { title: "Karyawan" },
-  settings: { title: "Pengaturan Sistem" },
+  settings: { title: "Pengaturan" },
   "design-system": { title: "Design System Showcase & AST" },
 }
 
@@ -50,7 +50,7 @@ export function AppHeader({ activePage, onSelectPage }: AppHeaderProps) {
             size="sm"
             onClick={() => onSelectPage?.("settings")}
             className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
-            title="Pengaturan Sistem"
+            title="Pengaturan"
           >
             <Settings className="size-4" />
             <span className="sr-only">Pengaturan</span>

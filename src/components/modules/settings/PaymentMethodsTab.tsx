@@ -5,7 +5,6 @@ import {
   Building,
   Smartphone,
   ShieldCheck,
-  Plus,
   Pencil,
   Trash2,
   CreditCard,
@@ -157,8 +156,7 @@ export function PaymentMethodsTab() {
           onClick={handleOpenAdd}
           className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8 cursor-pointer shrink-0"
         >
-          <Plus className="size-3.5 mr-1.5" />
-          Tambah Metode Pembayaran
+          Tambah
         </Button>
       </div>
 

@@ -344,13 +344,10 @@ export function BackupTab() {
                 {isBackingUp ? (
                   <>
                     <RefreshCw className="size-3.5 mr-2 animate-spin" />
-                    Sedang Mengompresi & Menyusun Cadangan...
+                    Mengunduh...
                   </>
                 ) : (
-                  <>
-                    <Download className="size-3.5 mr-2" />
-                    Unduh Arsip Cadangan (.json)
-                  </>
+                  "Unduh"
                 )}
               </Button>
             </div>

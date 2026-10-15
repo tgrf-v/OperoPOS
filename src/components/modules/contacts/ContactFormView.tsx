@@ -610,14 +610,14 @@ export function ContactFormView({
                   {/* Ketentuan Pembayaran Standar */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-3">
-                      <div className="font-bold text-foreground">Penjualan (Sales)</div>
+                      <div className="font-bold text-foreground">Penjualan</div>
                       <div className="space-y-1">
                         <label className="text-muted-foreground">Syarat Pembayaran Penjualan</label>
                         <Input value="Pembayaran Segera / Tunai" readOnly className="h-8.5 bg-card text-muted-foreground" />
                       </div>
                     </div>
                     <div className="space-y-3">
-                      <div className="font-bold text-foreground">Pembelian (Purchasing)</div>
+                      <div className="font-bold text-foreground">Pembelian</div>
                       <div className="space-y-1">
                         <label className="text-muted-foreground">Syarat Pembayaran Vendor</label>
                         <Input value="Net 30 Hari (Tempo)" readOnly className="h-8.5 bg-card text-muted-foreground" />

@@ -8,10 +8,18 @@ import {
   Download,
   Upload,
   Check,
+  MoreVertical,
+  Eye,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu"
 import {
   DataTable,
   StatusBadge,
@@ -22,7 +30,6 @@ import {
   ImportModal,
 } from "@/components/common"
 import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
-import { cn } from "@/lib/utils"
 import { type Invoice, type Contact, type Product } from "@/data/mockData"
 import { invoicingService } from "@/services/invoicingService"
 import { contactsService } from "@/services/contactsService"
@@ -549,26 +556,57 @@ export function InvoicingModule() {
       },
     },
     {
-      id: "paymentAction",
-      header: "Aksi",
-      size: 110,
-      minSize: 90,
+      id: "actions",
+      header: () => null,
+      size: 42,
+      minSize: 42,
+      maxSize: 42,
+      enableSorting: false,
+      enableResizing: false,
       cell: ({ row }) => {
-        const isPaid = row.original.status === "paid"
+        const inv = row.original
+        const isPaid = inv.status === "paid"
         return (
-          <Button
-            size="sm"
-            variant={isPaid ? "outline" : "default"}
-            disabled={isPaid}
-            onClick={() => {
-              setSelectedInvoice(row.original)
-              setPaymentAmount(row.original.totalAmount - row.original.paidAmount)
-              setIsPaymentModalOpen(true)
-            }}
-            className={cn("h-7 px-2.5 text-[11px]", !isPaid && "bg-emerald-600 hover:bg-emerald-700 text-white")}
-          >
-            {isPaid ? "Lunas" : "Bayar"}
-          </Button>
+          <div className="flex items-center justify-center">
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <button
+                    type="button"
+                    className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                    aria-label={`Opsi tindakan tagihan ${inv.invoiceNumber}`}
+                  />
+                }
+              >
+                <MoreVertical className="size-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuItem
+                  onClick={() => {
+                    setEditingInvoice(inv)
+                    setViewMode("form")
+                  }}
+                  className="cursor-pointer text-xs gap-2"
+                >
+                  <Eye className="size-3.5" />
+                  <span>Lihat Faktur</span>
+                </DropdownMenuItem>
+                {!isPaid && (
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setSelectedInvoice(inv)
+                      setPaymentAmount(inv.totalAmount - inv.paidAmount)
+                      setIsPaymentModalOpen(true)
+                    }}
+                    className="cursor-pointer text-xs gap-2 text-emerald-600 focus:text-emerald-600"
+                  >
+                    <CreditCard className="size-3.5" />
+                    <span>Catat Pembayaran</span>
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         )
       },
     },
@@ -596,7 +634,7 @@ export function InvoicingModule() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            Faktur & Penagihan Finansial (Invoicing)
+            Penagihan
           </h2>
         </div>
 

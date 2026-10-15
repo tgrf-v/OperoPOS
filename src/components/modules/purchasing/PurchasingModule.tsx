@@ -12,10 +12,19 @@ import {
   ShoppingCart,
   Download,
   Upload,
+  MoreVertical,
+  Eye,
+  Printer,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu"
 import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
 import {
   DataTable,
@@ -645,6 +654,69 @@ export function PurchasingModule() {
         return <span className="font-mono text-[11px] text-muted-foreground">Menunggu</span>
       },
     },
+    {
+      id: "actions",
+      header: () => null,
+      size: 42,
+      minSize: 42,
+      maxSize: 42,
+      enableSorting: false,
+      enableResizing: false,
+      cell: ({ row }) => {
+        const order = row.original
+        return (
+          <div className="flex items-center justify-center">
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <button
+                    type="button"
+                    className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                    aria-label={`Opsi tindakan pesanan ${order.orderNumber}`}
+                  />
+                }
+              >
+                <MoreVertical className="size-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuItem
+                  onClick={() => {
+                    setSelectedOrder(order)
+                    setIsDetailOpen(true)
+                  }}
+                  className="cursor-pointer text-xs gap-2"
+                >
+                  <Eye className="size-3.5" />
+                  <span>Lihat Detail</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => {
+                    setEditingOrder(order)
+                    setViewMode("form")
+                    setTimeout(() => {
+                      window.print()
+                    }, 150)
+                  }}
+                  className="cursor-pointer text-xs gap-2"
+                >
+                  <Printer className="size-3.5" />
+                  <span>Cetak PO</span>
+                </DropdownMenuItem>
+                {(order.status === "po_confirmed" || order.status === "done") && order.billingStatus !== "billed" && (
+                  <DropdownMenuItem
+                    onClick={() => handleCreateBillFromPo(order)}
+                    className="cursor-pointer text-xs gap-2 text-emerald-600 focus:text-emerald-600"
+                  >
+                    <Receipt className="size-3.5" />
+                    <span>Buat Tagihan</span>
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        )
+      },
+    },
   ]
 
   if (viewMode === "form") {
@@ -691,7 +763,7 @@ export function PurchasingModule() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            Pengadaan Barang & Pembelian (Purchasing)
+            Pembelian
           </h2>
         </div>
 

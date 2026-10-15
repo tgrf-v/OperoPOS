@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   CreditCard,
   Mail,
-  Save,
   RotateCcw,
   Database,
 } from "lucide-react"
@@ -166,7 +165,7 @@ export function SettingsModule() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-border/70">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            Pengaturan Operasional Apotek
+            Pengaturan
           </h2>
         </div>
 
@@ -193,8 +192,7 @@ export function SettingsModule() {
                   : "bg-slate-700 hover:bg-slate-800 opacity-90"
               )}
             >
-              <Save className="size-3.5 mr-1.5" />
-              <span>Simpan</span>
+              Simpan
             </Button>
           </div>
       </div>

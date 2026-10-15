@@ -495,7 +495,7 @@ export function ContactsModule() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-foreground">
-            Direktori Kontak & Rekanan (Partners)
+            Kontak
           </h2>
         </div>
 
