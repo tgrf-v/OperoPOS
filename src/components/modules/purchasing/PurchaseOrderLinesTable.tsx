@@ -220,6 +220,7 @@ export function PurchaseOrderLinesTable({
                       onClick={() => onRemoveLine(idx)}
                       className="text-muted-foreground hover:text-destructive cursor-pointer transition-colors p-1 rounded"
                       title="Hapus baris obat"
+                      aria-label="Hapus baris obat"
                     >
                       <Trash2 className="size-3.5" />
                     </button>

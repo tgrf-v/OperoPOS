@@ -1457,7 +1457,7 @@ export function InventoryModule() {
           <div className="flex flex-col gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg border border-border bg-card">
               <div>
-                <h3 className="text-xs font-semibold text-foreground">Audit Fisik Rak Apotek (Stock Opname)</h3>
+                <h3 className="text-xs font-semibold text-foreground">Opname</h3>
                 <p className="text-[11px] text-muted-foreground mt-0.5">
                   Masukkan jumlah riil yang dihitung di rak. Selisih akan otomatis dihitung dan dibukukan ke jurnal penyesuaian.
                 </p>

@@ -147,7 +147,7 @@ export function PaymentMethodsTab() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-foreground">
-            Kanal & Metode Pembayaran Kasir POS
+            Pembayaran
           </h2>
         </div>
         <Button

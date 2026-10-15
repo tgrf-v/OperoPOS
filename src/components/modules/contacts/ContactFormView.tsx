@@ -322,6 +322,8 @@ export function ContactFormView({
                 disabled={!hasPrev}
                 onClick={handlePrev}
                 className="h-7 w-7 p-0 cursor-pointer disabled:opacity-30"
+                aria-label="Kontak sebelumnya"
+                title="Kontak sebelumnya"
               >
                 <ChevronLeft className="size-3.5" />
               </Button>
@@ -332,6 +334,8 @@ export function ContactFormView({
                 disabled={!hasNext}
                 onClick={handleNext}
                 className="h-7 w-7 p-0 cursor-pointer disabled:opacity-30"
+                aria-label="Kontak berikutnya"
+                title="Kontak berikutnya"
               >
                 <ChevronRight className="size-3.5" />
               </Button>

@@ -175,7 +175,7 @@ export function RolesTab() {
           <div className="flex items-center gap-2">
             <ShieldCheck className="size-5 text-emerald-600" />
             <h3 className="text-base font-bold text-foreground">
-              Hak Akses & Peran Pengguna (RBAC)
+              Peran
             </h3>
           </div>
           <p className="text-xs text-muted-foreground">

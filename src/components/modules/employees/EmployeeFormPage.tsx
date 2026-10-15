@@ -290,6 +290,7 @@ export function EmployeeFormPage({
                   onClick={handleRemovePhoto}
                   className="absolute top-1.5 right-1.5 z-10 p-1 rounded bg-black/70 text-white hover:bg-destructive opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                   title="Hapus foto profil"
+                  aria-label="Hapus foto profil"
                 >
                   <Trash2 className="size-3.5" />
                 </button>

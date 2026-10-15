@@ -26,10 +26,10 @@ export function Header() {
             <span>Supabase Ready</span>
           </div>
 
-          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label="Notifikasi" title="Notifikasi">
             <Bell className="size-4" />
           </Button>
-          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label="Pengaturan" title="Pengaturan">
             <Settings className="size-4" />
           </Button>
         </div>

@@ -285,6 +285,7 @@ export function DashboardPosFilterBar({
             onClick={onResetFilters}
             className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground shrink-0 bg-white dark:bg-card"
             title="Reset Seluruh Filter"
+            aria-label="Reset filter"
           >
             <RotateCcw className="size-3.5" />
           </Button>
@@ -306,6 +307,7 @@ export function DashboardPosFilterBar({
                 onClick={f.onClear}
                 className="hover:text-destructive hover:bg-destructive/10 p-0.5 rounded transition-colors ml-0.5 cursor-pointer text-muted-foreground"
                 title={`Hapus filter ${f.label}`}
+                aria-label={`Hapus filter ${f.label}`}
               >
                 <X className="size-3" />
               </button>

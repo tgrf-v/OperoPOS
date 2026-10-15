@@ -6,11 +6,9 @@ import {
   FileCheck2,
   AlertTriangle,
   CheckCircle2,
-  HardDrive,
   Database,
   History,
   FileText,
-  RotateCcw,
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -509,8 +507,7 @@ export function BackupTab() {
                         onClick={() => window.location.reload()}
                         className="text-xs h-7 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100/50 cursor-pointer"
                       >
-                        <RotateCcw className="size-3 mr-1" />
-                        Muat Ulang Halaman untuk Memperbarui Layar
+                        Muat Ulang
                       </Button>
                     )}
                   </div>
@@ -527,13 +524,10 @@ export function BackupTab() {
                 {isRestoring ? (
                   <>
                     <RefreshCw className="size-3.5 mr-2 animate-spin" />
-                    Sedang Memulihkan Data ke Sistem...
+                    Memulihkan...
                   </>
                 ) : (
-                  <>
-                    <HardDrive className="size-3.5 mr-2" />
-                    Pulihkan Data Sistem dari Berkas Ini
-                  </>
+                  "Pulihkan"
                 )}
               </Button>
             </div>
@@ -624,8 +618,8 @@ export function BackupTab() {
         open={isConfirmRestoreOpen}
         onOpenChange={setIsConfirmRestoreOpen}
         title="Konfirmasi Pemulihan Data Sistem"
-        confirmLabel="Ya, Lanjutkan Pemulihan Data"
-        cancelLabel="Batalkan"
+        confirmLabel="Pulihkan"
+        cancelLabel="Batal"
         confirmVariant="destructive"
         onConfirm={handleExecuteRestore}
       >

@@ -136,7 +136,7 @@ export function PosPaymentsListTab() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
           <h2 className="text-lg font-bold text-foreground">
-            Buku Pembayaran POS (POS Payments)
+            Pembayaran
           </h2>
         </div>
 

@@ -182,6 +182,7 @@ export function EmailTab({ data, companyEmail, companyName, onChange, onSave }: 
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer p-1"
                   title={showPassword ? "Sembunyikan sandi" : "Tampilkan sandi"}
+                  aria-label={showPassword ? "Sembunyikan sandi" : "Tampilkan sandi"}
                 >
                   {showPassword ? (
                     <EyeOff className="size-4" />

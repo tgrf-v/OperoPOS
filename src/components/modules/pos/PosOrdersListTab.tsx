@@ -1159,7 +1159,7 @@ export function PosOrdersListTab() {
                   className="cursor-pointer text-xs gap-2"
                 >
                   <Receipt className="size-3.5" />
-                  <span>Lihat & Cetak Struk</span>
+                  <span>Cetak Struk</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -1176,7 +1176,7 @@ export function PosOrdersListTab() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div>
           <h2 className="text-lg font-bold text-foreground">
-            Daftar Order Penjualan Kasir (POS Orders)
+            Penjualan
           </h2>
         </div>
 
@@ -1225,7 +1225,7 @@ export function PosOrdersListTab() {
                 className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
               >
                 <Download className="size-3.5 mr-1.5 text-muted-foreground" />
-                Ekspor {selectedRows.length} Order Terpilih
+                Ekspor Terpilih
               </Button>
             ) : null
           }

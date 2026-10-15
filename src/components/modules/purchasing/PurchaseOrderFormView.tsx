@@ -741,6 +741,7 @@ export function PurchaseOrderFormView({
                 onClick={() => setIsStarred(!isStarred)}
                 className="p-1 text-muted-foreground hover:text-amber-500 cursor-pointer transition-colors"
                 title="Tandai Dokumen Bintang"
+                aria-label="Tandai bintang"
               >
                 <Star
                   className={`size-5 ${
@@ -760,6 +761,7 @@ export function PurchaseOrderFormView({
                 type="button"
                 className="h-12 px-3.5 py-1 hover:bg-muted/50 transition-colors flex items-center gap-2.5 text-left cursor-pointer"
                 title="Dokumen penerimaan gudang"
+                aria-label="Dokumen penerimaan gudang"
               >
                 <Truck className="size-4.5 text-emerald-600 shrink-0" />
                 <div>
@@ -777,6 +779,7 @@ export function PurchaseOrderFormView({
                 type="button"
                 className="h-12 px-3.5 py-1 hover:bg-muted/50 transition-colors flex items-center gap-2.5 text-left cursor-pointer"
                 title="Faktur tagihan vendor"
+                aria-label="Faktur tagihan vendor"
               >
                 <Receipt
                   className={`size-4.5 shrink-0 ${

@@ -34,15 +34,15 @@ interface TabOption {
 }
 
 const tabs: TabOption[] = [
-  { key: "company", label: "Profil & Legalitas", icon: Building2 },
-  { key: "pos", label: "Kasir & POS", icon: ShoppingCart },
-  { key: "payments", label: "Metode Pembayaran", icon: CreditCard },
-  { key: "receipt", label: "Struk Thermal", icon: ReceiptText },
-  { key: "email", label: "Email (Gmail SMTP)", icon: Mail },
-  { key: "inventory", label: "Persediaan & Obat", icon: Boxes },
-  { key: "purchasing", label: "Pembelian & Pajak", icon: Truck },
-  { key: "roles", label: "Hak Akses & Peran", icon: ShieldCheck },
-  { key: "backup", label: "Cadangkan & Pulihkan", icon: Database },
+  { key: "company", label: "Profil", icon: Building2 },
+  { key: "pos", label: "Kasir", icon: ShoppingCart },
+  { key: "payments", label: "Pembayaran", icon: CreditCard },
+  { key: "receipt", label: "Struk", icon: ReceiptText },
+  { key: "email", label: "Email", icon: Mail },
+  { key: "inventory", label: "Persediaan", icon: Boxes },
+  { key: "purchasing", label: "Pembelian", icon: Truck },
+  { key: "roles", label: "Peran", icon: ShieldCheck },
+  { key: "backup", label: "Cadangan", icon: Database },
 ]
 
 export function SettingsModule() {

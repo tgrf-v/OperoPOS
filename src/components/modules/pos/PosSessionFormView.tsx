@@ -280,29 +280,29 @@ export function PosSessionFormView({
             </div>
           </div>
 
-          {/* Kolom Kanan: Rekonsiliasi Kas (Cash Control Matrix) */}
+          {/* Kolom Kanan: Rekonsiliasi Kas */}
           <div className="space-y-4">
             <h2 className="text-xs font-bold text-foreground uppercase tracking-wider">
-              Rekonsiliasi Kas & Kontrol Saldo
+              Rekonsiliasi Kas
             </h2>
 
             <div className="rounded-lg border border-border/80 p-4 bg-card space-y-2.5 text-xs font-mono shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Modal Kas Awal (Opening Balance):</span>
+                <span className="text-muted-foreground">Modal Kas Awal:</span>
                 <span className="font-semibold text-foreground">
                   Rp {session.openingBalance.toLocaleString("id-ID")}
                 </span>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">+ Transaksi Tunai (Cash Sales):</span>
+                <span className="text-muted-foreground">+ Transaksi Tunai:</span>
                 <span className="font-semibold text-foreground">
                   Rp {session.cashSales.toLocaleString("id-ID")}
                 </span>
               </div>
 
               <div className="flex items-center justify-between text-muted-foreground">
-                <span>+ Transaksi Non-Tunai (QRIS / Bank / App):</span>
+                <span>+ Transaksi Non-Tunai:</span>
                 <span>Rp {session.nonCashSales.toLocaleString("id-ID")}</span>
               </div>
 
@@ -328,7 +328,7 @@ export function PosSessionFormView({
               </div>
 
               <div className="border-t border-border pt-2 flex items-center justify-between font-semibold">
-                <span className="font-sans">Selisih Kas Fisik (Difference):</span>
+                <span className="font-sans">Selisih Kas Fisik:</span>
                 {difference === 0 ? (
                   <span className="text-muted-foreground">Pas (Rp 0)</span>
                 ) : difference < 0 ? (

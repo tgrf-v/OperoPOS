@@ -99,6 +99,8 @@ export function PosOrdersScreen({
                 type="button"
                 className="size-8 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors disabled:opacity-40"
                 disabled
+                aria-label="Halaman sebelumnya"
+                title="Halaman sebelumnya"
               >
                 <ChevronLeft className="size-3.5" />
               </button>
@@ -106,6 +108,8 @@ export function PosOrdersScreen({
                 type="button"
                 className="size-8 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors disabled:opacity-40"
                 disabled
+                aria-label="Halaman berikutnya"
+                title="Halaman berikutnya"
               >
                 <ChevronRight className="size-3.5" />
               </button>
@@ -195,6 +199,7 @@ export function PosOrdersScreen({
                         }}
                         className="size-8 rounded-lg border border-border/60 hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
                         title="Lihat Detail Pesanan"
+                        aria-label="Detail pesanan"
                       >
                         <Info className="size-4" />
                       </button>
@@ -207,6 +212,7 @@ export function PosOrdersScreen({
                         }}
                         className="size-8 rounded-lg border border-border/60 hover:bg-destructive/10 text-muted-foreground hover:text-destructive flex items-center justify-center transition-colors cursor-pointer"
                         title="Hapus Order"
+                        aria-label="Hapus pesanan"
                       >
                         <Trash2 className="size-4" />
                       </button>

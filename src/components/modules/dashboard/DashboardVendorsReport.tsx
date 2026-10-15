@@ -159,7 +159,7 @@ export function DashboardVendorsReport({
         {/* Top Vendors by Spend */}
         <Card className="border-border">
           <CardHeader className="p-4 sm:p-5 border-b border-border/60 flex flex-row items-center justify-between">
-            <CardTitle className="text-sm font-semibold">Pemasok & Distributor PBF</CardTitle>
+            <CardTitle className="text-sm font-semibold">Pemasok</CardTitle>
             <Button
               size="sm"
               onClick={() => onNavigate("contacts")}
