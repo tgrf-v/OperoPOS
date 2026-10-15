@@ -231,6 +231,7 @@ export function ImportModal({
               onClick={handleResetFile}
               className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
               title="Ganti berkas"
+              aria-label="Ganti berkas"
             >
               <X className="size-4" />
             </Button>

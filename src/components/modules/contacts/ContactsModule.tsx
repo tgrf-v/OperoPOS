@@ -508,6 +508,7 @@ export function ContactsModule() {
                 onClick={() => setIsImportOpen(true)}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                 title="Impor kontak rekanan dari berkas CSV/Excel"
+                aria-label="Impor kontak rekanan dari CSV"
               >
                 <Upload className="size-3.5" />
               </Button>
@@ -518,6 +519,7 @@ export function ContactsModule() {
                 onClick={handleExportAllContacts}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                 title="Ekspor seluruh kontak ke spreadsheet CSV"
+                aria-label="Ekspor seluruh kontak ke CSV"
               >
                 <Download className="size-3.5" />
               </Button>

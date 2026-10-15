@@ -1351,6 +1351,7 @@ export function InventoryModule() {
                 onClick={() => setIsStockImportOpen(true)}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                 title="Impor Saldo Stok Gudang dari CSV/Excel (Odoo stock.quant)"
+                aria-label="Impor saldo stok gudang dari CSV"
               >
                 <Upload className="size-3.5" />
               </Button>
@@ -1360,6 +1361,7 @@ export function InventoryModule() {
                 onClick={handleExportStock}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                 title="Ekspor Saldo Stok Gudang ke CSV/Excel"
+                aria-label="Ekspor saldo stok gudang ke CSV"
               >
                 <Download className="size-3.5" />
               </Button>
@@ -1373,6 +1375,7 @@ export function InventoryModule() {
               onClick={handleExportReceipts}
               className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
               title="Ekspor Rekap Surat Jalan ke CSV/Excel"
+              aria-label="Ekspor Surat Jalan"
             >
               <Download className="size-3.5" />
             </Button>
@@ -1385,6 +1388,7 @@ export function InventoryModule() {
               onClick={handleExportStockCard}
               className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
               title="Ekspor Kartu Stok Buku Mutasi ke CSV"
+              aria-label="Ekspor Kartu Stok"
             >
               <Download className="size-3.5" />
             </Button>
@@ -1397,6 +1401,7 @@ export function InventoryModule() {
               onClick={handleExportFefo}
               className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
               title="Ekspor Monitoring Kedaluwarsa FEFO ke CSV"
+              aria-label="Ekspor Monitoring Kedaluwarsa"
             >
               <Download className="size-3.5" />
             </Button>
@@ -1468,6 +1473,7 @@ export function InventoryModule() {
                       onClick={handleExportCountSheet}
                       className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                       title="Unduh Lembar Kerja Hitung Fisik Rak"
+                      aria-label="Unduh Lembar Kerja Hitung Fisik"
                     >
                       <Download className="size-3.5" />
                     </Button>
@@ -1479,6 +1485,7 @@ export function InventoryModule() {
                       onClick={() => setIsOpnameImportOpen(true)}
                       className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                       title="Impor Hasil Hitungan Fisik dari Spreadsheet CSV"
+                      aria-label="Impor Hasil Hitungan Fisik"
                     >
                       <Upload className="size-3.5" />
                     </Button>

@@ -647,6 +647,7 @@ export function InvoicingModule() {
                 onClick={() => setIsImportOpen(true)}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                 title="Impor faktur dan tagihan dari spreadsheet CSV/Excel Odoo"
+                aria-label="Impor faktur dan tagihan dari CSV"
               >
                 <Upload className="size-3.5" />
               </Button>
@@ -657,6 +658,7 @@ export function InvoicingModule() {
                 onClick={handleExportInvoices}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                 title="Ekspor daftar faktur dan tagihan ke spreadsheet CSV/Excel"
+                aria-label="Ekspor daftar faktur dan tagihan ke CSV"
               >
                 <Download className="size-3.5" />
               </Button>

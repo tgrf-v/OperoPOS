@@ -225,6 +225,7 @@ export function InventoryTab({ data, onChange }: InventoryTabProps) {
                   size="sm"
                   onClick={() => handleRemoveLocation(loc.id)}
                   className="h-8 w-8 p-0 text-muted-foreground hover:text-red-600"
+                  aria-label="Hapus Lokasi Rak"
                 >
                   <Trash2 className="size-4" />
                 </Button>

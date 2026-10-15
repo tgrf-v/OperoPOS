@@ -246,6 +246,7 @@ export function RolesTab() {
                       onClick={() => handleOpenEditModal(role)}
                       className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
                       title="Edit Peran"
+                      aria-label="Edit Peran"
                     >
                       <Pencil className="size-3.5" />
                     </Button>
@@ -261,6 +262,7 @@ export function RolesTab() {
                         }}
                         className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive cursor-pointer"
                         title="Hapus Peran"
+                        aria-label="Hapus Peran"
                       >
                         <Trash2 className="size-3.5" />
                       </Button>

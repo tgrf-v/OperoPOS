@@ -137,6 +137,7 @@ export function OdooLinesTable({
                           size="icon"
                           onClick={() => onRemoveLine(index)}
                           className="size-7 text-muted-foreground hover:text-red-600"
+                          aria-label="Hapus seksi"
                         >
                           <Trash2 className="size-3.5" />
                         </Button>
@@ -173,6 +174,7 @@ export function OdooLinesTable({
                           size="icon"
                           onClick={() => onRemoveLine(index)}
                           className="size-7 text-muted-foreground hover:text-red-600"
+                          aria-label="Hapus catatan"
                         >
                           <Trash2 className="size-3.5" />
                         </Button>
@@ -252,6 +254,7 @@ export function OdooLinesTable({
                         size="icon"
                         onClick={() => onRemoveLine(index)}
                         className="size-7 text-muted-foreground hover:text-red-600"
+                        aria-label="Hapus produk"
                       >
                         <Trash2 className="size-3.5" />
                       </Button>

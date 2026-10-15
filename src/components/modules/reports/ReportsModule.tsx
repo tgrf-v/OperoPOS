@@ -889,6 +889,7 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
                   onClick={handleExportPnl}
                   className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                   title="Ekspor Laba Rugi ke CSV"
+                  aria-label="Ekspor Laba Rugi ke CSV"
                 >
                   <Download className="size-3.5" />
                 </Button>
@@ -901,6 +902,7 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
                   onClick={handleExportAgedPayables}
                   className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                   title="Ekspor Umur Hutang PBF ke CSV"
+                  aria-label="Ekspor Umur Hutang PBF ke CSV"
                 >
                   <Download className="size-3.5" />
                 </Button>
@@ -913,6 +915,7 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
                   onClick={handleExportPurchases}
                   className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                   title="Ekspor Rekap Belanja ke CSV"
+                  aria-label="Ekspor Rekap Belanja ke CSV"
                 >
                   <Download className="size-3.5" />
                 </Button>
@@ -925,6 +928,7 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
                   onClick={handleExportSessions}
                   className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                   title="Ekspor Rekap Shift Kasir ke CSV"
+                  aria-label="Ekspor Rekap Shift Kasir ke CSV"
                 >
                   <Download className="size-3.5" />
                 </Button>

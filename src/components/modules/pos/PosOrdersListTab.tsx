@@ -1188,6 +1188,7 @@ export function PosOrdersListTab() {
               onClick={() => setIsImportOpen(true)}
               className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
               title="Impor riwayat order kasir dari berkas CSV/Excel"
+              aria-label="Impor Riwayat Order"
             >
               <Upload className="size-3.5" />
             </Button>
@@ -1198,6 +1199,7 @@ export function PosOrdersListTab() {
               onClick={handleExportAllOrders}
               className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
               title="Ekspor seluruh riwayat order POS ke spreadsheet CSV"
+              aria-label="Ekspor Riwayat Order"
             >
               <Download className="size-3.5" />
             </Button>

@@ -776,6 +776,7 @@ export function PurchasingModule() {
                 onClick={() => setIsImportOpen(true)}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                 title="Impor surat pesanan (PO) dari berkas CSV/Excel Odoo"
+                aria-label="Impor surat pesanan dari CSV"
               >
                 <Upload className="size-3.5" />
               </Button>
@@ -786,6 +787,7 @@ export function PurchasingModule() {
                 onClick={handleExportPurchaseOrders}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                 title="Ekspor rekap surat pesanan ke spreadsheet CSV/Excel"
+                aria-label="Ekspor rekap surat pesanan ke CSV"
               >
                 <Download className="size-3.5" />
               </Button>
@@ -1058,6 +1060,7 @@ export function PurchasingModule() {
                           disabled={poLines.length <= 1}
                           onClick={() => handleRemovePoLine(index)}
                           className="size-7 text-muted-foreground hover:text-red-600"
+                          aria-label="Hapus baris"
                         >
                           <Trash2 className="size-3.5" />
                         </Button>

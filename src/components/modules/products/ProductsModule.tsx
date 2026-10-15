@@ -713,6 +713,7 @@ export function ProductsModule() {
               onClick={() => setSelectedCategory("Semua Kategori")}
               className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
               title="Reset Kategori"
+              aria-label="Reset kategori obat"
             >
               <RotateCcw className="size-3.5" />
             </Button>
@@ -726,6 +727,7 @@ export function ProductsModule() {
                 onClick={() => setIsImportOpen(true)}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                 title="Impor master obat dari berkas CSV/Excel"
+                aria-label="Impor master obat dari CSV"
               >
                 <Upload className="size-3.5" />
               </Button>
@@ -736,6 +738,7 @@ export function ProductsModule() {
                 onClick={handleExportProducts}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                 title="Ekspor data obat ke spreadsheet CSV/Excel"
+                aria-label="Ekspor data obat ke CSV"
               >
                 <Download className="size-3.5" />
               </Button>

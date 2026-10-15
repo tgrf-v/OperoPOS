@@ -292,6 +292,7 @@ export function ProductCatalogPageView({
                 onClick={() => setSearchQuery("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
                 title="Hapus pencarian"
+                aria-label="Hapus pencarian"
               >
                 <X className="size-3.5" />
               </button>
@@ -333,6 +334,7 @@ export function ProductCatalogPageView({
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   className="size-6 text-muted-foreground hover:text-foreground disabled:opacity-30 cursor-pointer"
                   title="Halaman sebelumnya"
+                  aria-label="Halaman sebelumnya"
                 >
                   <ChevronLeft className="size-3.5" />
                 </Button>
@@ -344,6 +346,7 @@ export function ProductCatalogPageView({
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   className="size-6 text-muted-foreground hover:text-foreground disabled:opacity-30 cursor-pointer"
                   title="Halaman berikutnya"
+                  aria-label="Halaman berikutnya"
                 >
                   <ChevronRight className="size-3.5" />
                 </Button>
@@ -622,6 +625,7 @@ export function ProductCatalogPageView({
                                 }}
                                 className="size-7 text-xs bg-card border-border hover:bg-muted cursor-pointer shrink-0"
                                 title={qtyInOrder <= 1 ? "Hapus dari pesanan" : "Kurangi kuantitas"}
+                                aria-label={qtyInOrder <= 1 ? "Hapus dari pesanan" : "Kurangi kuantitas"}
                               >
                                 {qtyInOrder <= 1 ? (
                                   <Trash2 className="size-3 text-destructive" />
@@ -647,6 +651,7 @@ export function ProductCatalogPageView({
                                 }}
                                 className="size-7 text-xs bg-card border-border hover:bg-muted cursor-pointer shrink-0"
                                 title="Tambah kuantitas"
+                                aria-label="Tambah kuantitas"
                               >
                                 <Plus className="size-3" />
                               </Button>

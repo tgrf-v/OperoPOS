@@ -486,6 +486,7 @@ export function EmployeesModule() {
                 onClick={() => setIsImportOpen(true)}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                 title="Impor data karyawan dari berkas CSV/Excel"
+                aria-label="Impor data karyawan dari CSV"
               >
                 <Upload className="size-3.5" />
               </Button>
@@ -496,6 +497,7 @@ export function EmployeesModule() {
                 onClick={handleExportAllEmployees}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                 title="Ekspor seluruh data karyawan ke spreadsheet CSV"
+                aria-label="Ekspor seluruh data karyawan ke CSV"
               >
                 <Download className="size-3.5" />
               </Button>

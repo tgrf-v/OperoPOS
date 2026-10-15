@@ -237,6 +237,7 @@ export function ProductCatalogView({
                               size="icon"
                               onClick={() => onUpdateQuantity(p.id, -1)}
                               className="size-7 text-xs bg-background"
+                              aria-label="Kurangi kuantitas"
                             >
                               <Minus className="size-3" />
                             </Button>
@@ -249,6 +250,7 @@ export function ProductCatalogView({
                               size="icon"
                               onClick={() => onUpdateQuantity(p.id, 1)}
                               className="size-7 text-xs bg-background"
+                              aria-label="Tambah kuantitas"
                             >
                               <Plus className="size-3" />
                             </Button>

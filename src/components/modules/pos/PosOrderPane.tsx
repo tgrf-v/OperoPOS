@@ -216,6 +216,7 @@ export function PosOrderPane({
                     }}
                     className="text-muted-foreground hover:text-destructive p-0.5 mt-1 transition-colors cursor-pointer"
                     title="Hapus Produk"
+                    aria-label="Hapus Produk"
                   >
                     <Trash2 className="size-3.5" />
                   </button>
@@ -443,6 +444,7 @@ export function PosOrderPane({
             onClick={() => handleKeyClick("backspace")}
             className="h-12 rounded-lg border border-rose-200/90 dark:border-rose-900/60 bg-rose-100/80 dark:bg-rose-950/50 hover:bg-rose-200/80 dark:hover:bg-rose-900/60 text-rose-800 dark:text-rose-200 flex items-center justify-center transition-colors cursor-pointer"
             title="Hapus / Backspace"
+            aria-label="Hapus satu digit"
           >
             <Delete className="size-4.5" />
           </button>
