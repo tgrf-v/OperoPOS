@@ -99,69 +99,7 @@ export function PurchasingModule() {
         if (poData && poData.length > 0) {
           setOrders(poData)
         } else {
-          setOrders([
-            {
-              id: "po-demo-1",
-              orderNumber: "PO/2026/001",
-              vendorId: "cont-1",
-              vendorName: "PT Kimia Farma Trading & Distribution",
-              orderDate: "02/10/2026",
-              expectedArrival: "06/10/2026",
-              totalAmount: 1850000,
-              status: "po_confirmed",
-              receiptStatus: "partial",
-              billingStatus: "partial",
-              items: [
-                {
-                  id: "item-1",
-                  productId: "prod-1",
-                  productName: "Paracetamol 500mg Tablet",
-                  orderedQty: 100,
-                  receivedQty: 50,
-                  billedQty: 50,
-                  uom: "Strip",
-                  unitPrice: 4200,
-                  subtotal: 420000,
-                },
-                {
-                  id: "item-2",
-                  productId: "prod-2",
-                  productName: "Amoxicillin 500mg Kapsul",
-                  orderedQty: 150,
-                  receivedQty: 100,
-                  billedQty: 100,
-                  uom: "Strip",
-                  unitPrice: 9500,
-                  subtotal: 1425000,
-                },
-              ],
-            },
-            {
-              id: "po-demo-2",
-              orderNumber: "PO/2026/002",
-              vendorId: "cont-2",
-              vendorName: "PT Anugrah Argon Medica (AAM)",
-              orderDate: "04/10/2026",
-              expectedArrival: "08/10/2026",
-              totalAmount: 3240000,
-              status: "sent",
-              receiptStatus: "pending",
-              billingStatus: "no_bill",
-              items: [
-                {
-                  id: "item-3",
-                  productId: "prod-3",
-                  productName: "Cetirizine 10mg Tablet",
-                  orderedQty: 200,
-                  receivedQty: 0,
-                  billedQty: 0,
-                  uom: "Strip",
-                  unitPrice: 8500,
-                  subtotal: 1700000,
-                },
-              ],
-            },
-          ])
+          setOrders([])
         }
         if (contactData && contactData.length > 0) {
           const vendorList = contactData.filter((c) => c.role === "vendor" || c.role === "both")

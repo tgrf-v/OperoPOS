@@ -67,30 +67,7 @@ export function InvoicingModule() {
         if (invData && invData.length > 0) {
           setInvoices(invData)
         } else {
-          setInvoices([
-            {
-              id: "inv-demo-1",
-              invoiceNumber: "BILL/2026/001",
-              type: "vendor_bill",
-              partnerName: "PT Kimia Farma Trading & Distribution",
-              invoiceDate: "02/10/2026",
-              dueDate: "02/11/2026",
-              totalAmount: 1850000,
-              paidAmount: 0,
-              status: "posted",
-            },
-            {
-              id: "inv-demo-2",
-              invoiceNumber: "INV/2026/001",
-              type: "customer_invoice",
-              partnerName: "dr. Hendra Kusuma, Sp.A (Klinik)",
-              invoiceDate: "03/10/2026",
-              dueDate: "17/10/2026",
-              totalAmount: 945000,
-              paidAmount: 945000,
-              status: "paid",
-            },
-          ])
+          setInvoices([])
         }
         if (contactData && contactData.length > 0) setContacts(contactData)
         if (prodData && prodData.length > 0) setProducts(prodData)
