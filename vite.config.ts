@@ -13,5 +13,8 @@ export default defineConfig({
   },
   server: {
     allowedHosts: true,
+    watch: {
+      ignored: ['**/.agents/**', '**/.git/**'],
+    },
   },
 })
