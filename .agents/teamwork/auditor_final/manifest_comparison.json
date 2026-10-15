@@ -1,0 +1,128 @@
+[
+  {
+    "index": 2,
+    "manifestFile": "02_dashboard_tab_invoicing.png",
+    "manifestExists": true,
+    "masterFile": "02_dashboard_tab_finance.png",
+    "masterExists": false
+  },
+  {
+    "index": 7,
+    "manifestFile": "07_pos_modal_open_session.png",
+    "manifestExists": true,
+    "masterFile": "07_pos_terminal_cashier_screen.png",
+    "masterExists": false
+  },
+  {
+    "index": 8,
+    "manifestFile": "08_pos_terminal_empty.png",
+    "manifestExists": true,
+    "masterFile": "08_pos_category_filter_active.png",
+    "masterExists": false
+  },
+  {
+    "index": 9,
+    "manifestFile": "09_pos_terminal_with_cart.png",
+    "manifestExists": true,
+    "masterFile": "09_pos_cart_and_keypad_active.png",
+    "masterExists": false
+  },
+  {
+    "index": 10,
+    "manifestFile": "10_pos_modal_customer_select.png",
+    "manifestExists": true,
+    "masterFile": "10_pos_prescription_toggle_active.png",
+    "masterExists": false
+  },
+  {
+    "index": 11,
+    "manifestFile": "11_pos_modal_order_note.png",
+    "manifestExists": true,
+    "masterFile": "11_pos_customer_modal_open.png",
+    "masterExists": false
+  },
+  {
+    "index": 13,
+    "manifestFile": "13_pos_payment_motion_animation.png",
+    "manifestExists": true,
+    "masterFile": "13_pos_payment_non_cash_qris.png",
+    "masterExists": false
+  },
+  {
+    "index": 14,
+    "manifestFile": "14_pos_payment_success_receipt.png",
+    "manifestExists": true,
+    "masterFile": "14_pos_receipt_dialog_preview.png",
+    "masterExists": false
+  },
+  {
+    "index": 19,
+    "manifestFile": "19_products_drawer_add_edit.png",
+    "manifestExists": true,
+    "masterFile": "19_products_filter_antibiotik.png",
+    "masterExists": false
+  },
+  {
+    "index": 20,
+    "manifestFile": "20_inventory_stock_on_hand.png",
+    "manifestExists": true,
+    "masterFile": "20_products_side_drawer_form.png",
+    "masterExists": false
+  },
+  {
+    "index": 21,
+    "manifestFile": "21_inventory_opname_adjustment.png",
+    "manifestExists": true,
+    "masterFile": "21_inventory_stock_opname_modal.png",
+    "masterExists": false
+  },
+  {
+    "index": 22,
+    "manifestFile": "22_inventory_stock_card.png",
+    "manifestExists": true,
+    "masterFile": "22_inventory_stock_cards_view.png",
+    "masterExists": false
+  },
+  {
+    "index": 25,
+    "manifestFile": "25_purchasing_form_view.png",
+    "manifestExists": true,
+    "masterFile": "25_purchasing_order_form_view.png",
+    "masterExists": false
+  },
+  {
+    "index": 29,
+    "manifestFile": "29_invoicing_form_view_3way.png",
+    "manifestExists": true,
+    "masterFile": "29_invoicing_3way_matching_dialog.png",
+    "masterExists": false
+  },
+  {
+    "index": 34,
+    "manifestFile": "34_employees_org_chart.png",
+    "manifestExists": true,
+    "masterFile": "34_employees_org_chart_view.png",
+    "masterExists": false
+  },
+  {
+    "index": 41,
+    "manifestFile": "41_settings_payment_methods.png",
+    "manifestExists": true,
+    "masterFile": "41_settings_receipt_tab.png",
+    "masterExists": false
+  },
+  {
+    "index": 42,
+    "manifestFile": "42_settings_receipt_split_preview.png",
+    "manifestExists": true,
+    "masterFile": "42_settings_payment_methods_tab.png",
+    "masterExists": false
+  },
+  {
+    "index": 43,
+    "manifestFile": "43_settings_purchasing_prefix_rp.png",
+    "manifestExists": true,
+    "masterFile": "43_settings_purchasing_tab.png",
+    "masterExists": false
+  }
+]
