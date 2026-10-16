@@ -342,10 +342,10 @@ export function InventoryModule() {
     )
   }
 
-  // Unduh Template Format Saldo Stok Fisik Excel (.xlsx) Odoo (stock.quant)
+  // Unduh Template Format Saldo Stok Fisik Excel (.xlsx)
   const handleDownloadStockTemplate = () => {
     downloadTemplateXlsx(
-      "template_impor_saldo_stok_odoo.xlsx",
+      "template_saldo_stok.xlsx",
       [
         { key: "sku", label: "Kode SKU", sample: "SKU-001", required: true },
         { key: "name", label: "Nama Produk Obat", sample: "Paracetamol 500mg Tablet", required: true },
@@ -1341,8 +1341,8 @@ export function InventoryModule() {
                 size="sm"
                 onClick={() => setIsStockImportOpen(true)}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-                title="Impor Saldo Stok Gudang dari CSV/Excel (Odoo stock.quant)"
-                aria-label="Impor saldo stok gudang dari CSV"
+                title="Impor"
+                aria-label="Impor saldo stok"
               >
                 <Upload className="size-3.5" />
               </Button>
@@ -1351,8 +1351,8 @@ export function InventoryModule() {
                 size="sm"
                 onClick={handleExportStock}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-                title="Ekspor Saldo Stok Gudang ke CSV/Excel"
-                aria-label="Ekspor saldo stok gudang ke CSV"
+                title="Ekspor"
+                aria-label="Ekspor saldo stok"
               >
                 <Download className="size-3.5" />
               </Button>
@@ -1475,8 +1475,8 @@ export function InventoryModule() {
                       size="sm"
                       onClick={() => setIsOpnameImportOpen(true)}
                       className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-                      title="Impor Hasil Hitungan Fisik dari Spreadsheet CSV"
-                      aria-label="Impor Hasil Hitungan Fisik"
+                      title="Impor"
+                      aria-label="Impor hasil hitung fisik"
                     >
                       <Upload className="size-3.5" />
                     </Button>
@@ -1868,9 +1868,9 @@ export function InventoryModule() {
       <ImportModal
         open={isStockImportOpen}
         onOpenChange={setIsStockImportOpen}
-        title="Impor Saldo Stok Gudang"
-        description="Unggah berkas Excel (.xlsx / .xls) atau CSV (.csv) dari Odoo (stock.quant) untuk memperbarui saldo stok fisik on-hand, lokasi rak, dan batas minimum stok apotek."
-        templateFilename="template_impor_saldo_stok_odoo.xlsx"
+        title="Impor Stok"
+        description="Unggah berkas Excel (.xlsx) atau CSV (.csv) untuk memperbarui saldo stok fisik on-hand dan lokasi rak."
+        templateFilename="template_saldo_stok.xlsx"
         onDownloadTemplate={handleDownloadStockTemplate}
         onImportData={handleImportStock}
         requiredHeaders={["Kode SKU", "Stok On-Hand"]}
@@ -1880,8 +1880,8 @@ export function InventoryModule() {
       <ImportModal
         open={isOpnameImportOpen}
         onOpenChange={setIsOpnameImportOpen}
-        title="Impor Hasil Stock Opname Fisik"
-        description="Unggah berkas lembar hitung fisik Excel (.xlsx) atau CSV yang telah diisi angka riil di rak untuk menghitung selisih dan memperbarui saldo gudang otomatis."
+        title="Impor Opname"
+        description="Unggah berkas Excel (.xlsx) atau CSV (.csv) hasil hitung fisik untuk menghitung selisih stok."
         templateFilename="template_hasil_stock_opname.xlsx"
         onDownloadTemplate={handleDownloadOpnameTemplate}
         onImportData={handleImportOpname}

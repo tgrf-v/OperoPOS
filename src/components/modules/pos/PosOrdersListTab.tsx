@@ -464,8 +464,8 @@ export function PosOrdersListTab() {
               size="sm"
               onClick={() => setIsImportOpen(true)}
               className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-              title="Impor riwayat order kasir dari berkas CSV/Excel"
-              aria-label="Impor Riwayat Order"
+              title="Impor"
+              aria-label="Impor riwayat order"
             >
               <Upload className="size-3.5" />
             </Button>
@@ -475,8 +475,8 @@ export function PosOrdersListTab() {
               size="sm"
               onClick={handleExportAllOrders}
               className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-              title="Ekspor seluruh riwayat order POS ke spreadsheet CSV"
-              aria-label="Ekspor Riwayat Order"
+              title="Ekspor"
+              aria-label="Ekspor riwayat order"
             >
               <Download className="size-3.5" />
             </Button>
@@ -601,8 +601,8 @@ export function PosOrdersListTab() {
       <ImportModal
         open={isImportOpen}
         onOpenChange={setIsImportOpen}
-        title="Impor Riwayat Order Kasir POS"
-        description="Unggah berkas CSV atau spreadsheet Excel untuk menambahkan rekaman riwayat transaksi penjualan kasir (pos.order)."
+        title="Impor Pesanan"
+        description="Unggah berkas Excel (.xlsx) atau CSV (.csv) untuk menambahkan rekaman riwayat penjualan kasir."
         templateFilename="template_riwayat_order_pos.xlsx"
         onDownloadTemplate={handleDownloadTemplate}
         onImportData={handleImportOrders}

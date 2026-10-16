@@ -491,8 +491,8 @@ export function EmployeesModule() {
                 size="sm"
                 onClick={() => setIsImportOpen(true)}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-                title="Impor data karyawan dari berkas CSV/Excel"
-                aria-label="Impor data karyawan dari CSV"
+                title="Impor"
+                aria-label="Impor data karyawan"
               >
                 <Upload className="size-3.5" />
               </Button>
@@ -502,8 +502,8 @@ export function EmployeesModule() {
                 size="sm"
                 onClick={handleExportAllEmployees}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-                title="Ekspor seluruh data karyawan ke spreadsheet CSV"
-                aria-label="Ekspor seluruh data karyawan ke CSV"
+                title="Ekspor"
+                aria-label="Ekspor data karyawan"
               >
                 <Download className="size-3.5" />
               </Button>
@@ -667,8 +667,8 @@ export function EmployeesModule() {
       <ImportModal
         open={isImportOpen}
         onOpenChange={setIsImportOpen}
-        title="Impor Data Karyawan & Staf"
-        description="Unggah berkas Excel (.xlsx / .xls) atau CSV (.csv) termasuk ekspor resmi dari Odoo ERP."
+        title="Impor Karyawan"
+        description="Unggah berkas Excel (.xlsx) atau CSV (.csv) untuk memasukkan data karyawan."
         templateFilename="template_karyawan.xlsx"
         onDownloadTemplate={handleDownloadTemplate}
         onImportData={handleImportEmployees}

@@ -701,8 +701,8 @@ export function PurchasingModule() {
                 size="sm"
                 onClick={() => setIsImportOpen(true)}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-                title="Impor surat pesanan (PO) dari berkas CSV/Excel Odoo"
-                aria-label="Impor surat pesanan dari CSV"
+                title="Impor"
+                aria-label="Impor surat pesanan"
               >
                 <Upload className="size-3.5" />
               </Button>
@@ -712,8 +712,8 @@ export function PurchasingModule() {
                 size="sm"
                 onClick={handleExportPurchaseOrders}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-                title="Ekspor rekap surat pesanan ke spreadsheet CSV/Excel"
-                aria-label="Ekspor rekap surat pesanan ke CSV"
+                title="Ekspor"
+                aria-label="Ekspor surat pesanan"
               >
                 <Download className="size-3.5" />
               </Button>
@@ -1051,8 +1051,8 @@ export function PurchasingModule() {
       <ImportModal
         open={isImportOpen}
         onOpenChange={setIsImportOpen}
-        title="Impor Surat Pesanan Pembelian (PO)"
-        description="Unggah berkas Excel (.xlsx / .xls) atau CSV (.csv) dari Odoo untuk memasukkan riwayat pesanan pembelian ke dalam OperoPOS."
+        title="Impor Pembelian"
+        description="Unggah berkas Excel (.xlsx) atau CSV (.csv) untuk memasukkan riwayat pesanan pembelian."
         templateFilename="template_impor_po.xlsx"
         onDownloadTemplate={handleDownloadPoTemplate}
         onImportData={handleImportPurchaseOrders}

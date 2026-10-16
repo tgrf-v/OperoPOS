@@ -525,8 +525,8 @@ export function ContactsModule() {
                 size="sm"
                 onClick={() => setIsImportOpen(true)}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-                title="Impor kontak rekanan dari berkas CSV/Excel"
-                aria-label="Impor kontak rekanan dari CSV"
+                title="Impor"
+                aria-label="Impor kontak"
               >
                 <Upload className="size-3.5" />
               </Button>
@@ -536,8 +536,8 @@ export function ContactsModule() {
                 size="sm"
                 onClick={handleExportAllContacts}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-                title="Ekspor seluruh kontak ke spreadsheet CSV"
-                aria-label="Ekspor seluruh kontak ke CSV"
+                title="Ekspor"
+                aria-label="Ekspor kontak"
               >
                 <Download className="size-3.5" />
               </Button>
@@ -686,8 +686,8 @@ export function ContactsModule() {
       <ImportModal
         open={isImportOpen}
         onOpenChange={setIsImportOpen}
-        title="Impor Kontak Rekanan & Mitra"
-        description="Unggah berkas Excel (.xlsx / .xls) atau CSV (.csv) termasuk ekspor resmi dari Odoo ERP."
+        title="Impor Kontak"
+        description="Unggah berkas Excel (.xlsx) atau CSV (.csv) untuk memasukkan data kontak."
         templateFilename="template_kontak_rekanan.xlsx"
         onDownloadTemplate={handleDownloadTemplate}
         onImportData={handleImportContacts}

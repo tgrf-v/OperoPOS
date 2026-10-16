@@ -760,8 +760,8 @@ export function ProductsModule() {
                 size="sm"
                 onClick={() => setIsImportOpen(true)}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-                title="Impor master obat dari berkas CSV/Excel"
-                aria-label="Impor master obat dari CSV"
+                title="Impor"
+                aria-label="Impor data obat"
               >
                 <Upload className="size-3.5" />
               </Button>
@@ -771,8 +771,8 @@ export function ProductsModule() {
                 size="sm"
                 onClick={handleExportProducts}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-                title="Ekspor data obat ke spreadsheet CSV/Excel"
-                aria-label="Ekspor data obat ke CSV"
+                title="Ekspor"
+                aria-label="Ekspor data obat"
               >
                 <Download className="size-3.5" />
               </Button>
@@ -1122,8 +1122,8 @@ export function ProductsModule() {
       <ImportModal
         open={isImportOpen}
         onOpenChange={setIsImportOpen}
-        title="Impor Master Produk & Obat"
-        description="Unggah berkas Excel (.xlsx / .xls) atau CSV (.csv) termasuk ekspor resmi dari Odoo ERP."
+        title="Impor Produk"
+        description="Unggah berkas Excel (.xlsx) atau CSV (.csv) untuk memasukkan data produk."
         templateFilename="template_master_obat.xlsx"
         onDownloadTemplate={handleDownloadTemplate}
         onImportData={handleImportProducts}

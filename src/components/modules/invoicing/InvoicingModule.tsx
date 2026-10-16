@@ -605,8 +605,8 @@ export function InvoicingModule() {
                 size="sm"
                 onClick={() => setIsImportOpen(true)}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-                title="Impor faktur dan tagihan dari spreadsheet CSV/Excel Odoo"
-                aria-label="Impor faktur dan tagihan dari CSV"
+                title="Impor"
+                aria-label="Impor faktur"
               >
                 <Upload className="size-3.5" />
               </Button>
@@ -616,8 +616,8 @@ export function InvoicingModule() {
                 size="sm"
                 onClick={handleExportInvoices}
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
-                title="Ekspor daftar faktur dan tagihan ke spreadsheet CSV/Excel"
-                aria-label="Ekspor daftar faktur dan tagihan ke CSV"
+                title="Ekspor"
+                aria-label="Ekspor faktur"
               >
                 <Download className="size-3.5" />
               </Button>
@@ -771,8 +771,8 @@ export function InvoicingModule() {
       <ImportModal
         open={isImportOpen}
         onOpenChange={setIsImportOpen}
-        title="Impor Faktur Pelanggan & Tagihan PBF"
-        description="Unggah berkas Excel (.xlsx / .xls) atau CSV (.csv) dari Odoo untuk memasukkan data tagihan dan faktur ke dalam OperoPOS."
+        title="Impor Faktur"
+        description="Unggah berkas Excel (.xlsx) atau CSV (.csv) untuk memasukkan data tagihan dan faktur."
         templateFilename="template_impor_faktur_tagihan.xlsx"
         onDownloadTemplate={handleDownloadInvoiceTemplate}
         onImportData={handleImportInvoices}
