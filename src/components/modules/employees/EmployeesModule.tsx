@@ -29,7 +29,7 @@ import type { ExtendedEmployee } from "./types"
 import { employeesService } from "@/services/employeesService"
 import { useAuth } from "@/contexts/AuthContext"
 import { useSettings } from "@/hooks/useSettings"
-import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
+import { exportToXlsx, downloadTemplateXlsx, getRowValue } from "@/lib/spreadsheet"
 
 export function EmployeesModule() {
   const settings = useSettings()
@@ -77,8 +77,8 @@ export function EmployeesModule() {
 
 
   const handleBulkExport = (selected: ExtendedEmployee[]) => {
-    exportToCsv(
-      `Daftar_Karyawan_Terpilih_${new Date().toISOString().slice(0, 10)}.csv`,
+    exportToXlsx(
+      `Daftar_Karyawan_Terpilih_${new Date().toISOString().slice(0, 10)}.xlsx`,
       [
         { key: "employeeCode", label: "Kode Karyawan" },
         { key: "name", label: "Nama Lengkap" },
@@ -93,11 +93,11 @@ export function EmployeesModule() {
     )
   }
 
-  // Ekspor Seluruh Karyawan ke Spreadsheet CSV / Excel
+  // Ekspor Seluruh Karyawan ke Spreadsheet Excel (.xlsx)
   const handleExportAllEmployees = () => {
     const today = new Date().toISOString().slice(0, 10)
-    exportToCsv(
-      `Karyawan_OperoPOS_Semua_${today}.csv`,
+    exportToXlsx(
+      `Karyawan_OperoPOS_Semua_${today}.xlsx`,
       [
         { key: "employeeCode", label: "Kode Karyawan" },
         { key: "name", label: "Nama Lengkap" },
@@ -127,10 +127,10 @@ export function EmployeesModule() {
     )
   }
 
-  // Unduh Template Format CSV untuk Impor Karyawan
+  // Unduh Template Format Excel (.xlsx) untuk Impor Karyawan
   const handleDownloadTemplate = () => {
-    downloadTemplate(
-      "template_karyawan.csv",
+    downloadTemplateXlsx(
+      "template_karyawan.xlsx",
       [
         { key: "employeeCode", label: "Kode Karyawan", sample: "EMP-010", required: true },
         { key: "name", label: "Nama Lengkap", sample: "apt. Annisa Zahra, S.Farm", required: true },
@@ -144,29 +144,32 @@ export function EmployeesModule() {
     )
   }
 
-  // Impor Data Karyawan dari Berkas CSV
+  // Impor Data Karyawan dari Berkas Excel (.xlsx / .xls) atau CSV (.csv) Odoo
   const handleImportEmployees = async (rows: Record<string, string>[]) => {
     const newItems: Omit<ExtendedEmployee, "id">[] = []
 
     for (const row of rows) {
-      const name = (row["Nama Lengkap"] || row["Nama"] || row["name"] || row["Name"] || "").trim()
+      const name = getRowValue(row, "Nama Lengkap", "Nama", "name", "Name", "employee_name", "display_name")
       if (!name) continue
 
       const employeeCode = (
-        row["Kode Karyawan"] ||
-        row["NIP"] ||
-        row["Kode"] ||
-        row["employeeCode"] ||
-        row["identification_id"] ||
-        `EMP-${Date.now().toString().slice(-4)}`
+        getRowValue(
+          row,
+          "Kode Karyawan",
+          "NIP",
+          "Kode",
+          "employeeCode",
+          "identification_id",
+          "barcode"
+        ) || `EMP-${Date.now().toString().slice(-4)}`
       ).trim()
 
-      const jobTitle = (row["Jabatan"] || row["jobTitle"] || row["job_id"] || "Staff Kasir").trim()
-      const department = (row["Departemen"] || row["department"] || row["department_id"] || "Pelayanan Farmasi").trim()
-      const email = (row["Email"] || row["email"] || row["work_email"] || "").trim()
-      const phone = (row["Telepon"] || row["phone"] || row["work_phone"] || row["mobile"] || "").trim()
+      const jobTitle = (getRowValue(row, "Jabatan", "jobTitle", "job_id", "job_title", "position") || "Staff Kasir").trim()
+      const department = (getRowValue(row, "Departemen", "department", "department_id") || "Pelayanan Farmasi").trim()
+      const email = getRowValue(row, "Email", "email", "work_email")
+      const phone = getRowValue(row, "Telepon", "phone", "work_phone", "mobile")
 
-      const rawRole = (row["Peran Akses"] || row["Peran"] || row["Role"] || row["role"] || "").toLowerCase()
+      const rawRole = getRowValue(row, "Peran Akses", "Peran", "Role", "role").toLowerCase()
       let role: ExtendedEmployee["role"] = "cashier"
       if (rawRole.includes("admin")) {
         role = "admin"
@@ -176,7 +179,7 @@ export function EmployeesModule() {
         role = "staff"
       }
 
-      const rawStatus = (row["Status"] || row["status"] || "").toLowerCase()
+      const rawStatus = getRowValue(row, "Status", "status").toLowerCase()
       let status: ExtendedEmployee["status"] = "active"
       if (rawStatus.includes("cuti") || rawStatus.includes("leave")) {
         status = "on_leave"
@@ -665,8 +668,8 @@ export function EmployeesModule() {
         open={isImportOpen}
         onOpenChange={setIsImportOpen}
         title="Impor Data Karyawan & Staf"
-        description="Unggah berkas CSV atau spreadsheet Excel untuk menambahkan data pegawai, apoteker, dan kasir secara massal."
-        templateFilename="template_karyawan.csv"
+        description="Unggah berkas Excel (.xlsx / .xls) atau CSV (.csv) termasuk ekspor resmi dari Odoo ERP."
+        templateFilename="template_karyawan.xlsx"
         onDownloadTemplate={handleDownloadTemplate}
         onImportData={handleImportEmployees}
         requiredHeaders={["Nama Lengkap"]}
