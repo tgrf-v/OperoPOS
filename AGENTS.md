@@ -84,6 +84,17 @@ Setiap AI yang bekerja pada codebase ini **WAJIB** mematuhi aturan berikut tanpa
    - Jangan berikan ikon pada setiap tombol.
    - Tombol aksi standar pada form atau modal ("Simpan", "Batal", "Masuk", "Daftar") wajib menggunakan teks saja tanpa ikon.
    - Gunakan ikon hanya pada menu navigasi utama (sidebar) atau tombol aksi kompak di dalam tabel.
+5. **Netralitas Platform (Larangan Penyebutan Vendor / Brand Pihak Ketiga):**
+   - Dilarang keras menyebutkan nama brand, sistem, atau perangkat lunak pihak ketiga (seperti Odoo, SAP, Zahir, Accurate, dll.) pada seluruh teks UI yang terlihat pengguna (judul, deskripsi, tooltip, tombol, maupun pesan error).
+   - Antarmuka wajib tampil mandiri, universal, dan profesional sebagai sistem OperoPOS.
+   - Kompatibilitas dengan sistem eksternal (seperti pembacaan nama kolom/alias bawaan Odoo) hanya boleh diimplementasikan di lapisan logika kode internal (*under-the-hood*), bukan di teks antarmuka.
+6. **Microcopy Judul Modal & Drawer (Maksimal 1–2 Kata):**
+   - Judul modal panel wajib ringkas dan langsung ke inti tindakan, maksimal 1–2 kata (Contoh: "Impor Faktur", "Impor Produk", "Impor Kontak", "Impor Karyawan", "Impor Stok").
+   - Dilarang menggabungkan dua fungsi atau objek dengan tanda "&" pada judul modal (Hindari: "Impor Faktur Pelanggan & Tagihan PBF").
+7. **Pesan Kesalahan & Keterangan Template yang Bersih:**
+   - Pesan validasi kolom wajib hanya boleh mengarahkan pengguna ke template resmi sistem (Contoh baku: *"Kolom wajib tidak ditemukan: [Kolom]. Pastikan menggunakan format template yang disediakan."*).
+   - Deskripsi format pendukung cukup menyebutkan tipe berkas standar secara umum (Contoh: *"Mendukung berkas Excel (.xlsx) dan CSV (.csv)."*).
+   - Dilarang menyisipkan nama teknis berkas template di dalam kurung pada kalimat deskripsi umum.
 
 ---
 
