@@ -6,43 +6,20 @@ export interface ProductUom {
   created_at?: string
 }
 
-const DEFAULT_UOMS = [
-  "Strip",
-  "Box",
-  "Botol",
-  "Tablet",
-  "Kapsul",
-  "Tube",
-  "Sachet",
-  "Fls",
-  "Vial",
-  "Ampul",
-  "Pcs",
-  "Blister",
-  "Supp",
-  "Pack",
-]
-
-const STORAGE_KEY = "operopos_uoms_master"
+const STORAGE_KEY = "operopos_uoms_master_v2"
 
 function getStoredUoms(): ProductUom[] {
   try {
+    localStorage.removeItem("operopos_uoms_master")
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed
+      if (Array.isArray(parsed)) return parsed
     }
   } catch {
     // Ignore storage parse error
   }
-
-  const initialList: ProductUom[] = DEFAULT_UOMS.map((name, idx) => ({
-    id: `uom-${idx + 1}`,
-    name,
-    created_at: new Date().toISOString(),
-  }))
-  saveStoredUoms(initialList)
-  return initialList
+  return []
 }
 
 function saveStoredUoms(list: ProductUom[]) {

@@ -12,8 +12,8 @@ export function mapProdukRowToProduct(row: ProdukRow): Product {
     sku: row.kode_sku,
     barcode: row.kode_barcode || "",
     name: row.nama_produk,
-    category: "Obat Bebas", // default fallback
-    uom: row.satuan_uom || "Strip",
+    category: "",
+    uom: row.satuan_uom || "",
     buyPrice: Number(row.harga_modal || 0),
     buyPriceWithPpn: Number(row.harga_modal_ppn || 0),
     marginPercent: Number(row.margin_persen || 30),

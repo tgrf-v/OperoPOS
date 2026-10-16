@@ -40,7 +40,7 @@ export const purchasesService = {
         orderedQty: Number(item.jumlah_dipesan),
         receivedQty: Number(item.jumlah_diterima || 0),
         billedQty: Number(item.jumlah_ditagih || 0),
-        uom: item.satuan_uom || "Strip",
+        uom: item.satuan_uom || "",
         unitPrice: Number(item.harga_satuan),
         subtotal: Number(item.subtotal),
       })),
@@ -117,7 +117,7 @@ export const purchasesService = {
         nama_produk: it.productName,
         jumlah_permintaan: it.orderedQty,
         jumlah_selesai: 0,
-        satuan_uom: it.uom || "Strip",
+        satuan_uom: it.uom || "",
       }))
       await (supabase.from("mutasi_barang") as any).insert(sjRows)
       memoryCache.invalidate("stock_receipts")

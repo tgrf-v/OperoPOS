@@ -13,30 +13,17 @@ export interface ProductCategory {
   created_at?: string | null
 }
 
-const DEFAULT_CATEGORIES = [
-  "Obat Bebas",
-  "Obat Bebas Terbatas",
-  "Obat Keras",
-  "Sirup & Suspensi",
-  "Suplemen & Vitamin",
-  "Alat Kesehatan & Medis",
-]
-
-const STORAGE_KEY = "operopos_categories_offline"
+const STORAGE_KEY = "operopos_categories_v2"
 
 function getLocalCategories(): ProductCategory[] {
   try {
+    localStorage.removeItem("operopos_categories_offline")
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) return JSON.parse(raw)
   } catch {
     // Ignore storage parse error
   }
-  return DEFAULT_CATEGORIES.map((name, idx) => ({
-    id: idx + 1,
-    nama_kategori: name,
-    kategori_induk_id: null,
-    created_at: new Date().toISOString(),
-  }))
+  return []
 }
 
 function saveLocalCategories(cats: ProductCategory[]) {
@@ -51,7 +38,7 @@ export const categoriesService = {
   // Ambil semua kategori produk (dengan cache memori & fallback offline)
   async getCategories(): Promise<ProductCategory[]> {
     const cached = memoryCache.get<ProductCategory[]>("product_categories")
-    if (cached && cached.length > 0) return cached
+    if (cached) return cached
 
     try {
       const { data, error } = await supabase
@@ -64,27 +51,6 @@ export const categoriesService = {
         const local = getLocalCategories()
         memoryCache.set("product_categories", local)
         return local
-      }
-
-      // Jika tabel Supabase masih kosong, inisialisasi kategori standar
-      if (!data || data.length === 0) {
-        const seedPayload = DEFAULT_CATEGORIES.map((nama) => ({ nama_kategori: nama }))
-        const { data: seeded, error: seedError } = await supabase
-          .from("kategori_produk")
-          .insert(seedPayload)
-          .select("*")
-
-        if (!seedError && seeded && seeded.length > 0) {
-          const result: ProductCategory[] = seeded.map((item) => ({
-            id: item.id,
-            nama_kategori: item.nama_kategori,
-            kategori_induk_id: item.kategori_induk_id,
-            created_at: item.created_at,
-          }))
-          memoryCache.set("product_categories", result)
-          saveLocalCategories(result)
-          return result
-        }
       }
 
       const result: ProductCategory[] = (data || []).map((item) => ({

@@ -434,7 +434,7 @@ export function InventoryModule() {
         const finalMinStock = minStockVal !== undefined && !isNaN(minStockVal) ? minStockVal : 10
         const finalMaxStock = maxStockVal !== undefined && !isNaN(maxStockVal) ? maxStockVal : 200
         const finalLocation = location || "Rak A-01"
-        const finalUom = uom || "Strip"
+        const finalUom = uom || ""
         const finalStatus: Product["status"] =
           stockVal <= 0 ? "out_of_stock" : stockVal <= finalMinStock ? "low_stock" : "available"
 
@@ -443,7 +443,7 @@ export function InventoryModule() {
           sku: sku || `SKU-${Date.now().toString().slice(-4)}`,
           barcode: "",
           name: name || "Produk Farmasi Baru",
-          category: "Obat Bebas",
+          category: "",
           uom: finalUom,
           buyPrice: 0,
           buyPriceWithPpn: 0,
@@ -845,7 +845,7 @@ export function InventoryModule() {
           qtyIn: 0,
           qtyOut: qtySold,
           balanceAfter: Math.max(0, (prod?.stock ?? 10) - qtySold),
-          uom: l.satuan_uom || "Strip",
+          uom: l.satuan_uom || prod?.uom || "-",
           location: prod?.location || "Rak Kasir",
           operator: trx.nama_kasir || "Kasir Shift",
         })
@@ -1057,7 +1057,7 @@ export function InventoryModule() {
             productId: item.productId,
             productName: item.productName,
             sku: prod?.sku || "SKU-ED",
-            category: prod?.category || "Obat Bebas",
+            category: prod?.category || "-",
             batchNumber: item.batchNumber || `BATCH-PBF-${rcp.id}`,
             expiryDate: edStr,
             daysRemaining: diffDays,

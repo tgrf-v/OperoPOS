@@ -142,8 +142,8 @@ export function ProductsModule() {
   const [newName, setNewName] = React.useState("")
   const [newSku, setNewSku] = React.useState("")
   const [newBarcode, setNewBarcode] = React.useState("")
-  const [newCategory, setNewCategory] = React.useState("Obat Bebas")
-  const [newUom, setNewUom] = React.useState("Strip")
+  const [newCategory, setNewCategory] = React.useState("")
+  const [newUom, setNewUom] = React.useState("")
 
   // Opsi kategori untuk CreatableSelect di drawer produk
   const creatableCategoryOptions = React.useMemo(() => {
@@ -399,8 +399,8 @@ export function ProductsModule() {
     setNewName("")
     setNewSku(`SKU-${Date.now().toString().slice(-4)}`)
     setNewBarcode("")
-    setNewCategory("Obat Bebas")
-    setNewUom("Strip")
+    setNewCategory("")
+    setNewUom("")
     const modal = 10000
     const modalPpn = Math.round(modal * (1 + purchaseTaxRate / 100))
     setNewBuyPrice(modal)

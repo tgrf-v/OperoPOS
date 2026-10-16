@@ -35,7 +35,7 @@ export const inventoryService = {
         productName: m.nama_produk,
         demandQty: Number(m.jumlah_permintaan),
         doneQty: Number(m.jumlah_selesai || 0),
-        uom: m.satuan_uom || "Strip",
+        uom: m.satuan_uom || "",
       })),
     }))
 
@@ -140,7 +140,7 @@ export const inventoryService = {
       nama_produk: it.productName,
       jumlah_permintaan: it.demandQty,
       jumlah_selesai: 0,
-      satuan_uom: it.uom || "Strip",
+      satuan_uom: it.uom || "",
     }))
 
     await supabase.from("mutasi_barang").insert(mutasiRows)

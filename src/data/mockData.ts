@@ -121,15 +121,7 @@ export interface Employee {
   status: "active" | "on_leave"
 }
 
-export const initialCategories = [
-  "Semua Kategori",
-  "Obat Bebas",
-  "Obat Bebas Terbatas",
-  "Obat Keras",
-  "Sirup & Suspensi",
-  "Suplemen & Vitamin",
-  "Alat Kesehatan & Medis",
-]
+export const initialCategories: string[] = ["Semua Kategori"]
 
 // Seluruh data awal kini kosong murni (tanpa dummy). Data dimuat dari Supabase & in-memory cache.
 export const initialProducts: Product[] = []
