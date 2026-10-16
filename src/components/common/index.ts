@@ -17,3 +17,4 @@ export { ResponsiveTabs, type ResponsiveTabsProps, type TabItem } from "./Respon
 export { ImportModal, type ImportModalProps } from "./ImportModal"
 export { NotificationCenter } from "./NotificationCenter"
 export { Toast, type ToastProps } from "./Toast"
+export { CreatableSelect, type CreatableSelectProps, type CreatableSelectOption } from "./CreatableSelect"
