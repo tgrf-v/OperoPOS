@@ -17,7 +17,7 @@ export interface ImportModalProps {
   onOpenChange: (open: boolean) => void
   title: string
   description?: string
-  templateFilename: string
+  templateFilename?: string
   onDownloadTemplate: () => void
   onImportData: (rows: Record<string, string>[]) => Promise<void> | void
   requiredHeaders?: string[]
@@ -28,7 +28,6 @@ export function ImportModal({
   onOpenChange,
   title,
   description,
-  templateFilename,
   onDownloadTemplate,
   onImportData,
   requiredHeaders = [],
@@ -78,7 +77,7 @@ export function ImportModal({
 
         if (missing.length > 0) {
           setErrorMessage(
-            `Kolom wajib tidak ditemukan: ${missing.join(", ")}. Pastikan menggunakan format template yang disediakan atau berkas ekspor resmi Odoo.`
+            `Kolom wajib tidak ditemukan: ${missing.join(", ")}. Pastikan menggunakan format template yang disediakan.`
           )
           return
         }
@@ -159,7 +158,7 @@ export function ImportModal({
                 Format Template Resmi
               </div>
               <div className="text-[11px] text-muted-foreground mt-0.5">
-                Mendukung berkas Excel (.xlsx) dan CSV (.csv) termasuk ekspor bawaan dari Odoo ERP{templateFilename ? ` (${templateFilename})` : ""}.
+                Mendukung berkas Excel (.xlsx) dan CSV (.csv).
               </div>
             </div>
           </div>
