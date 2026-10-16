@@ -10,6 +10,7 @@ import {
   Mail,
   RotateCcw,
   Database,
+  Tag,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { settingsService, defaultSettings, type PharmacySettings } from "@/services"
@@ -22,10 +23,11 @@ import { InventoryTab } from "./InventoryTab"
 import { PurchasingTab } from "./PurchasingTab"
 import { RolesTab } from "./RolesTab"
 import { BackupTab } from "./BackupTab"
+import { MasterDataTab } from "./MasterDataTab"
 import { ResponsiveTabs, ActionModal, Toast } from "@/components/common"
 import { cn } from "@/lib/utils"
 
-type TabKey = "company" | "pos" | "payments" | "receipt" | "email" | "inventory" | "purchasing" | "roles" | "backup"
+type TabKey = "company" | "pos" | "payments" | "receipt" | "email" | "inventory" | "purchasing" | "roles" | "master" | "backup"
 
 interface TabOption {
   key: TabKey
@@ -42,6 +44,7 @@ const tabs: TabOption[] = [
   { key: "inventory", label: "Persediaan", icon: Boxes },
   { key: "purchasing", label: "Pembelian", icon: Truck },
   { key: "roles", label: "Peran", icon: ShieldCheck },
+  { key: "master", label: "Master Data", icon: Tag },
   { key: "backup", label: "Cadangan", icon: Database },
 ]
 
@@ -241,6 +244,7 @@ export function SettingsModule() {
           <PurchasingTab data={settings.purchasing} onChange={updatePurchasing} />
         )}
         {activeTab === "roles" && <RolesTab />}
+        {activeTab === "master" && <MasterDataTab />}
         {activeTab === "backup" && <BackupTab />}
       </div>
 
