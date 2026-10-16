@@ -29,7 +29,7 @@ import type { ExtendedEmployee } from "./types"
 import { employeesService } from "@/services/employeesService"
 import { useAuth } from "@/contexts/AuthContext"
 import { useSettings } from "@/hooks/useSettings"
-import { exportToXlsx, downloadTemplateXlsx, getRowValue } from "@/lib/spreadsheet"
+import { exportToXlsx, downloadTemplateXlsx, getRowValue, matchRequiredHeader } from "@/lib/spreadsheet"
 
 export function EmployeesModule() {
   const settings = useSettings()
@@ -150,7 +150,39 @@ export function EmployeesModule() {
     const baseCode = Date.now().toString().slice(-6)
 
     for (const [idx, row] of rows.entries()) {
-      const name = getRowValue(row, "Nama Lengkap", "Nama", "name", "Name", "employee_name", "display_name")
+      let name = getRowValue(
+        row,
+        "Nama Lengkap",
+        "Nama Karyawan",
+        "Nama",
+        "name",
+        "Name",
+        "employee_name",
+        "display_name",
+        "karyawan",
+        "pegawai",
+        "staf",
+        "staff"
+      )
+
+      // Fallback 1: Cocokkan melalui matchRequiredHeader terhadap semua key yang ada di row
+      if (!name) {
+        for (const [k, v] of Object.entries(row)) {
+          if (matchRequiredHeader("Nama Lengkap", [k]) && v && String(v).trim()) {
+            name = String(v).trim()
+            break
+          }
+        }
+      }
+
+      // Fallback 2: Jika berkas hanya memiliki 1 kolom (misal daftar nama staf)
+      if (!name && Object.keys(row).length === 1) {
+        const singleVal = Object.values(row)[0]
+        if (singleVal && String(singleVal).trim()) {
+          name = String(singleVal).trim()
+        }
+      }
+
       if (!name) continue
 
       const employeeCode = (

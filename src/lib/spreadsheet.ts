@@ -164,15 +164,32 @@ export const STANDARD_HEADER_ALIASES: Record<string, string[]> = {
     "nama",
     "name",
     "nama karyawan",
+    "karyawan",
+    "pegawai",
+    "nama pegawai",
     "employee_name",
     "employee",
+    "staf",
+    "staff",
+    "nama staf",
+    "full name",
+    "fullname",
+    "display_name",
+    "petugas",
+    "kasir",
   ],
   "Nama Karyawan": [
     "nama karyawan",
     "nama lengkap",
     "nama",
     "name",
+    "karyawan",
+    "pegawai",
     "employee_name",
+    "employee",
+    "staf",
+    "staff",
+    "full name",
   ],
   "Jabatan": [
     "jabatan",
@@ -307,6 +324,16 @@ export function getRowValue(row: Record<string, string>, ...candidateKeys: strin
     for (const [rowKey, val] of Object.entries(row)) {
       if (rowKey.toLowerCase().trim() === lowerKey && val !== undefined && val !== "") {
         return String(val).trim()
+      }
+    }
+    // Cek seluruh alias resmi jika key terdaftar dalam STANDARD_HEADER_ALIASES
+    const aliases = STANDARD_HEADER_ALIASES[key] || []
+    for (const alias of aliases) {
+      const aliasLower = alias.toLowerCase().trim()
+      for (const [rowKey, val] of Object.entries(row)) {
+        if (rowKey.toLowerCase().trim() === aliasLower && val !== undefined && val !== "") {
+          return String(val).trim()
+        }
       }
     }
   }
