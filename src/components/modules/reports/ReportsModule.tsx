@@ -19,7 +19,7 @@ import {
   ResponsiveTabs,
   FormSelect,
 } from "@/components/common"
-import { exportToCsv } from "@/lib/spreadsheet"
+import { exportToXlsx } from "@/lib/spreadsheet"
 import { useSettings } from "@/hooks/useSettings"
 import {
   invoicingService,
@@ -369,8 +369,8 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
   ]
 
   const handleExportPnl = () => {
-    exportToCsv(
-      "laporan_laba_rugi_kategori.csv",
+    exportToXlsx(
+      "laporan_laba_rugi_kategori.xlsx",
       [
         { key: "category", label: "Kategori Obat" },
         { key: "productCount", label: "Jumlah SKU" },
@@ -379,7 +379,8 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
         { key: "grossProfit", label: "Laba Kotor" },
         { key: "marginPercent", label: "Margin (%)", format: (v) => `${Number(v).toFixed(1)}%` },
       ],
-      categoryPnlRows
+      categoryPnlRows,
+      "Laba Rugi"
     )
   }
 
@@ -569,8 +570,8 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
   ]
 
   const handleExportAgedPayables = () => {
-    exportToCsv(
-      "laporan_umur_hutang_pbf.csv",
+    exportToXlsx(
+      "laporan_umur_hutang_pbf.xlsx",
       [
         { key: "vendorName", label: "Distributor PBF" },
         { key: "billCount", label: "Jumlah Faktur" },
@@ -580,7 +581,8 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
         { key: "overdueOver30", label: "Lewat >30 Hari" },
         { key: "totalRemaining", label: "Total Sisa Hutang" },
       ],
-      vendorSummaryRows
+      vendorSummaryRows,
+      "Umur Hutang"
     )
   }
 
@@ -697,8 +699,8 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
   ]
 
   const handleExportPurchases = () => {
-    exportToCsv(
-      "laporan_rekap_belanja_pbf.csv",
+    exportToXlsx(
+      "laporan_rekap_belanja_pbf.xlsx",
       [
         { key: "orderNumber", label: "Nomor PO" },
         { key: "vendorName", label: "Pemasok PBF" },
@@ -708,7 +710,8 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
         { key: "receiptStatus", label: "Status Penerimaan" },
         { key: "billingStatus", label: "Status Penagihan" },
       ],
-      purchaseOrders
+      purchaseOrders,
+      "Rekap Belanja"
     )
   }
 
@@ -833,8 +836,8 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
   ]
 
   const handleExportSessions = () => {
-    exportToCsv(
-      "laporan_rekap_shift_kasir.csv",
+    exportToXlsx(
+      "laporan_rekap_shift_kasir.xlsx",
       [
         { key: "sessionNumber", label: "Nomor Sesi" },
         { key: "responsibleName", label: "Kasir" },
@@ -849,7 +852,8 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
         { key: "difference", label: "Selisih Kas", format: (v) => v ?? 0 },
         { key: "status", label: "Status", format: (v) => (v === "opened" ? "Berjalan" : "Ditutup") },
       ],
-      sessions
+      sessions,
+      "Rekap Shift Kasir"
     )
   }
 
