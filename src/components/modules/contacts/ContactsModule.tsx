@@ -524,7 +524,7 @@ export function ContactsModule() {
                 variant="outline"
                 size="sm"
                 onClick={() => setIsImportOpen(true)}
-                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                className="h-8 w-8 p-0 bg-card text-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer shadow-2xs"
                 title="Impor"
                 aria-label="Impor kontak"
               >
@@ -535,7 +535,7 @@ export function ContactsModule() {
                 variant="outline"
                 size="sm"
                 onClick={handleExportAllContacts}
-                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                className="h-8 w-8 p-0 bg-card text-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer shadow-2xs"
                 title="Ekspor"
                 aria-label="Ekspor kontak"
               >

@@ -527,7 +527,7 @@ export function EmployeesModule() {
                 variant="outline"
                 size="sm"
                 onClick={() => setIsImportOpen(true)}
-                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                className="h-8 w-8 p-0 bg-card text-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer shadow-2xs"
                 title="Impor"
                 aria-label="Impor data karyawan"
               >
@@ -538,7 +538,7 @@ export function EmployeesModule() {
                 variant="outline"
                 size="sm"
                 onClick={handleExportAllEmployees}
-                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                className="h-8 w-8 p-0 bg-card text-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer shadow-2xs"
                 title="Ekspor"
                 aria-label="Ekspor data karyawan"
               >
@@ -556,7 +556,7 @@ export function EmployeesModule() {
                 new CustomEvent("operopos_switch_settings_tab", { detail: "roles" })
               )
             }}
-            className="h-8 text-xs cursor-pointer"
+            className="h-8 text-xs bg-card text-foreground cursor-pointer shadow-2xs"
           >
             <ShieldCheck className="size-3.5 mr-1.5" />
             Kelola Hak Akses
