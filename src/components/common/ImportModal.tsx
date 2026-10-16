@@ -5,9 +5,9 @@ import {
   FileSpreadsheet,
   AlertCircle,
   CheckCircle2,
-  Check,
   FileText,
   X,
+  Loader2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ActionModal } from "./ActionModal"
@@ -34,7 +34,6 @@ export function ImportModal({
   requiredHeaders = [],
 }: ImportModalProps) {
   const [file, setFile] = React.useState<File | null>(null)
-  const [parsedHeaders, setParsedHeaders] = React.useState<string[]>([])
   const [parsedRows, setParsedRows] = React.useState<Record<string, string>[]>([])
   const [isProcessing, setIsProcessing] = React.useState(false)
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null)
@@ -44,7 +43,6 @@ export function ImportModal({
   React.useEffect(() => {
     if (!open) {
       setFile(null)
-      setParsedHeaders([])
       setParsedRows([])
       setErrorMessage(null)
       setIsProcessing(false)
@@ -84,7 +82,6 @@ export function ImportModal({
         }
       }
 
-      setParsedHeaders(headers)
       setParsedRows(rows)
     } catch (err) {
       console.error("Gagal memproses berkas spreadsheet:", err)
@@ -124,7 +121,6 @@ export function ImportModal({
 
   const handleResetFile = () => {
     setFile(null)
-    setParsedHeaders([])
     setParsedRows([])
     setErrorMessage(null)
     if (fileInputRef.current) {
@@ -166,9 +162,12 @@ export function ImportModal({
       confirmLabel={
         isProcessing
           ? "Memproses..."
-          : parsedRows.length > 0
-          ? "Impor"
           : "Impor"
+      }
+      confirmIcon={
+        isProcessing ? (
+          <Loader2 className="size-3.5 animate-spin mr-1.5" />
+        ) : undefined
       }
       onConfirm={handleConfirmImport}
       confirmDisabled={parsedRows.length === 0 || isProcessing}
@@ -279,46 +278,26 @@ export function ImportModal({
               </div>
             </div>
 
-            {/* Kolom Terverifikasi */}
-            <div className="pt-2 border-t border-border/50">
-              <div className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mb-1.5">
-                Kolom Terverifikasi
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {(requiredHeaders.length > 0 ? requiredHeaders : parsedHeaders.slice(0, 5)).map((col) => (
-                  <span
-                    key={col}
-                    className="text-[11px] font-mono px-2 py-0.5 rounded bg-muted text-foreground border border-border flex items-center gap-1"
-                  >
-                    <Check className="size-3 text-emerald-600" />
-                    {col}
-                  </span>
-                ))}
-                {requiredHeaders.length === 0 && parsedHeaders.length > 5 && (
-                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border">
-                    +{parsedHeaders.length - 5} lainnya
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Cuplikan Sampel Data (2–3 Baris Pertama) */}
+            {/* Cuplikan Sampel Data (Opsi A - Tanpa Kotak / Clean Plain List) */}
             <div className="pt-2 border-t border-border/50 space-y-1.5">
               <div className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
                 Cuplikan Sampel Data
               </div>
-              <div className="space-y-1">
+              <div className="divide-y divide-border/40">
                 {parsedRows.slice(0, 3).map((row, idx) => {
                   const summaryText = getRowSummary(row)
                   return (
                     <div
                       key={idx}
-                      className="px-2.5 py-1.5 rounded bg-muted/40 border border-border/60 text-xs flex items-center gap-2 min-w-0"
+                      className="py-1.5 text-xs flex items-center gap-2.5 min-w-0"
                     >
-                      <span className="text-[10px] font-mono font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded shrink-0">
+                      <span className="text-[10px] font-mono text-muted-foreground shrink-0 w-5">
                         #{idx + 1}
                       </span>
-                      <span className="font-mono text-[11px] text-foreground truncate min-w-0 flex-1" title={summaryText}>
+                      <span
+                        className="font-medium text-xs text-foreground truncate min-w-0 flex-1"
+                        title={summaryText}
+                      >
                         {summaryText}
                       </span>
                     </div>
