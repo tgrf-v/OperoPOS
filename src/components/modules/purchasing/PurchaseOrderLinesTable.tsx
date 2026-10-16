@@ -2,7 +2,8 @@ import * as React from "react"
 import { Plus, Trash2, ShoppingCart } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { FormSelect } from "@/components/common/FormSelect"
+import { FormSelect, CreatableSelect } from "@/components/common"
+import { uomService, type ProductUom } from "@/services"
 import type { Product } from "@/data/mockData"
 
 export interface PurchaseLineItem {
@@ -18,19 +19,6 @@ export interface PurchaseLineItem {
   subtotal: number
 }
 
-const UOM_OPTIONS = [
-  { value: "Strip", label: "Strip" },
-  { value: "Box", label: "Box" },
-  { value: "Botol", label: "Botol" },
-  { value: "Tablet", label: "Tablet" },
-  { value: "Kapsul", label: "Kapsul" },
-  { value: "Tube", label: "Tube" },
-  { value: "Sachet", label: "Sachet" },
-  { value: "Fls", label: "Fls" },
-  { value: "Vial", label: "Vial" },
-  { value: "Ampul", label: "Ampul" },
-  { value: "Pcs", label: "Pcs" },
-]
 
 interface PurchaseOrderLinesTableProps {
   lines: PurchaseLineItem[]
@@ -65,6 +53,35 @@ export function PurchaseOrderLinesTable({
       label: p.name,
     }))
   }, [products])
+
+  const [uoms, setUoms] = React.useState<ProductUom[]>([])
+
+  const loadUoms = React.useCallback(async () => {
+    try {
+      const data = await uomService.getUoms()
+      setUoms(data)
+    } catch (err) {
+      console.error("Gagal memuat satuan:", err)
+    }
+  }, [])
+
+  React.useEffect(() => {
+    loadUoms()
+    const handleUomChanged = () => loadUoms()
+    window.addEventListener("operopos_uom_changed", handleUomChanged)
+    return () => window.removeEventListener("operopos_uom_changed", handleUomChanged)
+  }, [loadUoms])
+
+  const uomOptions = React.useMemo(() => {
+    const set = new Set<string>()
+    for (const u of uoms) {
+      if (u.name) set.add(u.name)
+    }
+    for (const l of lines) {
+      if (l.uom) set.add(l.uom)
+    }
+    return Array.from(set).map((u) => ({ value: u, label: u }))
+  }, [uoms, lines])
 
   return (
     <div className="space-y-2">
@@ -174,11 +191,18 @@ export function PurchaseOrderLinesTable({
                       {line.uom}
                     </span>
                   ) : (
-                    <FormSelect
+                    <CreatableSelect
                       value={line.uom}
                       onValueChange={(val) => onUpdateLine(idx, "uom", val)}
-                      options={UOM_OPTIONS}
+                      options={uomOptions}
+                      onCreateOption={async (name) => {
+                        const created = await uomService.createUom(name)
+                        await loadUoms()
+                        onUpdateLine(idx, "uom", created.name)
+                        return created.name
+                      }}
                       className="h-8 text-xs w-full bg-card"
+                      placeholder="Satuan..."
                     />
                   )}
                 </td>

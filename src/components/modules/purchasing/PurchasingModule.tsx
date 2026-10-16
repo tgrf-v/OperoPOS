@@ -33,11 +33,13 @@ import {
   KeyValueRow,
   FormSelect,
   ImportModal,
+  CreatableSelect,
 } from "@/components/common"
 import type { PurchaseOrder, Contact, Product } from "@/data/mockData"
 import { purchasesService } from "@/services/purchasesService"
 import { contactsService } from "@/services/contactsService"
 import { productsService } from "@/services/productsService"
+import { uomService, type ProductUom } from "@/services"
 import { invoicingService } from "@/services/invoicingService"
 import { PurchaseOrderFormView } from "./PurchaseOrderFormView"
 import { useSettings } from "@/hooks/useSettings"
@@ -52,20 +54,6 @@ interface PoFormLineItem {
   subtotal: number
 }
 
-const UOM_OPTIONS = [
-  { value: "Strip", label: "Strip" },
-  { value: "Box", label: "Box" },
-  { value: "Botol", label: "Botol" },
-  { value: "Tablet", label: "Tablet" },
-  { value: "Kapsul", label: "Kapsul" },
-  { value: "Tube", label: "Tube" },
-  { value: "Sachet", label: "Sachet" },
-  { value: "Fls", label: "Fls (Flask)" },
-  { value: "Vial", label: "Vial" },
-  { value: "Ampul", label: "Ampul" },
-  { value: "Pcs", label: "Pcs" },
-]
-
 export function PurchasingModule() {
   const settings = useSettings()
   const allowImportExport = settings.company?.allowExcelImportExport ?? true
@@ -76,6 +64,33 @@ export function PurchasingModule() {
   const [editingOrder, setEditingOrder] = React.useState<PurchaseOrder | null>(null)
   const [selectedOrder, setSelectedOrder] = React.useState<PurchaseOrder | null>(null)
   const [isDetailOpen, setIsDetailOpen] = React.useState(false)
+
+  // Master Satuan dinamis
+  const [uoms, setUoms] = React.useState<ProductUom[]>([])
+
+  const loadUoms = React.useCallback(async () => {
+    try {
+      const data = await uomService.getUoms()
+      setUoms(data)
+    } catch (err) {
+      console.error("Gagal memuat satuan:", err)
+    }
+  }, [])
+
+  React.useEffect(() => {
+    loadUoms()
+    const handleUomChanged = () => loadUoms()
+    window.addEventListener("operopos_uom_changed", handleUomChanged)
+    return () => window.removeEventListener("operopos_uom_changed", handleUomChanged)
+  }, [loadUoms])
+
+  const uomOptions = React.useMemo(() => {
+    const set = new Set<string>()
+    for (const u of uoms) {
+      if (u.name) set.add(u.name)
+    }
+    return Array.from(set).map((u) => ({ value: u, label: u }))
+  }, [uoms])
   const [isNewPoOpen, setIsNewPoOpen] = React.useState(false)
   const [isCreatingBill, setIsCreatingBill] = React.useState(false)
   const [isImportOpen, setIsImportOpen] = React.useState(false)
@@ -959,11 +974,18 @@ export function PurchasingModule() {
                         />
                       </td>
                       <td className="p-2">
-                        <FormSelect
+                        <CreatableSelect
                           value={line.uom}
                           onValueChange={(val) => handleUpdatePoLine(index, "uom", val)}
-                          options={UOM_OPTIONS}
+                          options={uomOptions}
+                          onCreateOption={async (name) => {
+                            const created = await uomService.createUom(name)
+                            await loadUoms()
+                            handleUpdatePoLine(index, "uom", created.name)
+                            return created.name
+                          }}
                           className="h-8"
+                          placeholder="Satuan..."
                         />
                       </td>
                       <td className="p-2 text-right">
