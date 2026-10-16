@@ -29,7 +29,7 @@ import {
 } from "@/components/common"
 import type { Contact } from "@/data/mockData"
 import { contactsService } from "@/services/contactsService"
-import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
+import { exportToXlsx, downloadTemplateXlsx, getRowValue } from "@/lib/spreadsheet"
 import { ContactFormView } from "./ContactFormView"
 import { useSettings } from "@/hooks/useSettings"
 
@@ -175,8 +175,8 @@ export function ContactsModule() {
   }
 
   const handleBulkExport = (selected: Contact[]) => {
-    exportToCsv(
-      `Kontak_Rekanan_Terpilih_${new Date().toISOString().slice(0, 10)}.csv`,
+    exportToXlsx(
+      `Kontak_Rekanan_Terpilih_${new Date().toISOString().slice(0, 10)}.xlsx`,
       [
         { key: "name", label: "Nama Rekanan" },
         {
@@ -198,11 +198,11 @@ export function ContactsModule() {
     )
   }
 
-  // Ekspor Seluruh Kontak ke Spreadsheet CSV / Excel
+  // Ekspor Seluruh Kontak ke Spreadsheet Excel (.xlsx)
   const handleExportAllContacts = () => {
     const today = new Date().toISOString().slice(0, 10)
-    exportToCsv(
-      `Kontak_Rekanan_Semua_${today}.csv`,
+    exportToXlsx(
+      `Kontak_Rekanan_Semua_${today}.xlsx`,
       [
         { key: "name", label: "Nama Rekanan" },
         {
@@ -224,10 +224,10 @@ export function ContactsModule() {
     )
   }
 
-  // Unduh Template Format CSV untuk Impor Kontak
+  // Unduh Template Format Excel (.xlsx) untuk Impor Kontak
   const handleDownloadTemplate = () => {
-    downloadTemplate(
-      "template_kontak_rekanan.csv",
+    downloadTemplateXlsx(
+      "template_kontak_rekanan.xlsx",
       [
         { key: "name", label: "Nama Rekanan", sample: "PT Anugrah Argon Medica (PBF)", required: true },
         { key: "role", label: "Peran", sample: "Pemasok", required: true, description: "Pemasok / Pelanggan / Mitra Keduanya" },
@@ -243,32 +243,47 @@ export function ContactsModule() {
     )
   }
 
-  // Impor Data Kontak Rekanan dari Berkas CSV
+  // Impor Data Kontak Rekanan dari Berkas Excel / CSV Odoo
   const handleImportContacts = async (rows: Record<string, string>[]) => {
     const newItems: Omit<Contact, "id">[] = []
 
     for (const row of rows) {
-      const name = (row["Nama Rekanan"] || row["Nama"] || row["name"] || row["Name"] || row["partner_name"] || "").trim()
+      const name = getRowValue(row, "Nama Rekanan", "Nama", "name", "Name", "partner_name", "display_name")
       if (!name) continue
 
-      const rawRole = (row["Peran"] || row["Role"] || row["role"] || row["Tipe Rekanan"] || "").toLowerCase()
+      const rawRole = getRowValue(row, "Peran Rekanan", "Peran", "Role", "role", "Tipe Rekanan", "type").toLowerCase()
       let role: Contact["role"] = "customer"
-      if (rawRole.includes("pemasok") || rawRole.includes("vendor") || rawRole.includes("supplier") || rawRole.includes("pbf")) {
+      if (
+        rawRole.includes("pemasok") ||
+        rawRole.includes("vendor") ||
+        rawRole.includes("supplier") ||
+        rawRole.includes("pbf") ||
+        row["supplier_rank"] === "1" ||
+        row["is_vendor"] === "true"
+      ) {
         role = "vendor"
       } else if (rawRole.includes("kedua") || rawRole.includes("both")) {
         role = "both"
       }
 
-      const rawType = (row["Tipe"] || row["Type"] || row["is_company"] || row["Badan Usaha"] || "").toLowerCase()
-      const isCompany = rawType.includes("badan") || rawType.includes("pt") || rawType.includes("cv") || rawType.includes("true") || rawType.includes("1") || name.startsWith("PT") || name.startsWith("CV")
+      const rawType = getRowValue(row, "Tipe", "Type", "is_company", "Badan Usaha", "company_type").toLowerCase()
+      const isCompany =
+        rawType.includes("badan") ||
+        rawType.includes("pt") ||
+        rawType.includes("cv") ||
+        rawType.includes("company") ||
+        rawType.includes("true") ||
+        rawType.includes("1") ||
+        name.startsWith("PT") ||
+        name.startsWith("CV")
 
-      const phone = (row["Telepon"] || row["No Telepon"] || row["Phone"] || row["phone"] || row["mobile"] || "").trim()
-      const email = (row["Email"] || row["email"] || "").trim()
-      const address = (row["Alamat"] || row["Address"] || row["address"] || row["street"] || "").trim()
-      const city = (row["Kota"] || row["City"] || row["city"] || "").trim()
-      const taxId = (row["NPWP"] || row["npwp"] || row["Vat"] || row["vat"] || "").trim()
-      const bankName = (row["Nama Bank"] || row["Bank"] || row["bank"] || "").trim()
-      const bankAccount = (row["Nomor Rekening"] || row["Rekening"] || row["bank_account"] || "").trim()
+      const phone = getRowValue(row, "Telepon", "No Telepon", "Phone", "phone", "mobile", "WhatsApp", "wa")
+      const email = getRowValue(row, "Email", "email", "work_email")
+      const address = getRowValue(row, "Alamat", "Address", "address", "street", "street2")
+      const city = getRowValue(row, "Kota", "City", "city")
+      const taxId = getRowValue(row, "NPWP", "npwp", "Vat", "vat")
+      const bankName = getRowValue(row, "Nama Bank", "Bank", "bank", "bank_name")
+      const bankAccount = getRowValue(row, "Nomor Rekening", "Rekening", "bank_account", "account_number")
 
       newItems.push({
         name,
@@ -672,8 +687,8 @@ export function ContactsModule() {
         open={isImportOpen}
         onOpenChange={setIsImportOpen}
         title="Impor Kontak Rekanan & Mitra"
-        description="Unggah berkas CSV atau spreadsheet Excel untuk menambahkan direktori rekanan, pemasok PBF, atau pasien secara massal."
-        templateFilename="template_kontak_rekanan.csv"
+        description="Unggah berkas Excel (.xlsx / .xls) atau CSV (.csv) termasuk ekspor resmi dari Odoo ERP."
+        templateFilename="template_kontak_rekanan.xlsx"
         onDownloadTemplate={handleDownloadTemplate}
         onImportData={handleImportContacts}
         requiredHeaders={["Nama Rekanan"]}
