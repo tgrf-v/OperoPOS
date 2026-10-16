@@ -213,8 +213,9 @@ export function ProductsModule() {
   // Impor Data dari Berkas Excel (.xlsx / .xls) maupun CSV (.csv) Odoo
   const handleImportProducts = async (rows: Record<string, string>[]) => {
     const newItems: Product[] = []
+    const baseCode = Date.now().toString().slice(-6)
 
-    for (const row of rows) {
+    for (const [idx, row] of rows.entries()) {
       // Ambil nilai dengan toleransi nama kolom dan format Odoo
       const name = getRowValue(
         row,
@@ -239,7 +240,7 @@ export function ProductsModule() {
           "Kode",
           "Kode Barang",
           "Code"
-        ) || `SKU-${Date.now().toString().slice(-4)}`
+        ) || `SKU-${baseCode}-${idx + 1}`
       ).trim()
 
       const barcode = getRowValue(row, "Barcode", "Kode Barcode", "ean13", "upc", "Kode Batang").trim()

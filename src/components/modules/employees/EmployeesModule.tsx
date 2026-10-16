@@ -147,8 +147,9 @@ export function EmployeesModule() {
   // Impor Data Karyawan dari Berkas Excel (.xlsx / .xls) atau CSV (.csv) Odoo
   const handleImportEmployees = async (rows: Record<string, string>[]) => {
     const newItems: Omit<ExtendedEmployee, "id">[] = []
+    const baseCode = Date.now().toString().slice(-6)
 
-    for (const row of rows) {
+    for (const [idx, row] of rows.entries()) {
       const name = getRowValue(row, "Nama Lengkap", "Nama", "name", "Name", "employee_name", "display_name")
       if (!name) continue
 
@@ -161,7 +162,7 @@ export function EmployeesModule() {
           "employeeCode",
           "identification_id",
           "barcode"
-        ) || `EMP-${Date.now().toString().slice(-4)}`
+        ) || `EMP-${baseCode}-${idx + 1}`
       ).trim()
 
       const jobTitle = (getRowValue(row, "Jabatan", "jobTitle", "job_id", "job_title", "position") || "Staff Kasir").trim()
@@ -204,24 +205,28 @@ export function EmployeesModule() {
       })
     }
 
-    if (newItems.length > 0) {
-      const success = await employeesService.createEmployeesBulk(newItems)
-      if (success) {
-        const reloaded = await employeesService.getEmployees()
-        setEmployees(
-          reloaded.map((emp) => ({
-            ...emp,
-            shiftType: "fleksibel",
-            joinDate: "2026-10-01",
-            permissions: {
-              canVoidTransaction: emp.role === "pharmacist" || emp.role === "admin",
-              canGiveDiscount: emp.role === "pharmacist" || emp.role === "admin",
-              canOpenCashDrawer: true,
-            },
-          }))
-        )
-      }
+    if (newItems.length === 0) {
+      throw new Error("Tidak ada data karyawan yang valid untuk diimpor. Pastikan kolom Nama Lengkap terisi.")
     }
+
+    const success = await employeesService.createEmployeesBulk(newItems)
+    if (!success) {
+      throw new Error("Gagal menyimpan data karyawan ke basis data. Pastikan format kolom sesuai.")
+    }
+
+    const reloaded = await employeesService.getEmployees()
+    setEmployees(
+      reloaded.map((emp) => ({
+        ...emp,
+        shiftType: "fleksibel",
+        joinDate: "2026-10-01",
+        permissions: {
+          canVoidTransaction: emp.role === "pharmacist" || emp.role === "admin",
+          canGiveDiscount: emp.role === "pharmacist" || emp.role === "admin",
+          canOpenCashDrawer: true,
+        },
+      }))
+    )
   }
 
   const handleBulkStatusChange = (selected: ExtendedEmployee[], status: "active" | "on_leave") => {

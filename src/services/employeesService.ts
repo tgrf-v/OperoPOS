@@ -95,7 +95,7 @@ export const employeesService = {
 
     if (error) {
       console.error("Gagal menambahkan karyawan massal ke Supabase:", error.message)
-      return false
+      throw new Error(`Gagal menyimpan ke basis data: ${error.message}`)
     }
 
     memoryCache.invalidate("employees")
