@@ -1,10 +1,11 @@
 /**
- * Utilitas Ekspor & Impor Spreadsheet (CSV & Excel-Compatible) untuk OperoPOS.
- * - Menggunakan standar RFC 4180 dengan UTF-8 Byte Order Mark (BOM) \uFEFF
- *   agar berkas langsung terbaca rapi saat dibuka di Microsoft Excel (Windows/Mac),
- *   Google Sheets, dan LibreOffice tanpa masalah enkripsi karakter atau pemisah kolom.
- * - Berjalan murni di browser (0 dependensi pihak ketiga, 0KB overhead bundle).
+ * Utilitas Ekspor & Impor Spreadsheet (Excel .xlsx & CSV) untuk OperoPOS.
+ * - Mendukung format Microsoft Excel (.xlsx / .xls) modern via SheetJS (xlsx)
+ *   serta format standar RFC 4180 CSV dengan UTF-8 Byte Order Mark (\uFEFF).
+ * - Mendukung pembacaan berkas ekspor bawaan Odoo 16/17/20 secara langsung.
  */
+
+import * as XLSX from "xlsx"
 
 export interface SpreadsheetColumn<T = any> {
   key: keyof T | string
@@ -21,6 +22,361 @@ export interface TemplateColumn {
 }
 
 /**
+ * Pemetaan sinonim kolom standar untuk kompatibilitas impor berkas dari Odoo / Excel eksternal.
+ */
+export const STANDARD_HEADER_ALIASES: Record<string, string[]> = {
+  // Master Produk
+  "Nama Produk Farmasi": [
+    "nama produk farmasi",
+    "nama produk",
+    "nama obat",
+    "nama",
+    "name",
+    "display_name",
+    "product",
+    "product_name",
+    "product name",
+    "nama barang",
+  ],
+  "Kode SKU": [
+    "kode sku",
+    "sku",
+    "internal reference",
+    "default_code",
+    "referensi internal",
+    "kode",
+    "kode barang",
+    "code",
+    "item code",
+  ],
+  "Barcode": [
+    "barcode",
+    "kode barcode",
+    "ean13",
+    "upc",
+    "kode batang",
+  ],
+  "Kategori": [
+    "kategori",
+    "category",
+    "product category",
+    "kategori produk",
+    "categ_id",
+  ],
+  "Satuan UoM": [
+    "satuan uom",
+    "satuan",
+    "uom",
+    "unit of measure",
+    "satuan ukuran",
+    "uom_id",
+    "unit",
+  ],
+  "Modal (Harga Beli)": [
+    "modal (harga beli)",
+    "modal",
+    "harga modal",
+    "harga beli",
+    "cost",
+    "standard_price",
+    "biaya",
+    "buyprice",
+    "purchase price",
+  ],
+  "Harga Jual Non-Resep": [
+    "harga jual non-resep",
+    "harga jual",
+    "sales price",
+    "list_price",
+    "harga jual umum",
+    "sellprice",
+    "price",
+    "harga",
+  ],
+  "Harga Resep": [
+    "harga resep",
+    "prescription price",
+    "prescriptionprice",
+    "harga jual resep",
+  ],
+  "Stok Fisik": [
+    "stok fisik",
+    "stok",
+    "stock",
+    "quantity on hand",
+    "qty_available",
+    "jumlah di tangan",
+    "kuantitas",
+    "counted quantity",
+    "stok saat ini",
+  ],
+
+  // Master Kontak / Rekanan
+  "Nama Rekanan": [
+    "nama rekanan",
+    "nama",
+    "name",
+    "partner name",
+    "nama distributor",
+    "nama vendor",
+    "nama pelanggan",
+    "display_name",
+  ],
+  "No. Telepon / WhatsApp": [
+    "no. telepon / whatsapp",
+    "telepon",
+    "phone",
+    "mobile",
+    "no telepon",
+    "no hp",
+    "whatsapp",
+    "wa",
+    "contact phone",
+  ],
+  "Peran Rekanan": [
+    "peran rekanan",
+    "peran",
+    "role",
+    "type",
+    "tipe",
+    "is a vendor",
+    "is a customer",
+    "pemasok",
+    "pelanggan",
+  ],
+  "Email": [
+    "email",
+    "e-mail",
+    "surel",
+    "work email",
+  ],
+  "Alamat Lengkap": [
+    "alamat lengkap",
+    "alamat",
+    "street",
+    "street2",
+    "address",
+  ],
+
+  // Master Karyawan
+  "Nama Lengkap": [
+    "nama lengkap",
+    "nama",
+    "name",
+    "nama karyawan",
+    "employee_name",
+    "employee",
+  ],
+  "Nama Karyawan": [
+    "nama karyawan",
+    "nama lengkap",
+    "nama",
+    "name",
+    "employee_name",
+  ],
+  "Jabatan": [
+    "jabatan",
+    "job position",
+    "position",
+    "posisi",
+    "job_id",
+  ],
+  "Departemen": [
+    "departemen",
+    "department",
+    "department_id",
+  ],
+
+  // Persediaan & Gudang
+  "Stok On-Hand": [
+    "stok on-hand",
+    "stok on hand",
+    "stok fisik",
+    "stok",
+    "stock",
+    "quantity on hand",
+    "qty_available",
+    "jumlah di tangan",
+    "quantity",
+    "stok saat ini",
+  ],
+  "Hasil Hitung Fisik": [
+    "hasil hitung fisik",
+    "hitung fisik",
+    "counted quantity",
+    "counted_qty",
+    "jumlah fisik",
+    "counted",
+    "stok opname",
+    "fisik",
+  ],
+
+  // Pembelian (PO)
+  "Nomor PO": [
+    "nomor po",
+    "no po",
+    "po number",
+    "order reference",
+    "name",
+    "referensi pesanan",
+    "nomor pesanan",
+    "order_id",
+  ],
+  "Pemasok (PBF)": [
+    "pemasok (pbf)",
+    "pemasok",
+    "vendor",
+    "partner",
+    "partner_id",
+    "nama vendor",
+    "supplier",
+    "distributor",
+  ],
+  "Total Nilai PO": [
+    "total nilai po",
+    "total",
+    "amount_total",
+    "total po",
+    "nilai po",
+    "grand total",
+    "nilai total",
+  ],
+
+  // Penagihan & Faktur
+  "Nomor Dokumen": [
+    "nomor dokumen",
+    "no faktur",
+    "number",
+    "name",
+    "invoice number",
+    "bill number",
+    "nomor tagihan",
+    "reference",
+  ],
+  "Rekanan / Mitra": [
+    "rekanan / mitra",
+    "rekanan",
+    "mitra",
+    "partner",
+    "partner_id",
+    "pelanggan",
+    "pemasok",
+    "vendor",
+    "customer",
+    "nama rekanan",
+  ],
+  "Nilai Total": [
+    "nilai total",
+    "total",
+    "amount_total",
+    "total tagihan",
+    "grand total",
+    "nilai faktur",
+  ],
+
+  // POS Orders
+  "Referensi Order": [
+    "referensi order",
+    "order reference",
+    "pos reference",
+    "pos_reference",
+    "receipt number",
+    "name",
+    "referensi",
+    "nomor struk",
+  ],
+  "Total Belanja": [
+    "total belanja",
+    "total",
+    "amount_total",
+    "total bayar",
+    "grand total",
+  ],
+}
+
+/**
+ * Mencari nilai dalam satu baris data berdasarkan kumpulan nama alias kolom yang mungkin ada.
+ */
+export function getRowValue(row: Record<string, string>, ...candidateKeys: string[]): string {
+  for (const key of candidateKeys) {
+    if (row[key] !== undefined && row[key] !== "") {
+      return String(row[key]).trim()
+    }
+    // Cek kecocokan case-insensitive
+    const lowerKey = key.toLowerCase().trim()
+    for (const [rowKey, val] of Object.entries(row)) {
+      if (rowKey.toLowerCase().trim() === lowerKey && val !== undefined && val !== "") {
+        return String(val).trim()
+      }
+    }
+  }
+  return ""
+}
+
+/**
+ * Memeriksa apakah suatu kolom wajib dipenuhi oleh berkas impor (mendukung sinonim/alias Odoo).
+ */
+export function matchRequiredHeader(requiredHeader: string, actualHeaders: string[]): boolean {
+  const reqLower = requiredHeader.toLowerCase().trim()
+  const actualLowers = actualHeaders.map((h) => h.toLowerCase().trim())
+
+  // 1. Cocok langsung
+  if (actualLowers.includes(reqLower)) return true
+
+  // 2. Cocok melalui alias
+  const aliases = STANDARD_HEADER_ALIASES[requiredHeader] || []
+  for (const alias of aliases) {
+    if (actualLowers.includes(alias.toLowerCase().trim())) {
+      return true
+    }
+  }
+
+  return false
+}
+
+/**
+ * Mengonversi data ke berkas Microsoft Excel (.xlsx) dan memicu unduhan di browser.
+ */
+export function exportToXlsx<T extends Record<string, any>>(
+  filename: string,
+  columns: SpreadsheetColumn<T>[],
+  data: T[],
+  sheetName: string = "Data"
+): void {
+  const headers = columns.map((col) => col.label)
+  const rows = data.map((row) =>
+    columns.map((col) => {
+      if (col.format) {
+        return col.format(row[col.key as keyof T], row)
+      }
+      const val = row[col.key as keyof T]
+      return val === null || val === undefined ? "" : val
+    })
+  )
+
+  const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows])
+
+  // Hitung lebar kolom otomatis agar rapi
+  const colWidths = headers.map((header, idx) => {
+    let maxLen = header.length
+    rows.forEach((r) => {
+      const cellVal = String(r[idx] ?? "")
+      if (cellVal.length > maxLen) {
+        maxLen = cellVal.length
+      }
+    })
+    return { wch: Math.min(Math.max(maxLen + 3, 10), 45) }
+  })
+  worksheet["!cols"] = colWidths
+
+  const workbook = XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(workbook, worksheet, sheetName || "Data")
+
+  const safeFilename = filename.endsWith(".xlsx") ? filename : `${filename}.xlsx`
+  XLSX.writeFile(workbook, safeFilename)
+}
+
+/**
  * Mengonversi data ke berkas CSV berstandar Excel dan memicu unduhan di browser.
  */
 export function exportToCsv<T extends Record<string, any>>(
@@ -31,21 +387,17 @@ export function exportToCsv<T extends Record<string, any>>(
   const sanitizeCell = (val: any): string => {
     if (val === null || val === undefined) return ""
     let str = String(val)
-    // Hindari formula injection di Excel
     if (/^[=+@-]$/.test(str.charAt(0))) {
       str = `'${str}`
     }
-    // Jika mengandung koma, kutip dua, atau baris baru, bungkus dengan tanda kutip dua dan escape tanda kutip
     if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r") || str.includes(";")) {
       return `"${str.replace(/"/g, '""')}"`
     }
     return str
   }
 
-  // Baris Header
   const headerLine = columns.map((col) => sanitizeCell(col.label)).join(",")
 
-  // Baris Data
   const rowLines = data.map((row) => {
     return columns
       .map((col) => {
@@ -60,9 +412,7 @@ export function exportToCsv<T extends Record<string, any>>(
       .join(",")
   })
 
-  // Sertakan UTF-8 BOM (\uFEFF) agar Microsoft Excel Windows otomatis membuka dengan encoding UTF-8
   const csvContent = "\uFEFF" + [headerLine, ...rowLines].join("\r\n")
-
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
   const url = URL.createObjectURL(blob)
   const link = document.createElement("a")
@@ -77,7 +427,49 @@ export function exportToCsv<T extends Record<string, any>>(
 }
 
 /**
- * Mengunduh berkas template kosong / contoh untuk panduan impor data pengguna.
+ * Mengunduh berkas template Excel (.xlsx) untuk panduan impor data.
+ */
+export function downloadTemplateXlsx(
+  filename: string,
+  columns: TemplateColumn[],
+  samplesOrSheetName?: Record<string, string | number>[] | string,
+  sheetName?: string
+): void {
+  let samples: Record<string, string | number>[] | undefined
+  let finalSheetName = "Template"
+
+  if (typeof samplesOrSheetName === "string") {
+    finalSheetName = samplesOrSheetName
+  } else if (Array.isArray(samplesOrSheetName)) {
+    samples = samplesOrSheetName
+    if (sheetName) finalSheetName = sheetName
+  }
+
+  const headers = columns.map((col) => col.label)
+  const rows: any[][] = []
+
+  if (samples && samples.length > 0) {
+    samples.forEach((sample) => {
+      const line = columns.map((col) => sample[col.key] ?? col.sample ?? "")
+      rows.push(line)
+    })
+  } else {
+    const line = columns.map((col) => col.sample ?? "")
+    rows.push(line)
+  }
+
+  const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows])
+  worksheet["!cols"] = headers.map((h) => ({ wch: Math.max(h.length + 4, 12) }))
+
+  const workbook = XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(workbook, worksheet, finalSheetName)
+
+  const safeFilename = filename.endsWith(".xlsx") ? filename : `${filename}.xlsx`
+  XLSX.writeFile(workbook, safeFilename)
+}
+
+/**
+ * Mengunduh berkas template kosong / contoh CSV untuk panduan impor data pengguna.
  */
 export function downloadTemplate(
   filename: string,
@@ -104,7 +496,6 @@ export function downloadTemplate(
       rows.push(line)
     })
   } else {
-    // Baris contoh default
     const line = columns.map((col) => sanitizeCell(col.sample ?? "")).join(",")
     rows.push(line)
   }
@@ -125,14 +516,11 @@ export function downloadTemplate(
 
 /**
  * Parser CSV tangguh (RFC 4180 State Machine).
- * Mendukung teks dengan kutip, koma di dalam teks, pemisah koma (,) maupun titik-koma (;).
  */
 export function parseCsv(text: string): { headers: string[]; rows: Record<string, string>[] } {
-  // Bersihkan BOM jika ada
   const cleanText = text.replace(/^\uFEFF/, "").trim()
   if (!cleanText) return { headers: [], rows: [] }
 
-  // Deteksi pemisah baris pertama: koma atau titik-koma
   const firstLine = cleanText.split(/\r\n|\n|\r/)[0] || ""
   const commaCount = (firstLine.match(/,/g) || []).length
   const semiCount = (firstLine.match(/;/g) || []).length
@@ -149,11 +537,9 @@ export function parseCsv(text: string): { headers: string[]; rows: Record<string
 
     if (char === '"') {
       if (insideQuotes && nextChar === '"') {
-        // Escaped quote ("")
         currentField += '"'
         i++
       } else {
-        // Toggle quote state
         insideQuotes = !insideQuotes
       }
     } else if (char === delimiter && !insideQuotes) {
@@ -183,7 +569,7 @@ export function parseCsv(text: string): { headers: string[]; rows: Record<string
 
   if (rows.length === 0) return { headers: [], rows: [] }
 
-  const headers = rows[0]
+  const headers = rows[0].map((h) => h.trim())
   const dataRows: Record<string, string>[] = []
 
   for (let r = 1; r < rows.length; r++) {
@@ -196,4 +582,65 @@ export function parseCsv(text: string): { headers: string[]; rows: Record<string
   }
 
   return { headers, rows: dataRows }
+}
+
+/**
+ * Parser Universal untuk Spreadsheet:
+ * Otomatis mendeteksi berkas Excel (.xlsx / .xls) maupun CSV, mengekstrak data
+ * ke bentuk terstruktur array of objects Record<string, string>[].
+ */
+export async function parseSpreadsheet(
+  file: File
+): Promise<{ headers: string[]; rows: Record<string, string>[] }> {
+  const fileName = file.name.toLowerCase()
+  const isExcel = fileName.endsWith(".xlsx") || fileName.endsWith(".xls")
+
+  if (isExcel) {
+    const buffer = await file.arrayBuffer()
+    const workbook = XLSX.read(buffer, { type: "array" })
+
+    if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
+      return { headers: [], rows: [] }
+    }
+
+    const firstSheetName = workbook.SheetNames[0]
+    const worksheet = workbook.Sheets[firstSheetName]
+
+    // raw: false agar angka & tanggal diformat sebagai teks yang mudah diproses
+    const rawData = XLSX.utils.sheet_to_json<any[]>(worksheet, {
+      header: 1,
+      raw: false,
+      defval: "",
+    })
+
+    if (!rawData || rawData.length === 0) {
+      return { headers: [], rows: [] }
+    }
+
+    // Ambil baris pertama sebagai header
+    const headers = (rawData[0] || []).map((h: any) => String(h ?? "").trim()).filter(Boolean)
+    if (headers.length === 0) {
+      return { headers: [], rows: [] }
+    }
+
+    const rows: Record<string, string>[] = []
+    for (let r = 1; r < rawData.length; r++) {
+      const row = rawData[r]
+      if (!row || row.length === 0 || !row.some((val) => String(val ?? "").trim() !== "")) {
+        continue
+      }
+
+      const rowObj: Record<string, string> = {}
+      headers.forEach((header, idx) => {
+        rowObj[header] = row[idx] !== undefined && row[idx] !== null ? String(row[idx]).trim() : ""
+      })
+      rows.push(rowObj)
+    }
+
+    return { headers, rows }
+  }
+
+  // Jika bukan Excel, baca sebagai teks CSV
+  const text = await file.text()
+  return parseCsv(text)
 }

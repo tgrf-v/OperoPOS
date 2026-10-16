@@ -10,7 +10,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ActionModal } from "./ActionModal"
-import { parseCsv } from "@/lib/spreadsheet"
+import { parseSpreadsheet, matchRequiredHeader } from "@/lib/spreadsheet"
 
 export interface ImportModalProps {
   open: boolean
@@ -57,52 +57,41 @@ export function ImportModal({
     processFile(selectedFile)
   }
 
-  const processFile = (selectedFile: File) => {
+  const processFile = async (selectedFile: File) => {
     setErrorMessage(null)
     setFile(selectedFile)
+    setIsProcessing(true)
 
-    const reader = new FileReader()
-    reader.onload = (event) => {
-      try {
-        const text = event.target?.result as string
-        if (!text) {
-          setErrorMessage("Berkas kosong atau tidak dapat dibaca.")
-          return
-        }
+    try {
+      const { headers, rows } = await parseSpreadsheet(selectedFile)
 
-        const { headers, rows } = parseCsv(text)
-
-        if (rows.length === 0) {
-          setErrorMessage("Tidak ada baris data yang ditemukan dalam berkas.")
-          return
-        }
-
-        // Validasi header wajib jika ada
-        if (requiredHeaders.length > 0) {
-          const lowerHeaders = headers.map((h) => h.toLowerCase().trim())
-          const missing = requiredHeaders.filter(
-            (req) => !lowerHeaders.includes(req.toLowerCase().trim())
-          )
-
-          if (missing.length > 0) {
-            setErrorMessage(
-              `Kolom wajib tidak ditemukan: ${missing.join(", ")}. Pastikan menggunakan format template yang disediakan.`
-            )
-            return
-          }
-        }
-
-        setParsedHeaders(headers)
-        setParsedRows(rows)
-      } catch (err) {
-        console.error("Gagal memproses berkas CSV:", err)
-        setErrorMessage("Format berkas tidak valid. Harap gunakan format berkas CSV.")
+      if (rows.length === 0) {
+        setErrorMessage("Tidak ada baris data yang ditemukan dalam berkas.")
+        return
       }
+
+      // Validasi header wajib jika ada dengan dukungan alias/sinonim Odoo
+      if (requiredHeaders.length > 0) {
+        const missing = requiredHeaders.filter(
+          (req) => !matchRequiredHeader(req, headers)
+        )
+
+        if (missing.length > 0) {
+          setErrorMessage(
+            `Kolom wajib tidak ditemukan: ${missing.join(", ")}. Pastikan menggunakan format template yang disediakan atau berkas ekspor resmi Odoo.`
+          )
+          return
+        }
+      }
+
+      setParsedHeaders(headers)
+      setParsedRows(rows)
+    } catch (err) {
+      console.error("Gagal memproses berkas spreadsheet:", err)
+      setErrorMessage("Format berkas tidak valid atau rusak. Harap gunakan berkas Excel (.xlsx / .xls) atau CSV (.csv).")
+    } finally {
+      setIsProcessing(false)
     }
-    reader.onerror = () => {
-      setErrorMessage("Terjadi kesalahan saat membaca berkas dari perangkat.")
-    }
-    reader.readAsText(selectedFile, "UTF-8")
   }
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
@@ -170,7 +159,7 @@ export function ImportModal({
                 Format Template Resmi
               </div>
               <div className="text-[11px] text-muted-foreground mt-0.5">
-                Gunakan template standar ({templateFilename}) agar seluruh nama kolom sesuai dengan sistem.
+                Mendukung berkas Excel (.xlsx) dan CSV (.csv) termasuk ekspor bawaan dari Odoo ERP{templateFilename ? ` (${templateFilename})` : ""}.
               </div>
             </div>
           </div>
@@ -197,7 +186,7 @@ export function ImportModal({
             <input
               ref={fileInputRef}
               type="file"
-              accept=".csv,text/csv"
+              accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
               onChange={handleFileChange}
               className="hidden"
             />
@@ -205,10 +194,10 @@ export function ImportModal({
               <Upload className="size-5 text-emerald-600" />
             </div>
             <div className="text-xs font-semibold text-foreground">
-              Pilih Berkas CSV / Excel
+              Pilih Berkas Excel / CSV
             </div>
             <div className="text-[11px] text-muted-foreground mt-1">
-              Klik untuk memilih berkas atau seret berkas ke sini (.csv)
+              Klik untuk memilih berkas atau seret ke sini (.xlsx, .xls, .csv)
             </div>
           </div>
         ) : (
@@ -220,7 +209,7 @@ export function ImportModal({
                   {file.name}
                 </div>
                 <div className="text-[11px] text-muted-foreground font-mono">
-                  {(file.size / 1024).toFixed(1)} KB &bull; {parsedRows.length} baris data ditemukan
+                  {(file.size / 1024).toFixed(1)} KB &bull; {parsedRows.length} baris data terdeteksi
                 </div>
               </div>
             </div>
