@@ -126,6 +126,24 @@ export const productsService = {
     return true
   },
 
+  // Tambah banyak produk obat sekaligus (batch insert) ke Supabase
+  async createProducts(products: ProdukInsert[]): Promise<boolean> {
+    if (!products.length) return true
+
+    const CHUNK_SIZE = 100
+    for (let i = 0; i < products.length; i += CHUNK_SIZE) {
+      const chunk = products.slice(i, i + CHUNK_SIZE)
+      const { error } = await supabase.from("produk").insert(chunk)
+      if (error) {
+        console.error("Gagal menambahkan batch produk ke Supabase:", error.message)
+        return false
+      }
+    }
+
+    memoryCache.invalidate("products")
+    return true
+  },
+
   // Perbarui data produk obat di Supabase
   async updateProduct(id: string | number, updates: Partial<ProdukInsert>): Promise<boolean> {
     const numericId = Number(id)
