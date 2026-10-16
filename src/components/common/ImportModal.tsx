@@ -5,6 +5,7 @@ import {
   FileSpreadsheet,
   AlertCircle,
   CheckCircle2,
+  Check,
   FileText,
   X,
 } from "lucide-react"
@@ -131,6 +132,30 @@ export function ImportModal({
     }
   }
 
+  const getRowSummary = (row: Record<string, string>) => {
+    if (requiredHeaders.length > 0) {
+      const summaryItems: string[] = []
+      for (const req of requiredHeaders) {
+        const matchedKey = Object.keys(row).find(
+          (k) =>
+            k.toLowerCase().trim() === req.toLowerCase().trim() ||
+            matchRequiredHeader(req, [k])
+        )
+        if (matchedKey && row[matchedKey]) {
+          summaryItems.push(String(row[matchedKey]).trim())
+        }
+      }
+      if (summaryItems.length > 0) {
+        return summaryItems.slice(0, 4).join(" • ")
+      }
+    }
+
+    const nonEmpties = Object.values(row)
+      .map((val) => String(val || "").trim())
+      .filter(Boolean)
+    return nonEmpties.slice(0, 4).join(" • ") || "(Baris data)"
+  }
+
   return (
     <ActionModal
       open={open}
@@ -142,8 +167,8 @@ export function ImportModal({
         isProcessing
           ? "Memproses..."
           : parsedRows.length > 0
-          ? `Impor Data (${parsedRows.length} Baris)`
-          : "Impor Data"
+          ? "Impor"
+          : "Impor"
       }
       onConfirm={handleConfirmImport}
       confirmDisabled={parsedRows.length === 0 || isProcessing}
@@ -234,53 +259,72 @@ export function ImportModal({
           </div>
         )}
 
-        {/* Preview Tabel 5 Baris Pertama */}
+        {/* Ringkasan Validasi Kompak */}
         {parsedRows.length > 0 && (
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-foreground flex items-center gap-1.5">
-                <CheckCircle2 className="size-3.5 text-emerald-600" />
-                Pratinjau Data ({parsedRows.length} Baris Terdeteksi)
-              </span>
-              <span className="text-[11px] text-muted-foreground">
-                Menampilkan maksimal 5 baris pertama
-              </span>
+          <div className="rounded-lg border border-border bg-card p-4 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <CheckCircle2 className="size-5 text-emerald-600 shrink-0 mt-0.5" />
+                <div>
+                  <div className="text-xs font-semibold text-foreground flex items-center gap-2">
+                    <span>Data Siap Diimpor</span>
+                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
+                      {parsedRows.length} Baris
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                    Struktur kolom telah diverifikasi dan siap diproses ke sistem.
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div className="border border-border rounded-md overflow-hidden max-h-48 overflow-x-auto overflow-y-auto">
-              <table className="w-full text-xs">
-                <thead className="bg-muted/50 border-b border-border text-muted-foreground font-medium">
-                  <tr>
-                    <th className="p-2 text-center w-8">#</th>
-                    {parsedHeaders.slice(0, 6).map((header) => (
-                      <th key={header} className="p-2 text-left whitespace-nowrap">
-                        {header}
-                      </th>
-                    ))}
-                    {parsedHeaders.length > 6 && (
-                      <th className="p-2 text-left text-muted-foreground">...</th>
-                    )}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/50 font-mono">
-                  {parsedRows.slice(0, 5).map((row, idx) => (
-                    <tr key={idx} className="hover:bg-muted/20">
-                      <td className="p-2 text-center text-muted-foreground">{idx + 1}</td>
-                      {parsedHeaders.slice(0, 6).map((header) => (
-                        <td
-                          key={header}
-                          className="p-2 text-foreground truncate max-w-[150px] whitespace-nowrap"
-                        >
-                          {row[header] || "-"}
-                        </td>
-                      ))}
-                      {parsedHeaders.length > 6 && (
-                        <td className="p-2 text-muted-foreground">...</td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            {/* Kolom Terverifikasi */}
+            <div className="pt-2 border-t border-border/50">
+              <div className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mb-1.5">
+                Kolom Terverifikasi
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(requiredHeaders.length > 0 ? requiredHeaders : parsedHeaders.slice(0, 5)).map((col) => (
+                  <span
+                    key={col}
+                    className="text-[11px] font-mono px-2 py-0.5 rounded bg-muted text-foreground border border-border flex items-center gap-1"
+                  >
+                    <Check className="size-3 text-emerald-600" />
+                    {col}
+                  </span>
+                ))}
+                {requiredHeaders.length === 0 && parsedHeaders.length > 5 && (
+                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                    +{parsedHeaders.length - 5} lainnya
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Cuplikan Sampel Data (2–3 Baris Pertama) */}
+            <div className="pt-2 border-t border-border/50 space-y-1.5">
+              <div className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+                Cuplikan Sampel Data
+              </div>
+              <div className="space-y-1">
+                {parsedRows.slice(0, 3).map((row, idx) => {
+                  const summaryText = getRowSummary(row)
+                  return (
+                    <div
+                      key={idx}
+                      className="px-2.5 py-1.5 rounded bg-muted/40 border border-border/60 text-xs flex items-center gap-2 min-w-0"
+                    >
+                      <span className="text-[10px] font-mono font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded shrink-0">
+                        #{idx + 1}
+                      </span>
+                      <span className="font-mono text-[11px] text-foreground truncate min-w-0 flex-1" title={summaryText}>
+                        {summaryText}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
             </div>
           </div>
         )}

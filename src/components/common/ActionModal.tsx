@@ -87,18 +87,18 @@ export function ActionModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger && <DialogTrigger render={trigger as React.ReactElement} />}
-      <DialogContent className={cn("border-border bg-card overflow-hidden", resolvedSizeClass, normalizedCustomClass)}>
-        <DialogHeader>
+      <DialogContent className={cn("border-border bg-card overflow-hidden max-h-[90vh] flex flex-col", resolvedSizeClass, normalizedCustomClass)}>
+        <DialogHeader className="shrink-0">
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
 
-        <div className="py-1 text-xs">{children}</div>
+        <div className="py-1 text-xs overflow-y-auto flex-1 min-h-0 pr-1">{children}</div>
 
         {footer ? (
-          <DialogFooter className={footerClassName}>{footer}</DialogFooter>
+          <DialogFooter className={cn("shrink-0", footerClassName)}>{footer}</DialogFooter>
         ) : (confirmLabel || onConfirm) ? (
-          <DialogFooter className={cn("flex flex-col-reverse sm:flex-row gap-2", footerClassName)}>
+          <DialogFooter className={cn("flex flex-col-reverse sm:flex-row gap-2 shrink-0", footerClassName)}>
             {cancelLabel && (
               <Button
                 variant="outline"
