@@ -13,16 +13,6 @@ interface PosProductCatalogProps {
   onAddToCart: (product: Product) => void
 }
 
-const categories = [
-  "Semua",
-  "Obat Bebas",
-  "Obat Keras",
-  "Antibiotik",
-  "Vitamin & Suplemen",
-  "Alat Kesehatan",
-  "Salep & Topikal",
-]
-
 export function PosProductCatalog({
   products = [],
   searchQuery,
@@ -57,11 +47,17 @@ export function PosProductCatalog({
     return matchesCategory && matchesSearch
   })
 
+  // Buat daftar kategori dinamis dari produk yang tersedia
+  const dynamicCategories = [
+    "Semua",
+    ...Array.from(new Set(products.map((p) => p.category).filter(Boolean))),
+  ]
+
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden bg-slate-50 dark:bg-muted/10 p-3 gap-2.5">
       {/* Top Categories Bar tanpa icon, clean and responsive */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 shrink-0 scrollbar-none">
-        {categories.map((cat) => {
+        {dynamicCategories.map((cat) => {
           const isActive = selectedCategory === cat
           return (
             <button

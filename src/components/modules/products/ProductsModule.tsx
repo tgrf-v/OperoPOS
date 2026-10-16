@@ -32,12 +32,13 @@ import {
   DataTable,
   StatusBadge,
   SideDrawer,
-  FormSelect,
   ActionModal,
   ImportModal,
+  CreatableSelect,
 } from "@/components/common"
-import { initialCategories, type Product } from "@/data/mockData"
+import type { Product } from "@/data/mockData"
 import { productsService } from "@/services/productsService"
+import { categoriesService, type ProductCategory } from "@/services"
 import { useSettings } from "@/hooks/useSettings"
 
 export function ProductsModule() {
@@ -80,12 +81,60 @@ export function ProductsModule() {
     loadProducts()
   }, [])
 
+  // Kategori dinamis dari master data kategori
+  const [categories, setCategories] = React.useState<ProductCategory[]>([])
+
+  const loadCategories = React.useCallback(async () => {
+    try {
+      const data = await categoriesService.getCategories()
+      setCategories(data)
+    } catch (err) {
+      console.error("Gagal memuat kategori:", err)
+    }
+  }, [])
+
+  React.useEffect(() => {
+    loadCategories()
+
+    const handleCategoriesChanged = () => {
+      loadCategories()
+    }
+    window.addEventListener("operopos_categories_changed", handleCategoriesChanged)
+    return () => window.removeEventListener("operopos_categories_changed", handleCategoriesChanged)
+  }, [loadCategories])
+
+  // Opsi kategori untuk filter tabel
+  const categoryFilterOptions = React.useMemo(() => {
+    const set = new Set<string>()
+    set.add("Semua Kategori")
+    for (const c of categories) {
+      if (c.nama_kategori) set.add(c.nama_kategori)
+    }
+    for (const p of products) {
+      if (p.category) set.add(p.category)
+    }
+    return Array.from(set)
+  }, [categories, products])
+
   // Form states
   const [newName, setNewName] = React.useState("")
   const [newSku, setNewSku] = React.useState("")
   const [newBarcode, setNewBarcode] = React.useState("")
   const [newCategory, setNewCategory] = React.useState("Obat Bebas")
   const [newUom, setNewUom] = React.useState("Strip")
+
+  // Opsi kategori untuk CreatableSelect di drawer produk
+  const creatableCategoryOptions = React.useMemo(() => {
+    const set = new Set<string>()
+    for (const c of categories) {
+      if (c.nama_kategori) set.add(c.nama_kategori)
+    }
+    for (const p of products) {
+      if (p.category) set.add(p.category)
+    }
+    if (newCategory) set.add(newCategory)
+    return Array.from(set).map((cat) => ({ value: cat, label: cat }))
+  }, [categories, products, newCategory])
 
   // Pricing & Margin calculation states
   const [newBuyPrice, setNewBuyPrice] = React.useState<number>(10000) // Modal
@@ -355,6 +404,11 @@ export function ProductsModule() {
 
     try {
       setIsSaving(true)
+      const matchedCat = categories.find(
+        (c) => c.nama_kategori.toLowerCase() === newCategory.toLowerCase().trim()
+      )
+      const categoryId = matchedCat ? matchedCat.id : null
+
       if (editingProduct) {
         const updatedProd: Product = {
           ...editingProduct,
@@ -387,6 +441,7 @@ export function ProductsModule() {
           harga_resep: Number(newPrescriptionPrice),
           stok: Number(newStock),
           lokasi_rak: newLocation,
+          kategori_id: categoryId,
         })
 
         setProducts((prev) => prev.map((p) => (p.id === editingProduct.id ? updatedProd : p)))
@@ -428,6 +483,7 @@ export function ProductsModule() {
           stok: Number(newStock),
           lokasi_rak: newLocation,
           aktif_di_kasir: true,
+          kategori_id: categoryId,
         })
 
         setProducts([newProd, ...products])
@@ -733,7 +789,7 @@ export function ProductsModule() {
               </span>
             </SelectTrigger>
             <SelectContent className="z-[80]">
-              {initialCategories.map((cat) => (
+              {categoryFilterOptions.map((cat) => (
                 <SelectItem key={cat} value={cat} className="text-xs">
                   {cat}
                 </SelectItem>
@@ -918,12 +974,17 @@ export function ProductsModule() {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground">Kategori Obat</label>
-                <FormSelect
+                <CreatableSelect
                   value={newCategory}
                   onValueChange={(val) => setNewCategory(val)}
-                  options={initialCategories
-                    .filter((cat) => cat !== "Semua Kategori")
-                    .map((cat) => ({ value: cat, label: cat }))}
+                  options={creatableCategoryOptions}
+                  onCreateOption={async (name) => {
+                    const created = await categoriesService.createCategory(name)
+                    await loadCategories()
+                    setNewCategory(created.nama_kategori)
+                    return created.nama_kategori
+                  }}
+                  placeholder="Pilih atau ketik kategori..."
                 />
               </div>
               <div className="space-y-1.5">
