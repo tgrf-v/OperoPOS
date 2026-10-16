@@ -33,7 +33,7 @@ import {
   ImportModal,
   ResponsiveTabs,
 } from "@/components/common"
-import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
+import { exportToXlsx, downloadTemplateXlsx, getRowValue } from "@/lib/spreadsheet"
 import {
   type Product,
   type StockReceipt,
@@ -320,8 +320,8 @@ export function InventoryModule() {
   // Ekspor Saldo Stok Fisik
   const handleExportStock = () => {
     const today = new Date().toISOString().slice(0, 10)
-    exportToCsv(
-      `saldo_stok_gudang_${today}`,
+    exportToXlsx(
+      `saldo_stok_gudang_${today}.xlsx`,
       [
         { key: "sku", label: "Kode SKU" },
         { key: "name", label: "Nama Produk Obat" },
@@ -337,14 +337,15 @@ export function InventoryModule() {
           format: (v) => (v === "available" ? "Tersedia" : v === "low_stock" ? "Stok Kritis" : "Habis"),
         },
       ],
-      products
+      products,
+      "Saldo Stok"
     )
   }
 
-  // Unduh Template Format Saldo Stok Fisik Odoo (stock.quant)
+  // Unduh Template Format Saldo Stok Fisik Excel (.xlsx) Odoo (stock.quant)
   const handleDownloadStockTemplate = () => {
-    downloadTemplate(
-      "template_impor_saldo_stok_odoo",
+    downloadTemplateXlsx(
+      "template_impor_saldo_stok_odoo.xlsx",
       [
         { key: "sku", label: "Kode SKU", sample: "SKU-001", required: true },
         { key: "name", label: "Nama Produk Obat", sample: "Paracetamol 500mg Tablet", required: true },
@@ -366,19 +367,19 @@ export function InventoryModule() {
     )
   }
 
-  // Impor Saldo Stok Fisik dari Berkas CSV Odoo (stock.quant)
+  // Impor Saldo Stok Fisik dari Berkas Excel (.xlsx) / CSV Odoo (stock.quant)
   const handleImportStock = async (rows: Record<string, string>[]) => {
     const updatedProducts: Product[] = [...products]
     let matchCount = 0
 
     for (const row of rows) {
-      const sku = (row["Kode SKU"] || row["kode_sku"] || row["sku"] || row["default_code"] || "").trim()
-      const name = (row["Nama Produk Obat"] || row["Nama Produk"] || row["product_id"] || row["name"] || "").trim()
-      const rawStock = row["Stok On-Hand"] || row["Stok"] || row["stok"] || row["quantity"] || row["stock"]
-      const location = (row["Lokasi Rak"] || row["location_id"] || row["location"] || "").trim()
-      const minStockRaw = row["Min Stok"] || row["min_stock"] || row["stok_minimum"]
-      const maxStockRaw = row["Max Stok"] || row["max_stock"] || row["stok_maksimum"]
-      const uom = (row["Satuan"] || row["uom"] || row["product_uom_id"] || "").trim()
+      const sku = getRowValue(row, "Kode SKU", "kode_sku", "sku", "default_code", "Internal Reference", "Referensi Internal", "Kode").trim()
+      const name = getRowValue(row, "Nama Produk Obat", "Nama Produk", "Nama Obat", "product_id", "name", "Name", "display_name").trim()
+      const rawStock = getRowValue(row, "Stok On-Hand", "Stok", "stok", "quantity", "stock", "Quantity On Hand", "qty_available", "Jumlah di Tangan")
+      const location = getRowValue(row, "Lokasi Rak", "location_id", "location", "Lokasi", "Rak").trim()
+      const minStockRaw = getRowValue(row, "Min Stok", "min_stock", "stok_minimum", "Min Stock")
+      const maxStockRaw = getRowValue(row, "Max Stok", "max_stock", "stok_maksimum", "Max Stock")
+      const uom = getRowValue(row, "Satuan", "uom", "product_uom_id", "Satuan UoM", "Unit of Measure").trim()
 
       if (!sku && !name) continue
       if (rawStock === undefined || rawStock === "") continue
@@ -485,8 +486,8 @@ export function InventoryModule() {
   // Ekspor Rekap Surat Jalan Penerimaan Barang
   const handleExportReceipts = () => {
     const today = new Date().toISOString().slice(0, 10)
-    exportToCsv(
-      `surat_jalan_penerimaan_${today}`,
+    exportToXlsx(
+      `surat_jalan_penerimaan_${today}.xlsx`,
       [
         { key: "receiptNumber", label: "Nomor Surat Jalan" },
         { key: "poNumber", label: "Sumber PO" },
@@ -498,15 +499,16 @@ export function InventoryModule() {
           format: (v) => (v === "done" ? "Selesai" : v === "backorder" ? "Backorder" : "Menunggu Truk"),
         },
       ],
-      receipts
+      receipts,
+      "Surat Jalan"
     )
   }
 
   // Ekspor Lembar Hitung Fisik Stock Opname (Count Sheet)
   const handleExportCountSheet = () => {
     const today = new Date().toISOString().slice(0, 10)
-    exportToCsv(
-      `lembar_hitung_stock_opname_${today}`,
+    exportToXlsx(
+      `lembar_hitung_stock_opname_${today}.xlsx`,
       [
         { key: "sku", label: "Kode SKU" },
         { key: "productName", label: "Nama Produk Obat" },
@@ -515,14 +517,15 @@ export function InventoryModule() {
         { key: "onHandQty", label: "Stok Sistem (On-Hand)" },
         { key: "countedQty", label: "Hasil Hitung Fisik" },
       ],
-      adjustments
+      adjustments,
+      "Lembar Opname"
     )
   }
 
-  // Unduh Template Format Opname
+  // Unduh Template Format Opname Excel (.xlsx)
   const handleDownloadOpnameTemplate = () => {
-    downloadTemplate(
-      "template_hasil_stock_opname",
+    downloadTemplateXlsx(
+      "template_hasil_stock_opname.xlsx",
       [
         { key: "sku", label: "Kode SKU", sample: "SKU-001", required: true },
         { key: "productName", label: "Nama Produk Obat", sample: "Paracetamol 500mg Tablet" },
@@ -540,17 +543,12 @@ export function InventoryModule() {
     )
   }
 
-  // Impor Hasil Hitung Fisik Opname dari Berkas CSV
+  // Impor Hasil Hitung Fisik Opname dari Berkas Excel / CSV Odoo
   const handleImportOpname = (rows: Record<string, string>[]) => {
     const countMap = new Map<string, number>()
     for (const row of rows) {
-      const sku = (row["Kode SKU"] || row["kode_sku"] || row["sku"] || "").trim().toLowerCase()
-      const rawCount =
-        row["Hasil Hitung Fisik"] ||
-        row["Hitung Fisik"] ||
-        row["countedQty"] ||
-        row["counted_qty"] ||
-        row["Jumlah Fisik"]
+      const sku = getRowValue(row, "Kode SKU", "kode_sku", "sku", "default_code", "Internal Reference", "Kode").trim().toLowerCase()
+      const rawCount = getRowValue(row, "Hasil Hitung Fisik", "Hitung Fisik", "countedQty", "counted_qty", "Jumlah Fisik", "counted", "Counted Quantity", "Fisik")
 
       if (sku && rawCount !== undefined && rawCount !== "") {
         const num = Number(rawCount)
@@ -1012,8 +1010,8 @@ export function InventoryModule() {
   ]
 
   const handleExportStockCard = () => {
-    exportToCsv(
-      "kartu_stok_buku_mutasi.csv",
+    exportToXlsx(
+      "kartu_stok_buku_mutasi.xlsx",
       [
         { key: "date", label: "Tanggal Mutasi" },
         { key: "sku", label: "Kode SKU" },
@@ -1027,7 +1025,8 @@ export function InventoryModule() {
         { key: "location", label: "Lokasi Rak" },
         { key: "operator", label: "Petugas" },
       ],
-      filteredStockLedgerRows
+      filteredStockLedgerRows,
+      "Buku Mutasi Stok"
     )
   }
 
@@ -1287,8 +1286,8 @@ export function InventoryModule() {
   ]
 
   const handleExportFefo = () => {
-    exportToCsv(
-      "monitoring_kedaluwarsa_fefo.csv",
+    exportToXlsx(
+      "monitoring_kedaluwarsa_fefo.xlsx",
       [
         { key: "sku", label: "Kode SKU" },
         { key: "productName", label: "Nama Obat" },
@@ -1301,7 +1300,8 @@ export function InventoryModule() {
         { key: "status", label: "Status FEFO" },
         { key: "supplierName", label: "Pemasok PBF" },
       ],
-      filteredFefoRows
+      filteredFefoRows,
+      "Monitoring FEFO"
     )
   }
 
@@ -1869,8 +1869,8 @@ export function InventoryModule() {
         open={isStockImportOpen}
         onOpenChange={setIsStockImportOpen}
         title="Impor Saldo Stok Gudang"
-        description="Unggah berkas spreadsheet CSV/Excel dari Odoo (stock.quant) untuk memperbarui saldo stok fisik on-hand, lokasi rak, dan batas minimum stok apotek."
-        templateFilename="template_impor_saldo_stok_odoo.csv"
+        description="Unggah berkas Excel (.xlsx / .xls) atau CSV (.csv) dari Odoo (stock.quant) untuk memperbarui saldo stok fisik on-hand, lokasi rak, dan batas minimum stok apotek."
+        templateFilename="template_impor_saldo_stok_odoo.xlsx"
         onDownloadTemplate={handleDownloadStockTemplate}
         onImportData={handleImportStock}
         requiredHeaders={["Kode SKU", "Stok On-Hand"]}
@@ -1881,8 +1881,8 @@ export function InventoryModule() {
         open={isOpnameImportOpen}
         onOpenChange={setIsOpnameImportOpen}
         title="Impor Hasil Stock Opname Fisik"
-        description="Unggah berkas lembar hitung fisik (.csv) yang telah diisi angka riil di rak untuk menghitung selisih dan memperbarui saldo gudang otomatis."
-        templateFilename="template_hasil_stock_opname.csv"
+        description="Unggah berkas lembar hitung fisik Excel (.xlsx) atau CSV yang telah diisi angka riil di rak untuk menghitung selisih dan memperbarui saldo gudang otomatis."
+        templateFilename="template_hasil_stock_opname.xlsx"
         onDownloadTemplate={handleDownloadOpnameTemplate}
         onImportData={handleImportOpname}
         requiredHeaders={["Kode SKU", "Hasil Hitung Fisik"]}
