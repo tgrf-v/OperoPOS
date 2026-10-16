@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Checklist Pengujian OperoPOS</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --border-color: #e2e8f0;
+      --border-hover: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --emerald-50: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --red-600: #dc2626;
+      --red-50: #fef2f2;
+      --red-border: #fecaca;
+      --amber-600: #d97706;
+      --amber-50: #fffbeb;
+      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-stack);
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cloud-status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .cloud-status-indicator.online {
+      color: var(--emerald-600);
+    }
+
+    .cloud-status-indicator.syncing {
+      color: var(--amber-600);
+    }
+
+    .cloud-status-indicator.error {
+      color: var(--red-600);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      background: transparent;
+      text-decoration: none;
+      line-height: 1;
+    }
+
+    .btn-primary {
+      background: var(--emerald-600);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--emerald-700);
+    }
+
+    .btn-outline {
+      background: var(--bg-card);
+      border-color: var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--border-hover);
+      background: #f1f5f9;
+    }
+
+    .btn-danger {
+      background: var(--bg-card);
+      border-color: #fecaca;
+      color: var(--red-600);
+    }
+
+    .btn-danger:hover {
+      background: var(--red-50);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--text-main);
+    }
+
+    .stat-value.pass { color: var(--emerald-600); }
+    .stat-value.fail { color: var(--red-600); }
+    .stat-value.untested { color: var(--text-muted); }
+
+    /* Progress bar */
+    .progress-bar-container {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+      display: flex;
+    }
+
+    .progress-fill-pass {
+      background: var(--emerald-600);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .progress-fill-fail {
+      background: var(--red-600);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    /* Controls Bar */
+    .controls-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 13px;
+      width: 260px;
+      background: #ffffff;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--emerald-600);
+    }
+
+    .select-filter {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 13px;
+      background: #ffffff;
+      color: var(--text-main);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .select-filter:focus {
+      border-color: var(--emerald-600);
+    }
+
+    /* Module Section */
+    .module-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .module-header {
+      padding: 14px 18px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .module-header:hover {
+      background: #f8fafc;
+    }
+
+    .module-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .module-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .module-counter {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .module-chevron {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.2s ease;
+      color: var(--text-muted);
+    }
+
+    .module-card.collapsed .module-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .module-card.collapsed .table-responsive {
+      display: none;
+    }
+
+    /* Table (Desktop) */
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    /* Column Styles */
+    .col-check {
+      width: 44px;
+      text-align: center;
+    }
+
+    .col-id {
+      width: 90px;
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--emerald-600);
+      white-space: nowrap;
+    }
+
+    .col-feature {
+      width: 170px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .col-steps {
+      min-width: 280px;
+      color: var(--text-main);
+    }
+
+    .col-expected {
+      min-width: 260px;
+      color: var(--text-muted);
+    }
+
+    .col-status {
+      width: 140px;
+    }
+
+    .col-notes {
+      min-width: 220px;
+    }
+
+    /* Custom Checkbox */
+    .custom-check {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: var(--emerald-600);
+    }
+
+    /* Status Select */
+    .status-select {
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      outline: none;
+      background: #ffffff;
+    }
+
+    .status-select.pass {
+      background: var(--emerald-50);
+      color: var(--emerald-600);
+      border-color: var(--emerald-border);
+    }
+
+    .status-select.fail {
+      background: var(--red-50);
+      color: var(--red-600);
+      border-color: var(--red-border);
+    }
+
+    .status-select.untested {
+      background: #ffffff;
+      color: var(--text-muted);
+      border-color: var(--border-color);
+    }
+
+    /* Notes Input */
+    .notes-input {
+      width: 100%;
+      padding: 6px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--text-main);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .notes-input:focus {
+      border-color: var(--emerald-600);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Mobile Responsive View (Cards) */
+    @media (max-width: 768px) {
+      body {
+        padding: 12px 8px;
+      }
+
+      .header-card {
+        padding: 16px;
+      }
+
+      .brand-title {
+        font-size: 18px;
+      }
+
+      .header-actions {
+        width: 100%;
+        display: flex;
+        gap: 6px;
+      }
+
+      .header-actions .btn {
+        flex: 1;
+        font-size: 12px;
+        padding: 8px 10px;
+      }
+
+      .controls-card {
+        padding: 12px;
+      }
+
+      .filter-group {
+        width: 100%;
+        gap: 8px;
+      }
+
+      .search-input {
+        width: 100%;
+        font-size: 14px;
+      }
+
+      .select-filter {
+        width: 100%;
+        font-size: 14px;
+      }
+
+      /* Mobile Card Layout */
+      .table-responsive {
+        overflow-x: visible;
+      }
+
+      table, thead, tbody, th, td, tr {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tr {
+        background: #ffffff;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        margin: 10px 12px;
+        padding: 14px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      }
+
+      td {
+        padding: 4px 0;
+        border-bottom: none;
+        display: flex;
+        flex-direction: column;
+        width: 100% !important;
+      }
+
+      td.col-check {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 8px;
+      }
+
+      td.col-check::after {
+        content: "Tandai Selesai Diuji";
+        font-size: 13px;
+        color: var(--text-main);
+      }
+
+      td.col-id {
+        font-size: 12px;
+        color: var(--emerald-600);
+      }
+
+      td.col-feature {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text-main);
+        margin-bottom: 4px;
+      }
+
+      td.col-steps::before {
+        content: "Langkah Pengujian:";
+        font-size: 10px;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: var(--text-muted);
+        letter-spacing: 0.04em;
+        margin-bottom: 2px;
+      }
+
+      td.col-steps {
+        font-size: 13px;
+        line-height: 1.4;
+      }
+
+      td.col-expected::before {
+        content: "Ekspektasi Sistem:";
+        font-size: 10px;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: var(--text-muted);
+        letter-spacing: 0.04em;
+        margin-top: 6px;
+        margin-bottom: 2px;
+      }
+
+      td.col-expected {
+        font-size: 13px;
+        line-height: 1.4;
+      }
+
+      td.col-status {
+        margin-top: 8px;
+      }
+
+      td.col-status::before {
+        content: "Status:";
+        font-size: 10px;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: var(--text-muted);
+        letter-spacing: 0.04em;
+        margin-bottom: 4px;
+      }
+
+      td.col-notes {
+        margin-top: 8px;
+      }
+
+      td.col-notes::before {
+        content: "Catatan Kendala:";
+        font-size: 10px;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: var(--text-muted);
+        letter-spacing: 0.04em;
+        margin-bottom: 4px;
+      }
+
+      .status-select, .notes-input {
+        font-size: 14px; /* Prevents auto-zoom in mobile browsers */
+        padding: 8px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header Card -->
+    <div class="header-card">
+      <div class="header-top">
+        <div>
+          <h1 class="brand-title">Checklist Pengujian OperoPOS</h1>
+          <div class="brand-meta">
+            <span>Sistem POS & Manajemen Apotek</span>
+            <span>&bull;</span>
+            <div id="cloud-indicator" class="cloud-status-indicator online">
+              <span class="status-dot"></span>
+              <span id="cloud-status-text">Menghubungkan ke Cloud...</span>
+            </div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a href="/" class="btn btn-primary" title="Buka Aplikasi OperoPOS">Buka App</a>
+          <button type="button" class="btn btn-outline" onclick="exportToCsv()">Unduh CSV</button>
+          <button type="button" class="btn btn-outline" onclick="exportSummaryTxt()">Ringkasan</button>
+          <button type="button" class="btn btn-danger" onclick="resetAllProgress()">Reset</button>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Skenario</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Lolos (Pass)</div>
+          <div class="stat-value pass" id="stat-pass">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Gagal (Fail)</div>
+          <div class="stat-value fail" id="stat-fail">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Belum Diuji</div>
+          <div class="stat-value untested" id="stat-untested">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Progres</div>
+          <div class="stat-value" id="stat-percent" style="color: var(--emerald-600);">0%</div>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="progress-bar-container">
+        <div class="progress-fill-pass" id="progress-pass" style="width: 0%;"></div>
+        <div class="progress-fill-fail" id="progress-fail" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- Filter & Controls -->
+    <div class="controls-card">
+      <div class="filter-group">
+        <input type="text" id="search-input" class="search-input" placeholder="Cari skenario atau kata kunci..." oninput="handleFilterChange()">
+        
+        <select id="status-filter" class="select-filter" onchange="handleFilterChange()">
+          <option value="all">Status: Semua</option>
+          <option value="pass">Lolos (Pass)</option>
+          <option value="fail">Gagal (Fail)</option>
+          <option value="untested">Belum Diuji</option>
+        </select>
+
+        <select id="module-filter" class="select-filter" onchange="handleFilterChange()">
+          <option value="all">Modul: Semua</option>
+          <option value="HR & Autentikasi">Karyawan</option>
+          <option value="Kontak & Rekanan">Kontak</option>
+          <option value="Produk Obat">Produk</option>
+          <option value="Pembelian (PO)">Pembelian</option>
+          <option value="Persediaan Gudang">Persediaan</option>
+          <option value="Point of Sale (POS)">POS</option>
+          <option value="Penagihan (Invoicing)">Penagihan</option>
+          <option value="Laporan Keuangan">Laporan</option>
+          <option value="Pengaturan Sistem">Pengaturan</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <button type="button" class="btn btn-outline" onclick="toggleAllModules(true)">Buka Semua</button>
+        <button type="button" class="btn btn-outline" onclick="toggleAllModules(false)">Tutup Semua</button>
+      </div>
+    </div>
+
+    <!-- Skenario Checklist Render Container -->
+    <div id="modules-container"></div>
+  </div>
+
+  <div id="toast" class="toast">Tersimpan otomatis</div>
+
+  <script>
+    // Supabase Configuration
+    const SUPABASE_URL = "https://slunntfmmqhnninpavgm.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNsdW5udGZtbXFobm5pbnBhdmdtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEwNTU4ODIsImV4cCI6MjEwNjYzMTg4Mn0.HGAkqa4y7tcjn4MXzaXJ7bwRE5Fb2Xr1lKJELRNBGXU";
+    const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    // Master Skenario Fallback
+    const DEFAULT_SCENARIOS = [
+      // 1. Modul Karyawan & Autentikasi
+      {
+        id: "AUTH-01",
+        module: "HR & Autentikasi",
+        feature: "Login Administrator",
+        steps: "Buka halaman login, masukkan email 'admin@gmail.com' dan sandi 'admin', klik tombol 'Masuk'.",
+        expected: "Berhasil masuk ke Dashboard tanpa error dan profil Administrator tampil di sidebar/header."
+      },
+      {
+        id: "AUTH-02",
+        module: "HR & Autentikasi",
+        feature: "Template & Impor Karyawan",
+        steps: "Masuk ke menu Karyawan. Klik tombol 'Impor', lalu klik 'Unduh Template'. Masukkan data sampel staf, lalu unggah berkas CSV.",
+        expected: "Modal membaca data dengan benar, dan data staf apotek baru berhasil masuk ke tabel karyawan."
+      },
+      {
+        id: "AUTH-03",
+        module: "HR & Autentikasi",
+        feature: "Tambah Staf Manual",
+        steps: "Klik tombol 'Tambah' di menu Karyawan, isi nama staf kasir baru, jabatan, departemen, dan role, lalu klik 'Simpan'.",
+        expected: "Data staf tersimpan dan langsung tampil di daftar karyawan tanpa reload halaman."
+      },
+      {
+        id: "AUTH-04",
+        module: "HR & Autentikasi",
+        feature: "Ganti View Mode Karyawan",
+        steps: "Klik tombol toggle tampilan antara mode 'Daftar Tabel' dan 'Bagan Organisasi' (Org Chart).",
+        expected: "Tampilan beralih mulus tanpa layout berantakan dan nama staf tampil sesuai hirarki."
+      },
+
+      // 2. Modul Kontak & Rekanan
+      {
+        id: "CONT-01",
+        module: "Kontak & Rekanan",
+        feature: "Kondisi Awal Kontak",
+        steps: "Buka menu Kontak setelah pembersihan total database.",
+        expected: "Halaman menampilkan status kosong bersih (0 kontak) dengan tombol 'Tambah' dan 'Impor'."
+      },
+      {
+        id: "CONT-02",
+        module: "Kontak & Rekanan",
+        feature: "Impor Data Rekanan (PBF & Pelanggan)",
+        steps: "Klik tombol 'Impor', unduh template CSV, masukkan 1 PBF (misal: PT Kimia Farma TD) dan 1 Pelanggan, lalu unggah.",
+        expected: "Data kontak terimpor dan langsung muncul di tabel kontak."
+      },
+      {
+        id: "CONT-03",
+        module: "Kontak & Rekanan",
+        feature: "Filter Peran Rekanan",
+        steps: "Gunakan filter dropdown di atas tabel: pilih 'Semua', 'Pemasok (Vendor)', dan 'Pelanggan'.",
+        expected: "Tabel hanya memfilter baris yang sesuai dengan peran kontak yang dipilih."
+      },
+      {
+        id: "CONT-04",
+        module: "Kontak & Rekanan",
+        feature: "Smart Buttons & Riwayat Kontak",
+        steps: "Klik nama kontak untuk membuka halaman form view kontak ala Odoo.",
+        expected: "Halaman form view terbuka, menampilkan Smart Buttons (PO, Tagihan, Pembelian) dengan nilai angka yang sesuai."
+      },
+
+      // 3. Modul Produk Obat
+      {
+        id: "PROD-01",
+        module: "Produk Obat",
+        feature: "Kondisi Awal Katalog Produk",
+        steps: "Buka menu Produk setelah pembersihan total database.",
+        expected: "Halaman menampilkan 0 produk dengan tombol 'Tambah' dan 'Impor' yang siap digunakan."
+      },
+      {
+        id: "PROD-02",
+        module: "Produk Obat",
+        feature: "Impor CSV Katalog Obat",
+        steps: "Klik 'Impor', unduh template, isi 3 jenis obat (contoh: Paracetamol, Amoxicillin, Cetirizine), lalu klik 'Unggah'.",
+        expected: "Ketiga produk obat berhasil tersimpan ke Supabase dan tampil di daftar obat."
+      },
+      {
+        id: "PROD-03",
+        module: "Produk Obat",
+        feature: "Kalkulator Margin Otomatis Dua Arah",
+        steps: "Klik tombol 'Tambah' (drawer kanan). Masukkan Harga Beli (Modal) Rp 10.000. Cek Harga + PPN 11% (Rp 11.100). Ubah Margin Non-Resep ke 30%.",
+        expected: "Harga Jual Non-Resep otomatis terhitung Rp 14.430. Saat Harga Jual diubah manual, persentase Margin otomatis menyesuaikan."
+      },
+      {
+        id: "PROD-04",
+        module: "Produk Obat",
+        feature: "Kalkulator Harga Resep",
+        steps: "Di drawer yang sama, ubah Margin Resep ke 20%. Periksa nilai Harga Resep yang terbentuk.",
+        expected: "Harga Resep terhitung otomatis berbeda dari harga non-resep (misal Rp 13.320)."
+      },
+      {
+        id: "PROD-05",
+        module: "Produk Obat",
+        feature: "Pencarian & Aksi Titik Tiga (3-Dots)",
+        steps: "Ketik nama salah satu obat di kolom pencarian. Di kolom paling kanan tabel, klik tombol titik tiga.",
+        expected: "Tabel memfilter obat secara instan. Dropdown menu muncul dengan opsi 'Edit' dan 'Hapus' yang berfungsi."
+      },
+
+      // 4. Modul Pembelian (PO)
+      {
+        id: "PUR-01",
+        module: "Pembelian (PO)",
+        feature: "Kondisi Awal Pembelian",
+        steps: "Buka menu Pembelian.",
+        expected: "Tabel daftar PO bersih dari data demo (0 pesanan pembelian)."
+      },
+      {
+        id: "PUR-02",
+        module: "Pembelian (PO)",
+        feature: "Buat PO & Halaman Katalog Odoo",
+        steps: "Klik tombol 'Tambah' untuk membuat PO baru. Pilih Vendor PBF. Klik tombol 'Katalog Produk'.",
+        expected: "Tampilan beralih ke halaman tersendiri katalog produk Odoo (bukan popup kecil), lengkap dengan sidebar ringkasan PO di kiri."
+      },
+      {
+        id: "PUR-03",
+        module: "Pembelian (PO)",
+        feature: "Seleksi Produk & Stepper Kuantitas",
+        steps: "Di halaman katalog, klik kartu obat untuk menambah kuantitas (+1) dan gunakan tombol [-] dan [+].",
+        expected: "Kuantitas bertambah secara responsif dan total belanja di sidebar kiri ter-update otomatis."
+      },
+      {
+        id: "PUR-04",
+        module: "Pembelian (PO)",
+        feature: "Kembali ke Form PO & Konfirmasi",
+        steps: "Klik tombol 'Kembali ke Pesanan' / breadcrumb PO. Cek daftar baris produk yang masuk. Klik 'Konfirmasi PO'.",
+        expected: "Data barang dan subtotal tersinkronisasi sempurna ke form PO, status berubah menjadi 'PO Terkonfirmasi'."
+      },
+      {
+        id: "PUR-05",
+        module: "Pembelian (PO)",
+        feature: "Cetak Dokumen Resmi PO A4",
+        steps: "Di halaman detail PO terkonfirmasi, klik tombol titik tiga atau tombol 'Cetak Dokumen PO'.",
+        expected: "Tampilan pratinjau cetak A4 resmi PO terbuka rapi siap dicetak atau disimpan ke PDF."
+      },
+
+      // 5. Modul Persediaan Gudang
+      {
+        id: "INV-01",
+        module: "Persediaan Gudang",
+        feature: "Penerimaan Barang Masuk (Shipment)",
+        steps: "Buka menu Persediaan -> tab 'Penerimaan'. Temukan surat jalan penerimaan barang yang otomatis terbit dari PO sebelumnya.",
+        expected: "Surat jalan penerimaan barang (WH/IN) tampil dengan status 'Siap Diproses'."
+      },
+      {
+        id: "INV-02",
+        module: "Persediaan Gudang",
+        feature: "Validasi Lot Batch & Expired Date",
+        steps: "Klik 'Validasi' pada surat jalan. Masukkan nomor Batch (Lot) dan tanggal kadaluarsa (Expired Date) obat, lalu klik 'Validasi Penerimaan'.",
+        expected: "Barang berhasil divalidasi dan stok fisik obat di sistem otomatis bertambah sesuai kuantitas yang diterima."
+      },
+      {
+        id: "INV-03",
+        module: "Persediaan Gudang",
+        feature: "Cek Kartu Stok Mutasi Masuk",
+        steps: "Buka tab 'Kartu Stok'. Pilih produk obat yang baru divalidasi.",
+        expected: "Tercatat riwayat transaksi masuk (+Qty) dengan referensi dokumen surat jalan dan sisa saldo stok yang akurat."
+      },
+      {
+        id: "INV-04",
+        module: "Persediaan Gudang",
+        feature: "Cek Antrean FEFO Expiry Date",
+        steps: "Buka tab 'Antrean FEFO'.",
+        expected: "Batch obat yang baru diinput tampil terurut berdasarkan tanggal kadaluarsa terdekat dengan badge status warna yang tepat."
+      },
+      {
+        id: "INV-05",
+        module: "Persediaan Gudang",
+        feature: "Penyesuaian Stok (Stock Opname)",
+        steps: "Buka tab 'Penyesuaian Stok'. Ubah jumlah stok fisik hasil hitungan manual pada salah satu baris obat, lalu klik 'Simpan Opname'.",
+        expected: "Selisih stok tercatat dan stok fisik master produk ter-update sesuai angka opname."
+      },
+
+      // 6. Modul Point of Sale (POS)
+      {
+        id: "POS-01",
+        module: "Point of Sale (POS)",
+        feature: "Buka Sesi Kasir Baru (Shift)",
+        steps: "Buka menu POS. Klik 'Buka Sesi Kasir' pada Shop Utama (Kasir 1). Masukkan saldo modal awal kas laci (misal Rp 200.000), klik 'Buka Kasir'.",
+        expected: "Sesi kasir berhasil terbuka dan layar langsung berpindah ke antarmuka Terminal Kasir POS."
+      },
+      {
+        id: "POS-02",
+        module: "Point of Sale (POS)",
+        feature: "Katalog & Keranjang Kasir",
+        steps: "Di terminal POS, klik salah satu produk obat untuk memasukkan ke keranjang belanja kasir.",
+        expected: "Produk obat masuk ke daftar pesanan dengan jumlah 1 dan subtotal terhitung benar."
+      },
+      {
+        id: "POS-03",
+        module: "Point of Sale (POS)",
+        feature: "Perbedaan Harga Resep vs Non-Resep",
+        steps: "Di terminal POS, klik toggle mode tarif: ubah dari 'Tanpa Resep' ke 'Dengan Resep'.",
+        expected: "Harga produk di keranjang belanja otomatis berubah seketika mengikuti tarif resep dokter."
+      },
+      {
+        id: "POS-04",
+        module: "Point of Sale (POS)",
+        feature: "Keypad Diskon & Catatan Kasir",
+        steps: "Pilih item di keranjang, klik tombol 'Diskon', masukkan 10%. Klik tombol 'Catatan', masukkan catatan aturan pakai obat.",
+        expected: "Diskon 10% memotong subtotal item dengan benar dan catatan tersimpan di nota transaksi."
+      },
+      {
+        id: "POS-05",
+        module: "Point of Sale (POS)",
+        feature: "Pembayaran Tunai (Cash) & Kembalian",
+        steps: "Klik tombol 'Bayar'. Pilih metode 'Tunai'. Masukkan uang diterima lebih besar dari total belanja.",
+        expected: "Uang kembalian terhitung pas secara otomatis. Klik 'Lanjutkan' -> animasi grafis sukses pembayaran kasir berjalan lancar."
+      },
+      {
+        id: "POS-06",
+        module: "Point of Sale (POS)",
+        feature: "Nomor Struk Unik & Anti-Bentrok",
+        steps: "Di layar Jumlah Lunas, perhatikan nomor struk yang dihasilkan.",
+        expected: "Nomor struk berformat dinamis unik (misal POS/YYYYMMDD-HHMMSS-0001) dan tidak bentrok di database."
+      },
+      {
+        id: "POS-07",
+        module: "Point of Sale (POS)",
+        feature: "Auto-Increment Order Number",
+        steps: "Klik 'Lanjutkan' untuk memulai transaksi kasir baru berikutnya.",
+        expected: "Terminal kasir bersih kembali dan nomor pesanan otomatis naik ke urutan berikutnya (0002), bukan kembali ke 0001."
+      },
+      {
+        id: "POS-08",
+        module: "Point of Sale (POS)",
+        feature: "Tab Riwayat Order POS",
+        steps: "Keluar dari terminal kasir, buka tab 'Order' pada menu POS.",
+        expected: "Transaksi yang baru saja diselesaikan langsung muncul di urutan paling atas tabel riwayat order kasir."
+      },
+      {
+        id: "POS-09",
+        module: "Point of Sale (POS)",
+        feature: "Tab Riwayat Pembayaran",
+        steps: "Buka tab 'Pembayaran' pada menu POS.",
+        expected: "Catatan penerimaan kas dari transaksi tadi terdata rapi dengan metode Tunai dan nominal yang tepat."
+      },
+      {
+        id: "POS-10",
+        module: "Point of Sale (POS)",
+        feature: "Tutup Sesi Shift & Rekonsiliasi Kas",
+        steps: "Buka tab 'Sesi Kasir' -> klik 'Tutup Sesi'. Hitung uang fisik di laci kasir (Modal Awal + Penjualan Tunai), input jumlahnya, lalu klik 'Konfirmasi Tutup'.",
+        expected: "Selisih kas laci terhitung pas (Rp 0), sesi shift ditutup resmi, dan struk penutupan kasir otomatis terbit."
+      },
+
+      // 7. Modul Penagihan (Invoicing)
+      {
+        id: "INV-B01",
+        module: "Penagihan (Invoicing)",
+        feature: "Tagihan Vendor Otomatis (Bill)",
+        steps: "Buka menu Penagihan -> tab 'Tagihan Vendor'.",
+        expected: "Tagihan dari PO yang barangnya sudah diterima di gudang otomatis tersedia dalam status siap bayar."
+      },
+      {
+        id: "INV-B02",
+        module: "Penagihan (Invoicing)",
+        feature: "Menu Aksi 3-Titik & Pelunasan Faktur",
+        steps: "Di kolom aksi paling kanan baris tagihan, klik tombol titik tiga -> pilih 'Catat Pembayaran'. Masukkan tanggal dan rekening bank transfer, lalu simpan.",
+        expected: "Status faktur langsung berubah menjadi 'Lunas' (Paid) dengan sisa tagihan Rp 0."
+      },
+      {
+        id: "INV-B03",
+        module: "Penagihan (Invoicing)",
+        feature: "Buat Faktur Pelanggan Manual",
+        steps: "Buka tab 'Faktur Pelanggan', klik tombol 'Tambah', pilih pelanggan dan produk obat, lalu simpan faktur.",
+        expected: "Faktur penjualan piutang pelanggan berhasil diterbitkan."
+      },
+
+      // 8. Modul Laporan Keuangan
+      {
+        id: "REP-01",
+        module: "Laporan Keuangan",
+        feature: "Laba Rugi (P&L) Real-Time",
+        steps: "Buka menu Laporan -> tab 'Laba Rugi'.",
+        expected: "Pendapatan kotor, Harga Pokok Penjualan (HPP modal obat), dan Laba Kotor langsung terhitung akurat dari transaksi kasir tadi."
+      },
+      {
+        id: "REP-02",
+        module: "Laporan Keuangan",
+        feature: "Visual Grafik Split 50/50",
+        steps: "Di tab Laba Rugi, periksa area grafik performa.",
+        expected: "Grafik batang vertikal bulan berjalan bergaris putus-putus di sisi kiri (50%) dan donut chart metode pembayaran di sisi kanan (50%) tampil proporsional."
+      },
+      {
+        id: "REP-03",
+        module: "Laporan Keuangan",
+        feature: "Laporan Umur Hutang PBF",
+        steps: "Buka tab 'Umur Hutang'.",
+        expected: "Tabel menampilkan kolom interval jatuh tempo termasuk 'Lewat 16-30 Hari' tanpa terpotong."
+      },
+      {
+        id: "REP-04",
+        module: "Laporan Keuangan",
+        feature: "Rekap Shift Kasir & Ekspor CSV",
+        steps: "Buka tab 'Rekap Shift Kasir'. Klik tombol 'Ekspor CSV'.",
+        expected: "Berkas spreadsheet riwayat shift kasir berhasil diunduh ke komputer dengan angka yang valid."
+      },
+
+      // 9. Modul Pengaturan Sistem
+      {
+        id: "SET-01",
+        module: "Pengaturan Sistem",
+        feature: "Profil Apotek & Info Izin",
+        steps: "Buka menu Pengaturan -> tab 'Profil Apotek'. Ubah Nama Apotek, nomor SIA, dan nomor SIPA APJ, lalu klik tombol 'Simpan'.",
+        expected: "Data tersimpan dengan tombol teks 'Simpan' yang bersih tanpa ikon, dan toast notifikasi muncul."
+      },
+      {
+        id: "SET-02",
+        module: "Pengaturan Sistem",
+        feature: "Kustomisasi Struk Thermal & Live Preview",
+        steps: "Buka tab 'Struk Kasir'. Ubah teks sambutan header dan footer struk.",
+        expected: "Pratinjau struk thermal di sisi kanan langsung tersinkronisasi seketika sesuai ketikan."
+      },
+      {
+        id: "SET-03",
+        module: "Pengaturan Sistem",
+        feature: "Kanal Pembayaran & Prefix Rp",
+        steps: "Buka tab 'Kanal Pembayaran'. Cek tombol 'Tambah' (teks murni 1 kata). Buka tab 'Batas Pengadaan' dan cek format prefix mata uang Rp.",
+        expected: "Tampilan bersih tanpa filter kategori yang tidak perlu dan batas nominal diawali prefix Rp secara konsisten."
+      },
+      {
+        id: "SET-04",
+        module: "Pengaturan Sistem",
+        feature: "Backup Arsip & Unduh JSON",
+        steps: "Buka tab 'Cadangan Data'. Klik tombol 'Unduh'.",
+        expected: "Berkas arsip cadangan sistem (.json) berhasil terunduh dengan utuh."
+      }
+    ];
+
+    let currentScenarios = [...DEFAULT_SCENARIOS];
+    const STORAGE_KEY = "operopos_qa_checklist_v1";
+
+    // State aplikasi
+    let checklistData = {};
+
+    function updateCloudStatus(state, text) {
+      const indicator = document.getElementById("cloud-indicator");
+      const statusText = document.getElementById("cloud-status-text");
+      if (!indicator || !statusText) return;
+
+      indicator.className = `cloud-status-indicator ${state}`;
+      statusText.innerText = text;
+    }
+
+    // Load data dari Supabase dan localStorage
+    async function loadSavedData() {
+      // 1. Baca cache lokal dulu agar tampilan langsung muncul instan
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          checklistData = JSON.parse(saved);
+        }
+      } catch (e) {
+        console.warn("Gagal membaca localStorage:", e);
+      }
+
+      // Pastikan semua default scenario terdaftar
+      currentScenarios.forEach(item => {
+        if (!checklistData[item.id]) {
+          checklistData[item.id] = {
+            checked: false,
+            status: "untested",
+            notes: ""
+          };
+        }
+      });
+
+      renderChecklist();
+
+      // 2. Jika tersambung ke Supabase, ambil data terbaru dari cloud
+      if (supabaseClient) {
+        updateCloudStatus("syncing", "Menghubungkan ke Cloud...");
+        try {
+          const { data, error } = await supabaseClient
+            .from("qa_checklist")
+            .select("*")
+            .order("sort_order", { ascending: true });
+
+          if (error) {
+            console.error("Gagal mengambil dari Supabase:", error);
+            updateCloudStatus("error", "Offline (Tersimpan Lokal)");
+          } else if (data && data.length > 0) {
+            // Sinkronkan skenario dari DB
+            currentScenarios = data.map(d => ({
+              id: d.id,
+              module: d.module,
+              feature: d.feature,
+              steps: d.steps || "",
+              expected: d.expected || ""
+            }));
+
+            // Gabungkan status
+            data.forEach(row => {
+              checklistData[row.id] = {
+                checked: row.checked ?? false,
+                status: row.status || "untested",
+                notes: row.notes || ""
+              };
+            });
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(checklistData));
+            renderChecklist();
+            updateCloudStatus("online", "Tersambung ke Supabase Cloud");
+          } else {
+            updateCloudStatus("online", "Tersambung ke Supabase Cloud");
+          }
+
+          // 3. Pasang Realtime Listener agar sinkron real-time antar perangkat (HP & Laptop)
+          supabaseClient
+            .channel("qa-realtime-sync")
+            .on("postgres_changes", { event: "*", schema: "public", table: "qa_checklist" }, payload => {
+              if (payload.new && payload.new.id) {
+                checklistData[payload.new.id] = {
+                  checked: payload.new.checked ?? false,
+                  status: payload.new.status || "untested",
+                  notes: payload.new.notes || ""
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(checklistData));
+                renderChecklist();
+              }
+            })
+            .subscribe();
+
+        } catch (err) {
+          console.warn("Koneksi Supabase error:", err);
+          updateCloudStatus("error", "Offline (Tersimpan Lokal)");
+        }
+      } else {
+        updateCloudStatus("error", "Mode Offline");
+      }
+    }
+
+    // Simpan ke localStorage & update Supabase
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(checklistData));
+        showToast("Tersimpan otomatis");
+        updateStatistics();
+      } catch (e) {
+        console.error("Gagal menyimpan ke localStorage:", e);
+      }
+    }
+
+    async function syncItemToCloud(id) {
+      if (!supabaseClient) return;
+      const item = checklistData[id];
+      if (!item) return;
+
+      updateCloudStatus("syncing", "Menyimpan ke Cloud...");
+      try {
+        const { error } = await supabaseClient
+          .from("qa_checklist")
+          .update({
+            checked: item.checked,
+            status: item.status,
+            notes: item.notes || "",
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", id);
+
+        if (error) {
+          console.error("Gagal update ke Supabase:", error);
+          updateCloudStatus("error", "Gagal sync Cloud");
+        } else {
+          updateCloudStatus("online", "Tersambung ke Supabase Cloud");
+        }
+      } catch (e) {
+        console.error("Cloud sync exception:", e);
+        updateCloudStatus("error", "Gagal sync Cloud");
+      }
+    }
+
+    function showToast(msg = "Tersimpan otomatis") {
+      const toast = document.getElementById("toast");
+      toast.innerText = msg;
+      toast.classList.add("show");
+      setTimeout(() => {
+        toast.classList.remove("show");
+      }, 1500);
+    }
+
+    // Render tabel skenario
+    function renderChecklist() {
+      const container = document.getElementById("modules-container");
+      const searchQuery = document.getElementById("search-input").value.toLowerCase().trim();
+      const statusFilter = document.getElementById("status-filter").value;
+      const moduleFilter = document.getElementById("module-filter").value;
+
+      // Kelompokkan per modul
+      const modulesMap = {};
+      currentScenarios.forEach(item => {
+        if (!modulesMap[item.module]) {
+          modulesMap[item.module] = [];
+        }
+        modulesMap[item.module].push(item);
+      });
+
+      let html = "";
+
+      Object.keys(modulesMap).forEach(modName => {
+        if (moduleFilter !== "all" && moduleFilter !== modName) return;
+
+        const items = modulesMap[modName].filter(item => {
+          const state = checklistData[item.id] || { checked: false, status: "untested", notes: "" };
+          
+          // Filter status
+          if (statusFilter !== "all" && state.status !== statusFilter) return false;
+
+          // Filter pencarian
+          if (searchQuery) {
+            const matchId = item.id.toLowerCase().includes(searchQuery);
+            const matchFeature = item.feature.toLowerCase().includes(searchQuery);
+            const matchSteps = item.steps.toLowerCase().includes(searchQuery);
+            const matchExpected = item.expected.toLowerCase().includes(searchQuery);
+            const matchNotes = (state.notes || "").toLowerCase().includes(searchQuery);
+            if (!matchId && !matchFeature && !matchSteps && !matchExpected && !matchNotes) return false;
+          }
+
+          return true;
+        });
+
+        if (items.length === 0 && (searchQuery || statusFilter !== "all" || moduleFilter !== "all")) {
+          return;
+        }
+
+        const totalMod = modulesMap[modName].length;
+        const passMod = modulesMap[modName].filter(i => checklistData[i.id]?.status === "pass").length;
+
+        html += `
+          <div class="module-card" id="card-${modName.replace(/[^a-zA-Z0-9]/g, '-')}">
+            <div class="module-header" onclick="toggleModule('card-${modName.replace(/[^a-zA-Z0-9]/g, '-')}')">
+              <div class="module-title-group">
+                <span class="module-name">${modName}</span>
+                <span class="module-counter">(${passMod}/${totalMod} Lolos)</span>
+              </div>
+              <svg class="module-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="col-check">Selesai</th>
+                    <th class="col-id">ID</th>
+                    <th class="col-feature">Fitur / Alur</th>
+                    <th class="col-steps">Langkah Pengujian</th>
+                    <th class="col-expected">Hasil yang Diharapkan</th>
+                    <th class="col-status">Status Uji</th>
+                    <th class="col-notes">Catatan / Kendala</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${items.map(item => {
+                    const st = checklistData[item.id] || { checked: false, status: "untested", notes: "" };
+                    return `
+                      <tr>
+                        <td class="col-check">
+                          <input type="checkbox" class="custom-check" ${st.checked ? "checked" : ""} onchange="handleCheckChange('${item.id}', this.checked)">
+                        </td>
+                        <td class="col-id">${item.id}</td>
+                        <td class="col-feature">${item.feature}</td>
+                        <td class="col-steps">${item.steps}</td>
+                        <td class="col-expected">${item.expected}</td>
+                        <td class="col-status">
+                          <select class="status-select ${st.status}" onchange="handleStatusChange('${item.id}', this.value)">
+                            <option value="untested" ${st.status === "untested" ? "selected" : ""}>Belum Diuji</option>
+                            <option value="pass" ${st.status === "pass" ? "selected" : ""}>Lolos (Pass)</option>
+                            <option value="fail" ${st.status === "fail" ? "selected" : ""}>Gagal (Fail)</option>
+                          </select>
+                        </td>
+                        <td class="col-notes">
+                          <input type="text" class="notes-input" placeholder="Ketik catatan..." value="${escapeHtml(st.notes || "")}" oninput="handleNotesChange('${item.id}', this.value)">
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      });
+
+      if (!html) {
+        html = `
+          <div style="background: #ffffff; border: 1px solid var(--border-color); border-radius: 8px; padding: 40px; text-align: center; color: var(--text-muted); font-size: 14px;">
+            Tidak ada skenario pengujian yang cocok dengan filter atau kata kunci pencarian.
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+      updateStatistics();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#039;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // Handlers
+    function handleCheckChange(id, checked) {
+      if (!checklistData[id]) {
+        checklistData[id] = { checked: false, status: "untested", notes: "" };
+      }
+      checklistData[id].checked = checked;
+      if (checked && checklistData[id].status === "untested") {
+        checklistData[id].status = "pass";
+      }
+      saveData();
+      syncItemToCloud(id);
+      renderChecklist();
+    }
+
+    function handleStatusChange(id, status) {
+      if (!checklistData[id]) {
+        checklistData[id] = { checked: false, status: "untested", notes: "" };
+      }
+      checklistData[id].status = status;
+      if (status === "pass") {
+        checklistData[id].checked = true;
+      } else if (status === "untested") {
+        checklistData[id].checked = false;
+      }
+      saveData();
+      syncItemToCloud(id);
+      renderChecklist();
+    }
+
+    let notesDebounceTimer;
+    function handleNotesChange(id, text) {
+      if (!checklistData[id]) {
+        checklistData[id] = { checked: false, status: "untested", notes: "" };
+      }
+      checklistData[id].notes = text;
+      clearTimeout(notesDebounceTimer);
+      notesDebounceTimer = setTimeout(() => {
+        saveData();
+        syncItemToCloud(id);
+      }, 600);
+    }
+
+    function handleFilterChange() {
+      renderChecklist();
+    }
+
+    function toggleModule(cardId) {
+      const card = document.getElementById(cardId);
+      if (card) {
+        card.classList.toggle("collapsed");
+      }
+    }
+
+    function toggleAllModules(expand) {
+      document.querySelectorAll(".module-card").forEach(c => {
+        if (expand) c.classList.remove("collapsed");
+        else c.classList.add("collapsed");
+      });
+    }
+
+    // Update Statistics Bar
+    function updateStatistics() {
+      const total = currentScenarios.length;
+      let passCount = 0;
+      let failCount = 0;
+      let untestedCount = 0;
+
+      currentScenarios.forEach(item => {
+        const s = checklistData[item.id]?.status || "untested";
+        if (s === "pass") passCount++;
+        else if (s === "fail") failCount++;
+        else untestedCount++;
+      });
+
+      const completed = passCount + failCount;
+      const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      document.getElementById("stat-total").innerText = total;
+      document.getElementById("stat-pass").innerText = passCount;
+      document.getElementById("stat-fail").innerText = failCount;
+      document.getElementById("stat-untested").innerText = untestedCount;
+      document.getElementById("stat-percent").innerText = `${percent}%`;
+
+      const passWidth = total > 0 ? (passCount / total) * 100 : 0;
+      const failWidth = total > 0 ? (failCount / total) * 100 : 0;
+      document.getElementById("progress-pass").style.width = `${passWidth}%`;
+      document.getElementById("progress-fail").style.width = `${failWidth}%`;
+    }
+
+    // Reset All
+    async function resetAllProgress() {
+      if (confirm("Apakah kamu yakin ingin mereset seluruh checklist dan catatan pengujian ke kondisi awal?")) {
+        checklistData = {};
+        currentScenarios.forEach(item => {
+          checklistData[item.id] = {
+            checked: false,
+            status: "untested",
+            notes: ""
+          };
+        });
+        saveData();
+        renderChecklist();
+
+        if (supabaseClient) {
+          updateCloudStatus("syncing", "Mereset data di Cloud...");
+          try {
+            await supabaseClient
+              .from("qa_checklist")
+              .update({
+                checked: false,
+                status: "untested",
+                notes: "",
+                updated_at: new Date().toISOString()
+              })
+              .neq("id", "___dummy___");
+            updateCloudStatus("online", "Tersambung ke Supabase Cloud");
+          } catch (e) {
+            console.error("Gagal reset di Cloud:", e);
+          }
+        }
+      }
+    }
+
+    // Export to CSV
+    function exportToCsv() {
+      const rows = [
+        ["ID", "Modul", "Fitur", "Langkah Pengujian", "Hasil Diharapkan", "Status", "Catatan"]
+      ];
+
+      currentScenarios.forEach(item => {
+        const s = checklistData[item.id] || { status: "untested", notes: "" };
+        const statusLabel = s.status === "pass" ? "Lolos" : s.status === "fail" ? "Gagal" : "Belum Diuji";
+        rows.push([
+          item.id,
+          item.module,
+          item.feature,
+          item.steps,
+          item.expected,
+          statusLabel,
+          s.notes || ""
+        ]);
+      });
+
+      const csvContent = "\uFEFF" + rows.map(e => e.map(val => `"${String(val).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", `Laporan_QA_OperoPOS_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Export Summary TXT
+    function exportSummaryTxt() {
+      let passCount = 0;
+      let failCount = 0;
+      let untestedCount = 0;
+
+      currentScenarios.forEach(item => {
+        const s = checklistData[item.id]?.status || "untested";
+        if (s === "pass") passCount++;
+        else if (s === "fail") failCount++;
+        else untestedCount++;
+      });
+
+      let txt = "=====================================================\r\n";
+      txt += "LAPORAN HASIL PENGUJIAN SISTEM OPEROPOS\r\n";
+      txt += `Tanggal: ${new Date().toLocaleString("id-ID")}\r\n`;
+      txt += `Target URL: https://operopos.pages.dev\r\n`;
+      txt += "=====================================================\r\n\r\n";
+      txt += `Total Skenario: ${currentScenarios.length}\r\n`;
+      txt += `Lolos (Pass): ${passCount}\r\n`;
+      txt += `Gagal (Fail): ${failCount}\r\n`;
+      txt += `Belum Diuji: ${untestedCount}\r\n`;
+      txt += `Tingkat Keberhasilan: ${Math.round((passCount / currentScenarios.length) * 100)}%\r\n\r\n`;
+
+      if (failCount > 0) {
+        txt += "-----------------------------------------------------\r\n";
+        txt += "DAFTAR TEMUAN KENDALA / GAGAL:\r\n";
+        txt += "-----------------------------------------------------\r\n";
+        currentScenarios.forEach(item => {
+          const s = checklistData[item.id];
+          if (s && s.status === "fail") {
+            txt += `[${item.id}] ${item.module} - ${item.feature}\r\n`;
+            txt += `Langkah: ${item.steps}\r\n`;
+            txt += `Catatan Kendala: ${s.notes || "(Belum ada catatan)"}\r\n\r\n`;
+          }
+        });
+      }
+
+      txt += "-----------------------------------------------------\r\n";
+      txt += "RINCIAN SELURUH SKENARIO:\r\n";
+      txt += "-----------------------------------------------------\r\n";
+      currentScenarios.forEach(item => {
+        const s = checklistData[item.id] || { status: "untested", notes: "" };
+        const statusLabel = s.status === "pass" ? "LOLOS" : s.status === "fail" ? "GAGAL" : "BELUM DIUJI";
+        txt += `[${item.id}] [${statusLabel}] ${item.module} > ${item.feature}\r\n`;
+        if (s.notes) {
+          txt += `  Catatan: ${s.notes}\r\n`;
+        }
+      });
+
+      const blob = new Blob([txt], { type: "text/plain;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", `Ringkasan_Uji_OperoPOS_${new Date().toISOString().slice(0, 10)}.txt`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Inisialisasi
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSavedData();
+    });
+  </script>
+</body>
+</html>
