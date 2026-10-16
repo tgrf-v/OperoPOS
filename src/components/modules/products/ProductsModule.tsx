@@ -38,7 +38,7 @@ import {
 } from "@/components/common"
 import type { Product } from "@/data/mockData"
 import { productsService } from "@/services/productsService"
-import { categoriesService, type ProductCategory } from "@/services"
+import { categoriesService, type ProductCategory, uomService, type ProductUom } from "@/services"
 import { useSettings } from "@/hooks/useSettings"
 
 export function ProductsModule() {
@@ -103,6 +103,28 @@ export function ProductsModule() {
     return () => window.removeEventListener("operopos_categories_changed", handleCategoriesChanged)
   }, [loadCategories])
 
+  // Master Satuan dinamis
+  const [uoms, setUoms] = React.useState<ProductUom[]>([])
+
+  const loadUoms = React.useCallback(async () => {
+    try {
+      const data = await uomService.getUoms()
+      setUoms(data)
+    } catch (err) {
+      console.error("Gagal memuat satuan:", err)
+    }
+  }, [])
+
+  React.useEffect(() => {
+    loadUoms()
+
+    const handleUomChanged = () => {
+      loadUoms()
+    }
+    window.addEventListener("operopos_uom_changed", handleUomChanged)
+    return () => window.removeEventListener("operopos_uom_changed", handleUomChanged)
+  }, [loadUoms])
+
   // Opsi kategori untuk filter tabel
   const categoryFilterOptions = React.useMemo(() => {
     const set = new Set<string>()
@@ -135,6 +157,19 @@ export function ProductsModule() {
     if (newCategory) set.add(newCategory)
     return Array.from(set).map((cat) => ({ value: cat, label: cat }))
   }, [categories, products, newCategory])
+
+  // Opsi satuan untuk CreatableSelect di drawer produk
+  const creatableUomOptions = React.useMemo(() => {
+    const set = new Set<string>()
+    for (const u of uoms) {
+      if (u.name) set.add(u.name)
+    }
+    for (const p of products) {
+      if (p.uom) set.add(p.uom)
+    }
+    if (newUom) set.add(newUom)
+    return Array.from(set).map((u) => ({ value: u, label: u }))
+  }, [uoms, products, newUom])
 
   // Pricing & Margin calculation states
   const [newBuyPrice, setNewBuyPrice] = React.useState<number>(10000) // Modal
@@ -989,11 +1024,17 @@ export function ProductsModule() {
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground">Satuan (UoM)</label>
-                <Input
+                <CreatableSelect
                   value={newUom}
-                  onChange={(e) => setNewUom(e.target.value)}
-                  placeholder="Strip / Botol / Box / Tablet"
-                  className="text-xs h-9 font-mono"
+                  onValueChange={(val) => setNewUom(val)}
+                  options={creatableUomOptions}
+                  onCreateOption={async (name) => {
+                    const created = await uomService.createUom(name)
+                    await loadUoms()
+                    setNewUom(created.name)
+                    return created.name
+                  }}
+                  placeholder="Pilih atau ketik satuan..."
                 />
               </div>
             </div>
