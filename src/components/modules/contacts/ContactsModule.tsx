@@ -39,7 +39,7 @@ export function ContactsModule() {
   const [contacts, setContacts] = React.useState<Contact[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
   const [viewMode, setViewMode] = React.useState<"list" | "form">("list")
-  const [roleFilter, setRoleFilter] = React.useState<"all" | "vendor" | "customer">("all")
+  const [typeFilter, setTypeFilter] = React.useState<"all" | "company" | "individual">("all")
   const [isImportOpen, setIsImportOpen] = React.useState(false)
 
   // Edit & Delete state
@@ -71,9 +71,9 @@ export function ContactsModule() {
   }, [])
 
   const filteredContacts = contacts.filter((c) => {
-    if (roleFilter === "all") return true
-    if (roleFilter === "vendor") return c.role === "vendor" || c.role === "both"
-    if (roleFilter === "customer") return c.role === "customer" || c.role === "both"
+    if (typeFilter === "all") return true
+    if (typeFilter === "company") return c.isCompany === true
+    if (typeFilter === "individual") return !c.isCompany
     return true
   })
 
@@ -550,45 +550,45 @@ export function ContactsModule() {
             className="h-8 text-xs bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-xs cursor-pointer"
           >
             <Plus className="size-3.5 mr-1.5" />
-            Tambah Rekanan Baru
+            Tambah
           </Button>
         </div>
       </div>
 
-      {/* Role Filter Tabs */}
+      {/* Type Filter Tabs (Opsi 1: Entitas Perusahaan vs Individu) */}
       <div className="flex items-center gap-5 pt-0.5">
         <button
           type="button"
-          onClick={() => setRoleFilter("all")}
+          onClick={() => setTypeFilter("all")}
           className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
-            roleFilter === "all"
+            typeFilter === "all"
               ? "border-emerald-600 text-foreground font-semibold"
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
-          Semua Rekanan ({contacts.length})
+          Semua ({contacts.length})
         </button>
         <button
           type="button"
-          onClick={() => setRoleFilter("vendor")}
+          onClick={() => setTypeFilter("company")}
           className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
-            roleFilter === "vendor"
+            typeFilter === "company"
               ? "border-emerald-600 text-foreground font-semibold"
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
-          Pemasok / PBF ({contacts.filter((c) => c.role === "vendor" || c.role === "both").length})
+          Perusahaan ({contacts.filter((c) => c.isCompany === true).length})
         </button>
         <button
           type="button"
-          onClick={() => setRoleFilter("customer")}
+          onClick={() => setTypeFilter("individual")}
           className={`pb-1.5 text-xs font-medium transition-colors shrink-0 select-none cursor-pointer border-b-2 ${
-            roleFilter === "customer"
+            typeFilter === "individual"
               ? "border-emerald-600 text-foreground font-semibold"
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
-          Pelanggan & Faskes ({contacts.filter((c) => c.role === "customer" || c.role === "both").length})
+          Individu ({contacts.filter((c) => !c.isCompany).length})
         </button>
       </div>
 

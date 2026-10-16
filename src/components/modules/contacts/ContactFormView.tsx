@@ -359,7 +359,7 @@ export function ContactFormView({
                 className="text-emerald-600 focus:ring-emerald-500"
               />
               <Building2 className="size-4 text-muted-foreground" />
-              <span>Perusahaan / PBF</span>
+              <span>Perusahaan</span>
             </label>
             <label className="flex items-center gap-2 cursor-pointer select-none">
               <input
@@ -370,7 +370,7 @@ export function ContactFormView({
                 className="text-emerald-600 focus:ring-emerald-500"
               />
               <User className="size-4 text-muted-foreground" />
-              <span>Individu / Pelanggan</span>
+              <span>Individu</span>
             </label>
           </div>
 
