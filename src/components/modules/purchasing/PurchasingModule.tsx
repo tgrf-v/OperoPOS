@@ -25,7 +25,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu"
-import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
+import { exportToXlsx, downloadTemplateXlsx, getRowValue } from "@/lib/spreadsheet"
 import {
   DataTable,
   StatusBadge,
@@ -275,11 +275,11 @@ export function PurchasingModule() {
     }
   }
 
-  // Ekspor Rekap Surat Pesanan (PO) ke Spreadsheet CSV / Excel
+  // Ekspor Rekap Surat Pesanan (PO) ke Spreadsheet Excel (.xlsx)
   const handleExportPurchaseOrders = () => {
     const today = new Date().toISOString().slice(0, 10)
-    exportToCsv(
-      `rekap_pembelian_po_${today}`,
+    exportToXlsx(
+      `rekap_pembelian_po_${today}.xlsx`,
       [
         { key: "orderNumber", label: "Nomor PO" },
         { key: "vendorName", label: "Pemasok (PBF)" },
@@ -313,10 +313,10 @@ export function PurchasingModule() {
     )
   }
 
-  // Unduh Format Template CSV untuk Impor PO
+  // Unduh Format Template Excel (.xlsx) untuk Impor PO
   const handleDownloadPoTemplate = () => {
-    downloadTemplate(
-      "template_impor_po",
+    downloadTemplateXlsx(
+      "template_impor_po.xlsx",
       [
         { key: "orderNumber", label: "Nomor PO", sample: "PO/2026/001", required: true },
         { key: "vendorName", label: "Pemasok (PBF)", sample: "PT Kimia Farma Trading & Distribution", required: true },
@@ -330,46 +330,33 @@ export function PurchasingModule() {
     )
   }
 
-  // Impor Data Purchase Order dari Berkas CSV / Spreadsheet Odoo
+  // Impor Data Purchase Order dari Berkas Excel (.xlsx / .xls) atau CSV (.csv) Odoo
   const handleImportPurchaseOrders = async (rows: Record<string, string>[]) => {
     const newPoList: PurchaseOrder[] = []
 
     for (const row of rows) {
       const orderNumber = (
-        row["Nomor PO"] ||
-        row["orderNumber"] ||
-        row["name"] ||
-        row["Reference"] ||
+        getRowValue(row, "Nomor PO", "orderNumber", "name", "Reference", "po_number", "order_id") ||
         `PO/${Date.now().toString().slice(-4)}`
       ).trim()
 
       const vendorName = (
-        row["Pemasok (PBF)"] ||
-        row["vendorName"] ||
-        row["partner_id"] ||
-        row["Pemasok"] ||
+        getRowValue(row, "Pemasok (PBF)", "vendorName", "partner_id", "Pemasok", "vendor", "partner") ||
         "Pemasok PBF"
       ).trim()
 
       const orderDate = (
-        row["Tanggal Order"] ||
-        row["orderDate"] ||
-        row["date_order"] ||
+        getRowValue(row, "Tanggal Order", "orderDate", "date_order", "Order Date") ||
         new Date().toLocaleDateString("id-ID")
       ).trim()
 
       const expectedArrival = (
-        row["Estimasi Tiba"] ||
-        row["expectedArrival"] ||
-        row["date_planned"] ||
+        getRowValue(row, "Estimasi Tiba", "expectedArrival", "date_planned", "Expected Arrival") ||
         ""
       ).trim()
 
       const totalAmount = Number(
-        row["Total Nilai PO"] ||
-        row["totalAmount"] ||
-        row["amount_total"] ||
-        row["Total"] ||
+        getRowValue(row, "Total Nilai PO", "totalAmount", "amount_total", "Total", "total") ||
         0
       )
 
@@ -418,8 +405,8 @@ export function PurchasingModule() {
   }
 
   const handleBulkExportPo = (selected: PurchaseOrder[]) => {
-    exportToCsv(
-      `pesanan_pembelian_${new Date().toISOString().slice(0, 10)}.csv`,
+    exportToXlsx(
+      `pesanan_pembelian_${new Date().toISOString().slice(0, 10)}.xlsx`,
       [
         { key: "orderNumber", label: "Nomor PO" },
         { key: "vendorName", label: "Pemasok PBF" },
@@ -435,7 +422,8 @@ export function PurchasingModule() {
           format: (_v, row) => row.items?.length || 0,
         },
       ],
-      selected
+      selected,
+      "Pesanan Pembelian"
     )
   }
 
@@ -1064,8 +1052,8 @@ export function PurchasingModule() {
         open={isImportOpen}
         onOpenChange={setIsImportOpen}
         title="Impor Surat Pesanan Pembelian (PO)"
-        description="Unggah berkas CSV atau spreadsheet PO dari Odoo untuk memasukkan riwayat pesanan pembelian ke dalam OperoPOS."
-        templateFilename="template_impor_po.csv"
+        description="Unggah berkas Excel (.xlsx / .xls) atau CSV (.csv) dari Odoo untuk memasukkan riwayat pesanan pembelian ke dalam OperoPOS."
+        templateFilename="template_impor_po.xlsx"
         onDownloadTemplate={handleDownloadPoTemplate}
         onImportData={handleImportPurchaseOrders}
         requiredHeaders={["Nomor PO", "Pemasok (PBF)", "Total Nilai PO"]}
