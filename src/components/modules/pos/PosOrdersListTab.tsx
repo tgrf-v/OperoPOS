@@ -13,7 +13,7 @@ import { DataTable, StatusBadge, ActionModal, ImportModal } from "@/components/c
 import { PosThermalReceipt } from "./PosThermalReceipt"
 import { useSettings } from "@/hooks/useSettings"
 import { posService } from "@/services/posService"
-import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
+import { exportToXlsx, downloadTemplateXlsx, getRowValue } from "@/lib/spreadsheet"
 
 export interface OrderRowData {
   id: string
@@ -98,8 +98,8 @@ export function PosOrdersListTab() {
   }
 
   const handleBulkExport = (selected: OrderRowData[]) => {
-    exportToCsv(
-      `Riwayat_Order_POS_Terpilih_${new Date().toISOString().slice(0, 10)}.csv`,
+    exportToXlsx(
+      `Riwayat_Order_POS_Terpilih_${new Date().toISOString().slice(0, 10)}.xlsx`,
       [
         { key: "orderNumber", label: "Referensi Order" },
         { key: "receiptNumber", label: "Nomor Struk" },
@@ -116,15 +116,16 @@ export function PosOrdersListTab() {
         { key: "totalAmount", label: "Total (Rp)" },
         { key: "status", label: "Status" },
       ],
-      selected
+      selected,
+      "Riwayat Order"
     )
   }
 
-  // Ekspor Seluruh Riwayat Order Kasir ke Spreadsheet CSV / Excel
+  // Ekspor Seluruh Riwayat Order Kasir ke Spreadsheet Excel (.xlsx) / CSV
   const handleExportAllOrders = () => {
     const today = new Date().toISOString().slice(0, 10)
-    exportToCsv(
-      `Riwayat_Order_POS_Semua_${today}.csv`,
+    exportToXlsx(
+      `Riwayat_Order_POS_Semua_${today}.xlsx`,
       [
         { key: "orderNumber", label: "Referensi Order" },
         { key: "receiptNumber", label: "Nomor Struk" },
@@ -141,14 +142,15 @@ export function PosOrdersListTab() {
         { key: "totalAmount", label: "Total (Rp)" },
         { key: "status", label: "Status" },
       ],
-      orders
+      orders,
+      "Semua Order"
     )
   }
 
-  // Unduh Template Format CSV untuk Impor Riwayat Transaksi Kasir
+  // Unduh Template Format Excel (.xlsx) untuk Impor Riwayat Transaksi Kasir
   const handleDownloadTemplate = () => {
-    downloadTemplate(
-      "template_riwayat_order_pos.csv",
+    downloadTemplateXlsx(
+      "template_riwayat_order_pos.xlsx",
       [
         { key: "orderNumber", label: "Referensi Order", sample: "POS-2001", required: true },
         { key: "receiptNumber", label: "Nomor Struk", sample: "POS/20261011-2001" },
@@ -158,11 +160,12 @@ export function PosOrdersListTab() {
         { key: "paymentMethod", label: "Metode Bayar", sample: "cash", description: "cash / qris / transfer" },
         { key: "totalAmount", label: "Total Belanja", sample: 75000, required: true },
         { key: "date", label: "Tanggal & Jam", sample: "11/10/2026 14:30" },
-      ]
+      ],
+      "Template Order POS"
     )
   }
 
-  // Impor Riwayat Transaksi Kasir dari Berkas CSV / Odoo pos.order
+  // Impor Riwayat Transaksi Kasir dari Berkas Excel / CSV / Odoo pos.order
   const handleImportOrders = async (rows: Record<string, string>[]) => {
     const newItems: Array<{
       orderNumber: string
@@ -179,28 +182,37 @@ export function PosOrdersListTab() {
 
     for (const row of rows) {
       const orderNumber = (
-        row["Referensi Order"] ||
-        row["nomor_order"] ||
-        row["orderNumber"] ||
-        row["pos_reference"] ||
+        getRowValue(row, "Referensi Order", "nomor_order", "orderNumber", "pos_reference", "Reference", "Order Reference", "Name") ||
         `POS-${Date.now().toString().slice(-4)}`
       ).trim()
 
       const receiptNumber = (
-        row["Nomor Struk"] ||
-        row["nomor_struk"] ||
-        row["receiptNumber"] ||
+        getRowValue(row, "Nomor Struk", "nomor_struk", "receiptNumber", "Receipt Number") ||
         `POS/${orderNumber}`
       ).trim()
 
-      const cashierName = (row["Nama Kasir"] || row["Kasir"] || row["cashier"] || row["user_id"] || "Kasir Apotek").trim()
-      const customerName = (row["Pelanggan"] || row["Nama Pelanggan"] || row["partner_id"] || "Pelanggan Umum").trim()
-      const rawMode = (row["Mode Tarif"] || row["Tarif"] || row["pricingMode"] || "").toLowerCase()
+      const cashierName = (
+        getRowValue(row, "Nama Kasir", "Kasir", "cashier", "user_id", "Cashier", "Salesperson") ||
+        "Kasir Apotek"
+      ).trim()
+      const customerName = (
+        getRowValue(row, "Pelanggan", "Nama Pelanggan", "partner_id", "Customer") ||
+        "Pelanggan Umum"
+      ).trim()
+      const rawMode = (
+        getRowValue(row, "Mode Tarif", "Tarif", "pricingMode") || ""
+      ).toLowerCase()
       const pricingMode: "non_resep" | "resep" = rawMode.includes("resep") ? "resep" : "non_resep"
-      const rawMethod = (row["Metode Bayar"] || row["Metode"] || row["paymentMethod"] || "cash").toLowerCase()
+      const rawMethod = (
+        getRowValue(row, "Metode Bayar", "Metode", "paymentMethod", "Payment Method") || "cash"
+      ).toLowerCase()
       const paymentMethod = rawMethod.includes("qris") ? "qris" : rawMethod.includes("transfer") ? "transfer" : "cash"
-      const totalAmount = Number(row["Total Belanja"] || row["Total"] || row["totalAmount"] || row["amount_total"] || 0)
-      const rawDate = (row["Tanggal & Jam"] || row["Tanggal"] || row["date_order"] || "").trim()
+      const totalAmount = Number(
+        getRowValue(row, "Total Belanja", "Total", "totalAmount", "amount_total", "Total (Rp)") || 0
+      )
+      const rawDate = (
+        getRowValue(row, "Tanggal & Jam", "Tanggal", "date_order", "Order Date", "Date") || ""
+      ).trim()
 
       newItems.push({
         orderNumber,
@@ -591,7 +603,7 @@ export function PosOrdersListTab() {
         onOpenChange={setIsImportOpen}
         title="Impor Riwayat Order Kasir POS"
         description="Unggah berkas CSV atau spreadsheet Excel untuk menambahkan rekaman riwayat transaksi penjualan kasir (pos.order)."
-        templateFilename="template_riwayat_order_pos.csv"
+        templateFilename="template_riwayat_order_pos.xlsx"
         onDownloadTemplate={handleDownloadTemplate}
         onImportData={handleImportOrders}
         requiredHeaders={["Referensi Order", "Total Belanja"]}
