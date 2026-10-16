@@ -15,7 +15,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
-import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
+import { exportToXlsx, downloadTemplateXlsx, getRowValue } from "@/lib/spreadsheet"
 import {
   Select,
   SelectContent,
@@ -154,11 +154,11 @@ export function ProductsModule() {
     (p) => selectedCategory === "Semua Kategori" || p.category === selectedCategory
   )
 
-  // Ekspor Data Produk ke Spreadsheet CSV / Excel
+  // Ekspor Data Produk ke Spreadsheet Excel (.xlsx)
   const handleExportProducts = () => {
     const today = new Date().toISOString().slice(0, 10)
-    exportToCsv(
-      `master_obat_${today}`,
+    exportToXlsx(
+      `master_obat_${today}.xlsx`,
       [
         { key: "sku", label: "Kode SKU" },
         { key: "barcode", label: "Barcode" },
@@ -189,10 +189,10 @@ export function ProductsModule() {
     )
   }
 
-  // Unduh Format Template CSV untuk Impor Obat
+  // Unduh Format Template Excel (.xlsx) untuk Impor Obat
   const handleDownloadTemplate = () => {
-    downloadTemplate(
-      "template_master_obat",
+    downloadTemplateXlsx(
+      "template_master_obat.xlsx",
       [
         { key: "sku", label: "Kode SKU", sample: "SKU-9001", required: true },
         { key: "barcode", label: "Barcode", sample: "8999900112233" },
@@ -210,29 +210,60 @@ export function ProductsModule() {
     )
   }
 
-  // Impor Data dari Berkas CSV
+  // Impor Data dari Berkas Excel (.xlsx / .xls) maupun CSV (.csv) Odoo
   const handleImportProducts = async (rows: Record<string, string>[]) => {
     const newItems: Product[] = []
 
     for (const row of rows) {
-      // Ambil nilai dengan toleransi nama kolom
-      const sku = (row["Kode SKU"] || row["kode_sku"] || row["sku"] || `SKU-${Date.now().toString().slice(-4)}`).trim()
-      const name = (row["Nama Produk Farmasi"] || row["nama_produk"] || row["Nama Obat"] || row["name"] || "").trim()
+      // Ambil nilai dengan toleransi nama kolom dan format Odoo
+      const name = getRowValue(
+        row,
+        "Nama Produk Farmasi",
+        "Nama Produk",
+        "Nama Obat",
+        "Name",
+        "display_name",
+        "Product",
+        "Nama Barang"
+      )
       if (!name) continue
 
-      const barcode = (row["Barcode"] || row["kode_barcode"] || row["barcode"] || "").trim()
-      const category = (row["Kategori"] || row["category"] || "Obat Bebas").trim()
-      const uom = (row["Satuan UoM"] || row["Satuan"] || row["satuan_uom"] || row["uom"] || "Strip").trim()
-      const buyPrice = Number(row["Modal (Harga Beli)"] || row["harga_modal"] || row["Modal"] || row["buyPrice"] || 10000)
+      const sku = (
+        getRowValue(
+          row,
+          "Kode SKU",
+          "SKU",
+          "Internal Reference",
+          "default_code",
+          "Referensi Internal",
+          "Kode",
+          "Kode Barang",
+          "Code"
+        ) || `SKU-${Date.now().toString().slice(-4)}`
+      ).trim()
+
+      const barcode = getRowValue(row, "Barcode", "Kode Barcode", "ean13", "upc", "Kode Batang").trim()
+      const category = (getRowValue(row, "Kategori", "Product Category", "Category", "Kategori Produk", "categ_id") || "Obat Bebas").trim()
+      const uom = (getRowValue(row, "Satuan UoM", "Satuan", "Unit of Measure", "UoM", "uom", "Satuan Ukuran", "uom_id", "Unit") || "Strip").trim()
+
+      const rawBuy = getRowValue(row, "Modal (Harga Beli)", "Modal", "Harga Modal", "Harga Beli", "Cost", "standard_price", "Biaya", "buyPrice")
+      const buyPrice = Number(rawBuy) || 10000
       const buyPriceWithPpn = Math.round(buyPrice * (1 + purchaseTaxRate / 100))
-      const sellPrice = Number(row["Harga Jual Non-Resep"] || row["harga_jual"] || row["Harga Jual"] || row["sellPrice"] || Math.round(buyPriceWithPpn * 1.3))
+
+      const rawSell = getRowValue(row, "Harga Jual Non-Resep", "Harga Jual", "Sales Price", "list_price", "Harga Jual Umum", "sellPrice", "Price")
+      const sellPrice = Number(rawSell) || Math.round(buyPriceWithPpn * 1.3)
       const marginPercent = buyPriceWithPpn > 0 ? Math.round(((sellPrice - buyPriceWithPpn) / buyPriceWithPpn) * 100) : 30
-      const prescriptionPrice = Number(row["Harga Resep"] || row["harga_resep"] || row["prescriptionPrice"] || Math.round(buyPriceWithPpn * 1.25))
+
+      const rawPrescription = getRowValue(row, "Harga Resep", "Prescription Price", "prescriptionPrice", "Harga Jual Resep")
+      const prescriptionPrice = Number(rawPrescription) || Math.round(buyPriceWithPpn * 1.25)
       const marginPrescriptionPercent = buyPriceWithPpn > 0 ? Math.round(((prescriptionPrice - buyPriceWithPpn) / buyPriceWithPpn) * 100) : 25
-      const stock = Number(row["Stok Fisik"] || row["stok"] || row["Stok"] || row["stock"] || 0)
-      const location = (row["Lokasi Rak"] || row["lokasi_rak"] || row["location"] || "Rak A-01").trim()
-      const minStock = Number(row["Min Stok"] || row["stok_minimum"] || row["minStock"] || 10)
-      const maxStock = Number(row["Max Stok"] || row["stok_maksimum"] || row["maxStock"] || 200)
+
+      const rawStock = getRowValue(row, "Stok Fisik", "Stok", "Stock", "Quantity On Hand", "qty_available", "Jumlah di Tangan", "Kuantitas", "Counted Quantity")
+      const stock = Number(rawStock) || 0
+
+      const location = (getRowValue(row, "Lokasi Rak", "Lokasi", "Location", "Rak", "Rack") || "Rak A-01").trim()
+      const minStock = Number(getRowValue(row, "Min Stok", "Stok Minimum", "Min Stock", "Minimum Quantity")) || 10
+      const maxStock = Number(getRowValue(row, "Max Stok", "Stok Maksimum", "Max Stock", "Maximum Quantity")) || 200
 
       const productItem: Product = {
         id: `imported-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -420,8 +451,8 @@ export function ProductsModule() {
   }
 
   const handleBulkExport = (selected: Product[]) => {
-    exportToCsv(
-      `produk_terpilih_${new Date().toISOString().slice(0, 10)}.csv`,
+    exportToXlsx(
+      `produk_terpilih_${new Date().toISOString().slice(0, 10)}.xlsx`,
       [
         { key: "sku", label: "Kode SKU" },
         { key: "barcode", label: "Barcode" },
@@ -1092,8 +1123,8 @@ export function ProductsModule() {
         open={isImportOpen}
         onOpenChange={setIsImportOpen}
         title="Impor Master Produk & Obat"
-        description="Unggah berkas CSV atau spreadsheet Excel untuk menambahkan atau memperbarui katalog obat secara massal."
-        templateFilename="template_master_obat.csv"
+        description="Unggah berkas Excel (.xlsx / .xls) atau CSV (.csv) termasuk ekspor resmi dari Odoo ERP."
+        templateFilename="template_master_obat.xlsx"
         onDownloadTemplate={handleDownloadTemplate}
         onImportData={handleImportProducts}
         requiredHeaders={[
