@@ -263,18 +263,6 @@ export function CreatableSelect({
               </span>
             </div>
           )}
-
-          {/* Footer Keterangan Singkat jika opsi banyak */}
-          {options.length > 5 && !canCreate && (
-            <div className="mt-1 pt-1 border-t border-border/60 px-2.5 py-1 text-[11px] text-muted-foreground flex items-center justify-between">
-              <span className="text-muted-foreground/90">
-                {filteredOptions.length} dari {options.length} pilihan
-              </span>
-              <span className="text-[10px] text-muted-foreground/70 font-mono">
-                Ketik untuk mencari
-              </span>
-            </div>
-          )}
         </div>
       </PopoverContent>
     </Popover>
