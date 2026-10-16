@@ -9,3 +9,4 @@ export { settingsService, defaultSettings, type PharmacySettings, type StorageLo
 export { authService, fallbackAuthEmployees, type AuthUser } from "./authService"
 export { rolesService, defaultAppRoles, SYSTEM_MODULES, type AppRole, type ModulePermissionInfo } from "./rolesService"
 export { backupService, type OperoBackupData, type BackupHistoryItem } from "./backupService"
+export { categoriesService, type ProductCategory } from "./categoriesService"
