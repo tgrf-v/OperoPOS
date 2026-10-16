@@ -285,13 +285,14 @@ export function ProductsModule() {
     )
   }
 
-  // Impor Data dari Berkas Excel (.xlsx / .xls) maupun CSV (.csv) Odoo
+  // Impor Data dari Berkas Excel (.xlsx / .xls) maupun CSV (.csv)
   const handleImportProducts = async (rows: Record<string, string>[]) => {
     const newItems: Product[] = []
+    const dbInserts: any[] = []
     const baseCode = Date.now().toString().slice(-6)
 
     for (const [idx, row] of rows.entries()) {
-      // Ambil nilai dengan toleransi nama kolom dan format Odoo
+      // Ambil nilai dengan toleransi nama kolom dan format eksternal
       const name = getRowValue(
         row,
         "Nama Produk Farmasi",
@@ -300,7 +301,8 @@ export function ProductsModule() {
         "Name",
         "display_name",
         "Product",
-        "Nama Barang"
+        "Nama Barang",
+        "Nama"
       )
       if (!name) continue
 
@@ -319,30 +321,42 @@ export function ProductsModule() {
       ).trim()
 
       const barcode = getRowValue(row, "Barcode", "Kode Barcode", "ean13", "upc", "Kode Batang").trim()
-      const category = (getRowValue(row, "Kategori", "Product Category", "Category", "Kategori Produk", "categ_id") || "Obat Bebas").trim()
-      const uom = (getRowValue(row, "Satuan UoM", "Satuan", "Unit of Measure", "UoM", "uom", "Satuan Ukuran", "uom_id", "Unit") || "Strip").trim()
+      const category = (getRowValue(row, "Kategori", "Product Category", "Category", "Kategori Produk", "categ_id") || "Umum").trim()
+      const uom = (getRowValue(row, "Satuan UoM", "Satuan", "Unit of Measure", "UoM", "uom", "Satuan Ukuran", "uom_id", "Unit") || "Pcs").trim()
 
       const rawBuy = getRowValue(row, "Modal (Harga Beli)", "Modal", "Harga Modal", "Harga Beli", "Cost", "standard_price", "Biaya", "buyPrice")
-      const buyPrice = Number(rawBuy) || 10000
+      const buyPrice = rawBuy !== "" && !isNaN(Number(rawBuy)) ? Number(rawBuy) : 0
       const buyPriceWithPpn = Math.round(buyPrice * (1 + purchaseTaxRate / 100))
 
       const rawSell = getRowValue(row, "Harga Jual Non-Resep", "Harga Jual", "Sales Price", "list_price", "Harga Jual Umum", "sellPrice", "Price")
-      const sellPrice = Number(rawSell) || Math.round(buyPriceWithPpn * 1.3)
+      const sellPrice = rawSell !== "" && !isNaN(Number(rawSell)) ? Number(rawSell) : Math.round(buyPriceWithPpn * 1.3)
       const marginPercent = buyPriceWithPpn > 0 ? Math.round(((sellPrice - buyPriceWithPpn) / buyPriceWithPpn) * 100) : 30
 
       const rawPrescription = getRowValue(row, "Harga Resep", "Prescription Price", "prescriptionPrice", "Harga Jual Resep")
-      const prescriptionPrice = Number(rawPrescription) || Math.round(buyPriceWithPpn * 1.25)
+      const prescriptionPrice = rawPrescription !== "" && !isNaN(Number(rawPrescription)) ? Number(rawPrescription) : Math.round(buyPriceWithPpn * 1.25)
       const marginPrescriptionPercent = buyPriceWithPpn > 0 ? Math.round(((prescriptionPrice - buyPriceWithPpn) / buyPriceWithPpn) * 100) : 25
 
-      const rawStock = getRowValue(row, "Stok Fisik", "Stok", "Stock", "Quantity On Hand", "qty_available", "Jumlah di Tangan", "Kuantitas", "Counted Quantity")
-      const stock = Number(rawStock) || 0
+      const rawStock = getRowValue(
+        row,
+        "Stok Fisik",
+        "Stok",
+        "Stock",
+        "Quantity On Hand",
+        "qty_available",
+        "Kuantitas Di Tangan",
+        "kuantitas di tangan",
+        "Jumlah di Tangan",
+        "Kuantitas",
+        "Counted Quantity"
+      )
+      const stock = rawStock !== "" && !isNaN(Number(rawStock)) ? Number(rawStock) : 0
 
       const location = (getRowValue(row, "Lokasi Rak", "Lokasi", "Location", "Rak", "Rack") || "Rak A-01").trim()
       const minStock = Number(getRowValue(row, "Min Stok", "Stok Minimum", "Min Stock", "Minimum Quantity")) || 10
       const maxStock = Number(getRowValue(row, "Max Stok", "Stok Maksimum", "Max Stock", "Maximum Quantity")) || 200
 
       const productItem: Product = {
-        id: `imported-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        id: `imported-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
         sku,
         barcode,
         name,
@@ -361,7 +375,9 @@ export function ProductsModule() {
         status: stock > minStock ? "available" : stock > 0 ? "low_stock" : "out_of_stock",
       }
 
-      await productsService.createProduct({
+      newItems.push(productItem)
+
+      dbInserts.push({
         nama_produk: name,
         kode_sku: sku,
         kode_barcode: barcode || null,
@@ -376,11 +392,40 @@ export function ProductsModule() {
         lokasi_rak: location,
         aktif_di_kasir: true,
       })
-
-      newItems.push(productItem)
     }
 
-    if (newItems.length > 0) {
+    if (newItems.length === 0) return
+
+    // 1. Otomatis daftarkan satuan unik yang belum ada ke master data
+    const uniqueUoms = Array.from(new Set(newItems.map((p) => p.uom).filter(Boolean)))
+    for (const u of uniqueUoms) {
+      try {
+        await uomService.createUom(u)
+      } catch {
+        // Abaikan duplikasi
+      }
+    }
+    await loadUoms()
+
+    // 2. Otomatis daftarkan kategori unik yang belum ada ke master data
+    const uniqueCats = Array.from(new Set(newItems.map((p) => p.category).filter(Boolean)))
+    for (const c of uniqueCats) {
+      try {
+        await categoriesService.createCategory(c)
+      } catch {
+        // Abaikan duplikasi
+      }
+    }
+    await loadCategories()
+
+    // 3. Simpan ke database Supabase secara batch (cepat & andal)
+    await productsService.createProducts(dbInserts)
+
+    // 4. Muat ulang daftar produk dari Supabase
+    const refreshed = await productsService.getProducts()
+    if (refreshed && refreshed.length > 0) {
+      setProducts(refreshed)
+    } else {
       setProducts((prev) => [...newItems, ...prev])
     }
   }
@@ -1222,12 +1267,10 @@ export function ProductsModule() {
         onDownloadTemplate={handleDownloadTemplate}
         onImportData={handleImportProducts}
         requiredHeaders={[
-          "Kode SKU",
           "Nama Produk Farmasi",
-          "Kategori",
-          "Satuan UoM",
           "Modal (Harga Beli)",
           "Harga Jual Non-Resep",
+          "Satuan UoM",
           "Stok Fisik",
         ]}
       />
