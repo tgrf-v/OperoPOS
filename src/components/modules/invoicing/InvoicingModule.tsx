@@ -29,7 +29,7 @@ import {
   ResponsiveTabs,
   ImportModal,
 } from "@/components/common"
-import { exportToCsv, downloadTemplate } from "@/lib/spreadsheet"
+import { exportToXlsx, downloadTemplateXlsx, getRowValue } from "@/lib/spreadsheet"
 import { type Invoice, type Contact, type Product } from "@/data/mockData"
 import { invoicingService } from "@/services/invoicingService"
 import { contactsService } from "@/services/contactsService"
@@ -96,8 +96,8 @@ export function InvoicingModule() {
         ? "rekap_tagihan_vendor_pbf"
         : "rekap_semua_faktur_tagihan"
 
-    exportToCsv(
-      `${title}_${today}`,
+    exportToXlsx(
+      `${title}_${today}.xlsx`,
       [
         { key: "invoiceNumber", label: "Nomor Dokumen" },
         {
@@ -138,10 +138,10 @@ export function InvoicingModule() {
     )
   }
 
-  // Unduh Format Template CSV untuk Impor Faktur & Tagihan
+  // Unduh Format Template Excel (.xlsx) untuk Impor Faktur & Tagihan
   const handleDownloadInvoiceTemplate = () => {
-    downloadTemplate(
-      "template_impor_faktur_tagihan",
+    downloadTemplateXlsx(
+      "template_impor_faktur_tagihan.xlsx",
       [
         { key: "invoiceNumber", label: "Nomor Dokumen", sample: "BILL/2026/001", required: true },
         { key: "type", label: "Tipe Dokumen", sample: "Tagihan Vendor", required: true },
@@ -156,25 +156,17 @@ export function InvoicingModule() {
     )
   }
 
-  // Impor Data Faktur Pelanggan & Tagihan Vendor dari Spreadsheet CSV / Odoo
+  // Impor Data Faktur Pelanggan & Tagihan Vendor dari Berkas Excel / CSV Odoo (account.move)
   const handleImportInvoices = async (rows: Record<string, string>[]) => {
     const newInvoices: Invoice[] = []
 
     for (const row of rows) {
       const invoiceNumber = (
-        row["Nomor Dokumen"] ||
-        row["invoiceNumber"] ||
-        row["name"] ||
-        row["Number"] ||
+        getRowValue(row, "Nomor Dokumen", "invoiceNumber", "name", "Number", "number", "invoice_number", "bill_number") ||
         `DOC/${Date.now().toString().slice(-4)}`
       ).trim()
 
-      const rawType = (
-        row["Tipe Dokumen"] ||
-        row["type"] ||
-        row["move_type"] ||
-        ""
-      ).toLowerCase()
+      const rawType = getRowValue(row, "Tipe Dokumen", "type", "move_type").toLowerCase()
 
       let type: Invoice["type"] = "vendor_bill"
       if (
@@ -186,32 +178,22 @@ export function InvoicingModule() {
       }
 
       const partnerName = (
-        row["Rekanan / Mitra"] ||
-        row["partnerName"] ||
-        row["partner_id"] ||
-        row["Mitra"] ||
+        getRowValue(row, "Rekanan / Mitra", "partnerName", "partner_id", "Mitra", "partner", "vendor", "customer", "Pemasok") ||
         "Rekanan Farmasi"
       ).trim()
 
       const invoiceDate = (
-        row["Tanggal Faktur"] ||
-        row["invoiceDate"] ||
-        row["invoice_date"] ||
+        getRowValue(row, "Tanggal Faktur", "invoiceDate", "invoice_date", "Date", "date") ||
         new Date().toLocaleDateString("id-ID")
       ).trim()
 
       const dueDate = (
-        row["Jatuh Tempo"] ||
-        row["dueDate"] ||
-        row["invoice_date_due"] ||
+        getRowValue(row, "Jatuh Tempo", "dueDate", "invoice_date_due", "Due Date") ||
         invoiceDate
       ).trim()
 
       const totalAmount = Number(
-        row["Nilai Total"] ||
-        row["totalAmount"] ||
-        row["amount_total"] ||
-        row["Total"] ||
+        getRowValue(row, "Nilai Total", "totalAmount", "amount_total", "Total", "total") ||
         0
       )
 
@@ -365,8 +347,8 @@ export function InvoicingModule() {
   }
 
   const handleBulkExportInvoices = (selected: Invoice[]) => {
-    exportToCsv(
-      `faktur_terpilih_${new Date().toISOString().slice(0, 10)}.csv`,
+    exportToXlsx(
+      `faktur_terpilih_${new Date().toISOString().slice(0, 10)}.xlsx`,
       [
         { key: "invoiceNumber", label: "Nomor Faktur" },
         {
@@ -790,8 +772,8 @@ export function InvoicingModule() {
         open={isImportOpen}
         onOpenChange={setIsImportOpen}
         title="Impor Faktur Pelanggan & Tagihan PBF"
-        description="Unggah berkas CSV atau spreadsheet dari Odoo untuk memasukkan data tagihan dan faktur ke dalam OperoPOS."
-        templateFilename="template_impor_faktur_tagihan.csv"
+        description="Unggah berkas Excel (.xlsx / .xls) atau CSV (.csv) dari Odoo untuk memasukkan data tagihan dan faktur ke dalam OperoPOS."
+        templateFilename="template_impor_faktur_tagihan.xlsx"
         onDownloadTemplate={handleDownloadInvoiceTemplate}
         onImportData={handleImportInvoices}
         requiredHeaders={["Nomor Dokumen", "Rekanan / Mitra", "Nilai Total"]}
