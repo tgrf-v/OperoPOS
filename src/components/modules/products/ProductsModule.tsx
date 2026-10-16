@@ -132,11 +132,8 @@ export function ProductsModule() {
     for (const c of categories) {
       if (c.nama_kategori) set.add(c.nama_kategori)
     }
-    for (const p of products) {
-      if (p.category) set.add(p.category)
-    }
     return Array.from(set)
-  }, [categories, products])
+  }, [categories])
 
   // Form states
   const [newName, setNewName] = React.useState("")
@@ -151,12 +148,9 @@ export function ProductsModule() {
     for (const c of categories) {
       if (c.nama_kategori) set.add(c.nama_kategori)
     }
-    for (const p of products) {
-      if (p.category) set.add(p.category)
-    }
     if (newCategory) set.add(newCategory)
     return Array.from(set).map((cat) => ({ value: cat, label: cat }))
-  }, [categories, products, newCategory])
+  }, [categories, newCategory])
 
   // Opsi satuan untuk CreatableSelect di drawer produk
   const creatableUomOptions = React.useMemo(() => {
@@ -164,12 +158,9 @@ export function ProductsModule() {
     for (const u of uoms) {
       if (u.name) set.add(u.name)
     }
-    for (const p of products) {
-      if (p.uom) set.add(p.uom)
-    }
     if (newUom) set.add(newUom)
     return Array.from(set).map((u) => ({ value: u, label: u }))
-  }, [uoms, products, newUom])
+  }, [uoms, newUom])
 
   // Pricing & Margin calculation states
   const [newBuyPrice, setNewBuyPrice] = React.useState<number>(10000) // Modal
