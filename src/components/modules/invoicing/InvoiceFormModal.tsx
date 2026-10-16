@@ -486,7 +486,7 @@ export function InvoiceFormModal({
             <div className="text-xs text-muted-foreground space-y-1">
               <p className="font-medium text-foreground">Catatan Pajak:</p>
               <p className="text-[11px] leading-relaxed">
-                Pajak dihitung secara individual per baris item sesuai standar Odoo ERP. Opsi pajak baru yang diketikkan akan otomatis disimpan ke daftar pilihan.
+                Pajak dihitung secara individual per baris item. Opsi pajak baru yang diketikkan akan otomatis disimpan ke daftar pilihan.
               </p>
             </div>
 

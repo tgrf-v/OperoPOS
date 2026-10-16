@@ -1052,7 +1052,7 @@ export function PurchasingModule() {
         open={isImportOpen}
         onOpenChange={setIsImportOpen}
         title="Impor Pembelian"
-        description="Unggah berkas Excel (.xlsx) atau CSV (.csv) untuk memasukkan riwayat pesanan pembelian."
+        description="Unggah berkas Excel (.xlsx) atau CSV (.csv)."
         templateFilename="template_impor_po.xlsx"
         onDownloadTemplate={handleDownloadPoTemplate}
         onImportData={handleImportPurchaseOrders}

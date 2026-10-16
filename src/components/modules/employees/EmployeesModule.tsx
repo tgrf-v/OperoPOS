@@ -668,7 +668,7 @@ export function EmployeesModule() {
         open={isImportOpen}
         onOpenChange={setIsImportOpen}
         title="Impor Karyawan"
-        description="Unggah berkas Excel (.xlsx) atau CSV (.csv) untuk memasukkan data karyawan."
+        description="Unggah berkas Excel (.xlsx) atau CSV (.csv)."
         templateFilename="template_karyawan.xlsx"
         onDownloadTemplate={handleDownloadTemplate}
         onImportData={handleImportEmployees}

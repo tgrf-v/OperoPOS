@@ -1869,7 +1869,7 @@ export function InventoryModule() {
         open={isStockImportOpen}
         onOpenChange={setIsStockImportOpen}
         title="Impor Stok"
-        description="Unggah berkas Excel (.xlsx) atau CSV (.csv) untuk memperbarui saldo stok fisik on-hand dan lokasi rak."
+        description="Unggah berkas Excel (.xlsx) atau CSV (.csv)."
         templateFilename="template_saldo_stok.xlsx"
         onDownloadTemplate={handleDownloadStockTemplate}
         onImportData={handleImportStock}
@@ -1881,7 +1881,7 @@ export function InventoryModule() {
         open={isOpnameImportOpen}
         onOpenChange={setIsOpnameImportOpen}
         title="Impor Opname"
-        description="Unggah berkas Excel (.xlsx) atau CSV (.csv) hasil hitung fisik untuk menghitung selisih stok."
+        description="Unggah berkas Excel (.xlsx) atau CSV (.csv)."
         templateFilename="template_hasil_stock_opname.xlsx"
         onDownloadTemplate={handleDownloadOpnameTemplate}
         onImportData={handleImportOpname}

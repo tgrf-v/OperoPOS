@@ -1123,7 +1123,7 @@ export function ProductsModule() {
         open={isImportOpen}
         onOpenChange={setIsImportOpen}
         title="Impor Produk"
-        description="Unggah berkas Excel (.xlsx) atau CSV (.csv) untuk memasukkan data produk."
+        description="Unggah berkas Excel (.xlsx) atau CSV (.csv)."
         templateFilename="template_master_obat.xlsx"
         onDownloadTemplate={handleDownloadTemplate}
         onImportData={handleImportProducts}

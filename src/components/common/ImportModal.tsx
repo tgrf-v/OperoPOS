@@ -27,7 +27,7 @@ export function ImportModal({
   open,
   onOpenChange,
   title,
-  description,
+  description = "Unggah berkas Excel (.xlsx) atau CSV (.csv).",
   onDownloadTemplate,
   onImportData,
   requiredHeaders = [],

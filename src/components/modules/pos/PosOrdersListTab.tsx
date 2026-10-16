@@ -602,7 +602,7 @@ export function PosOrdersListTab() {
         open={isImportOpen}
         onOpenChange={setIsImportOpen}
         title="Impor Pesanan"
-        description="Unggah berkas Excel (.xlsx) atau CSV (.csv) untuk menambahkan rekaman riwayat penjualan kasir."
+        description="Unggah berkas Excel (.xlsx) atau CSV (.csv)."
         templateFilename="template_riwayat_order_pos.xlsx"
         onDownloadTemplate={handleDownloadTemplate}
         onImportData={handleImportOrders}

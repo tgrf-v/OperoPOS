@@ -772,7 +772,7 @@ export function InvoicingModule() {
         open={isImportOpen}
         onOpenChange={setIsImportOpen}
         title="Impor Faktur"
-        description="Unggah berkas Excel (.xlsx) atau CSV (.csv) untuk memasukkan data tagihan dan faktur."
+        description="Unggah berkas Excel (.xlsx) atau CSV (.csv)."
         templateFilename="template_impor_faktur_tagihan.xlsx"
         onDownloadTemplate={handleDownloadInvoiceTemplate}
         onImportData={handleImportInvoices}

@@ -687,7 +687,7 @@ export function ContactsModule() {
         open={isImportOpen}
         onOpenChange={setIsImportOpen}
         title="Impor Kontak"
-        description="Unggah berkas Excel (.xlsx) atau CSV (.csv) untuk memasukkan data kontak."
+        description="Unggah berkas Excel (.xlsx) atau CSV (.csv)."
         templateFilename="template_kontak_rekanan.xlsx"
         onDownloadTemplate={handleDownloadTemplate}
         onImportData={handleImportContacts}
