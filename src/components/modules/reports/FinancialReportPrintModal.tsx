@@ -7,7 +7,6 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { useAuth } from "@/contexts/AuthContext"
 
 interface FinancialReportPrintModalProps {
   open: boolean
@@ -57,7 +56,6 @@ export function FinancialReportPrintModal({
   balanceSheetData,
   cashBalances,
 }: FinancialReportPrintModalProps) {
-  const { user } = useAuth()
   const [reportView, setReportView] = React.useState<ReportViewType>("all")
   const dialogScrollRef = React.useRef<HTMLDivElement>(null)
 
@@ -442,30 +440,6 @@ export function FinancialReportPrintModal({
               </div>
             </section>
           )}
-
-          {/* ========================================================================= */}
-          {/* 3. LEMBAR PENGESAHAN DOKUMEN RESMI */}
-          {/* ========================================================================= */}
-          <div className="pt-6 border-t border-slate-300 grid grid-cols-2 text-center text-xs text-slate-800">
-            <div className="space-y-14">
-              <p className="font-medium text-slate-600">Disusun oleh,</p>
-              <div>
-                <p className="font-bold text-slate-900 underline underline-offset-4">
-                  {user?.name || "Bagian Keuangan"}
-                </p>
-                <p className="text-[11px] text-slate-500 mt-1">Staf Administrasi & Keuangan</p>
-              </div>
-            </div>
-            <div className="space-y-14">
-              <p className="font-medium text-slate-600">Disetujui oleh,</p>
-              <div>
-                <p className="font-bold text-slate-900 underline underline-offset-4">
-                  apt. Dewi Sartika, S.Farm
-                </p>
-                <p className="text-[11px] text-slate-500 mt-1">Apoteker Pengelola Apotek (APA)</p>
-              </div>
-            </div>
-          </div>
 
         </div>
 
