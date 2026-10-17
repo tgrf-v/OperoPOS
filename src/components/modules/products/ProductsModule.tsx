@@ -61,25 +61,32 @@ export function ProductsModule() {
   const [isImportOpen, setIsImportOpen] = React.useState(false)
 
   // Ambil data produk riil dari Supabase
-  React.useEffect(() => {
-    async function loadProducts() {
-      try {
-        setIsLoading(true)
-        const data = await productsService.getProducts()
-        if (data && data.length > 0) {
-          setProducts(data)
-        } else {
-          setProducts([])
-        }
-      } catch (err) {
-        console.error("Gagal memuat produk dari Supabase:", err)
+  const loadProducts = React.useCallback(async () => {
+    try {
+      setIsLoading(true)
+      const data = await productsService.getProducts()
+      if (data && data.length > 0) {
+        setProducts(data)
+      } else {
         setProducts([])
-      } finally {
-        setIsLoading(false)
       }
+    } catch (err) {
+      console.error("Gagal memuat produk dari Supabase:", err)
+      setProducts([])
+    } finally {
+      setIsLoading(false)
     }
-    loadProducts()
   }, [])
+
+  React.useEffect(() => {
+    loadProducts()
+
+    const handleProductsChanged = () => {
+      loadProducts()
+    }
+    window.addEventListener("operopos_products_changed", handleProductsChanged)
+    return () => window.removeEventListener("operopos_products_changed", handleProductsChanged)
+  }, [loadProducts])
 
   // Kategori dinamis dari master data kategori
   const [categories, setCategories] = React.useState<ProductCategory[]>([])
