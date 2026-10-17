@@ -1,4 +1,5 @@
 import * as React from "react"
+import { Loader2 } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -46,6 +47,7 @@ export interface ActionModalProps {
   confirmIcon?: React.ReactNode
   confirmVariant?: "default" | "destructive" | "secondary"
   confirmDisabled?: boolean
+  confirmLoading?: boolean
   onConfirm?: () => void
   onCancel?: () => void
   footer?: React.ReactNode
@@ -66,6 +68,7 @@ export function ActionModal({
   confirmIcon,
   confirmVariant = "default",
   confirmDisabled,
+  confirmLoading,
   onConfirm,
   onCancel,
   footer,
@@ -83,6 +86,14 @@ export function ActionModal({
     : /(^|\s)sm:max-w-/.test(normalizedCustomClass)
     ? ""
     : "sm:max-w-md"
+
+  const handleCancel = () => {
+    if (onCancel) {
+      onCancel()
+    } else {
+      onOpenChange?.(false)
+    }
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -103,7 +114,8 @@ export function ActionModal({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={onCancel}
+                disabled={confirmLoading}
+                onClick={handleCancel}
                 className="w-full sm:w-auto"
               >
                 {cancelLabel}
@@ -113,14 +125,18 @@ export function ActionModal({
               <Button
                 variant={confirmVariant}
                 size="sm"
-                disabled={confirmDisabled}
+                disabled={confirmDisabled || confirmLoading}
                 onClick={onConfirm}
                 className={cn(
                   "w-full sm:w-auto",
                   confirmVariant === "default" && "bg-emerald-600 hover:bg-emerald-700 text-white"
                 )}
               >
-                {confirmIcon}
+                {confirmLoading ? (
+                  <Loader2 className="size-3.5 animate-spin mr-1.5" />
+                ) : confirmIcon ? (
+                  confirmIcon
+                ) : null}
                 {confirmLabel}
               </Button>
             )}

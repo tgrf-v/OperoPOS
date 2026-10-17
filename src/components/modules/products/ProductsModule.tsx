@@ -1267,7 +1267,8 @@ export function ProductsModule() {
           }}
           title="Konfirmasi Hapus Produk Obat"
           description={`Apakah Anda yakin ingin menghapus produk "${deleteCandidate.name}" (${deleteCandidate.sku})? Tindakan ini akan menghapus data master obat dari database.`}
-          confirmLabel={isDeleting ? "Menghapus..." : "Hapus Permanen"}
+          confirmLabel="Hapus Permanen"
+          confirmLoading={isDeleting}
           confirmVariant="destructive"
           onConfirm={handleConfirmDelete}
         >
@@ -1303,10 +1304,10 @@ export function ProductsModule() {
         open={isBulkDeleteOpen}
         onOpenChange={setIsBulkDeleteOpen}
         title="Hapus Produk Terpilih Secara Massal"
-        confirmLabel={isDeleting ? "Menghapus..." : "Hapus Produk"}
+        confirmLabel="Hapus Produk"
+        confirmLoading={isDeleting}
         confirmVariant="destructive"
         cancelLabel="Batal"
-        confirmDisabled={isDeleting}
         onConfirm={handleConfirmBulkDelete}
       >
         <div className="space-y-2 text-xs text-foreground leading-relaxed">

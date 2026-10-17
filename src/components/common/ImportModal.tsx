@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   FileText,
   X,
-  Loader2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ActionModal } from "./ActionModal"
@@ -159,18 +158,10 @@ export function ImportModal({
       size="2xl"
       title={title}
       description={description}
-      confirmLabel={
-        isProcessing
-          ? "Memproses..."
-          : "Impor"
-      }
-      confirmIcon={
-        isProcessing ? (
-          <Loader2 className="size-3.5 animate-spin mr-1.5" />
-        ) : undefined
-      }
+      confirmLabel="Impor"
+      confirmLoading={isProcessing}
       onConfirm={handleConfirmImport}
-      confirmDisabled={parsedRows.length === 0 || isProcessing}
+      confirmDisabled={parsedRows.length === 0}
     >
       <div className="space-y-4">
         {/* Banner Unduh Template */}
