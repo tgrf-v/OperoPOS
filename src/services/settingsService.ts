@@ -37,6 +37,8 @@ export interface PharmacySettings {
     restrictiveAuditTrail: boolean
     cashJournalAccount: string
     bankJournalAccount: string
+    prescriptionPricingPolicy: "same" | "ratio"
+    prescriptionRatioPercent: number
   }
 
   // 3. Struk Kasir (Thermal)
@@ -116,6 +118,8 @@ export const defaultSettings: PharmacySettings = {
     restrictiveAuditTrail: true,
     cashJournalAccount: "",
     bankJournalAccount: "",
+    prescriptionPricingPolicy: "same",
+    prescriptionRatioPercent: 0,
   },
   receipt: {
     headerLine: "",
