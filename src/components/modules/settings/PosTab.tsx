@@ -1,9 +1,11 @@
+import * as React from "react"
 import { Coins, ShieldAlert, Lock, Zap, Percent } from "lucide-react"
 import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { FormSelect } from "@/components/common"
-import type { PharmacySettings } from "@/services"
+import { FormSelect, ActionModal, Toast } from "@/components/common"
+import { productsService, type PharmacySettings } from "@/services"
 
 interface PosTabProps {
   data: PharmacySettings["pos"]
@@ -11,6 +13,26 @@ interface PosTabProps {
 }
 
 export function PosTab({ data, onChange }: PosTabProps) {
+  const [isConfirmOpen, setIsConfirmOpen] = React.useState(false)
+  const [isApplying, setIsApplying] = React.useState(false)
+  const [toastMessage, setToastMessage] = React.useState<string | null>(null)
+
+  const handleApplyPricingToProducts = async () => {
+    try {
+      setIsApplying(true)
+      const count = await productsService.syncPrescriptionPricing(
+        data.prescriptionPricingPolicy || "same",
+        data.prescriptionRatioPercent || 0
+      )
+      setIsConfirmOpen(false)
+      setToastMessage(`Berhasil memperbarui harga resep untuk ${count} produk obat.`)
+    } catch (err: any) {
+      console.error("Gagal memperbarui harga resep:", err)
+      setToastMessage("Gagal memperbarui harga resep produk.")
+    } finally {
+      setIsApplying(false)
+    }
+  }
   return (
     <div className="space-y-6">
       {/* Tampilan & Efisiensi Transaksi Kasir */}
@@ -104,6 +126,25 @@ export function PosTab({ data, onChange }: PosTabProps) {
               </p>
             </div>
           )}
+
+          <div className="pt-3 border-t border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <span className="text-xs font-semibold text-foreground">Terapkan ke Seluruh Produk</span>
+              <p className="text-xs text-muted-foreground">
+                Perbarui harga dan margin resep seluruh produk obat yang ada di database saat ini.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isApplying}
+              onClick={() => setIsConfirmOpen(true)}
+              className="text-xs font-medium self-start sm:self-auto h-8 px-4"
+            >
+              {isApplying ? "Memproses..." : "Terapkan"}
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
@@ -243,6 +284,39 @@ export function PosTab({ data, onChange }: PosTabProps) {
           </div>
         </CardContent>
       </Card>
+
+      {/* Modal Konfirmasi Sinkronisasi Massal */}
+      <ActionModal
+        open={isConfirmOpen}
+        onOpenChange={setIsConfirmOpen}
+        title="Konfirmasi Pembaruan Harga Resep"
+        confirmLabel={isApplying ? "Memproses..." : "Terapkan"}
+        cancelLabel="Batal"
+        confirmDisabled={isApplying}
+        onConfirm={handleApplyPricingToProducts}
+      >
+        <div className="space-y-2 text-xs text-foreground leading-relaxed">
+          <p>
+            Apakah Anda yakin ingin memperbarui harga dan margin resep untuk seluruh produk obat di database sesuai kebijakan{" "}
+            <strong>
+              {(data.prescriptionPricingPolicy || "same") === "same"
+                ? "Sama dengan Harga Non-Resep"
+                : `Selisih Rasio ${data.prescriptionRatioPercent && data.prescriptionRatioPercent > 0 ? `+${data.prescriptionRatioPercent}` : data.prescriptionRatioPercent ?? 0}%`}
+            </strong>
+            ?
+          </p>
+          <p className="text-muted-foreground">
+            Tindakan ini akan menghitung ulang seluruh harga tebus resep secara otomatis.
+          </p>
+        </div>
+      </ActionModal>
+
+      <Toast
+        open={Boolean(toastMessage)}
+        onClose={() => setToastMessage(null)}
+        message={toastMessage || ""}
+        variant="success"
+      />
     </div>
   )
 }
