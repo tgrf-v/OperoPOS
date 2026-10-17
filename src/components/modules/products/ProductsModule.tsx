@@ -333,8 +333,16 @@ export function ProductsModule() {
       const marginPercent = buyPriceWithPpn > 0 ? Math.round(((sellPrice - buyPriceWithPpn) / buyPriceWithPpn) * 100) : 30
 
       const rawPrescription = getRowValue(row, "Harga Resep", "Prescription Price", "prescriptionPrice", "Harga Jual Resep")
-      const prescriptionPrice = parseNumber(rawPrescription, Math.round(buyPriceWithPpn * 1.25))
-      const marginPrescriptionPercent = buyPriceWithPpn > 0 ? Math.round(((prescriptionPrice - buyPriceWithPpn) / buyPriceWithPpn) * 100) : 25
+
+      // Kebijakan penetapan harga resep:
+      let defaultPrescriptionPrice = sellPrice
+      if (settings.pos?.prescriptionPricingPolicy === "ratio") {
+        const ratio = 1 + (settings.pos.prescriptionRatioPercent || 0) / 100
+        defaultPrescriptionPrice = Math.round(sellPrice * ratio)
+      }
+
+      const prescriptionPrice = rawPrescription !== "" ? parseNumber(rawPrescription, defaultPrescriptionPrice) : defaultPrescriptionPrice
+      const marginPrescriptionPercent = buyPriceWithPpn > 0 ? Math.round(((prescriptionPrice - buyPriceWithPpn) / buyPriceWithPpn) * 100) : marginPercent
 
       const rawStock = getRowValue(
         row,
@@ -441,10 +449,18 @@ export function ProductsModule() {
     const modalPpn = Math.round(modal * (1 + purchaseTaxRate / 100))
     setNewBuyPrice(modal)
     setNewBuyPriceWithPpn(modalPpn)
-    setNewMarginPercent(30)
-    setNewSellPrice(Math.round(modalPpn * 1.3))
-    setNewMarginPrescriptionPercent(25)
-    setNewPrescriptionPrice(Math.round(modalPpn * 1.25))
+    const sell = Math.round(modalPpn * 1.3)
+    setNewSellPrice(sell)
+
+    let presc = sell
+    let prescMargin = 30
+    if (settings.pos?.prescriptionPricingPolicy === "ratio") {
+      const ratio = 1 + (settings.pos.prescriptionRatioPercent || 0) / 100
+      presc = Math.round(sell * ratio)
+      prescMargin = modalPpn > 0 ? Math.round(((presc - modalPpn) / modalPpn) * 100) : 30
+    }
+    setNewMarginPrescriptionPercent(prescMargin)
+    setNewPrescriptionPrice(presc)
     setNewStock(50)
     setNewLocation("Rak A-01")
     setIsDrawerOpen(true)
