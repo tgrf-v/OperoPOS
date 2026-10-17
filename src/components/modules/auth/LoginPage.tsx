@@ -4,7 +4,6 @@ import {
   Lock,
   Eye,
   EyeOff,
-  LogIn,
   AlertCircle,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -105,8 +104,7 @@ export function LoginPage() {
               disabled={isLoading}
               className="w-full h-10 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition-colors"
             >
-              <LogIn className="size-4 mr-2" />
-              {isLoading ? "Memverifikasi..." : "Masuk Sistem"}
+              {isLoading ? "Memverifikasi..." : "Masuk"}
             </Button>
           </form>
         </div>
