@@ -104,7 +104,7 @@ export function FinancialReportPrintModal({
         className="sm:max-w-4xl max-w-4xl w-full max-h-[90vh] overflow-y-auto bg-card p-4 sm:p-6 print:p-0 print:border-none print:shadow-none print:max-w-none print:max-h-none print:m-0"
       >
         <DialogHeader className="print:hidden">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pr-10 sm:pr-12">
             <DialogTitle>Cetak Laporan</DialogTitle>
             <div className="flex items-center gap-1 bg-muted p-1 rounded-md text-xs">
               <button
@@ -444,7 +444,7 @@ export function FinancialReportPrintModal({
         </div>
 
         {/* Footer Modal Aksi */}
-        <DialogFooter className="gap-2 sm:gap-0 pt-3 print:hidden">
+        <DialogFooter className="gap-3 sm:gap-3 pt-4 border-t border-border print:hidden">
           <Button
             type="button"
             variant="outline"
