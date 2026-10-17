@@ -267,7 +267,8 @@ export const cashBankService = {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updated))
     } catch {}
     memoryCache.set("cash_mutations", updated)
-    return newMutation
+    const computedNew = updated.find((m) => m.id === newMutation.id)
+    return computedNew || newMutation
   },
 
   // Fitur Tarik Kas / Setor Kas dari POS Terminal Kasir
