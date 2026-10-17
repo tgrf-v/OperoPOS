@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { Loader2 } from "lucide-react"
 import { FormSelect } from "@/components/common"
 import {
   cashBankService,
@@ -212,7 +213,14 @@ export function CashReconcileModal({
               disabled={isSubmitting}
               className="bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer text-xs"
             >
-              {isSubmitting ? "Menyimpan..." : "Simpan"}
+              {isSubmitting ? (
+                <span className="flex items-center gap-1.5">
+                  <Loader2 className="size-3.5 animate-spin" />
+                  <span>Menyimpan...</span>
+                </span>
+              ) : (
+                "Simpan"
+              )}
             </Button>
           </DialogFooter>
         </form>

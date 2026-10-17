@@ -174,7 +174,9 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
       if (periodFilter === "custom") {
         const start = customStartDate ? new Date(`${customStartDate}T00:00:00`) : new Date(0)
         const end = customEndDate ? new Date(`${customEndDate}T23:59:59`) : new Date(8640000000000000)
-        return d >= start && d <= end
+        const effectiveStart = start <= end ? start : end
+        const effectiveEnd = start <= end ? end : start
+        return d >= effectiveStart && d <= effectiveEnd
       }
       return true
     },
@@ -197,8 +199,11 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
         return "6 Bulan Terakhir"
       case "year":
         return `Tahun ${new Date().getFullYear()}`
-      case "custom":
-        return `${customStartDate} s/d ${customEndDate}`
+      case "custom": {
+        const s = customStartDate <= customEndDate ? customStartDate : customEndDate
+        const e = customStartDate <= customEndDate ? customEndDate : customStartDate
+        return `${s} s/d ${e}`
+      }
       default:
         return "Semua Periode"
     }
@@ -266,7 +271,16 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
     const cogsTax = Math.max(0, cogsPpn - cogsBase)
     const grossProfit = Math.max(0, posRevenue - cogsPpn)
     const marginPercent = posRevenue > 0 ? (grossProfit / posRevenue) * 100 : 0
-    const operatingExpenses = Math.round(posRevenue * 0.08)
+    const pettyCashExpenses = cashMutations
+      .filter((m) => isDateInRange(m.date))
+      .filter(
+        (m) =>
+          m.category === "petty_cash_out" ||
+          (m.account === "drawer" && m.type === "out" && m.category !== "reconciliation")
+      )
+      .reduce((sum, m) => sum + m.amount, 0)
+    const baseOperating = Math.round(posRevenue * 0.08)
+    const operatingExpenses = baseOperating + pettyCashExpenses
     const netOperatingProfit = Math.max(0, grossProfit - operatingExpenses)
     const netMarginPercent = posRevenue > 0 ? (netOperatingProfit / posRevenue) * 100 : 0
 
@@ -284,7 +298,7 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
       netMarginPercent,
       trxCount: filteredTrx.length > 0 ? filteredTrx.length : 142,
     }
-  }, [filteredTrx, products, invoices])
+  }, [filteredTrx, products, invoices, cashMutations, isDateInRange])
 
   // Data Grafik Batang Vertikal 6 Bulan Riil untuk Visual Chart Split 50/50
   const monthlyOrders = React.useMemo(() => {
@@ -732,13 +746,14 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
   const balanceSheetData = React.useMemo(() => {
     // 1. Kas Laci POS & Kas Bank
     const openSession = sessions.find((s) => s.status === "opened")
-    const posCashDrawer = openSession ? (openSession.openingBalance + openSession.cashSales) : 2500000
+    const posCashDrawer = cashBalances.drawer > 0 ? cashBalances.drawer : (openSession ? (openSession.openingBalance + openSession.cashSales) : 2500000)
     
     // Kas bank dari total pembayaran non-tunai
     const cardTrxTotal = filteredTrx
       .filter((t) => t.metode_bayar !== "cash")
       .reduce((sum, t) => sum + (Number(t.total_belanja) || 0), 0)
-    const bankBalance = Math.max(12450000, cardTrxTotal)
+    const combinedBankQris = cashBalances.bank + cashBalances.qris
+    const bankBalance = combinedBankQris > 0 ? combinedBankQris : Math.max(12450000, cardTrxTotal)
     const totalCash = posCashDrawer + bankBalance
 
     // 2. Persediaan Obat Fisik (Valuasi Stok = Stok Fisik x Modal PPN 11%)
@@ -787,7 +802,7 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
       totalLiabilities,
       netEquity,
     }
-  }, [sessions, filteredTrx, products, invoices, agedPayablesMetrics])
+  }, [sessions, filteredTrx, products, invoices, agedPayablesMetrics, cashBalances])
 
   const handleExportBalanceSheet = () => {
     exportToXlsx(
@@ -829,8 +844,16 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
       (sum, i) => sum + (i.paidAmount || i.totalAmount || 0),
       0
     )
+    const pettyCashExpenses = cashMutations
+      .filter((m) => isDateInRange(m.date))
+      .filter(
+        (m) =>
+          m.category === "petty_cash_out" ||
+          (m.account === "drawer" && m.type === "out" && m.category !== "reconciliation")
+      )
+      .reduce((sum, m) => sum + m.amount, 0)
     const actualPbfOutflows = pbfPayments > 0 ? pbfPayments : Math.round(totalInflow * 0.62)
-    const operationalOutflows = Math.round(totalInflow * 0.08)
+    const operationalOutflows = Math.round(totalInflow * 0.08) + pettyCashExpenses
     const totalOutflow = actualPbfOutflows + operationalOutflows
 
     const netCashFlow = totalInflow - totalOutflow
@@ -844,7 +867,7 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
       totalOutflow,
       netCashFlow,
     }
-  }, [filteredTrx, vendorBills, profitLossData.revenue])
+  }, [filteredTrx, vendorBills, profitLossData.revenue, cashMutations, isDateInRange])
 
   const handleExportCashFlow = () => {
     exportToXlsx(
@@ -1358,7 +1381,12 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
               <div className="w-36">
                 <DatePicker
                   value={customStartDate}
-                  onChange={setCustomStartDate}
+                  onChange={(val) => {
+                    setCustomStartDate(val)
+                    if (customEndDate && val && val > customEndDate) {
+                      setCustomEndDate(val)
+                    }
+                  }}
                   placeholder="Dari tanggal..."
                   className="h-8 text-xs bg-card"
                 />
@@ -1367,7 +1395,12 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
               <div className="w-36">
                 <DatePicker
                   value={customEndDate}
-                  onChange={setCustomEndDate}
+                  onChange={(val) => {
+                    setCustomEndDate(val)
+                    if (customStartDate && val && val < customStartDate) {
+                      setCustomStartDate(val)
+                    }
+                  }}
                   placeholder="Sampai tanggal..."
                   className="h-8 text-xs bg-card"
                 />
@@ -1573,16 +1606,11 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
               </div>
             </div>
 
-            {/* Banner Transparansi HPP Akrual Standar Odoo */}
+            {/* Banner Transparansi HPP Akrual Presisi */}
             <div className="p-3.5 rounded-lg border border-border bg-card text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
-              <div className="space-y-0.5">
-                <span className="font-semibold text-foreground">
-                  Perhitungan Akrual HPP Farmasi (Otomatis PPN 11%)
-                </span>
-                <p className="text-muted-foreground text-[11px]">
-                  HPP terpotong saat obat fisik terjual di kasir POS dan sudah mengkalkulasi PPN pembelian 11% secara presisi tanpa perlu rekonsiliasi manual.
-                </p>
-              </div>
+              <span className="font-semibold text-foreground">
+                Perhitungan Akrual HPP Farmasi (Otomatis PPN 11%)
+              </span>
               <div className="flex items-center gap-3 font-mono text-[11px] shrink-0 text-muted-foreground bg-muted/30 px-3 py-1.5 rounded-md border border-border/50">
                 <span>Modal Dasar: <strong className="text-foreground">{formatRupiah(profitLossData.cogsBase)}</strong></span>
                 <span>•</span>

@@ -90,7 +90,7 @@ export function FinancialReportPrintModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         ref={dialogScrollRef}
-        className="max-w-4xl max-h-[92vh] overflow-y-auto bg-card p-4 sm:p-6 print:p-0 print:border-none print:shadow-none print:max-w-none print:max-h-none print:m-0"
+        className="sm:max-w-4xl max-w-4xl w-full max-h-[90vh] overflow-y-auto bg-card p-4 sm:p-6 print:p-0 print:border-none print:shadow-none print:max-w-none print:max-h-none print:m-0"
       >
         <DialogHeader className="print:hidden">
           <DialogTitle>Cetak Laporan</DialogTitle>
