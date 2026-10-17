@@ -1,23 +1,16 @@
 import * as React from "react"
+import type { ColumnDef } from "@tanstack/react-table"
 import { Pencil, Trash2, MoreVertical } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import {
-  Table,
-  TableHeader,
-  TableRow,
-  TableHead,
-  TableBody,
-  TableCell,
-} from "@/components/ui/table"
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu"
-import { ActionModal, SearchInput } from "@/components/common"
+import { ActionModal, DataTable } from "@/components/common"
 import {
   categoriesService,
   productsService,
@@ -33,7 +26,6 @@ export function MasterDataTab() {
   const [categories, setCategories] = React.useState<ProductCategory[]>([])
   const [uoms, setUoms] = React.useState<ProductUom[]>([])
   const [products, setProducts] = React.useState<Product[]>([])
-  const [searchQuery, setSearchQuery] = React.useState("")
   const [isLoading, setIsLoading] = React.useState(true)
 
   // Modal State Kategori
@@ -107,18 +99,6 @@ export function MasterDataTab() {
     return map
   }, [products])
 
-  // Filter list sesuai sub-tab & search query
-  const filteredCategories = React.useMemo(() => {
-    if (!searchQuery.trim()) return categories
-    const q = searchQuery.toLowerCase().trim()
-    return categories.filter((c) => c.nama_kategori.toLowerCase().includes(q))
-  }, [categories, searchQuery])
-
-  const filteredUoms = React.useMemo(() => {
-    if (!searchQuery.trim()) return uoms
-    const q = searchQuery.toLowerCase().trim()
-    return uoms.filter((u) => u.name.toLowerCase().includes(q))
-  }, [uoms, searchQuery])
 
   // --- Handlers Kategori ---
   const handleOpenAddCat = () => {
@@ -248,6 +228,154 @@ export function MasterDataTab() {
     }
   }
 
+  const categoryColumns = React.useMemo<ColumnDef<ProductCategory>[]>(
+    () => [
+      {
+        accessorKey: "nama_kategori",
+        header: "Nama Kategori",
+        cell: ({ row }) => (
+          <span className="font-semibold text-xs text-foreground">
+            {row.original.nama_kategori}
+          </span>
+        ),
+      },
+      {
+        id: "usage_count",
+        header: () => <div className="text-center">Jumlah Produk</div>,
+        cell: ({ row }) => {
+          const usageCount =
+            categoryProductCountMap.get(row.original.nama_kategori.toLowerCase().trim()) || 0
+          return (
+            <div className="text-center">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-muted text-muted-foreground">
+                {usageCount} produk
+              </span>
+            </div>
+          )
+        },
+      },
+      {
+        id: "actions",
+        header: () => null,
+        size: 42,
+        minSize: 40,
+        maxSize: 45,
+        cell: ({ row }) => (
+          <div className="flex items-center justify-end">
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                    aria-label="Opsi tindakan kategori"
+                  />
+                }
+              >
+                <MoreVertical className="size-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-36">
+                <DropdownMenuItem
+                  onClick={() => handleOpenEditCat(row.original)}
+                  className="cursor-pointer text-xs gap-2"
+                >
+                  <Pencil className="size-3.5" />
+                  <span>Edit</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => handleOpenDeleteCat(row.original)}
+                  className="cursor-pointer text-xs gap-2 text-destructive focus:text-destructive"
+                >
+                  <Trash2 className="size-3.5" />
+                  <span>Hapus</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        ),
+        enableSorting: false,
+        enableResizing: false,
+      },
+    ],
+    [categoryProductCountMap]
+  )
+
+  const uomColumns = React.useMemo<ColumnDef<ProductUom>[]>(
+    () => [
+      {
+        accessorKey: "name",
+        header: "Nama Satuan (UoM)",
+        cell: ({ row }) => (
+          <span className="font-semibold text-xs text-foreground">
+            {row.original.name}
+          </span>
+        ),
+      },
+      {
+        id: "usage_count",
+        header: () => <div className="text-center">Jumlah Produk</div>,
+        cell: ({ row }) => {
+          const usageCount =
+            uomProductCountMap.get(row.original.name.toLowerCase().trim()) || 0
+          return (
+            <div className="text-center">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-muted text-muted-foreground">
+                {usageCount} produk
+              </span>
+            </div>
+          )
+        },
+      },
+      {
+        id: "actions",
+        header: () => null,
+        size: 42,
+        minSize: 40,
+        maxSize: 45,
+        cell: ({ row }) => (
+          <div className="flex items-center justify-end">
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                    aria-label="Opsi tindakan satuan"
+                  />
+                }
+              >
+                <MoreVertical className="size-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-36">
+                <DropdownMenuItem
+                  onClick={() => handleOpenEditUom(row.original)}
+                  className="cursor-pointer text-xs gap-2"
+                >
+                  <Pencil className="size-3.5" />
+                  <span>Edit</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => handleOpenDeleteUom(row.original)}
+                  className="cursor-pointer text-xs gap-2 text-destructive focus:text-destructive"
+                >
+                  <Trash2 className="size-3.5" />
+                  <span>Hapus</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        ),
+        enableSorting: false,
+        enableResizing: false,
+      },
+    ],
+    [uomProductCountMap]
+  )
+
   const selectedCategoryUsageCount = selectedCat
     ? categoryProductCountMap.get(selectedCat.nama_kategori.toLowerCase().trim()) || 0
     : 0
@@ -265,10 +393,7 @@ export function MasterDataTab() {
             <div className="flex items-center gap-1.5 p-1 bg-muted/40 rounded-lg w-fit border border-border/50">
               <button
                 type="button"
-                onClick={() => {
-                  setActiveSubTab("category")
-                  setSearchQuery("")
-                }}
+                onClick={() => setActiveSubTab("category")}
                 className={cn(
                   "px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer",
                   activeSubTab === "category"
@@ -280,10 +405,7 @@ export function MasterDataTab() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setActiveSubTab("uom")
-                  setSearchQuery("")
-                }}
+                onClick={() => setActiveSubTab("uom")}
                 className={cn(
                   "px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer",
                   activeSubTab === "uom"
@@ -306,192 +428,23 @@ export function MasterDataTab() {
             </div>
           </div>
 
-          {/* Baris Pencarian */}
-          <div className="w-full sm:max-w-xs">
-            <SearchInput
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onClear={() => setSearchQuery("")}
-              placeholder={
-                activeSubTab === "category" ? "Cari kategori..." : "Cari satuan..."
-              }
-              className="h-8 text-xs bg-card"
-            />
-          </div>
-
-          {/* Tabel Konten: Kategori atau Satuan */}
+          {/* Tabel Konten Menggunakan Reusable DataTable */}
           {activeSubTab === "category" ? (
-            <div className="rounded-md border border-border overflow-hidden">
-              <Table>
-                <TableHeader className="bg-muted/30">
-                  <TableRow className="border-border">
-                    <TableHead className="text-xs font-semibold text-foreground py-2.5">
-                      Nama Kategori
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-foreground py-2.5 text-center w-36">
-                      Jumlah Produk
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-foreground py-2.5 text-right w-24">
-                      Aksi
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {isLoading ? (
-                    <TableRow>
-                      <TableCell colSpan={3} className="text-center py-6 text-xs text-muted-foreground">
-                        Memuat data kategori...
-                      </TableCell>
-                    </TableRow>
-                  ) : filteredCategories.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={3} className="text-center py-6 text-xs text-muted-foreground">
-                        Tidak ada kategori ditemukan
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    filteredCategories.map((cat) => {
-                      const usageCount =
-                        categoryProductCountMap.get(cat.nama_kategori.toLowerCase().trim()) || 0
-
-                      return (
-                        <TableRow key={cat.id} className="border-border hover:bg-muted/20 transition-colors">
-                          <TableCell className="py-2.5 text-xs">
-                            <span className="font-medium text-foreground">
-                              {cat.nama_kategori}
-                            </span>
-                          </TableCell>
-                          <TableCell className="py-2.5 text-xs text-center">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-muted text-muted-foreground">
-                              {usageCount} produk
-                            </span>
-                          </TableCell>
-                          <TableCell className="py-2.5 text-xs text-right">
-                            <DropdownMenu>
-                              <DropdownMenuTrigger
-                                render={
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
-                                    aria-label="Opsi tindakan kategori"
-                                  />
-                                }
-                              >
-                                <MoreVertical className="size-4" />
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-36">
-                                <DropdownMenuItem
-                                  onClick={() => handleOpenEditCat(cat)}
-                                  className="cursor-pointer text-xs gap-2"
-                                >
-                                  <Pencil className="size-3.5" />
-                                  <span>Edit</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  variant="destructive"
-                                  onClick={() => handleOpenDeleteCat(cat)}
-                                  className="cursor-pointer text-xs gap-2 text-destructive focus:text-destructive"
-                                >
-                                  <Trash2 className="size-3.5" />
-                                  <span>Hapus</span>
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </TableCell>
-                        </TableRow>
-                      )
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+            <DataTable
+              columns={categoryColumns}
+              data={categories}
+              searchKey="nama_kategori"
+              searchPlaceholder="Cari kategori..."
+              isLoading={isLoading}
+            />
           ) : (
-            <div className="rounded-md border border-border overflow-hidden">
-              <Table>
-                <TableHeader className="bg-muted/30">
-                  <TableRow className="border-border">
-                    <TableHead className="text-xs font-semibold text-foreground py-2.5">
-                      Nama Satuan (UoM)
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-foreground py-2.5 text-center w-36">
-                      Jumlah Produk
-                    </TableHead>
-                    <TableHead className="text-xs font-semibold text-foreground py-2.5 text-right w-24">
-                      Aksi
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {isLoading ? (
-                    <TableRow>
-                      <TableCell colSpan={3} className="text-center py-6 text-xs text-muted-foreground">
-                        Memuat data satuan...
-                      </TableCell>
-                    </TableRow>
-                  ) : filteredUoms.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={3} className="text-center py-6 text-xs text-muted-foreground">
-                        Tidak ada satuan ditemukan
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    filteredUoms.map((uom) => {
-                      const usageCount =
-                        uomProductCountMap.get(uom.name.toLowerCase().trim()) || 0
-
-                      return (
-                        <TableRow key={uom.id} className="border-border hover:bg-muted/20 transition-colors">
-                          <TableCell className="py-2.5 text-xs">
-                            <span className="font-medium text-foreground">
-                              {uom.name}
-                            </span>
-                          </TableCell>
-                          <TableCell className="py-2.5 text-xs text-center">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-muted text-muted-foreground">
-                              {usageCount} produk
-                            </span>
-                          </TableCell>
-                          <TableCell className="py-2.5 text-xs text-right">
-                            <DropdownMenu>
-                              <DropdownMenuTrigger
-                                render={
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
-                                    aria-label="Opsi tindakan satuan"
-                                  />
-                                }
-                              >
-                                <MoreVertical className="size-4" />
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-36">
-                                <DropdownMenuItem
-                                  onClick={() => handleOpenEditUom(uom)}
-                                  className="cursor-pointer text-xs gap-2"
-                                >
-                                  <Pencil className="size-3.5" />
-                                  <span>Edit</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  variant="destructive"
-                                  onClick={() => handleOpenDeleteUom(uom)}
-                                  className="cursor-pointer text-xs gap-2 text-destructive focus:text-destructive"
-                                >
-                                  <Trash2 className="size-3.5" />
-                                  <span>Hapus</span>
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </TableCell>
-                        </TableRow>
-                      )
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+            <DataTable
+              columns={uomColumns}
+              data={uoms}
+              searchKey="name"
+              searchPlaceholder="Cari satuan..."
+              isLoading={isLoading}
+            />
           )}
         </CardContent>
       </Card>
@@ -504,7 +457,7 @@ export function MasterDataTab() {
         confirmLabel="Simpan"
         cancelLabel="Batal"
         onConfirm={handleSaveAddCat}
-        confirmDisabled={isSaving}
+        confirmLoading={isSaving}
       >
         <div className="space-y-3 text-xs">
           <div className="space-y-1.5">
@@ -534,7 +487,7 @@ export function MasterDataTab() {
         confirmLabel="Simpan"
         cancelLabel="Batal"
         onConfirm={handleSaveEditCat}
-        confirmDisabled={isSaving}
+        confirmLoading={isSaving}
       >
         <div className="space-y-3 text-xs">
           <div className="space-y-1.5">
@@ -565,7 +518,7 @@ export function MasterDataTab() {
         cancelLabel="Batal"
         confirmVariant="destructive"
         onConfirm={handleConfirmDeleteCat}
-        confirmDisabled={isSaving}
+        confirmLoading={isSaving}
       >
         <div className="space-y-2 text-xs text-foreground">
           <p>
@@ -595,7 +548,7 @@ export function MasterDataTab() {
         confirmLabel="Simpan"
         cancelLabel="Batal"
         onConfirm={handleSaveAddUom}
-        confirmDisabled={isSaving}
+        confirmLoading={isSaving}
       >
         <div className="space-y-3 text-xs">
           <div className="space-y-1.5">
@@ -625,7 +578,7 @@ export function MasterDataTab() {
         confirmLabel="Simpan"
         cancelLabel="Batal"
         onConfirm={handleSaveEditUom}
-        confirmDisabled={isSaving}
+        confirmLoading={isSaving}
       >
         <div className="space-y-3 text-xs">
           <div className="space-y-1.5">
@@ -656,7 +609,7 @@ export function MasterDataTab() {
         cancelLabel="Batal"
         confirmVariant="destructive"
         onConfirm={handleConfirmDeleteUom}
-        confirmDisabled={isSaving}
+        confirmLoading={isSaving}
       >
         <div className="space-y-2 text-xs text-foreground">
           <p>
