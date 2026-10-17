@@ -96,6 +96,19 @@ Setiap AI yang bekerja pada codebase ini **WAJIB** mematuhi aturan berikut tanpa
    - Deskripsi format pendukung cukup menyebutkan tipe berkas standar secara umum (Contoh: *"Mendukung berkas Excel (.xlsx) dan CSV (.csv)."*).
    - Dilarang menyisipkan nama teknis berkas template di dalam kurung pada kalimat deskripsi umum.
 
+### J. Standar Desain Dokumen & Laporan Cetak (Anti-AI Slop & Minimalis Murni)
+1. **Larangan Ornamen Artifisial (Anti-AI Slop):**
+   - Dilarang keras membuat desain dokumen cetak, laporan, atau pratinjau yang terkesan "AI-slop" (seperti KOP buatan yang berlebihan, hiasan badge warna-warni, box/card tebal bersudut tumpul, banner gelap pekat, atau elemen dekoratif yang tidak lazim di dunia bisnis nyata).
+   - Seluruh desain laporan cetak wajib simpel, bersih, profesional, dan mengacu pada standar dokumen akuntansi/keuangan riil.
+2. **Struktur Dokumen Keuangan Otentik:**
+   - **Header Terpusat Formal:** Judul entitas, jenis laporan, dan periode transaksi diletakkan rapi di tengah atas secara proporsional.
+   - **Tabel Akuntansi Bersih:** Menggunakan garis horizontal tipis dan tegas, indentasi hierarkis untuk rincian akun, rata kanan angka dengan font tabular mono, notasi kurung untuk nilai pengurang `(Rp ...)`, dan penutup garis ganda akuntansi (*double-line accounting underline*) pada baris total akhir.
+   - **Format Neraca Skontro (2 Sisi):** Neraca disajikan dalam bentuk 2 kolom seimbang (kiri: Aktiva/Aset, kanan: Kewajiban & Ekuitas) dengan garis vertikal pembatas di tengah dan nilai total yang seimbang.
+   - **Larangan Lembar Pengesahan Fiktif:** Dilarang menyisipkan kolom tanda tangan fiktif ("Disusun oleh", "Disetujui oleh") kecuali secara eksplisit diminta oleh pengguna.
+3. **Standar Tata Letak & Spasi Modal Dialog:**
+   - **Jarak Aman Tombol Close (X):** Area header modal atau tab switcher wajib memiliki padding kanan yang cukup (`pr-10` / `pr-12`) agar tidak menabrak atau tertimpa oleh tombol silang penutup modal (`DialogClose`).
+   - **Spasi Tombol Footer (DialogFooter):** Seluruh tombol aksi pada footer modal wajib memiliki jarak renggang yang jelas dan nyaman (`gap-3` / minimal 12px); dilarang keras menggunakan `gap-0` yang menyebabkan tombol berhimpitan.
+
 ---
 
 ## 3. Standar Pola Antarmuka & Dashboard
