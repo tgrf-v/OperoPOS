@@ -11,3 +11,4 @@ export { rolesService, defaultAppRoles, SYSTEM_MODULES, type AppRole, type Modul
 export { backupService, type OperoBackupData, type BackupHistoryItem } from "./backupService"
 export { categoriesService, type ProductCategory } from "./categoriesService"
 export { uomService, type ProductUom } from "./uomService"
+export { cashBankService, type CashMutation, type CashAccountType, type CashBankBalances } from "./cashBankService"
