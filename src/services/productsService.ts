@@ -179,4 +179,48 @@ export const productsService = {
     memoryCache.invalidate("products")
     return true
   },
+
+  // Sinkronisasi kebijakan harga resep ke seluruh produk yang tersimpan
+  async syncPrescriptionPricing(policy: "same" | "ratio", ratioPercent: number = 0): Promise<number> {
+    const ratio = policy === "same" ? 1.0 : 1 + (ratioPercent || 0) / 100
+
+    // 1. Coba lewat RPC database (instan & efisien)
+    try {
+      const { data, error } = await (supabase as any).rpc("sync_prescription_pricing", {
+        p_ratio: ratio,
+      })
+
+      if (!error && typeof data === "number") {
+        memoryCache.invalidate("products")
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("operopos_products_changed"))
+        }
+        return data
+      }
+    } catch {
+      // Lanjut ke fallback di bawah
+    }
+
+    // 2. Fallback jika RPC tidak terjangkau
+    memoryCache.invalidate("products")
+    const products = await this.getProducts()
+    for (const p of products) {
+      const newPresc = Math.round(p.sellPrice * ratio)
+      const buyPpn = p.buyPriceWithPpn || Math.round(p.buyPrice * 1.11)
+      const newMargin =
+        buyPpn > 0
+          ? Math.round(((newPresc - buyPpn) / buyPpn) * 100)
+          : (p.marginPercent ?? 30)
+      await this.updateProduct(p.id, {
+        harga_resep: newPresc,
+        margin_resep_persen: newMargin,
+      })
+    }
+
+    memoryCache.invalidate("products")
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("operopos_products_changed"))
+    }
+    return products.length
+  },
 }
