@@ -4,6 +4,12 @@ import {
   Download,
   MoreVertical,
   ArrowRight,
+  RotateCcw,
+  Printer,
+  Wallet,
+  Building2,
+  QrCode,
+  Copy,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardTitle } from "@/components/ui/card"
@@ -18,6 +24,7 @@ import {
   StatusBadge,
   ResponsiveTabs,
   FormSelect,
+  DatePicker,
 } from "@/components/common"
 import { exportToXlsx } from "@/lib/spreadsheet"
 import { useSettings } from "@/hooks/useSettings"
@@ -26,7 +33,13 @@ import {
   posService,
   productsService,
   purchasesService,
+  cashBankService,
+  type CashMutation,
+  type CashAccountType,
+  type CashBankBalances,
 } from "@/services"
+import { CashReconcileModal } from "./CashReconcileModal"
+import { FinancialReportPrintModal } from "./FinancialReportPrintModal"
 import type { Invoice, Product, PurchaseOrder } from "@/data/mockData"
 import type { PosSession } from "@/components/modules/pos/types"
 import type { PageId } from "@/components/layout/AppSidebar"
@@ -39,6 +52,7 @@ type ReportTab =
   | "pnl"
   | "balance-sheet"
   | "cash-flow"
+  | "cash-bank"
   | "aged-payables"
   | "purchasing-analysis"
   | "pos-shifts"
@@ -49,31 +63,69 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
   const [activeTab, setActiveTab] = React.useState<ReportTab>("pnl")
   const [periodFilter, setPeriodFilter] = React.useState<string>("90d")
 
+  // Custom date range state
+  const [customStartDate, setCustomStartDate] = React.useState<string>(() => {
+    const d = new Date()
+    d.setDate(d.getDate() - 30)
+    return d.toISOString().slice(0, 10)
+  })
+  const [customEndDate, setCustomEndDate] = React.useState<string>(() => {
+    return new Date().toISOString().slice(0, 10)
+  })
+
   // State data dari services
   const [invoices, setInvoices] = React.useState<Invoice[]>([])
   const [products, setProducts] = React.useState<Product[]>([])
   const [purchaseOrders, setPurchaseOrders] = React.useState<PurchaseOrder[]>([])
   const [sessions, setSessions] = React.useState<PosSession[]>([])
   const [transactions, setTransactions] = React.useState<any[]>([])
+  const [cashMutations, setCashMutations] = React.useState<CashMutation[]>([])
+  const [cashBalances, setCashBalances] = React.useState<CashBankBalances>({
+    drawer: 0,
+    bank: 0,
+    qris: 0,
+    total: 0,
+  })
+  const [selectedCashAccount, setSelectedCashAccount] = React.useState<CashAccountType | "all">("all")
+  const [isReconcileModalOpen, setIsReconcileModalOpen] = React.useState(false)
+  const [reconcileAccountTarget, setReconcileAccountTarget] = React.useState<CashAccountType>("drawer")
+  const [isPrintModalOpen, setIsPrintModalOpen] = React.useState(false)
   const [isLoading, setIsLoading] = React.useState(true)
+
+  const refreshCashData = React.useCallback(async () => {
+    try {
+      const [mutationsData, balancesData] = await Promise.all([
+        cashBankService.getMutations(),
+        cashBankService.getBalances(),
+      ])
+      setCashMutations(mutationsData || [])
+      setCashBalances(balancesData || { drawer: 0, bank: 0, qris: 0, total: 0 })
+    } catch (e) {
+      console.warn("Gagal refresh data kas/bank:", e)
+    }
+  }, [])
 
   React.useEffect(() => {
     async function loadAllData() {
       try {
         setIsLoading(true)
-        const [invData, prodData, poData, sessData, trxData] =
+        const [invData, prodData, poData, sessData, trxData, mutData, balData] =
           await Promise.all([
             invoicingService.getInvoices(),
             productsService.getProducts(),
             purchasesService.getPurchaseOrders(),
             posService.getSessions(),
             posService.getTransactions(),
+            cashBankService.getMutations(),
+            cashBankService.getBalances(),
           ])
         setInvoices(invData || [])
         setProducts(prodData || [])
         setPurchaseOrders(poData || [])
         setSessions(sessData || [])
         setTransactions(trxData || [])
+        setCashMutations(mutData || [])
+        setCashBalances(balData || { drawer: 0, bank: 0, qris: 0, total: 0 })
       } catch (err) {
         console.warn("Gagal memuat data laporan:", err)
       } finally {
@@ -90,26 +142,77 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
       maximumFractionDigits: 0,
     }).format(val)
 
+  // Helper penyaring tanggal universal yang seragam di seluruh tab laporan
+  const isDateInRange = React.useCallback(
+    (rawDate?: string | null): boolean => {
+      if (!rawDate) return true
+      const d = new Date(rawDate)
+      if (isNaN(d.getTime())) return true
+      const now = new Date()
+
+      if (periodFilter === "today") {
+        return d.toDateString() === now.toDateString()
+      }
+      if (periodFilter === "7d") {
+        return (now.getTime() - d.getTime()) <= 7 * 86400000
+      }
+      if (periodFilter === "14d") {
+        return (now.getTime() - d.getTime()) <= 14 * 86400000
+      }
+      if (periodFilter === "30d") {
+        return (now.getTime() - d.getTime()) <= 30 * 86400000
+      }
+      if (periodFilter === "90d") {
+        return (now.getTime() - d.getTime()) <= 90 * 86400000
+      }
+      if (periodFilter === "180d") {
+        return (now.getTime() - d.getTime()) <= 180 * 86400000
+      }
+      if (periodFilter === "year") {
+        return d.getFullYear() === now.getFullYear()
+      }
+      if (periodFilter === "custom") {
+        const start = customStartDate ? new Date(`${customStartDate}T00:00:00`) : new Date(0)
+        const end = customEndDate ? new Date(`${customEndDate}T23:59:59`) : new Date(8640000000000000)
+        return d >= start && d <= end
+      }
+      return true
+    },
+    [periodFilter, customStartDate, customEndDate]
+  )
+
+  const periodLabel = React.useMemo(() => {
+    switch (periodFilter) {
+      case "today":
+        return "Hari Ini"
+      case "7d":
+        return "7 Hari Terakhir"
+      case "14d":
+        return "14 Hari Terakhir"
+      case "30d":
+        return "30 Hari Terakhir"
+      case "90d":
+        return "90 Hari Terakhir"
+      case "180d":
+        return "6 Bulan Terakhir"
+      case "year":
+        return `Tahun ${new Date().getFullYear()}`
+      case "custom":
+        return `${customStartDate} s/d ${customEndDate}`
+      default:
+        return "Semua Periode"
+    }
+  }, [periodFilter, customStartDate, customEndDate])
+
   // ==========================================
   // TAB 1: LABA RUGI (P&L) PERHITUNGAN & VISUAL
   // ==========================================
   const filteredTrx = React.useMemo(() => {
-    const now = new Date()
     return transactions.filter((t) => {
       const rawDate = t.created_at || t.dibuat_pada
-      const trxDate = rawDate ? new Date(rawDate) : new Date()
-      const diffDays = (now.getTime() - trxDate.getTime()) / (1000 * 3600 * 24)
-
-      if (periodFilter === "today") return trxDate.toDateString() === now.toDateString()
-      if (periodFilter === "7d") return diffDays <= 7
-      if (periodFilter === "14d") return diffDays <= 14
-      if (periodFilter === "30d") return diffDays <= 30
-      if (periodFilter === "90d") return diffDays <= 90
-      if (periodFilter === "180d") return diffDays <= 180
-      if (periodFilter === "year") return trxDate.getFullYear() === now.getFullYear()
-      return true
+      return isDateInRange(rawDate)
     })
-  }, [transactions, periodFilter])
+  }, [transactions, isDateInRange])
 
   const profitLossData = React.useMemo(() => {
     let posRevenue = filteredTrx.reduce((sum, t) => sum + Number(t.total_belanja || 0), 0)
@@ -1035,6 +1138,191 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
     )
   }
 
+  const filteredPurchaseOrders = React.useMemo(() => {
+    return purchaseOrders.filter((po) => isDateInRange(po.orderDate))
+  }, [purchaseOrders, isDateInRange])
+
+  const filteredSessions = React.useMemo(() => {
+    return sessions.filter((s) => isDateInRange(s.openingDate))
+  }, [sessions, isDateInRange])
+
+  const filteredMutations = React.useMemo(() => {
+    let list = cashMutations.filter((m) => isDateInRange(m.date))
+    if (selectedCashAccount !== "all") {
+      list = list.filter((m) => m.account === selectedCashAccount)
+    }
+    return list
+  }, [cashMutations, selectedCashAccount, isDateInRange])
+
+  // Kolom TanStack Table untuk Mutasi Kas & Bank
+  const cashMutationColumns: ColumnDef<CashMutation>[] = [
+    {
+      accessorKey: "date",
+      header: "Tanggal & Waktu",
+      size: 150,
+      cell: ({ row }) => {
+        const d = new Date(row.original.date)
+        const dateFormatted = !isNaN(d.getTime())
+          ? new Intl.DateTimeFormat("id-ID", {
+              dateStyle: "short",
+              timeStyle: "short",
+            }).format(d)
+          : row.original.date
+        return (
+          <span className="font-mono text-xs text-muted-foreground">
+            {dateFormatted}
+          </span>
+        )
+      },
+    },
+    {
+      accessorKey: "referenceNumber",
+      header: "Nomor Referensi",
+      size: 160,
+      cell: ({ row }) => (
+        <span className="font-mono text-xs font-semibold text-foreground">
+          {row.getValue("referenceNumber")}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "description",
+      header: "Keterangan Transaksi",
+      size: 260,
+      cell: ({ row }) => (
+        <div className="space-y-0.5">
+          <span className="font-medium text-xs text-foreground block">
+            {row.getValue("description")}
+          </span>
+          {row.original.author && (
+            <span className="text-[11px] text-muted-foreground block">
+              Oleh: {row.original.author}
+            </span>
+          )}
+        </div>
+      ),
+    },
+    {
+      accessorKey: "account",
+      header: "Kantong Uang",
+      size: 150,
+      cell: ({ row }) => {
+        const acc = row.original.account
+        const labels: Record<CashAccountType, string> = {
+          drawer: "Kas Laci POS",
+          bank: "Bank Operasional",
+          qris: "QRIS / EDC",
+        }
+        const colors: Record<CashAccountType, string> = {
+          drawer:
+            "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700",
+          bank:
+            "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border-blue-200 dark:border-blue-900",
+          qris:
+            "bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border-purple-200 dark:border-purple-900",
+        }
+        return (
+          <span
+            className={`text-[11px] font-semibold px-2 py-0.5 rounded border ${colors[acc]}`}
+          >
+            {labels[acc] || acc}
+          </span>
+        )
+      },
+    },
+    {
+      id: "amountIn",
+      header: () => <div className="text-right">Uang Masuk</div>,
+      size: 140,
+      cell: ({ row }) => (
+        <div className="text-right font-mono text-xs font-semibold text-emerald-600">
+          {row.original.type === "in" ? `+${formatRupiah(row.original.amount)}` : "-"}
+        </div>
+      ),
+    },
+    {
+      id: "amountOut",
+      header: () => <div className="text-right">Uang Keluar</div>,
+      size: 140,
+      cell: ({ row }) => (
+        <div className="text-right font-mono text-xs font-semibold text-rose-600">
+          {row.original.type === "out" ? `-${formatRupiah(row.original.amount)}` : "-"}
+        </div>
+      ),
+    },
+    {
+      accessorKey: "balanceAfter",
+      header: () => <div className="text-right">Saldo Berjalan</div>,
+      size: 160,
+      cell: ({ row }) => (
+        <div className="text-right font-mono text-xs font-bold text-foreground">
+          {formatRupiah(row.original.balanceAfter)}
+        </div>
+      ),
+    },
+    {
+      id: "actions",
+      header: () => <div className="text-center">Aksi</div>,
+      size: 60,
+      cell: ({ row }) => (
+        <div className="flex items-center justify-center">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <button
+                  type="button"
+                  className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                  aria-label="Aksi mutasi kas"
+                />
+              }
+            >
+              <MoreVertical className="size-4" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuItem
+                onClick={() => {
+                  navigator.clipboard.writeText(row.original.referenceNumber)
+                }}
+                className="cursor-pointer text-xs gap-2"
+              >
+                <Copy className="size-3.5" />
+                <span>Salin Referensi</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setReconcileAccountTarget(row.original.account)
+                  setIsReconcileModalOpen(true)
+                }}
+                className="cursor-pointer text-xs gap-2 text-emerald-600"
+              >
+                <Wallet className="size-3.5" />
+                <span>Cocokkan Saldo</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      ),
+    },
+  ]
+
+  const handleExportCashBank = () => {
+    exportToXlsx(
+      "buku_kas_dan_bank.xlsx",
+      [
+        { key: "date", label: "Waktu Transaksi" },
+        { key: "referenceNumber", label: "Nomor Referensi" },
+        { key: "description", label: "Keterangan" },
+        { key: "account", label: "Kantong Uang" },
+        { key: "type", label: "Jenis Mutasi" },
+        { key: "amount", label: "Nominal", format: (v) => formatRupiah(Number(v)) },
+        { key: "balanceAfter", label: "Saldo Berjalan", format: (v) => formatRupiah(Number(v)) },
+        { key: "author", label: "Petugas" },
+      ],
+      filteredMutations,
+      "Kas dan Bank"
+    )
+  }
+
   return (
     <div className="flex flex-col gap-5">
       {/* Header Utama */}
@@ -1045,22 +1333,75 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
           </h2>
         </div>
 
-        <div className="flex items-center gap-2">
-          {(activeTab === "pnl" || activeTab === "cash-flow") && (
-            <div className="w-48">
-              <FormSelect
-                value={periodFilter}
-                onValueChange={(val) => setPeriodFilter(val)}
-                options={[
-                  { value: "today", label: "Periode: Hari Ini" },
-                  { value: "30d", label: "Periode: 30 Hari" },
-                  { value: "90d", label: "Periode: 90 Hari" },
-                  { value: "year", label: "Periode: Tahun Ini" },
-                ]}
-                className="h-8 text-xs bg-card"
-              />
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Filter Periode Universal & Pemilih Tanggal Kustom */}
+          <div className="w-44">
+            <FormSelect
+              value={periodFilter}
+              onValueChange={(val) => setPeriodFilter(val)}
+              options={[
+                { value: "today", label: "Periode: Hari Ini" },
+                { value: "7d", label: "Periode: 7 Hari" },
+                { value: "14d", label: "Periode: 14 Hari" },
+                { value: "30d", label: "Periode: 30 Hari" },
+                { value: "90d", label: "Periode: 90 Hari" },
+                { value: "180d", label: "Periode: 6 Bulan" },
+                { value: "year", label: "Periode: Tahun Ini" },
+                { value: "custom", label: "Periode: Kustom" },
+              ]}
+              className="h-8 text-xs bg-card"
+            />
+          </div>
+
+          {periodFilter === "custom" && (
+            <div className="flex items-center gap-1.5">
+              <div className="w-36">
+                <DatePicker
+                  value={customStartDate}
+                  onChange={setCustomStartDate}
+                  placeholder="Dari tanggal..."
+                  className="h-8 text-xs bg-card"
+                />
+              </div>
+              <span className="text-xs text-muted-foreground">s/d</span>
+              <div className="w-36">
+                <DatePicker
+                  value={customEndDate}
+                  onChange={setCustomEndDate}
+                  placeholder="Sampai tanggal..."
+                  className="h-8 text-xs bg-card"
+                />
+              </div>
             </div>
           )}
+
+          {periodFilter !== "90d" && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setPeriodFilter("90d")
+              }}
+              className="h-8 px-2 text-xs border-border text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+              title="Reset Filter Periode"
+              aria-label="Reset Filter Periode"
+            >
+              <RotateCcw className="size-3.5" />
+            </Button>
+          )}
+
+          {/* Tombol Cetak Dokumen Resmi PDF Laporan Keuangan */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsPrintModalOpen(true)}
+            className="h-8 px-2.5 text-xs border-border hover:bg-muted text-foreground cursor-pointer flex items-center gap-1.5"
+            title="Cetak Laporan Keuangan Resmi"
+            aria-label="Cetak Laporan Keuangan Resmi"
+          >
+            <Printer className="size-3.5" />
+            <span>Cetak</span>
+          </Button>
 
           {allowImportExport && (
             <>
@@ -1098,6 +1439,19 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
                   className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
                   title="Ekspor Arus Kas ke Excel"
                   aria-label="Ekspor Arus Kas ke Excel"
+                >
+                  <Download className="size-3.5" />
+                </Button>
+              )}
+
+              {activeTab === "cash-bank" && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExportCashBank}
+                  className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer"
+                  title="Ekspor Kas & Bank ke Excel"
+                  aria-label="Ekspor Kas & Bank ke Excel"
                 >
                   <Download className="size-3.5" />
                 </Button>
@@ -1152,6 +1506,7 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
           { id: "pnl", label: "Laba Rugi" },
           { id: "balance-sheet", label: "Neraca" },
           { id: "cash-flow", label: "Arus Kas" },
+          { id: "cash-bank", label: "Kas & Bank" },
           { id: "aged-payables", label: "Umur Hutang" },
           { id: "purchasing-analysis", label: "Pembelian" },
           { id: "pos-shifts", label: "Sesi Kasir" },
@@ -1576,7 +1931,7 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
                       </div>
                       <div className="flex justify-between text-[11px] italic">
                         <span>Dasar Valuasi: Qty Fisik x Modal (+ PPN 11%)</span>
-                        <span className="text-emerald-600 font-medium">Akrual Standar Odoo</span>
+                        <span className="text-emerald-600 font-medium">Akrual Terpadu Farmasi</span>
                       </div>
                     </div>
                   </div>
@@ -1759,6 +2114,164 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
         )}
 
         {/* ========================================================= */}
+        {/* TAB: BUKU KAS & BANK (REKONSILIASI KANTONG UANG) */}
+        {/* ========================================================= */}
+        {activeTab === "cash-bank" && (
+          <div className="flex flex-col gap-5">
+            {/* Header Kontrol Kantong Uang & Tombol Cocokkan Saldo */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card p-3.5 rounded-lg border border-border shadow-xs">
+              <div className="flex items-center gap-2">
+                <div className="w-56">
+                  <FormSelect
+                    value={selectedCashAccount}
+                    onValueChange={(val) => setSelectedCashAccount(val as CashAccountType | "all")}
+                    options={[
+                      { value: "all", label: "Kantong: Semua" },
+                      { value: "drawer", label: "Kantong: Kas Laci POS" },
+                      { value: "bank", label: "Kantong: Bank Operasional" },
+                      { value: "qris", label: "Kantong: QRIS / EDC" },
+                    ]}
+                    className="h-8 text-xs bg-card"
+                  />
+                </div>
+                {selectedCashAccount !== "all" && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setSelectedCashAccount("all")}
+                    className="h-8 px-2 text-xs border-border text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                    title="Tampilkan Semua Kantong Uang"
+                  >
+                    <RotateCcw className="size-3.5" />
+                  </Button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  onClick={() => {
+                    setReconcileAccountTarget(
+                      selectedCashAccount !== "all" ? selectedCashAccount : "drawer"
+                    )
+                    setIsReconcileModalOpen(true)
+                  }}
+                  className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer px-3"
+                >
+                  Cocokkan Saldo
+                </Button>
+              </div>
+            </div>
+
+            {/* 4 Scorecards Saldo Kantong Uang */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div
+                onClick={() => setSelectedCashAccount("drawer")}
+                className={`bg-card border rounded-lg p-4 shadow-xs cursor-pointer transition-all ${
+                  selectedCashAccount === "drawer"
+                    ? "border-emerald-600 ring-1 ring-emerald-600/30"
+                    : "border-border hover:border-border/80"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Kas Laci POS
+                  </span>
+                  <Wallet className="size-4 text-muted-foreground" />
+                </div>
+                <div className="text-2xl font-bold font-mono tracking-tight text-foreground mt-1">
+                  {formatRupiah(cashBalances.drawer)}
+                </div>
+                <span className="text-[11px] text-muted-foreground mt-0.5 block truncate">
+                  Kas fisik di kasir
+                </span>
+              </div>
+
+              <div
+                onClick={() => setSelectedCashAccount("bank")}
+                className={`bg-card border rounded-lg p-4 shadow-xs cursor-pointer transition-all ${
+                  selectedCashAccount === "bank"
+                    ? "border-blue-600 ring-1 ring-blue-600/30"
+                    : "border-border hover:border-border/80"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Bank Operasional
+                  </span>
+                  <Building2 className="size-4 text-muted-foreground" />
+                </div>
+                <div className="text-2xl font-bold font-mono tracking-tight text-foreground mt-1">
+                  {formatRupiah(cashBalances.bank)}
+                </div>
+                <span className="text-[11px] text-muted-foreground mt-0.5 block truncate">
+                  BCA / Mandiri Apotek
+                </span>
+              </div>
+
+              <div
+                onClick={() => setSelectedCashAccount("qris")}
+                className={`bg-card border rounded-lg p-4 shadow-xs cursor-pointer transition-all ${
+                  selectedCashAccount === "qris"
+                    ? "border-purple-600 ring-1 ring-purple-600/30"
+                    : "border-border hover:border-border/80"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    QRIS / EDC
+                  </span>
+                  <QrCode className="size-4 text-muted-foreground" />
+                </div>
+                <div className="text-2xl font-bold font-mono tracking-tight text-foreground mt-1">
+                  {formatRupiah(cashBalances.qris)}
+                </div>
+                <span className="text-[11px] text-muted-foreground mt-0.5 block truncate">
+                  Penerimaan non-tunai
+                </span>
+              </div>
+
+              <div
+                onClick={() => setSelectedCashAccount("all")}
+                className={`bg-card border rounded-lg p-4 shadow-xs cursor-pointer transition-all ${
+                  selectedCashAccount === "all"
+                    ? "border-emerald-600 ring-1 ring-emerald-600/30"
+                    : "border-border hover:border-border/80"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Total Likuiditas
+                  </span>
+                  <Wallet className="size-4 text-emerald-600" />
+                </div>
+                <div className="text-2xl font-bold font-mono tracking-tight text-emerald-600 mt-1">
+                  {formatRupiah(cashBalances.total)}
+                </div>
+                <span className="text-[11px] text-muted-foreground mt-0.5 block truncate">
+                  Total seluruh kantong
+                </span>
+              </div>
+            </div>
+
+            {/* Tabel Mutasi Kas & Bank */}
+            <div className="bg-card border border-border rounded-lg p-4 shadow-xs">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-semibold text-sm text-foreground">
+                  Buku Mutasi Kas & Bank
+                </h3>
+              </div>
+              <DataTable
+                columns={cashMutationColumns}
+                data={filteredMutations}
+                searchKey="description"
+                searchPlaceholder="Cari keterangan mutasi atau referensi..."
+                isLoading={isLoading}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================= */}
         {/* TAB 4: UMUR HUTANG PEMASOK (AGED PAYABLES) */}
         {/* ========================================================= */}
         {activeTab === "aged-payables" && (
@@ -1915,7 +2428,7 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
               </div>
               <DataTable
                 columns={poTableColumns}
-                data={purchaseOrders}
+                data={filteredPurchaseOrders}
                 searchKey="vendorName"
                 searchPlaceholder="Cari pemasok PBF..."
                 isLoading={isLoading}
@@ -1998,7 +2511,7 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
               </div>
               <DataTable
                 columns={sessionColumns}
-                data={sessions}
+                data={filteredSessions}
                 searchKey="responsibleName"
                 searchPlaceholder="Cari nama kasir..."
                 isLoading={isLoading}
@@ -2007,6 +2520,25 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
           </div>
         )}
       </div>
+
+      {/* Modal Cocokkan Saldo Kas & Bank */}
+      <CashReconcileModal
+        open={isReconcileModalOpen}
+        onOpenChange={setIsReconcileModalOpen}
+        initialAccount={reconcileAccountTarget}
+        balances={cashBalances}
+        onReconciled={refreshCashData}
+      />
+
+      {/* Modal Cetak Laporan Keuangan Resmi Dokumen PDF */}
+      <FinancialReportPrintModal
+        open={isPrintModalOpen}
+        onOpenChange={setIsPrintModalOpen}
+        periodLabel={periodLabel}
+        pnlData={profitLossData}
+        balanceSheetData={balanceSheetData}
+        cashBalances={cashBalances}
+      />
     </div>
   )
 }
