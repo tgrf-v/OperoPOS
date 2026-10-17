@@ -30,7 +30,14 @@ export interface CashBankBalances {
   total: number
 }
 
-const STORAGE_KEY = "opero_cash_mutations"
+const STORAGE_KEY = "opero_cash_mutations_v2"
+
+// Bersihkan data sampah versi lama jika ada di browser
+try {
+  if (typeof window !== "undefined" && window.localStorage) {
+    localStorage.removeItem("opero_cash_mutations")
+  }
+} catch {}
 
 const initialDefaultMutations: CashMutation[] = []
 
