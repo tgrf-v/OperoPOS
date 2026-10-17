@@ -1,17 +1,5 @@
 import * as React from "react"
-import {
-  Building2,
-  ShoppingCart,
-  ReceiptText,
-  Boxes,
-  Truck,
-  ShieldCheck,
-  CreditCard,
-  Mail,
-  RotateCcw,
-  Database,
-  Tag,
-} from "lucide-react"
+import { RotateCcw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { settingsService, defaultSettings, type PharmacySettings } from "@/services"
 import { CompanyTab } from "./CompanyTab"
@@ -32,20 +20,19 @@ type TabKey = "company" | "pos" | "payments" | "receipt" | "email" | "inventory"
 interface TabOption {
   key: TabKey
   label: string
-  icon: React.ComponentType<{ className?: string }>
 }
 
 const tabs: TabOption[] = [
-  { key: "company", label: "Profil", icon: Building2 },
-  { key: "pos", label: "Kasir", icon: ShoppingCart },
-  { key: "payments", label: "Pembayaran", icon: CreditCard },
-  { key: "receipt", label: "Struk", icon: ReceiptText },
-  { key: "email", label: "Email", icon: Mail },
-  { key: "inventory", label: "Persediaan", icon: Boxes },
-  { key: "purchasing", label: "Pembelian", icon: Truck },
-  { key: "roles", label: "Peran", icon: ShieldCheck },
-  { key: "master", label: "Master Data", icon: Tag },
-  { key: "backup", label: "Cadangan", icon: Database },
+  { key: "company", label: "Profil" },
+  { key: "pos", label: "Kasir" },
+  { key: "payments", label: "Pembayaran" },
+  { key: "receipt", label: "Struk" },
+  { key: "email", label: "Email" },
+  { key: "inventory", label: "Persediaan" },
+  { key: "purchasing", label: "Pembelian" },
+  { key: "roles", label: "Peran" },
+  { key: "master", label: "Master Data" },
+  { key: "backup", label: "Cadangan" },
 ]
 
 export function SettingsModule() {
@@ -209,7 +196,7 @@ export function SettingsModule() {
 
       {/* Navigasi Tab Responsif (Dropdown di Mobile, Horizontal di Desktop) */}
       <ResponsiveTabs
-        tabs={tabs.map((t) => ({ id: t.key, label: t.label, icon: t.icon }))}
+        tabs={tabs.map((t) => ({ id: t.key, label: t.label }))}
         activeTab={activeTab}
         onTabChange={(tab) => setActiveTab(tab as TabKey)}
       />
