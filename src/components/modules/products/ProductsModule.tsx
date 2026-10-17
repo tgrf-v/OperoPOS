@@ -15,7 +15,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
-import { exportToXlsx, downloadTemplateXlsx, getRowValue } from "@/lib/spreadsheet"
+import { exportToXlsx, downloadTemplateXlsx, getRowValue, parseNumber } from "@/lib/spreadsheet"
 import {
   Select,
   SelectContent,
@@ -325,15 +325,15 @@ export function ProductsModule() {
       const uom = (getRowValue(row, "Satuan UoM", "Satuan", "Unit of Measure", "UoM", "uom", "Satuan Ukuran", "uom_id", "Unit") || "Pcs").trim()
 
       const rawBuy = getRowValue(row, "Modal (Harga Beli)", "Modal", "Harga Modal", "Harga Beli", "Cost", "standard_price", "Biaya", "buyPrice")
-      const buyPrice = rawBuy !== "" && !isNaN(Number(rawBuy)) ? Number(rawBuy) : 0
+      const buyPrice = parseNumber(rawBuy, 0)
       const buyPriceWithPpn = Math.round(buyPrice * (1 + purchaseTaxRate / 100))
 
       const rawSell = getRowValue(row, "Harga Jual Non-Resep", "Harga Jual", "Sales Price", "list_price", "Harga Jual Umum", "sellPrice", "Price")
-      const sellPrice = rawSell !== "" && !isNaN(Number(rawSell)) ? Number(rawSell) : Math.round(buyPriceWithPpn * 1.3)
+      const sellPrice = parseNumber(rawSell, Math.round(buyPriceWithPpn * 1.3))
       const marginPercent = buyPriceWithPpn > 0 ? Math.round(((sellPrice - buyPriceWithPpn) / buyPriceWithPpn) * 100) : 30
 
       const rawPrescription = getRowValue(row, "Harga Resep", "Prescription Price", "prescriptionPrice", "Harga Jual Resep")
-      const prescriptionPrice = rawPrescription !== "" && !isNaN(Number(rawPrescription)) ? Number(rawPrescription) : Math.round(buyPriceWithPpn * 1.25)
+      const prescriptionPrice = parseNumber(rawPrescription, Math.round(buyPriceWithPpn * 1.25))
       const marginPrescriptionPercent = buyPriceWithPpn > 0 ? Math.round(((prescriptionPrice - buyPriceWithPpn) / buyPriceWithPpn) * 100) : 25
 
       const rawStock = getRowValue(
@@ -349,7 +349,7 @@ export function ProductsModule() {
         "Kuantitas",
         "Counted Quantity"
       )
-      const stock = rawStock !== "" && !isNaN(Number(rawStock)) ? Number(rawStock) : 0
+      const stock = parseNumber(rawStock, 0)
 
       const location = (getRowValue(row, "Lokasi Rak", "Lokasi", "Location", "Rak", "Rack") || "Rak A-01").trim()
       const minStock = Number(getRowValue(row, "Min Stok", "Stok Minimum", "Min Stock", "Minimum Quantity")) || 10
