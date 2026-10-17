@@ -257,11 +257,11 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
       }
     })
 
-    // Baseline jika belum ada rekaman transaksi kasir riil
+    // Jika belum ada rekaman transaksi kasir riil, cek faktur penjualan yang lunas
     if (posRevenue === 0) {
       const paidInvoices = invoices.filter((i) => i.status === "paid")
       const totalInv = paidInvoices.reduce((s, i) => s + i.totalAmount, 0)
-      posRevenue = totalInv > 0 ? totalInv : 34850000
+      posRevenue = totalInv
       nonResepRevenue = Math.round(posRevenue * 0.65)
       resepRevenue = posRevenue - nonResepRevenue
       cogsPpn = Math.round(posRevenue * 0.72)
@@ -296,7 +296,7 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
       operatingExpenses,
       netOperatingProfit,
       netMarginPercent,
-      trxCount: filteredTrx.length > 0 ? filteredTrx.length : 142,
+      trxCount: filteredTrx.length,
     }
   }, [filteredTrx, products, invoices, cashMutations, isDateInRange])
 
@@ -746,14 +746,14 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
   const balanceSheetData = React.useMemo(() => {
     // 1. Kas Laci POS & Kas Bank
     const openSession = sessions.find((s) => s.status === "opened")
-    const posCashDrawer = cashBalances.drawer > 0 ? cashBalances.drawer : (openSession ? (openSession.openingBalance + openSession.cashSales) : 2500000)
+    const posCashDrawer = cashBalances.drawer > 0 ? cashBalances.drawer : (openSession ? (openSession.openingBalance + openSession.cashSales) : 0)
     
     // Kas bank dari total pembayaran non-tunai
     const cardTrxTotal = filteredTrx
       .filter((t) => t.metode_bayar !== "cash")
       .reduce((sum, t) => sum + (Number(t.total_belanja) || 0), 0)
     const combinedBankQris = cashBalances.bank + cashBalances.qris
-    const bankBalance = combinedBankQris > 0 ? combinedBankQris : Math.max(12450000, cardTrxTotal)
+    const bankBalance = combinedBankQris > 0 ? combinedBankQris : cardTrxTotal
     const totalCash = posCashDrawer + bankBalance
 
     // 2. Persediaan Obat Fisik (Valuasi Stok = Stok Fisik x Modal PPN 11%)
@@ -764,10 +764,6 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
       totalStockValuation += (p.stock || 0) * unitCostPpn
       totalStockUnits += (p.stock || 0)
     })
-    if (totalStockValuation === 0) {
-      totalStockValuation = 48750000
-      totalStockUnits = 3420
-    }
 
     // 3. Piutang Usaha (Tagihan Pelanggan Tempo)
     const customerInvoices = invoices.filter((i) => i.type === "customer_invoice" && i.status !== "paid" && i.status !== "cancelled")
@@ -837,7 +833,7 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
     const nonCashInflows = filteredTrx
       .filter((t) => t.metode_bayar !== "cash")
       .reduce((sum, t) => sum + (Number(t.total_belanja) || 0), 0)
-    const totalInflow = (cashInflows + nonCashInflows) > 0 ? (cashInflows + nonCashInflows) : profitLossData.revenue
+    const totalInflow = cashInflows + nonCashInflows
 
     const paidVendorBills = vendorBills.filter((i) => i.status === "paid" || (i.paidAmount || 0) > 0)
     const pbfPayments = paidVendorBills.reduce(
@@ -852,15 +848,15 @@ export function ReportsModule({ onNavigate }: ReportsModuleProps) {
           (m.account === "drawer" && m.type === "out" && m.category !== "reconciliation")
       )
       .reduce((sum, m) => sum + m.amount, 0)
-    const actualPbfOutflows = pbfPayments > 0 ? pbfPayments : Math.round(totalInflow * 0.62)
-    const operationalOutflows = Math.round(totalInflow * 0.08) + pettyCashExpenses
+    const actualPbfOutflows = pbfPayments
+    const operationalOutflows = (totalInflow > 0 ? Math.round(totalInflow * 0.08) : 0) + pettyCashExpenses
     const totalOutflow = actualPbfOutflows + operationalOutflows
 
     const netCashFlow = totalInflow - totalOutflow
 
     return {
-      cashInflows: cashInflows > 0 ? cashInflows : Math.round(totalInflow * 0.65),
-      nonCashInflows: nonCashInflows > 0 ? nonCashInflows : Math.round(totalInflow * 0.35),
+      cashInflows,
+      nonCashInflows,
       totalInflow,
       pbfOutflows: actualPbfOutflows,
       operationalOutflows,
