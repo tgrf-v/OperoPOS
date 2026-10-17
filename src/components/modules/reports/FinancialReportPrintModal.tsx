@@ -57,6 +57,18 @@ export function FinancialReportPrintModal({
 }: FinancialReportPrintModalProps) {
   const { user } = useAuth()
   const printRef = React.useRef<HTMLDivElement>(null)
+  const dialogScrollRef = React.useRef<HTMLDivElement>(null)
+
+  React.useEffect(() => {
+    if (open) {
+      const timer = setTimeout(() => {
+        if (dialogScrollRef.current) {
+          dialogScrollRef.current.scrollTop = 0
+        }
+      }, 60)
+      return () => clearTimeout(timer)
+    }
+  }, [open])
 
   const formatRupiah = (val: number) =>
     new Intl.NumberFormat("id-ID", {
@@ -76,7 +88,10 @@ export function FinancialReportPrintModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto bg-card p-4 sm:p-6 print:p-0 print:border-none print:shadow-none print:max-w-none print:max-h-none print:m-0">
+      <DialogContent
+        ref={dialogScrollRef}
+        className="max-w-4xl max-h-[92vh] overflow-y-auto bg-card p-4 sm:p-6 print:p-0 print:border-none print:shadow-none print:max-w-none print:max-h-none print:m-0"
+      >
         <DialogHeader className="print:hidden">
           <DialogTitle>Cetak Laporan</DialogTitle>
         </DialogHeader>
