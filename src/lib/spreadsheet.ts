@@ -343,6 +343,45 @@ export function getRowValue(row: Record<string, string>, ...candidateKeys: strin
 }
 
 /**
+ * Mengonversi nilai nominal/angka dari spreadsheet menjadi number murni yang aman.
+ * Menangani angka murni, format ribuan koma/titik (1,600.00 / 1.600,00), dan simbol mata uang (Rp, $).
+ */
+export function parseNumber(raw: any, fallback: number = 0): number {
+  if (raw === null || raw === undefined) return fallback
+  if (typeof raw === "number") return isNaN(raw) ? fallback : raw
+
+  const str = String(raw).trim()
+  if (!str) return fallback
+
+  const cleaned = str.replace(/[^0-9.,-]/g, "").trim()
+  if (!cleaned || cleaned === "-") return fallback
+
+  // Pola US: ribuan menggunakan koma, desimal menggunakan titik (misal: 1,600.00 atau 2,559.05)
+  if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(cleaned)) {
+    const num = Number(cleaned.replace(/,/g, ""))
+    return isNaN(num) ? fallback : num
+  }
+
+  // Pola ID/EU: ribuan menggunakan titik, desimal menggunakan koma (misal: 1.600,00 atau 10.000)
+  if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) {
+    const normalized = cleaned.replace(/\./g, "").replace(",", ".")
+    const num = Number(normalized)
+    return isNaN(num) ? fallback : num
+  }
+
+  // Pecahan dengan koma desimal tunggal (misal: "531,25")
+  if (/^-?\d+,\d+$/.test(cleaned)) {
+    const num = Number(cleaned.replace(",", "."))
+    return isNaN(num) ? fallback : num
+  }
+
+  // Format umum / desimal titik standar (misal: "531.25")
+  const standard = cleaned.replace(/,/g, "")
+  const num = Number(standard)
+  return isNaN(num) ? fallback : num
+}
+
+/**
  * Memeriksa apakah suatu kolom wajib dipenuhi oleh berkas impor (mendukung sinonim/alias Odoo).
  */
 export function matchRequiredHeader(requiredHeader: string, actualHeaders: string[]): boolean {
