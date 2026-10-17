@@ -32,6 +32,8 @@ interface PosOrderPaneProps {
   onOpenNoteModal: () => void
   onProceedPayment: () => void
   onTogglePricingMode?: (mode: PricingMode) => void
+  onOpenCashOut?: () => void
+  onOpenCashIn?: () => void
 }
 
 type NumpadMode = "qty" | "disc" | "price"
@@ -49,6 +51,8 @@ export function PosOrderPane({
   onOpenNoteModal,
   onProceedPayment,
   onTogglePricingMode,
+  onOpenCashOut,
+  onOpenCashIn,
 }: PosOrderPaneProps) {
   const [numpadMode, setNumpadMode] = React.useState<NumpadMode>("qty")
   const currentPricingMode = order.pricingMode || "non_resep"
@@ -288,6 +292,22 @@ export function PosOrderPane({
             <MoreVertical className="size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
+            {onOpenCashOut && (
+              <DropdownMenuItem
+                onClick={onOpenCashOut}
+                className="cursor-pointer py-2 text-xs"
+              >
+                <span>Tarik Kas</span>
+              </DropdownMenuItem>
+            )}
+            {onOpenCashIn && (
+              <DropdownMenuItem
+                onClick={onOpenCashIn}
+                className="cursor-pointer py-2 text-xs"
+              >
+                <span>Setor Kas</span>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem
               disabled={order.items.length === 0}
               onClick={requestClearOrder}

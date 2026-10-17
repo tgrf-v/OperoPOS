@@ -7,6 +7,8 @@ import { CustomerSelectModal } from "./CustomerSelectModal"
 import { OrderNoteModal } from "./OrderNoteModal"
 import { PosPaymentModal } from "./PosPaymentModal"
 import { CloseSessionModal } from "./CloseSessionModal"
+import { CashInOutModal, type CashInOutType } from "./CashInOutModal"
+import { Toast } from "@/components/common"
 import type { PosRegister, PosOrder, OrderItem, PricingMode, PaymentMethodType } from "./types"
 import type { Product } from "@/data/mockData"
 import { posService } from "@/services/posService"
@@ -93,6 +95,42 @@ export function PosTerminal({
   const [isNoteModalOpen, setIsNoteModalOpen] = React.useState(false)
   const [isPaymentOpen, setIsPaymentOpen] = React.useState(false)
   const [isCloseSessionOpen, setIsCloseSessionOpen] = React.useState(false)
+  const [isCashInOutOpen, setIsCashInOutOpen] = React.useState(false)
+  const [cashInOutType, setCashInOutType] = React.useState<CashInOutType>("out")
+  const [drawerOffset, setDrawerOffset] = React.useState<number>(0)
+  const [toastMessage, setToastMessage] = React.useState<string>("")
+  const [isToastOpen, setIsToastOpen] = React.useState(false)
+
+  const currentDrawerBalance = Math.max(
+    0,
+    (register.currentOpeningBalance || 0) + (register.todaySales || 0) + drawerOffset
+  )
+
+  const handleOpenCashOut = () => {
+    setCashInOutType("out")
+    setIsCashInOutOpen(true)
+  }
+
+  const handleOpenCashIn = () => {
+    setCashInOutType("in")
+    setIsCashInOutOpen(true)
+  }
+
+  const handleCashInOutSuccess = (type: CashInOutType, amount: number, notes: string) => {
+    const isOut = type === "out"
+    setDrawerOffset((prev) => prev + (isOut ? -amount : amount))
+    const formatted = new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(amount)
+    setToastMessage(
+      isOut
+        ? `Tarik kas ${formatted} (${notes}) berhasil dicatat.`
+        : `Setor kas ${formatted} (${notes}) berhasil dicatat.`
+    )
+    setIsToastOpen(true)
+  }
 
   // Payment states
   const [paymentMethod, setPaymentMethod] = React.useState<PaymentMethodType>("cash")
@@ -381,6 +419,8 @@ export function PosTerminal({
         onNewOrder={handleNewOrder}
         onBackToDashboard={onBackToDashboard}
         onCloseSession={() => setIsCloseSessionOpen(true)}
+        onOpenCashOut={handleOpenCashOut}
+        onOpenCashIn={handleOpenCashIn}
       />
 
       {/* 2. Main Workspace: Berdasarkan Tab Aktif (Daftar Produk vs Daftar Order) */}
@@ -409,6 +449,8 @@ export function PosTerminal({
               setCashTendered(total)
               setIsPaymentOpen(true)
             }}
+            onOpenCashOut={handleOpenCashOut}
+            onOpenCashIn={handleOpenCashIn}
           />
 
           {/* Sisi Kanan: Katalog Produk */}
@@ -480,6 +522,23 @@ export function PosTerminal({
         onOpenChange={setIsCloseSessionOpen}
         register={register}
         onConfirmClose={handleConfirmCloseSession}
+      />
+
+      {/* Modal Tarik Kas & Setor Kas (Petty Cash Laci POS) */}
+      <CashInOutModal
+        open={isCashInOutOpen}
+        onOpenChange={setIsCashInOutOpen}
+        type={cashInOutType}
+        currentDrawerBalance={currentDrawerBalance}
+        onSuccess={handleCashInOutSuccess}
+      />
+
+      {/* Notifikasi Toast Sukses */}
+      <Toast
+        open={isToastOpen}
+        onClose={() => setIsToastOpen(false)}
+        message={toastMessage}
+        variant="success"
       />
     </div>
   )

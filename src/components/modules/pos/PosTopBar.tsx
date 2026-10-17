@@ -7,7 +7,10 @@ import {
   LogOut,
   Store,
   User,
+  ArrowDownRight,
+  ArrowUpRight,
 } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import type { PosOrder, PosRegister } from "./types"
 import { useAuth } from "@/contexts/AuthContext"
 
@@ -23,6 +26,8 @@ interface PosTopBarProps {
   onNewOrder: () => void
   onBackToDashboard: () => void
   onCloseSession: () => void
+  onOpenCashOut?: () => void
+  onOpenCashIn?: () => void
 }
 
 export function PosTopBar({
@@ -37,6 +42,8 @@ export function PosTopBar({
   onNewOrder,
   onBackToDashboard,
   onCloseSession,
+  onOpenCashOut,
+  onOpenCashIn,
 }: PosTopBarProps) {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false)
   const menuRef = React.useRef<HTMLDivElement>(null)
@@ -152,10 +159,10 @@ export function PosTopBar({
         </div>
       </div>
 
-      {/* Right Controls: Search bar, Barcode scanner icon, Cashier avatar, Hamburger Menu */}
+      {/* Right Controls: Search bar, Tarik/Setor Kas, Cashier avatar, Hamburger Menu */}
       <div className="flex items-center gap-2 shrink-0">
-        {/* Search Bar matching Odoo */}
-        <div className="relative w-44 sm:w-60 md:w-72">
+        {/* Search Bar */}
+        <div className="relative w-36 sm:w-52 md:w-64">
           <Search className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
           <input
             type="text"
@@ -166,6 +173,33 @@ export function PosTopBar({
           />
         </div>
 
+        {/* Tombol Aksi Cepat: Tarik Kas & Setor Kas */}
+        {onOpenCashOut && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onOpenCashOut}
+            className="h-9 px-2.5 text-xs font-semibold border-border hover:bg-muted text-foreground cursor-pointer shrink-0"
+            title="Tarik Kas (Biaya Laci)"
+          >
+            Tarik Kas
+          </Button>
+        )}
+
+        {onOpenCashIn && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onOpenCashIn}
+            className="h-9 px-2.5 text-xs font-semibold border-border hover:bg-muted text-foreground cursor-pointer shrink-0"
+            title="Setor Kas (Tambah Modal)"
+          >
+            Setor Kas
+          </Button>
+        )}
+
         {/* Cashier avatar */}
         <div
           className="size-9 rounded-lg bg-slate-700 text-white flex items-center justify-center text-xs sm:text-sm font-bold shrink-0"
@@ -174,7 +208,7 @@ export function PosTopBar({
           {cashierInitial}
         </div>
 
-        {/* Garis 3 Hamburger Dropdown Menu (Menu Odoo POS) */}
+        {/* Garis 3 Hamburger Dropdown Menu */}
         <div className="relative" ref={menuRef}>
           <button
             type="button"
@@ -205,6 +239,34 @@ export function PosTopBar({
                   <span className="truncate">{effectiveCashier}</span>
                 </div>
               </div>
+
+              {onOpenCashOut && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMenuOpen(false)
+                    onOpenCashOut()
+                  }}
+                  className="w-full flex items-center gap-2 px-3 py-2.5 text-xs rounded-lg text-foreground hover:bg-muted cursor-pointer transition-colors text-left"
+                >
+                  <ArrowDownRight className="size-4 text-rose-600" />
+                  <span className="font-medium">Tarik Kas (Biaya Laci)</span>
+                </button>
+              )}
+
+              {onOpenCashIn && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMenuOpen(false)
+                    onOpenCashIn()
+                  }}
+                  className="w-full flex items-center gap-2 px-3 py-2.5 text-xs rounded-lg text-foreground hover:bg-muted cursor-pointer transition-colors text-left"
+                >
+                  <ArrowUpRight className="size-4 text-emerald-600" />
+                  <span className="font-medium">Setor Kas (Tambah Modal)</span>
+                </button>
+              )}
 
               <button
                 type="button"
