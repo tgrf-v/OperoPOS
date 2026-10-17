@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Loader2 } from "lucide-react"
 import { cashBankService } from "@/services/cashBankService"
 import { useAuth } from "@/contexts/AuthContext"
 
@@ -43,6 +44,7 @@ export function CashInOutModal({
 
   const isOut = type === "out"
   const amount = Number(amountStr) || 0
+  const isExceedingBalance = isOut && amount > currentDrawerBalance
 
   const formatRupiah = (val: number) =>
     new Intl.NumberFormat("id-ID", {
@@ -65,7 +67,7 @@ export function CashInOutModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (amount <= 0 || isSubmitting) return
+    if (amount <= 0 || isExceedingBalance || isSubmitting) return
 
     try {
       setIsSubmitting(true)
@@ -125,6 +127,11 @@ export function CashInOutModal({
               className="bg-card font-mono text-base"
               autoFocus
             />
+            {isExceedingBalance && (
+              <p className="text-[11px] text-destructive font-medium">
+                Nominal penarikan melebihi saldo kas laci berjalan (tersedia {formatRupiah(currentDrawerBalance)}).
+              </p>
+            )}
           </div>
 
           {/* Quick preset pills for reason */}
@@ -167,13 +174,13 @@ export function CashInOutModal({
           </div>
 
           {/* Proyeksi Saldo Setelah Transaksi */}
-          {amount > 0 && (
+          {amount > 0 && !isExceedingBalance && (
             <div className="p-3 rounded-lg border border-border bg-card flex items-center justify-between text-xs">
               <span className="text-muted-foreground">Perkiraan Saldo Baru:</span>
               <span className="font-mono font-bold text-foreground">
                 {formatRupiah(
                   isOut
-                    ? Math.max(0, currentDrawerBalance - amount)
+                    ? currentDrawerBalance - amount
                     : currentDrawerBalance + amount
                 )}
               </span>
@@ -192,14 +199,23 @@ export function CashInOutModal({
             </Button>
             <Button
               type="submit"
-              disabled={amount <= 0 || isSubmitting}
+              disabled={amount <= 0 || isExceedingBalance || isSubmitting}
               className={`text-white cursor-pointer text-xs ${
                 isOut
                   ? "bg-rose-600 hover:bg-rose-700"
                   : "bg-emerald-600 hover:bg-emerald-700"
               }`}
             >
-              {isSubmitting ? "Menyimpan..." : isOut ? "Tarik Kas" : "Setor Kas"}
+              {isSubmitting ? (
+                <span className="flex items-center gap-1.5">
+                  <Loader2 className="size-3.5 animate-spin" />
+                  <span>Menyimpan...</span>
+                </span>
+              ) : isOut ? (
+                "Tarik Kas"
+              ) : (
+                "Setor Kas"
+              )}
             </Button>
           </DialogFooter>
         </form>

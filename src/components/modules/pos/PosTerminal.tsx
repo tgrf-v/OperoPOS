@@ -13,6 +13,7 @@ import type { PosRegister, PosOrder, OrderItem, PricingMode, PaymentMethodType }
 import type { Product } from "@/data/mockData"
 import { posService } from "@/services/posService"
 import { productsService } from "@/services/productsService"
+import { cashBankService } from "@/services/cashBankService"
 import { useAuth } from "@/contexts/AuthContext"
 
 interface PosTerminalProps {
@@ -98,13 +99,27 @@ export function PosTerminal({
   const [isCashInOutOpen, setIsCashInOutOpen] = React.useState(false)
   const [cashInOutType, setCashInOutType] = React.useState<CashInOutType>("out")
   const [drawerOffset, setDrawerOffset] = React.useState<number>(0)
+  const [cashBankDrawerBalance, setCashBankDrawerBalance] = React.useState<number | null>(null)
   const [toastMessage, setToastMessage] = React.useState<string>("")
   const [isToastOpen, setIsToastOpen] = React.useState(false)
 
-  const currentDrawerBalance = Math.max(
-    0,
-    (register.currentOpeningBalance || 0) + (register.todaySales || 0) + drawerOffset
-  )
+  React.useEffect(() => {
+    async function loadCashBalance() {
+      try {
+        const bal = await cashBankService.getBalances()
+        if (bal && typeof bal.drawer === "number") {
+          setCashBankDrawerBalance(bal.drawer)
+        }
+      } catch {}
+    }
+    loadCashBalance()
+  }, [])
+
+  const baseDrawer = cashBankDrawerBalance !== null
+    ? cashBankDrawerBalance
+    : (register.currentOpeningBalance || 0) + (register.todaySales || 0)
+
+  const currentDrawerBalance = Math.max(0, baseDrawer + drawerOffset)
 
   const handleOpenCashOut = () => {
     setCashInOutType("out")
@@ -118,7 +133,11 @@ export function PosTerminal({
 
   const handleCashInOutSuccess = (type: CashInOutType, amount: number, notes: string) => {
     const isOut = type === "out"
-    setDrawerOffset((prev) => prev + (isOut ? -amount : amount))
+    const delta = isOut ? -amount : amount
+    setDrawerOffset((prev) => prev + delta)
+    if (cashBankDrawerBalance !== null) {
+      setCashBankDrawerBalance((prev) => (prev ?? 0) + delta)
+    }
     const formatted = new Intl.NumberFormat("id-ID", {
       style: "currency",
       currency: "IDR",
@@ -362,8 +381,27 @@ export function PosTerminal({
           paymentMethod,
           cashierName: currentCashierName,
         })
+
+        // Rekam mutasi ke Buku Kas & Bank
+        const targetAccount = paymentMethod === "cash" ? "drawer" : paymentMethod === "qris" ? "qris" : "bank"
+        await cashBankService.addMutation({
+          date: new Date().toISOString(),
+          referenceNumber: finalReceipt,
+          description: `Penjualan Kasir POS (${activeOrder.orderNumber})`,
+          account: targetAccount,
+          type: "in",
+          amount: total,
+          category: "pos_sale",
+          author: currentCashierName,
+        })
+        if (paymentMethod === "cash") {
+          setDrawerOffset((prev) => prev + total)
+          if (cashBankDrawerBalance !== null) {
+            setCashBankDrawerBalance((prev) => (prev ?? 0) + total)
+          }
+        }
       } catch (err) {
-        console.error("Error saving transaction to Supabase:", err)
+        console.error("Error saving transaction:", err)
       }
     }
     setIsPaymentOpen(false)
