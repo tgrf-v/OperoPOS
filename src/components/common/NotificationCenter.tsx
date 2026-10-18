@@ -20,6 +20,8 @@ import {
   purchasesService,
   invoicingService,
 } from "@/services"
+import { supabase } from "@/lib/supabase"
+import { memoryCache } from "@/services/cache"
 import type { PageId } from "@/components/layout/AppSidebar"
 
 export interface NotificationItem {
@@ -41,6 +43,8 @@ export function NotificationCenter({ onNavigate }: NotificationCenterProps) {
   const [notifications, setNotifications] = React.useState<NotificationItem[]>([])
   const [loading, setLoading] = React.useState(true)
   const [activeTab, setActiveTab] = React.useState<"all" | "inventory" | "purchasing" | "invoicing">("all")
+  const [isRealtimeActive, setIsRealtimeActive] = React.useState(false)
+  const debounceTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const loadNotifications = React.useCallback(async () => {
     setLoading(true)
@@ -178,9 +182,71 @@ export function NotificationCenter({ onNavigate }: NotificationCenterProps) {
     }
   }, [])
 
+  const triggerDebouncedReload = React.useCallback(() => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current)
+    }
+    debounceTimerRef.current = setTimeout(() => {
+      loadNotifications()
+    }, 300)
+  }, [loadNotifications])
+
   React.useEffect(() => {
     loadNotifications()
-  }, [loadNotifications])
+
+    const channel = supabase
+      .channel("opero-realtime-notifications")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "produk" },
+        () => {
+          memoryCache.invalidate("products")
+          triggerDebouncedReload()
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "pesanan_pembelian" },
+        () => {
+          memoryCache.invalidate("purchase_orders")
+          triggerDebouncedReload()
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "faktur_tagihan" },
+        () => {
+          memoryCache.invalidate("invoices")
+          triggerDebouncedReload()
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "transaksi_kasir" },
+        () => {
+          memoryCache.invalidate("products")
+          triggerDebouncedReload()
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "penyesuaian_stok" },
+        () => {
+          memoryCache.invalidate("products")
+          triggerDebouncedReload()
+        }
+      )
+      .subscribe((status) => {
+        setIsRealtimeActive(status === "SUBSCRIBED")
+      })
+
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current)
+      }
+      supabase.removeChannel(channel)
+    }
+  }, [loadNotifications, triggerDebouncedReload])
 
   const filteredNotifications = React.useMemo(() => {
     if (activeTab === "all") return notifications
@@ -246,6 +312,15 @@ export function NotificationCenter({ onNavigate }: NotificationCenterProps) {
             <span className="text-xs font-semibold text-foreground">
               Notifikasi Operasional
             </span>
+            {isRealtimeActive && (
+              <span
+                className="inline-flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-medium"
+                title="Tersambung Realtime ke Database"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span>Live</span>
+              </span>
+            )}
             {unreadCount > 0 && (
               <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-800">
                 {unreadCount}
@@ -254,7 +329,12 @@ export function NotificationCenter({ onNavigate }: NotificationCenterProps) {
           </div>
           <button
             type="button"
-            onClick={loadNotifications}
+            onClick={() => {
+              memoryCache.invalidate("products")
+              memoryCache.invalidate("purchase_orders")
+              memoryCache.invalidate("invoices")
+              loadNotifications()
+            }}
             className="text-[11px] text-muted-foreground hover:text-foreground font-medium cursor-pointer transition-colors"
           >
             Segarkan
