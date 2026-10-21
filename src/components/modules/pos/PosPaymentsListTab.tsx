@@ -1,14 +1,20 @@
 import * as React from "react"
 import type { ColumnDef } from "@tanstack/react-table"
-import { ArrowUpDown } from "lucide-react"
+import { ArrowUpDown, Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { DataTable, StatusBadge, FormSelect } from "@/components/common"
 import { posService } from "@/services/posService"
 import type { PosPaymentRecord, PaymentMethodType } from "./types"
+import { useSettings } from "@/hooks/useSettings"
+import { exportToXlsx } from "@/lib/spreadsheet"
 
 export function PosPaymentsListTab() {
   const [payments, setPayments] = React.useState<PosPaymentRecord[]>([])
   const [methodFilter, setMethodFilter] = React.useState<string>("all")
+
+  const settings = useSettings()
+  const allowImportExport = settings.company?.allowExcelImportExport ?? true
 
   React.useEffect(() => {
     async function loadPayments() {
@@ -25,6 +31,47 @@ export function PosPaymentsListTab() {
     })
   }, [payments, methodFilter])
 
+  const PAYMENT_EXPORT_COLUMNS = React.useMemo(
+    () => [
+      { key: "paymentDate", label: "Waktu Transaksi" },
+      { key: "orderNumber", label: "Nomor Order" },
+      { key: "receiptNumber", label: "Nomor Struk" },
+      { key: "cashierName", label: "Kasir" },
+      { key: "methodLabel", label: "Metode Kasir" },
+      {
+        key: "amount",
+        label: "Jumlah Masuk (Rp)",
+        format: (v: any) => Number(v || 0),
+      },
+      {
+        key: "status",
+        label: "Status",
+        format: (v: any) => (v === "completed" ? "Lunas" : "Dibatalkan"),
+      },
+    ],
+    []
+  )
+
+  const handleBulkExport = (selected: PosPaymentRecord[]) => {
+    const today = new Date().toISOString().slice(0, 10)
+    exportToXlsx(
+      `Rekap_Pembayaran_POS_Terpilih_${today}.xlsx`,
+      PAYMENT_EXPORT_COLUMNS,
+      selected,
+      "Pembayaran Kasir"
+    )
+  }
+
+  const handleExportAllPayments = () => {
+    const today = new Date().toISOString().slice(0, 10)
+    exportToXlsx(
+      `Rekap_Pembayaran_POS_Semua_${today}.xlsx`,
+      PAYMENT_EXPORT_COLUMNS,
+      filteredPayments,
+      "Pembayaran Kasir"
+    )
+  }
+
   // Hitung total per channel pembayaran
   const getMethodBadge = (_method: PaymentMethodType, label: string) => {
     return (
@@ -36,6 +83,29 @@ export function PosPaymentsListTab() {
 
   const columns = React.useMemo<ColumnDef<PosPaymentRecord>[]>(
     () => [
+      {
+        id: "select",
+        header: ({ table }) => (
+          <Checkbox
+            checked={table.getIsAllPageRowsSelected()}
+            indeterminate={table.getIsSomePageRowsSelected()}
+            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+            aria-label="Pilih semua baris"
+            className="translate-y-[2px]"
+          />
+        ),
+        cell: ({ row }) => (
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(value) => row.toggleSelected(!!value)}
+            aria-label="Pilih baris"
+            className="translate-y-[2px]"
+          />
+        ),
+        enableSorting: false,
+        enableHiding: false,
+        size: 40,
+      },
       {
         accessorKey: "paymentDate",
         header: ({ column }) => (
@@ -140,22 +210,37 @@ export function PosPaymentsListTab() {
           </h2>
         </div>
 
-        {/* Integrated Channel Filter Dropdown */}
-        <div className="w-full sm:w-56">
-          <FormSelect
-            value={methodFilter}
-            onValueChange={(val) => setMethodFilter(val)}
-            options={[
-              { value: "all", label: "Channel: Semua Channel" },
-              { value: "cash", label: "Channel: Tunai" },
-              { value: "qris", label: "Channel: QRIS" },
-              { value: "transfer", label: "Channel: Transfer BCA" },
-              { value: "halodoc", label: "Channel: Halodoc" },
-              { value: "bu_doctor", label: "Channel: Bu Doctor" },
-              { value: "bu_apotek", label: "Channel: Bu Apotek" },
-            ]}
-            className="h-8.5 text-xs bg-card"
-          />
+        <div className="flex items-center gap-2">
+          {/* Integrated Channel Filter Dropdown */}
+          <div className="w-full sm:w-56">
+            <FormSelect
+              value={methodFilter}
+              onValueChange={(val) => setMethodFilter(val)}
+              options={[
+                { value: "all", label: "Channel: Semua Channel" },
+                { value: "cash", label: "Channel: Tunai" },
+                { value: "qris", label: "Channel: QRIS" },
+                { value: "transfer", label: "Channel: Transfer BCA" },
+                { value: "halodoc", label: "Channel: Halodoc" },
+                { value: "bu_doctor", label: "Channel: Bu Doctor" },
+                { value: "bu_apotek", label: "Channel: Bu Apotek" },
+              ]}
+              className="h-8.5 text-xs bg-card"
+            />
+          </div>
+
+          {allowImportExport && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportAllPayments}
+              className="h-8.5 w-8.5 p-0 bg-card text-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer shadow-2xs shrink-0"
+              title="Ekspor"
+              aria-label="Ekspor rekap pembayaran"
+            >
+              <Download className="size-3.5" />
+            </Button>
+          )}
         </div>
       </div>
 
@@ -167,6 +252,19 @@ export function PosPaymentsListTab() {
           searchKey="orderNumber"
           searchPlaceholder="Cari nomor order atau kasir..."
           defaultPageSize={20}
+          renderBulkActions={(selectedRows) =>
+            allowImportExport ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleBulkExport(selectedRows)}
+                className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
+              >
+                <Download className="size-3.5 mr-1.5 text-muted-foreground" />
+                Ekspor Terpilih
+              </Button>
+            ) : null
+          }
         />
       </div>
     </div>
