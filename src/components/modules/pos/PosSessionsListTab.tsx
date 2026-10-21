@@ -1,11 +1,14 @@
 import * as React from "react"
 import type { ColumnDef } from "@tanstack/react-table"
-import { ArrowUpDown } from "lucide-react"
+import { ArrowUpDown, Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { DataTable, StatusBadge } from "@/components/common"
 import { posService } from "@/services/posService"
 import type { PosSession } from "./types"
 import { PosSessionFormView } from "./PosSessionFormView"
+import { useSettings } from "@/hooks/useSettings"
+import { exportToXlsx } from "@/lib/spreadsheet"
 
 interface PosSessionsListTabProps {
   onContinueSelling?: (registerId: string) => void
@@ -20,6 +23,9 @@ export function PosSessionsListTab({
   const [selectedSession, setSelectedSession] = React.useState<PosSession | null>(null)
   const [viewMode, setViewMode] = React.useState<"list" | "form">("list")
 
+  const settings = useSettings()
+  const allowImportExport = settings.company?.allowExcelImportExport ?? true
+
   React.useEffect(() => {
     async function loadSessions() {
       const data = await posService.getSessions()
@@ -33,8 +39,102 @@ export function PosSessionsListTab({
     setViewMode("form")
   }
 
+  const SESSION_EXPORT_COLUMNS = React.useMemo(
+    () => [
+      { key: "sessionNumber", label: "Referensi Sesi" },
+      { key: "registerName", label: "POS / Register" },
+      { key: "responsibleName", label: "Kasir Penanggung Jawab" },
+      { key: "openingDate", label: "Waktu Pembukaan" },
+      { key: "closingDate", label: "Waktu Penutupan", format: (v: any) => v || "-" },
+      {
+        key: "openingBalance",
+        label: "Saldo Awal (Rp)",
+        format: (v: any) => Number(v || 0),
+      },
+      {
+        key: "totalSales",
+        label: "Total Penjualan (Rp)",
+        format: (v: any) => Number(v || 0),
+      },
+      {
+        key: "cashSales",
+        label: "Penjualan Tunai (Rp)",
+        format: (v: any) => Number(v || 0),
+      },
+      {
+        key: "nonCashSales",
+        label: "Penjualan Non-Tunai (Rp)",
+        format: (v: any) => Number(v || 0),
+      },
+      {
+        key: "closingBalance",
+        label: "Saldo Akhir (Rp)",
+        format: (v: any) => (v !== undefined && v !== null ? Number(v) : "-"),
+      },
+      {
+        key: "difference",
+        label: "Selisih Kas (Rp)",
+        format: (v: any) => (v !== undefined && v !== null ? Number(v) : "-"),
+      },
+      {
+        key: "ordersCount",
+        label: "Jumlah Transaksi",
+        format: (v: any) => Number(v || 0),
+      },
+      {
+        key: "status",
+        label: "Status",
+        format: (v: any) => (v === "opened" ? "Aktif Berjalan" : "Selesai Ditutup"),
+      },
+    ],
+    []
+  )
+
+  const handleBulkExport = (selected: PosSession[]) => {
+    const today = new Date().toISOString().slice(0, 10)
+    exportToXlsx(
+      `Rekap_Sesi_POS_Terpilih_${today}.xlsx`,
+      SESSION_EXPORT_COLUMNS,
+      selected,
+      "Sesi Kasir"
+    )
+  }
+
+  const handleExportAllSessions = () => {
+    const today = new Date().toISOString().slice(0, 10)
+    exportToXlsx(
+      `Rekap_Sesi_POS_Semua_${today}.xlsx`,
+      SESSION_EXPORT_COLUMNS,
+      sessions,
+      "Sesi Kasir"
+    )
+  }
+
   const columns = React.useMemo<ColumnDef<PosSession>[]>(
     () => [
+      {
+        id: "select",
+        header: ({ table }) => (
+          <Checkbox
+            checked={table.getIsAllPageRowsSelected()}
+            indeterminate={table.getIsSomePageRowsSelected()}
+            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+            aria-label="Pilih semua baris"
+            className="translate-y-[2px]"
+          />
+        ),
+        cell: ({ row }) => (
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(value) => row.toggleSelected(!!value)}
+            aria-label="Pilih baris"
+            className="translate-y-[2px]"
+          />
+        ),
+        enableSorting: false,
+        enableHiding: false,
+        size: 40,
+      },
       {
         accessorKey: "sessionNumber",
         header: ({ column }) => (
@@ -151,14 +251,29 @@ export function PosSessionsListTab({
           </h2>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span>
-            Total Sesi: <strong className="text-foreground font-semibold">{sessions.length}</strong>
-          </span>
-          <span>•</span>
-          <span>
-            Aktif Berjalan: <strong className="text-foreground font-semibold">{countOpened}</strong>
-          </span>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span>
+              Total: <strong className="text-foreground font-semibold">{sessions.length}</strong>
+            </span>
+            <span>•</span>
+            <span>
+              Aktif: <strong className="text-foreground font-semibold">{countOpened}</strong>
+            </span>
+          </div>
+
+          {allowImportExport && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportAllSessions}
+              className="h-8 w-8 p-0 bg-card text-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer shadow-2xs shrink-0"
+              title="Ekspor"
+              aria-label="Ekspor rekap sesi"
+            >
+              <Download className="size-3.5" />
+            </Button>
+          )}
         </div>
       </div>
 
@@ -170,6 +285,19 @@ export function PosSessionsListTab({
           searchKey="sessionNumber"
           searchPlaceholder="Cari nomor sesi, kasir, atau register..."
           defaultPageSize={20}
+          renderBulkActions={(selectedRows) =>
+            allowImportExport ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleBulkExport(selectedRows)}
+                className="h-7 text-xs bg-white dark:bg-card border-border hover:bg-muted cursor-pointer"
+              >
+                <Download className="size-3.5 mr-1.5 text-muted-foreground" />
+                Ekspor Terpilih
+              </Button>
+            ) : null
+          }
         />
       </div>
     </div>
