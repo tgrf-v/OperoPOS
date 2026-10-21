@@ -1,6 +1,6 @@
 ---
 description: Aturan format judul dan larangan menambahkan keterangan atau deskripsi di bawah judul pada OperoPOS
-globs: ["src/**/*.tsx", "src/**/*.ts"]
+globs: src/**/*.tsx, src/**/*.ts
 ---
 
 # Aturan Format Judul & Heading - OperoPOS

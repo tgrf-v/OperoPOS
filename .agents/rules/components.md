@@ -1,6 +1,6 @@
 ---
 description: Panduan wajib penggunaan reusable components pada proyek OperoPOS
-globs: ["src/**/*.tsx", "src/**/*.ts"]
+globs: src/**/*.tsx, src/**/*.ts
 ---
 
 # Aturan Penggunaan Reusable Components - OperoPOS
