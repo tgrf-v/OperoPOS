@@ -606,6 +606,106 @@ export const posService = {
     return true
   },
 
+  // Impor riwayat sesi kasir secara massal (dari berkas Excel/CSV atau Odoo pos.session)
+  async importSessionsBulk(
+    sessions: Array<{
+      sessionNumber?: string
+      registerName?: string
+      responsibleName: string
+      openingDate?: string
+      closingDate?: string
+      openingBalance?: number
+      closingBalance?: number
+      totalSales?: number
+      cashSales?: number
+      nonCashSales?: number
+      difference?: number
+      ordersCount?: number
+      status?: "opened" | "closed"
+    }>
+  ): Promise<boolean> {
+    if (!sessions || sessions.length === 0) return true
+
+    // 1. Simpan ke Supabase jika memungkinkan
+    try {
+      const payload = sessions.map((s) => ({
+        nama_kasir: s.responsibleName || "Kasir Apotek",
+        status_sesi: s.status || "closed",
+        kas_modal_awal: s.openingBalance || 0,
+        kas_penutupan_akhir: s.closingBalance ?? s.openingBalance ?? 0,
+        total_penjualan: s.totalSales || 0,
+        waktu_buka: s.openingDate ? new Date(s.openingDate).toISOString() : new Date().toISOString(),
+        waktu_tutup: s.closingDate ? new Date(s.closingDate).toISOString() : undefined,
+      }))
+      await supabase.from("sesi_kasir").insert(payload)
+    } catch (e) {
+      console.warn("Gagal simpan sesi impor ke Supabase:", e)
+    }
+
+    // 2. Simpan juga ke cache & local storage
+    const currentSessions = await this.getSessions()
+    const newItems: PosSession[] = sessions.map((s, idx) => ({
+      id: `imported-sess-${Date.now()}-${idx}`,
+      sessionNumber: s.sessionNumber || `POS/SESI/${String(Date.now() + idx).slice(-5)}`,
+      registerId: "1",
+      registerName: s.registerName || "Shop Utama (Kasir 1)",
+      responsibleName: s.responsibleName || "Kasir Apotek",
+      openingDate: s.openingDate || new Date().toLocaleString("id-ID"),
+      closingDate: s.closingDate,
+      openingBalance: Number(s.openingBalance || 0),
+      closingBalance: s.closingBalance !== undefined ? Number(s.closingBalance) : undefined,
+      cashSales: Number(s.cashSales || s.totalSales || 0),
+      nonCashSales: Number(s.nonCashSales || 0),
+      totalSales: Number(s.totalSales || 0),
+      difference: s.difference !== undefined ? Number(s.difference) : 0,
+      ordersCount: Number(s.ordersCount || 0),
+      status: s.status || "closed",
+    }))
+
+    const updated = [...newItems, ...currentSessions]
+    try {
+      localStorage.setItem("opero_pos_sessions", JSON.stringify(updated))
+    } catch {}
+    memoryCache.set("pos_sessions", updated)
+    return true
+  },
+
+  // Impor riwayat pembayaran kasir secara massal (dari berkas Excel/CSV atau Odoo pos.payment)
+  async importPaymentsBulk(
+    payments: Array<{
+      paymentDate?: string
+      orderNumber: string
+      receiptNumber?: string
+      cashierName?: string
+      method?: PaymentMethodType
+      methodLabel?: string
+      amount: number
+      status?: "completed" | "reversed"
+    }>
+  ): Promise<boolean> {
+    if (!payments || payments.length === 0) return true
+
+    const currentPayments = await this.getPayments()
+    const newItems: PosPaymentRecord[] = payments.map((p, idx) => ({
+      id: `imported-pay-${Date.now()}-${idx}`,
+      paymentDate: p.paymentDate || new Date().toLocaleString("id-ID"),
+      orderNumber: p.orderNumber,
+      receiptNumber: p.receiptNumber || `POS/${p.orderNumber}`,
+      cashierName: p.cashierName || "Kasir Apotek",
+      method: p.method || "cash",
+      methodLabel: p.methodLabel || "Tunai",
+      amount: Number(p.amount || 0),
+      status: p.status || "completed",
+    }))
+
+    const updated = [...newItems, ...currentPayments]
+    try {
+      localStorage.setItem("opero_pos_payments", JSON.stringify(updated))
+    } catch {}
+    memoryCache.set("pos_payments", updated)
+    return true
+  },
+
   // Buat register kasir baru
   async createRegister(newReg: PosRegister): Promise<PosRegister> {
     try {

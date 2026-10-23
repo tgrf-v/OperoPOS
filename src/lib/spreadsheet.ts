@@ -311,6 +311,44 @@ export const STANDARD_HEADER_ALIASES: Record<string, string[]> = {
     "total bayar",
     "grand total",
   ],
+
+  // POS Sessions
+  "Referensi Sesi": [
+    "referensi sesi",
+    "sesi",
+    "session",
+    "session reference",
+    "name",
+    "session number",
+    "nomor sesi",
+  ],
+  "Kasir Penanggung Jawab": [
+    "kasir penanggung jawab",
+    "kasir",
+    "penanggung jawab",
+    "cashier",
+    "user_id",
+    "responsible",
+    "responsible_name",
+  ],
+
+  // POS Payments
+  "Nomor Order": [
+    "nomor order",
+    "order number",
+    "order",
+    "referensi order",
+    "pos_reference",
+    "order_id",
+  ],
+  "Metode Kasir": [
+    "metode kasir",
+    "metode",
+    "metode bayar",
+    "payment method",
+    "payment_method_id",
+    "channel",
+  ],
 }
 
 /**
