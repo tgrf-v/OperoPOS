@@ -42,3 +42,13 @@ skills-lock.json
 qa-checklist.html
 CLEANUP_LIST.md
 
+# Supplementary documentation & planning notes
+docs/
+COMPONENTS.md
+DOKUMEN_*.md
+FEATURES_AND_ECOSYSTEM.md
+FRONTEND_PRD.md
+REVERSE_ENGINEERING_REPORT.md
+ROADMAP_*.md
+
+
