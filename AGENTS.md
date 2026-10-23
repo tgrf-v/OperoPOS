@@ -141,10 +141,14 @@ Setiap AI yang bekerja pada codebase ini **WAJIB** mematuhi aturan berikut tanpa
 
 1. **Kebijakan Menjawab Pertanyaan:**
    - Jika instruksi atau pesan pengguna mengandung pertanyaan atau terkesan bertanya, **dilarang langsung mengedit kode**. Jelaskan terlebih dahulu solusinya sampai tuntas, lalu edit kode hanya setelah pengguna memberi persetujuan atau perintah eksplisit.
-2. **Kebijakan Git:**
+2. **Kebijakan Git & Aturan Ketat Commit (Git & Commit Strict Rules):**
    - **Diperbolehkan** membuat git commit lokal dengan pesan commit konvensional (*conventional commits*, contoh: `feat:`, `fix:`, `refactor:`).
    - **Wajib Commit Terpisah untuk Perubahan Besar:** Jika perubahan kode berskala besar atau mencakup banyak modul/fitur, wajib memecah git commit menjadi beberapa commit terpisah yang spesifik dan granular (misal per modul atau per fungsi logis); dilarang menggabungkannya menjadi satu commit besar.
    - **Dilarang keras melakukan `git push`** ke remote repository dalam kondisi apa pun.
+   - **Dilarang men-stage atau commit berkas biner, skrip bantu, atau workaround OS:** Jangan pernah commit file seperti `*.dll`, `*.exe`, `*.cs`, `*.ps1` (misal skrip fokus helper `focus-antigravity.*`).
+   - **Dilarang commit format dokumen office biner:** Jangan pernah commit file format biner seperti `*.docx`, `*.xlsx`, `*.pdf`. Selalu gunakan format Markdown (`.md`) untuk dokumentasi proyek.
+   - **Dilarang commit metadata internal AI, checklist sementara, atau scratchpad:** Jangan commit folder `.agents/`, `skills-lock.json`, `qa-checklist.html`, `CLEANUP_LIST.md`, atau berkas audit/checklist sementara lainnya kecuali secara eksplisit diminta oleh pengguna.
+   - **Selalu periksa `.gitignore` sebelum membuat artefak sementara:** Jika skrip pengujian atau skrip pembantu fokus sementara dibutuhkan, pastikan statusnya strictly untracked (masuk dalam `.gitignore`).
 3. **Penyampaian Respon:**
    - Setelah selesai mengedit kode, berikan penjelasan singkat dan jelas dengan bahasa Indonesia yang santai, lugas, dan mudah dipahami.
 4. **Kebijakan Deploy Netlify:**

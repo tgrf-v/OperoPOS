@@ -28,3 +28,17 @@ dist-ssr
 .netlify
 ~$*
 scratch/
+
+# Windows focus helper & binaries
+focus-antigravity.*
+*.dll
+
+# Binary office documents
+*.docx
+
+# AI Agent metadata & temporary QA files
+.agents/
+skills-lock.json
+qa-checklist.html
+CLEANUP_LIST.md
+
