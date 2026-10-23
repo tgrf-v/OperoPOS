@@ -1,17 +1,18 @@
 import * as React from "react"
 import type { ColumnDef } from "@tanstack/react-table"
-import { ArrowUpDown, Download } from "lucide-react"
+import { ArrowUpDown, Download, Upload } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { DataTable, StatusBadge, FormSelect } from "@/components/common"
+import { DataTable, StatusBadge, FormSelect, ImportModal } from "@/components/common"
 import { posService } from "@/services/posService"
 import type { PosPaymentRecord, PaymentMethodType } from "./types"
 import { useSettings } from "@/hooks/useSettings"
-import { exportToXlsx } from "@/lib/spreadsheet"
+import { exportToXlsx, downloadTemplateXlsx, getRowValue } from "@/lib/spreadsheet"
 
 export function PosPaymentsListTab() {
   const [payments, setPayments] = React.useState<PosPaymentRecord[]>([])
   const [methodFilter, setMethodFilter] = React.useState<string>("all")
+  const [isImportOpen, setIsImportOpen] = React.useState(false)
 
   const settings = useSettings()
   const allowImportExport = settings.company?.allowExcelImportExport ?? true
@@ -70,6 +71,108 @@ export function PosPaymentsListTab() {
       filteredPayments,
       "Pembayaran Kasir"
     )
+  }
+
+  // Unduh Template Format Excel (.xlsx) untuk Impor Rekap Pembayaran Kasir
+  const handleDownloadTemplate = () => {
+    downloadTemplateXlsx(
+      "template_pembayaran_pos.xlsx",
+      [
+        { key: "paymentDate", label: "Waktu Transaksi", sample: "23/10/2026 14:20", required: true },
+        { key: "orderNumber", label: "Nomor Order", sample: "POS-20261023-001", required: true },
+        { key: "receiptNumber", label: "Nomor Struk", sample: "POS/2026/10/01" },
+        { key: "cashierName", label: "Kasir", sample: "Budi Santoso, S.Farm" },
+        { key: "method", label: "Metode Kasir", sample: "cash", description: "cash / qris / transfer / halodoc", required: true },
+        { key: "amount", label: "Jumlah Masuk (Rp)", sample: 125000, required: true },
+        { key: "status", label: "Status", sample: "completed", description: "completed / reversed" },
+      ],
+      "Template Pembayaran POS"
+    )
+  }
+
+  // Impor Rekap Pembayaran Kasir dari Berkas Excel / CSV / Odoo pos.payment
+  const handleImportPayments = async (rows: Record<string, string>[]) => {
+    const newItems: Array<{
+      paymentDate?: string
+      orderNumber: string
+      receiptNumber?: string
+      cashierName?: string
+      method?: PaymentMethodType
+      methodLabel?: string
+      amount: number
+      status?: "completed" | "reversed"
+    }> = []
+
+    for (const row of rows) {
+      const paymentDate = (
+        getRowValue(row, "Waktu Transaksi", "paymentDate", "date", "payment_date", "Date") ||
+        new Date().toLocaleString("id-ID")
+      ).trim()
+      const orderNumber = (
+        getRowValue(row, "Nomor Order", "orderNumber", "pos_reference", "Order", "Order Number") ||
+        `POS-${Date.now().toString().slice(-4)}`
+      ).trim()
+      const receiptNumber = (
+        getRowValue(row, "Nomor Struk", "receiptNumber", "receipt", "Receipt Number") ||
+        `POS/${orderNumber}`
+      ).trim()
+      const cashierName = (
+        getRowValue(row, "Kasir", "cashierName", "user_id", "Cashier") ||
+        "Kasir Apotek"
+      ).trim()
+      const rawMethod = (
+        getRowValue(row, "Metode Kasir", "method", "payment_method_id", "Method") || "cash"
+      ).toLowerCase()
+      const method: PaymentMethodType = rawMethod.includes("qris")
+        ? "qris"
+        : rawMethod.includes("transfer")
+        ? "transfer"
+        : rawMethod.includes("halodoc")
+        ? "halodoc"
+        : rawMethod.includes("doctor")
+        ? "bu_doctor"
+        : rawMethod.includes("apotek")
+        ? "bu_apotek"
+        : "cash"
+      const methodLabel =
+        method === "qris"
+          ? "QRIS"
+          : method === "transfer"
+          ? "Transfer BCA"
+          : method === "halodoc"
+          ? "Halodoc"
+          : method === "bu_doctor"
+          ? "Bu Doctor"
+          : method === "bu_apotek"
+          ? "Bu Apotek"
+          : "Tunai"
+      const amount = Number(
+        getRowValue(row, "Jumlah Masuk (Rp)", "amount", "Amount", "Jumlah") || 0
+      )
+      const rawStatus = (
+        getRowValue(row, "Status", "status", "State") || "completed"
+      ).toLowerCase()
+      const status: "completed" | "reversed" = rawStatus.includes("reverse") || rawStatus.includes("batal")
+        ? "reversed"
+        : "completed"
+
+      newItems.push({
+        paymentDate,
+        orderNumber,
+        receiptNumber,
+        cashierName,
+        method,
+        methodLabel,
+        amount,
+        status,
+      })
+    }
+
+    if (newItems.length > 0) {
+      await posService.importPaymentsBulk(newItems)
+      const data = await posService.getPayments()
+      setPayments(data)
+    }
   }
 
   // Hitung total per channel pembayaran
@@ -230,16 +333,29 @@ export function PosPaymentsListTab() {
           </div>
 
           {allowImportExport && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExportAllPayments}
-              className="h-8.5 w-8.5 p-0 bg-card text-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer shadow-2xs shrink-0"
-              title="Ekspor"
-              aria-label="Ekspor rekap pembayaran"
-            >
-              <Download className="size-3.5" />
-            </Button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsImportOpen(true)}
+                className="h-8.5 w-8.5 p-0 bg-card text-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer shadow-2xs shrink-0"
+                title="Impor"
+                aria-label="Impor rekap pembayaran"
+              >
+                <Upload className="size-3.5" />
+              </Button>
+
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExportAllPayments}
+                className="h-8.5 w-8.5 p-0 bg-card text-foreground hover:text-foreground border-border hover:bg-muted cursor-pointer shadow-2xs shrink-0"
+                title="Ekspor"
+                aria-label="Ekspor rekap pembayaran"
+              >
+                <Download className="size-3.5" />
+              </Button>
+            </div>
           )}
         </div>
       </div>
@@ -267,6 +383,18 @@ export function PosPaymentsListTab() {
           }
         />
       </div>
+
+      {/* Modal Impor Pembayaran Kasir */}
+      <ImportModal
+        open={isImportOpen}
+        onOpenChange={setIsImportOpen}
+        title="Impor Pembayaran"
+        description="Unggah berkas Excel (.xlsx) atau CSV (.csv)."
+        templateFilename="template_pembayaran_pos.xlsx"
+        onDownloadTemplate={handleDownloadTemplate}
+        onImportData={handleImportPayments}
+        requiredHeaders={["Nomor Order"]}
+      />
     </div>
   )
 }
